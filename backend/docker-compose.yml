@@ -1,0 +1,157 @@
+name: easyhe
+
+x-app-environment: &app-environment
+  NODE_ENV: production
+  APP_NAME: easyhe-backend
+  APP_TIMEZONE: Asia/Shanghai
+  DATABASE_URL: postgresql://easyhe:${POSTGRES_PASSWORD:-easyhe_dev_password}@postgres:5432/easyhe?schema=public
+  REDIS_HOST: redis
+  REDIS_PORT: 6379
+  REDIS_DB: 0
+  QUEUE_PREFIX: easyhe
+  HTTP_IP_RATE_LIMIT_PER_MINUTE: ${HTTP_IP_RATE_LIMIT_PER_MINUTE:-30000}
+  LOG_LEVEL: info
+  SLOW_QUERY_THRESHOLD_MS: 500
+  OUTBOX_POLL_INTERVAL_MS: 1000
+  OUTBOX_BATCH_SIZE: 50
+  OUTBOX_LOCK_TIMEOUT_MS: 60000
+  OUTBOX_MAX_ATTEMPTS: 5
+  PUBLIC_API_BASE_URL: ${PUBLIC_API_BASE_URL:-https://yhdk.yihetiancheng.top/api/v1}
+  WECHAT_APP_ID: ${WECHAT_APP_ID:-}
+  WECHAT_APP_SECRET: ${WECHAT_APP_SECRET:-}
+  WECHAT_CONTENT_SAFETY_MODE: ${WECHAT_CONTENT_SAFETY_MODE:-off}
+  WECHAT_CALLBACK_TOKEN: ${WECHAT_CALLBACK_TOKEN:-}
+  WECHAT_ENCODING_AES_KEY: ${WECHAT_ENCODING_AES_KEY:-}
+  WECHAT_REMINDER_TEMPLATE_ID: ${WECHAT_REMINDER_TEMPLATE_ID:-}
+  WECHAT_NOTIFICATION_MODE: ${WECHAT_NOTIFICATION_MODE:-unavailable}
+  INVITE_PAGE_PATH: ${INVITE_PAGE_PATH:-pages/invite/index}
+  SIGNIN_PAGE_PATH: ${SIGNIN_PAGE_PATH:-pages/signin-join/index}
+  WECHAT_SHARE_ENV_VERSION: ${WECHAT_SHARE_ENV_VERSION:-release}
+  AUTH_TOKEN_PEPPER: ${AUTH_TOKEN_PEPPER:-}
+  SIGNIN_QR_SECRET: ${SIGNIN_QR_SECRET:-}
+  PHONE_HASH_PEPPER: ${PHONE_HASH_PEPPER:-}
+  PHONE_HASH_PEPPER_PREVIOUS: ${PHONE_HASH_PEPPER_PREVIOUS:-}
+  PHONE_ENCRYPTION_KEY: ${PHONE_ENCRYPTION_KEY:-}
+  PHONE_ENCRYPTION_KEY_PREVIOUS: ${PHONE_ENCRYPTION_KEY_PREVIOUS:-}
+  COS_MODE: ${COS_MODE:-local}
+  LOCAL_STORAGE_ROOT: storage
+  COS_BUCKET: ${COS_BUCKET:-}
+  COS_REGION: ${COS_REGION:-}
+  COS_SECRET_ID: ${COS_SECRET_ID:-}
+  COS_SECRET_KEY: ${COS_SECRET_KEY:-}
+  OSS_BUCKET: ${OSS_BUCKET:-yh-yhdk-wechatpm}
+  OSS_REGION: ${OSS_REGION:-oss-cn-hangzhou}
+  OSS_ACCESS_KEY_ID: ${OSS_ACCESS_KEY_ID:-}
+  OSS_ACCESS_KEY_SECRET: ${OSS_ACCESS_KEY_SECRET:-}
+  OSS_STS_ROLE_ARN: ${OSS_STS_ROLE_ARN:-}
+  UPLOAD_MAX_IMAGE_MB: ${UPLOAD_MAX_IMAGE_MB:-10}
+  UPLOAD_MAX_FILE_MB: ${UPLOAD_MAX_FILE_MB:-50}
+  UPLOAD_MAX_IMAGE_COUNT: ${UPLOAD_MAX_IMAGE_COUNT:-9}
+  UPLOAD_MAX_FILE_COUNT: ${UPLOAD_MAX_FILE_COUNT:-5}
+  UPLOAD_MAX_TOTAL_MB: ${UPLOAD_MAX_TOTAL_MB:-100}
+  UPLOAD_MAX_VIDEO_MB: ${UPLOAD_MAX_VIDEO_MB:-100}
+  UPLOAD_MAX_VIDEO_DURATION_SEC: ${UPLOAD_MAX_VIDEO_DURATION_SEC:-300}
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: easyhe
+      POSTGRES_USER: easyhe
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-easyhe_dev_password}
+      TZ: Asia/Shanghai
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U easyhe -d easyhe"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  migrate:
+    build:
+      context: .
+      target: migration
+    command: ["npx", "prisma", "migrate", "deploy"]
+    environment: *app-environment
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles: ["deploy"]
+
+  api:
+    build:
+      context: .
+      target: runner
+    command: ["node", "dist/apps/api/main.js"]
+    environment:
+      <<: *app-environment
+      APP_HOST: 0.0.0.0
+      API_PORT: 3000
+      PUBLIC_API_BASE_URL: ${PUBLIC_API_BASE_URL:-https://yhdk.yihetiancheng.top/api/v1}
+      API_CORS_ORIGINS: ${API_CORS_ORIGINS:-}
+    ports:
+      # 生产：API_PUBLISH=127.0.0.1:3000 ；本地调试可 API_PUBLISH=3000
+      - "${API_PUBLISH:-127.0.0.1:3000}:3000"
+    volumes:
+      - file_storage:/app/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/v1/health/ready').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: .
+      target: runner
+    command: ["node", "dist/apps/worker/main.js"]
+    environment: *app-environment
+    volumes:
+      - file_storage:/app/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "scripts/worker-healthcheck.cjs"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
+  file_storage:

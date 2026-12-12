@@ -1,0 +1,1 @@
+-- Imported effective times cannot be reconstructed after correction; no data rollback.

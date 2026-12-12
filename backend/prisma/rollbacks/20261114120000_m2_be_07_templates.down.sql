@@ -1,0 +1,12 @@
+BEGIN;
+DROP INDEX IF EXISTS "activities_source_template_id_created_at_idx";
+ALTER TABLE "activities" DROP CONSTRAINT IF EXISTS "activities_template_version_check";
+ALTER TABLE "activities" DROP CONSTRAINT IF EXISTS "activities_source_template_id_fkey";
+ALTER TABLE "activities" DROP COLUMN IF EXISTS "source_template_id", DROP COLUMN IF EXISTS "source_template_version", DROP COLUMN IF EXISTS "source_template_request_hash";
+DROP TABLE IF EXISTS "activity_templates";
+DROP TABLE IF EXISTS "template_categories";
+DROP TYPE IF EXISTS "TemplateCategoryStatus";
+DROP TYPE IF EXISTS "TemplateStatus";
+DROP TYPE IF EXISTS "TemplateScope";
+DELETE FROM "_prisma_migrations" WHERE migration_name='20261114120000_m2_be_07_templates';
+COMMIT;

@@ -1,0 +1,67 @@
+{
+  "startedAt": "2026-11-26T01:12:18.159Z",
+  "finishedAt": "2026-11-26T01:12:19.838Z",
+  "appIdMasked": "wxca…(d26565e8cdb1)",
+  "contentSafetyMode": "live",
+  "token": {
+    "ok": true,
+    "errcode": 0,
+    "errmsg": "ok",
+    "expires_in": 7200
+  },
+  "openidMasked": "o_xR…(a93ba8e24223)",
+  "probes": {
+    "msg_sec_check": {
+      "errcode": 0,
+      "errmsg": "ok",
+      "suggest": "pass",
+      "label": 100,
+      "trace_id": "6b078772-10c9138f-210436ac",
+      "risk_rank": null,
+      "raw_keys": [
+        "detail",
+        "errcode",
+        "errmsg",
+        "result",
+        "trace_id"
+      ]
+    },
+    "media_check_async": {
+      "errcode": 0,
+      "errmsg": "ok",
+      "suggest": null,
+      "label": null,
+      "trace_id": "6b078773-20e1ce37-21190bb5",
+      "risk_rank": null,
+      "raw_keys": [
+        "errcode",
+        "errmsg",
+        "trace_id"
+      ]
+    },
+    "getuserriskrank": {
+      "errcode": 0,
+      "errmsg": "getuserriskrank succ",
+      "suggest": null,
+      "label": null,
+      "trace_id": null,
+      "risk_rank": 0,
+      "raw_keys": [
+        "errcode",
+        "errmsg",
+        "label_list",
+        "risk_rank",
+        "unoin_id"
+      ]
+    }
+  },
+  "verdicts": {
+    "access_token": "USABLE",
+    "msg_sec_check": "USABLE",
+    "media_check_async": "USABLE",
+    "getuserriskrank": "USABLE"
+  },
+  "notes": [
+    "media_check_async accepted the job (trace_id). Final pass/risky/review still needs message-push callback."
+  ]
+}

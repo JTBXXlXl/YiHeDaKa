@@ -1,0 +1,186 @@
+{
+  "task": "M8-QA-02",
+  "ok": true,
+  "startedAt": "2026-11-20T02:50:12.304Z",
+  "finishedAt": "2026-11-20T02:50:28.223Z",
+  "owners": {
+    "primary": "BE",
+    "secondary": [
+      "PM（Go/No-Go / 阈值）",
+      "FE（真机缺口，本卡不代签）"
+    ],
+    "recordedBy": "agent-session"
+  },
+  "apiBase": "http://127.0.0.1:3000/api/v1",
+  "drillDb": "easyhe_m8qa02_drill",
+  "provisionMethod": "DUMP_RESTORE",
+  "checkpoint": "D:\\project\\EasyHe\\backend\\backups\\m8-qa-02\\checkpoint-1795143021896.dump",
+  "timeline": [
+    {
+      "at": "2026-11-20T02:50:12.305Z",
+      "phase": "P0_start",
+      "status": "INFO",
+      "detail": "owners=BE; drillDb=easyhe_m8qa02_drill"
+    },
+    {
+      "at": "2026-11-20T02:50:13.624Z",
+      "phase": "P1_preflight_migrate",
+      "status": "PASS",
+      "detail": "main schema up to date"
+    },
+    {
+      "at": "2026-11-20T02:50:13.951Z",
+      "phase": "P1_preflight_infra",
+      "status": "PASS",
+      "detail": "easyhe-postgres-1 + easyhe-redis-1"
+    },
+    {
+      "at": "2026-11-20T02:50:18.419Z",
+      "phase": "P2_new_env_provision",
+      "status": "PASS",
+      "detail": "method=DUMP_RESTORE"
+    },
+    {
+      "at": "2026-11-20T02:50:20.840Z",
+      "phase": "P3_migrate",
+      "status": "PASS",
+      "detail": "deploy + status clean on drill"
+    },
+    {
+      "at": "2026-11-20T02:50:21.319Z",
+      "phase": "P4_seed",
+      "status": "PASS",
+      "detail": "openid=easyhe_development_user nick=EasyHe 开发示例用户"
+    },
+    {
+      "at": "2026-11-20T02:50:21.814Z",
+      "phase": "P5_smoke",
+      "status": "PASS",
+      "detail": "docker_compose_config,api_health_live,api_health_ready,worker_dependency_ping"
+    },
+    {
+      "at": "2026-11-20T02:50:21.895Z",
+      "phase": "P6_alerts",
+      "status": "PASS",
+      "detail": "main.outbox=2; drill.calibrationRunning=0"
+    },
+    {
+      "at": "2026-11-20T02:50:22.693Z",
+      "phase": "P7_backup",
+      "status": "PASS",
+      "detail": "D:\\project\\EasyHe\\backend\\backups\\m8-qa-02\\checkpoint-1795143021896.dump"
+    },
+    {
+      "at": "2026-11-20T02:50:22.756Z",
+      "phase": "P8_inject_bad_change",
+      "status": "PASS",
+      "detail": "nick→M8QA02_BROKEN_RELEASE"
+    },
+    {
+      "at": "2026-11-20T02:50:27.356Z",
+      "phase": "P9_rollback_restore",
+      "status": "PASS",
+      "detail": "nick restored; migrate clean"
+    },
+    {
+      "at": "2026-11-20T02:50:28.223Z",
+      "phase": "P10_republish",
+      "status": "PASS",
+      "detail": "re-seed + smoke2"
+    }
+  ],
+  "smoke": {
+    "first": [
+      {
+        "name": "docker_compose_config",
+        "ok": true
+      },
+      {
+        "name": "api_health_live",
+        "ok": true,
+        "detail": "HTTP 200"
+      },
+      {
+        "name": "api_health_ready",
+        "ok": true,
+        "detail": "deps={\"postgres\":\"up\",\"redis\":\"up\"}"
+      },
+      {
+        "name": "worker_dependency_ping",
+        "ok": true,
+        "detail": "WORKER_READY"
+      }
+    ],
+    "republish": [
+      {
+        "name": "docker_compose_config",
+        "ok": true
+      },
+      {
+        "name": "api_health_live",
+        "ok": true,
+        "detail": "HTTP 200"
+      },
+      {
+        "name": "api_health_ready",
+        "ok": true,
+        "detail": "deps={\"postgres\":\"up\",\"redis\":\"up\"}"
+      },
+      {
+        "name": "worker_dependency_ping",
+        "ok": true,
+        "detail": "WORKER_READY"
+      }
+    ]
+  },
+  "alertInventory": {
+    "main": {
+      "outbox": [
+        {
+          "status": "DEAD_LETTER",
+          "total": 4,
+          "oldest": "2026-11-13T07:10:36.996Z"
+        },
+        {
+          "status": "PENDING",
+          "total": 1,
+          "oldest": "2026-11-20T02:42:28.726Z"
+        }
+      ],
+      "fileDeletion": [],
+      "exports": [],
+      "calibrationRunning": 0
+    },
+    "drill": {
+      "outbox": [
+        {
+          "status": "DEAD_LETTER",
+          "total": 4,
+          "oldest": "2026-11-13T07:10:36.996Z"
+        },
+        {
+          "status": "PENDING",
+          "total": 1,
+          "oldest": "2026-11-20T02:42:28.726Z"
+        }
+      ],
+      "fileDeletion": [],
+      "exports": [],
+      "calibrationRunning": 0
+    }
+  },
+  "issues": [
+    {
+      "severity": "INFO",
+      "note": "空库 migrate deploy 存在历史依赖断点；新环境采用 pg_dump 快照基线（不对主库 pg_terminate，保护现网 API）。"
+    }
+  ],
+  "gaps": [
+    "云上 Docker 滚动/镜像回退未做",
+    "真实 COS 附件卷未纳入本演练",
+    "M8-FE-01 真机/弱网未覆盖",
+    "M8-QA-01 角色手工/缺陷库签字未完成 → 本卡不得 Accepted",
+    "M8-PM-02 灰度阈值待用户确认"
+  ],
+  "note": "本机隔离发布演练 PASS ≠ 生产正式发布 Accepted"
+}

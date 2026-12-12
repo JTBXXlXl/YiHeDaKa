@@ -1,0 +1,104 @@
+{
+  "task": "M8-REL-01",
+  "startedAt": "2026-11-20T02:57:00.060Z",
+  "finishedAt": "2026-11-20T02:57:03.068Z",
+  "ok": true,
+  "decision": {
+    "g0DryRun": "PASS",
+    "enterG1": "NO_GO",
+    "formalRelease": "NO_GO",
+    "reason": "G1+ blockers: fe01_device, pm02_thresholds, qa01_roles, cloud_rollout"
+  },
+  "owners": {
+    "primary": "PM",
+    "executedBy": "BE (dry-run automation)",
+    "fe": "M8-FE-01 Developing — 不代签真机"
+  },
+  "checklist": [
+    {
+      "id": "compose_or_ops",
+      "label": "编排/运维烟测",
+      "requiredFor": "G0",
+      "status": "PASS",
+      "evidence": "integrate:m8-be-06"
+    },
+    {
+      "id": "migrate_clean",
+      "label": "migrate status 干净",
+      "requiredFor": "G0",
+      "status": "PASS",
+      "evidence": "db:migrate:status"
+    },
+    {
+      "id": "backup_drill",
+      "label": "可恢复备份演练证据",
+      "requiredFor": "G0",
+      "status": "PASS",
+      "evidence": "integrate:m8-qa-02 / M8-BE-05"
+    },
+    {
+      "id": "alert_channel",
+      "label": "告警通道（本机 SQL 库存可查）",
+      "requiredFor": "G0",
+      "status": "PASS_CONDITIONAL",
+      "evidence": "ops smoke alert inventory；云告警未接入"
+    },
+    {
+      "id": "fe01_device",
+      "label": "M8-FE-01 真机矩阵",
+      "requiredFor": "G1",
+      "status": "BLOCKED",
+      "evidence": "真机/弱网未签收；仅有体积基线文件=true"
+    },
+    {
+      "id": "pm02_thresholds",
+      "label": "M8-PM-02 §二阈值书面确认",
+      "requiredFor": "G1",
+      "status": "BLOCKED",
+      "evidence": "建议值待用户确认"
+    },
+    {
+      "id": "qa01_roles",
+      "label": "M8-QA-01 全角色手工",
+      "requiredFor": "G3",
+      "status": "BLOCKED",
+      "evidence": "Self Test 有条件；角色矩阵 NOT_RUN"
+    },
+    {
+      "id": "cloud_rollout",
+      "label": "云上镜像滚动",
+      "requiredFor": "G1",
+      "status": "BLOCKED",
+      "evidence": "未做"
+    }
+  ],
+  "steps": [
+    {
+      "id": "migrate_status",
+      "ok": true,
+      "status": 0,
+      "elapsedMs": 1730
+    },
+    {
+      "id": "ops_smoke",
+      "ok": true,
+      "status": 0,
+      "elapsedMs": 1274
+    },
+    {
+      "id": "qa02_evidence",
+      "ok": true,
+      "detail": "ok=true; finishedAt=2026-11-20T02:50:28.223Z"
+    },
+    {
+      "id": "fe01_package_baseline",
+      "ok": true,
+      "detail": "present keys=generatedAt,mainPackagePages,subpackagesConfigured,lazyCodeLoading,workspaceFileBytes,workspaceFileMb,topExtensions,topFiles"
+    }
+  ],
+  "tails": {
+    "migrate_status": "oaded from prisma\\schema.prisma\nDatasource \"db\": PostgreSQL database \"easyhe\", schema \"public\" at \"127.0.0.1:55434\"\n\n76 migrations found in prisma/migrations\n\nDatabase schema is up to date!\n\nnpm warn Unknown env config \"devdir\". This will stop working in the next major version of npm.\nwarn The configuration property `package.json#prisma` is deprecated and will be removed in Prisma 7. Please migrate to a Prisma config file (e.g., `prisma.config.ts`).\nFor more information, see: https://pris.ly/prisma-config\n\nLoaded Prisma config from prisma.config.ts.\n\nwarn The Prisma config file in prisma.config.ts overrides the deprecated `package.json#prisma` property in package.json.\n  For more information, see: https://pris.ly/prisma-config\n\nPrisma config detected, skipping environment variable loading.",
+    "ops_smoke": "> easyhe-backend@0.1.0 integrate:m8-be-06\n> node scripts/m8-be-06-ops-smoke.cjs\n\nPASS  docker_compose_config  ok\nPASS  api_health_live  HTTP 200 code=OK\nPASS  api_health_ready  HTTP 200 deps={\"postgres\":\"up\",\"redis\":\"up\"}\nPASS  worker_dependency_ping  WORKER_READY\nPASS  alert_inventory_sql  ok\nPASS  redis_aof  aof_enabled=1\nwrote D:\\project\\EasyHe\\backend\\docs\\m8-be-06-ops-smoke-latest.json\nOPS_SMOKE_OK\n\nnpm warn Unknown env config \"devdir\". This will stop working in the next major version of npm."
+  },
+  "note": "G0 dry-run only; AI 不代签生产灰度或 Accepted"
+}

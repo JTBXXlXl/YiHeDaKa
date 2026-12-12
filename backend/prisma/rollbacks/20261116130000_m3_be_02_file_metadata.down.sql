@@ -1,0 +1,3 @@
+DROP TABLE IF EXISTS "files";
+DROP TYPE IF EXISTS "FileAuditStatus";
+DROP TYPE IF EXISTS "FileStatus";

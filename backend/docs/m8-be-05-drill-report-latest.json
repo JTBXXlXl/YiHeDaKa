@@ -1,0 +1,55 @@
+{
+  "task": "M8-BE-05",
+  "startedAt": "2026-11-20T02:40:46.135Z",
+  "finishedAt": "2026-11-20T02:40:54.507Z",
+  "ok": true,
+  "method": "TEMPLATE → seed fixture → pg_dump -Fc → DROP → pg_restore → reconcile",
+  "drillDb": "easyhe_m8be05_drill",
+  "dumpPath": "backups\\m8-be-05\\drill-2026-11-20T02-40-46-132Z.dump",
+  "objectDir": "backups\\m8-be-05\\objects-2026-11-20T02-40-46-132Z",
+  "migrateStatus": {
+    "before": true,
+    "after": true
+  },
+  "fixture": {
+    "userId": "6179e53b-05f6-41b6-a4b3-ee236872e527",
+    "fileId": "87077b99-9bfb-45fe-8a0e-67e51aa9e215",
+    "objectKey": "uploads/6179e53b-05f6-41b6-a4b3-ee236872e527/813a7756-e306-4660-bc04-33e537754fa7/7a3e7f21-45da-482b-b94e-15127a9c0fce.bin",
+    "bytes": 53
+  },
+  "reconcile": {
+    "fixtureOk": true,
+    "fixtureFileId": "87077b99-9bfb-45fe-8a0e-67e51aa9e215",
+    "fixtureObjectKey": "uploads/6179e53b-05f6-41b6-a4b3-ee236872e527/813a7756-e306-4660-bc04-33e537754fa7/7a3e7f21-45da-482b-b94e-15127a9c0fce.bin",
+    "activeFileCount": 118,
+    "orphanVsLiveStorage": 0
+  },
+  "redis": {
+    "aofEnabled": true,
+    "rdbLastStatus": "ok",
+    "rawTail": [
+      "# Persistence",
+      "loading:0",
+      "async_loading:0",
+      "current_cow_peak:0",
+      "current_cow_size:0",
+      "current_cow_size_age:0",
+      "current_fork_perc:0.00",
+      "current_save_keys_processed:0",
+      "current_save_keys_total:0",
+      "rdb_changes_since_last_save:113",
+      "rdb_bgsave_in_progress:0",
+      "rdb_last_save_time:1795142412"
+    ]
+  },
+  "rpoRto": {
+    "postgresLogicalDumpRpoMinutes": 60,
+    "postgresSuggestedRtoMinutes": 30,
+    "localOrCosObjectRpoMinutes": 60,
+    "redisQueueRpoNote": "非真相源；可从 outbox_events 重放重建队列意图"
+  },
+  "notes": [
+    "空库 prisma migrate deploy 在本仓存在历史迁移依赖断点（plan_rule_versions）；生产恢复优先快照/pg_restore，而非空库重放全部 migration。",
+    "COS 模式对象备份走桶版本/跨区域复制；本演练验证 COS_MODE=local 卷与 files.objectKey 对账。"
+  ]
+}

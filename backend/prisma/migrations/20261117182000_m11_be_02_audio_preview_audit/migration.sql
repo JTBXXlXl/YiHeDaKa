@@ -1,0 +1,1 @@
+ALTER TYPE "GroupManagementAction" ADD VALUE 'AUDIO_PREVIEW_GRANTED';

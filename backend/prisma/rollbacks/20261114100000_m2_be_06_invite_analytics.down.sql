@@ -1,0 +1,10 @@
+BEGIN;
+DROP TABLE IF EXISTS "invite_events";
+ALTER TABLE "invite_claims" DROP CONSTRAINT IF EXISTS "invite_claims_channel_id_fkey";
+DROP INDEX IF EXISTS "invite_claims_channel_id_created_at_idx";
+DROP INDEX IF EXISTS "invite_claims_group_application_id_idx";
+ALTER TABLE "invite_claims" DROP COLUMN IF EXISTS "channel_id";
+ALTER TABLE "invite_claims" DROP COLUMN IF EXISTS "group_application_id";
+DROP TABLE IF EXISTS "invite_channels";
+DELETE FROM "_prisma_migrations" WHERE migration_name = '20261114100000_m2_be_06_invite_analytics';
+COMMIT;

@@ -1,0 +1,151 @@
+{
+  "task": "M8-BE-04",
+  "startedAt": "2026-11-23T01:23:39.407Z",
+  "finishedAt": "2026-11-23T01:24:48.129Z",
+  "host": "win32",
+  "node": "v24.14.0",
+  "ok": true,
+  "rows": [
+    {
+      "area": "checkin_daily_limit",
+      "note": "同日幂等重试 + 多键并发不超日上限（正确性）",
+      "specs": [
+        "test/checkin.integration.spec.ts"
+      ],
+      "extraArgs": [],
+      "exitCode": 0,
+      "durationMs": 8099,
+      "passed": 5,
+      "failed": 0,
+      "total": 5,
+      "ok": true,
+      "softExitNoise": false,
+      "tail": "PASS test/checkin.integration.spec.ts (7.132 s)\n  M4-BE-01/02 checkin transaction against PostgreSQL\n    √ rejects empty content without creating records, audit or events (40 ms)\n    √ atomically creates a version and location snapshot and reuses a stable key (193 ms)\n    √ binds an uploaded file to exactly one version in the same transaction (260 ms)\n    √ rolls back both the submission and daily count when Outbox fails (94 ms)\n    √ serializes same-day requests and returns one result for concurrent retries (1423 ms)\n\nTest Suites: 1 passed, 1 total\nTests:       5 passed, 5 total\nSnapshots:   0 total\nTime:        7.407 s\nRan all test suites matching test/checkin.integration.spec.ts.\nForce exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?"
+    },
+    {
+      "area": "qr_scan_rate",
+      "note": "扫码限流原子性 + 签到并发去重",
+      "specs": [
+        "test/signin-scan-rate.integration.spec.ts",
+        "test/signin.integration.spec.ts"
+      ],
+      "extraArgs": [],
+      "exitCode": 0,
+      "durationMs": 5934,
+      "passed": 6,
+      "failed": 0,
+      "total": 6,
+      "ok": true,
+      "softExitNoise": false,
+      "tail": "PASS test/signin.integration.spec.ts\nPASS test/signin-scan-rate.integration.spec.ts\n\nTest Suites: 2 passed, 2 total\nTests:       6 passed, 6 total\nSnapshots:   0 total\nTime:        5.259 s\nRan all test suites matching test/signin-scan-rate.integration.spec.ts|test/signin.integration.spec.ts.\nForce exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?"
+    },
+    {
+      "area": "websocket_progress",
+      "note": "场次进度 Gateway 功能/重连；非多客户端压测",
+      "specs": [
+        "test/signin-progress.gateway.e2e.spec.ts"
+      ],
+      "extraArgs": [],
+      "exitCode": 3221226505,
+      "durationMs": 6539,
+      "passed": 3,
+      "failed": 0,
+      "total": 3,
+      "ok": true,
+      "softExitNoise": true,
+      "tail": "PASS test/signin-progress.gateway.e2e.spec.ts (5.072 s)\n  M4-BE-07 authenticated WebSocket progress\n    √ authenticates, filters organizers, pushes updates and restores snapshot on reconnect (113 ms)\n    √ rejects an unauthenticated subscription (14 ms)\n    √ revokes a subscribed socket before the next push (20 ms)\n\nTest Suites: 1 passed, 1 total\nTests:       3 passed, 3 total\nSnapshots:   0 total\nTime:        5.313 s\nRan all test suites matching test/signin-progress.gateway.e2e.spec.ts.\nForce exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?\nAssertion failed: !(handle->flags & UV_HANDLE_CLOSING), file src\\win\\async.c, line 76"
+    },
+    {
+      "area": "queue_outbox_cleanup",
+      "note": "Outbox 幂等 + 清理双 claim 不双删（聚焦并发用例）",
+      "specs": [
+        "test/outbox.integration.spec.ts",
+        "test/file-cleanup.integration.spec.ts"
+      ],
+      "extraArgs": [
+        "--testNamePattern",
+        "duplicate|recovers an interrupted RUNNING lease|relay|idempot"
+      ],
+      "exitCode": 0,
+      "durationMs": 9733,
+      "passed": 2,
+      "failed": 0,
+      "total": 9,
+      "ok": true,
+      "softExitNoise": false,
+      "tail": "PASS test/outbox.integration.spec.ts (7.502 s)\nPASS test/file-cleanup.integration.spec.ts\n\nTest Suites: 2 passed, 2 total\nTests:       7 skipped, 2 passed, 9 total\nSnapshots:   0 total\nTime:        9.141 s, estimated 58 s\nRan all test suites matching test/outbox.integration.spec.ts|test/file-cleanup.integration.spec.ts with tests matching \"duplicate|recovers an interrupted RUNNING lease|relay|idempot\".\nForce exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?"
+    },
+    {
+      "area": "reminder_nudge",
+      "note": "催办限频/完成筛除；notification.worker 需停 live worker 另跑",
+      "specs": [
+        "test/nudge.integration.spec.ts"
+      ],
+      "extraArgs": [],
+      "exitCode": 0,
+      "durationMs": 6290,
+      "passed": 3,
+      "failed": 0,
+      "total": 3,
+      "ok": true,
+      "softExitNoise": false,
+      "tail": "PASS test/nudge.integration.spec.ts (5.514 s)\n  M6-BE-03 nudge against PostgreSQL\n    √ filters candidates, counts only sent nudges and applies per-recipient limits (602 ms)\n    √ excludes completed users and rejects a direct nudge (26 ms)\n    √ recovers stale RESERVED deliveries without resending (37 ms)\n\nTest Suites: 1 passed, 1 total\nTests:       3 passed, 3 total\nSnapshots:   0 total\nTime:        5.758 s, estimated 6 s\nRan all test suites matching test/nudge.integration.spec.ts.\nForce exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?"
+    },
+    {
+      "area": "video_upload_adjacent",
+      "note": "视频元数据与上传会话并发创建；无封面任务积压压测",
+      "specs": [
+        "test/video-metadata.spec.ts",
+        "test/upload.api.e2e.spec.ts"
+      ],
+      "extraArgs": [],
+      "exitCode": 0,
+      "durationMs": 11186,
+      "passed": 10,
+      "failed": 0,
+      "total": 10,
+      "ok": true,
+      "softExitNoise": false,
+      "tail": "  method: 'POST',\n  path: '/api/v1/uploads/sessions',\n  status: 503,\n  errorCode: 'SERVICE_UNAVAILABLE',\n  exceptionType: 'AppException',\n  message: '存储暂不可用'\n}\nPASS test/upload.api.e2e.spec.ts (9.504 s)\nPASS test/video-metadata.spec.ts\n\nTest Suites: 2 passed, 2 total\nTests:       10 passed, 10 total\nSnapshots:   0 total\nTime:        10.678 s\nRan all test suites matching test/video-metadata.spec.ts|test/upload.api.e2e.spec.ts.\nForce exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?"
+    },
+    {
+      "area": "export_bounded_read",
+      "note": "导出分批读取正确性；大群整范围聚合未压",
+      "specs": [
+        "test/export.integration.spec.ts"
+      ],
+      "extraArgs": [],
+      "exitCode": 0,
+      "durationMs": 12388,
+      "passed": 14,
+      "failed": 0,
+      "total": 14,
+      "ok": true,
+      "softExitNoise": false,
+      "tail": "    √ exports only masked phone after separate confirmation and audit (265 ms)\n    √ exports current record version as a bounded text summary (197 ms)\n    √ exports group activities with group admin authorization (347 ms)\n    √ pages record exports by stable ID without repeating rows (81 ms)\n    √ retries transient storage failure without duplicating the task (195 ms)\n    √ records exhausted retries as audited failed task (60 ms)\n    √ reads member exports in bounded database batches (241 ms)\n    √ delivers an export through real Redis/BullMQ after database commit (280 ms)\n    √ uses the same group completion numbers in API and asynchronous XLSX (277 ms)\n\nTest Suites: 1 passed, 1 total\nTests:       14 passed, 14 total\nSnapshots:   0 total\nTime:        11.72 s\nRan all test suites matching test/export.integration.spec.ts.\nForce exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?"
+    },
+    {
+      "area": "slow_query_hook",
+      "note": "慢查询事件 + 5xx 日志脱敏（含本卡修复前后对照）",
+      "specs": [
+        "test/observability.integration.spec.ts"
+      ],
+      "extraArgs": [],
+      "exitCode": 0,
+      "durationMs": 8550,
+      "passed": 2,
+      "failed": 0,
+      "total": 2,
+      "ok": true,
+      "softExitNoise": false,
+      "tail": "PASS test/observability.integration.spec.ts (7.118 s)\n  M1-BEB-02 slow query monitoring\n    √ emits a traceable 5xx event without query parameters or exception stack (4 ms)\n    √ emits duration and target without SQL or parameters (59 ms)\n\nTest Suites: 1 passed, 1 total\nTests:       2 passed, 2 total\nSnapshots:   0 total\nTime:        7.529 s\nRan all test suites matching test/observability.integration.spec.ts.\nForce exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?"
+    }
+  ],
+  "capacityNotes": [
+    "本脚本测量的是本机正确性并发套件墙钟，不是生产 QPS/容量签收。",
+    "Worker 硬顶：notification concurrency=1，export concurrency=2。",
+    "已知风险：大群 MEMBER 显式排序 / DATE / ACTIVITY 导出整范围聚合；多实例 WebSocket/扫码未压。",
+    "慢查询默认阈值 SLOW_QUERY_THRESHOLD_MS=500；生产应用 pg_stat_statements + EXPLAIN 另开运维窗口。",
+    "5xx 日志：ApiExceptionFilter 已本地 redact 且不落 stack（本卡修复）。"
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "task": "M8-QA-01",
+  "startedAt": "2026-11-20T02:39:07.619Z",
+  "finishedAt": "2026-11-20T02:40:56.079Z",
+  "ok": true,
+  "note": "BE automated gate only; FE/真机/全角色手工 ≠ covered",
+  "gaps": [
+    "M8-FE-01",
+    "真机矩阵",
+    "客服/审核员角色手工",
+    "P2 接受记录需 PM"
+  ],
+  "rows": [
+    {
+      "id": "migrate_status",
+      "script": "db:migrate:status",
+      "label": "L0 migrate status",
+      "ok": true,
+      "status": 0,
+      "elapsedMs": 1718
+    },
+    {
+      "id": "m8_be_01",
+      "script": "integrate:m8-be-01",
+      "label": "IDOR matrix",
+      "ok": true,
+      "status": 0,
+      "elapsedMs": 12939
+    },
+    {
+      "id": "m8_be_02",
+      "script": "integrate:m8-be-02",
+      "label": "sensitive data",
+      "ok": true,
+      "status": 0,
+      "elapsedMs": 13348
+    },
+    {
+      "id": "m8_be_03",
+      "script": "integrate:m8-be-03",
+      "label": "account deletion",
+      "ok": true,
+      "status": 0,
+      "elapsedMs": 6458
+    },
+    {
+      "id": "m8_be_04",
+      "script": "integrate:m8-be-04",
+      "label": "concurrency baseline",
+      "ok": true,
+      "status": 0,
+      "elapsedMs": 63424
+    },
+    {
+      "id": "m8_be_05",
+      "script": "integrate:m8-be-05",
+      "label": "backup restore drill",
+      "ok": true,
+      "status": 0,
+      "elapsedMs": 9035
+    },
+    {
+      "id": "m8_be_06",
+      "script": "integrate:m8-be-06",
+      "label": "ops smoke",
+      "ok": true,
+      "status": 0,
+      "elapsedMs": 1534
+    }
+  ],
+  "tails": {
+    "migrate_status": "> easyhe-backend@0.1.0 db:migrate:status\n> prisma migrate status\n\nPrisma schema loaded from prisma\\schema.prisma\nDatasource \"db\": PostgreSQL database \"easyhe\", schema \"public\" at \"127.0.0.1:55434\"\n\n76 migrations found in prisma/migrations\n\nDatabase schema is up to date!\n\nnpm warn Unknown env config \"devdir\". This will stop working in the next major version of npm.\nLoaded Prisma config from prisma.config.ts.\n\nPrisma config detected, skipping environment variable loading.",
+    "m8_be_01": "> easyhe-backend@0.1.0 integrate:m8-be-01\n> jest test/idor-matrix.integration.spec.ts test/idor-matrix.api.e2e.spec.ts --runInBand --forceExit\n\n\nnpm warn Unknown env config \"devdir\". This will stop working in the next major version of npm.\nPASS test/idor-matrix.api.e2e.spec.ts (8.264 s)\nPASS test/idor-matrix.integration.spec.ts\n\nTest Suites: 2 passed, 2 total\nTests:       5 passed, 5 total\nSnapshots:   0 total\nTime:        11.668 s\nRan all test suites matching test/idor-matrix.integration.spec.ts|test/idor-matrix.api.e2e.spec.ts.\nForce exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?",
+    "m8_be_02": "-4f6a-83f8-329a1a217b6d',\n  rows: 1\n}\n[Nest] 17760  - 2026/11/20 10:39:33     LOG [ExportWorker] Object(3) {\n  event: 'export_completed',\n  id: '1c5d9ab4-1d06-41e3-a72a-2e7c92570567',\n  rows: 1\n}\n\nnpm warn Unknown env config \"devdir\". This will stop working in the next major version of npm.\n[Nest] 17760  - 2026/11/20 10:39:32   ERROR [ExportWorker] Object(4) {\n  event: 'export_dead_lettered',\n  id: '2afe0d45-ede1-4502-a6d8-f4819f435757',\n  attemptsMade: 5,\n  errorCode: 'Error'\n}\nPASS test/export.integration.spec.ts (9.839 s)\nPASS test/location.policy.spec.ts\nPASS test/sensitive-data.integration.spec.ts\nPASS test/phone-binding.integration.spec.ts\nPASS test/storage.gateway.spec.ts\nPASS test/redaction.spec.ts\n\nTest Suites: 6 passed, 6 total\nTests:       42 passed, 42 total\nSnapshots:   0 total\nTime:        12.354 s, estimated 25 s\nRan all test suites matching test/sensitive-data.integration.spec.ts|test/redaction.spec.ts|test/location.policy.spec.ts|test/storage.gateway.spec.ts|test/phone-binding.integration.spec.ts|test/export.integration.spec.ts.\nForce exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?",
+    "m8_be_03": "> easyhe-backend@0.1.0 integrate:m8-be-03\n> jest test/account-deletion.integration.spec.ts --runInBand --forceExit\n\n\nnpm warn Unknown env config \"devdir\". This will stop working in the next major version of npm.\nPASS test/account-deletion.integration.spec.ts (5.197 s)\n  M8-BE-03 account deletion\n    √ preflight reports GROUP_OWNER / PLATFORM_ROLE blockers (99 ms)\n    √ confirms soft delete, anonymizes, revokes sessions, scrubs phone, enqueues files (235 ms)\n\nTest Suites: 1 passed, 1 total\nTests:       2 passed, 2 total\nSnapshots:   0 total\nTime:        5.433 s\nRan all test suites matching test/account-deletion.integration.spec.ts.\nForce exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?",
+    "m8_be_04": "> easyhe-backend@0.1.0 integrate:m8-be-04\n> node scripts/m8-be-04-pressure-baseline.cjs\n\nM8-BE-04 pressure baseline  start=2026-11-20T02:39:42.566Z\n→ checkin_daily_limit ... PASS  8484ms  tests=5p/0f\n→ qr_scan_rate ... PASS  6988ms  tests=6p/0f\n→ websocket_progress ... PASS  6654ms  tests=3p/0f (soft-exit)\n→ queue_outbox_cleanup ... PASS  9702ms  tests=2p/0f\n→ reminder_nudge ... PASS  6860ms  tests=3p/0f\n→ video_upload_adjacent ... PASS  8979ms  tests=10p/0f\n→ export_bounded_read ... PASS  9614ms  tests=14p/0f\n→ slow_query_hook ... PASS  5622ms  tests=2p/0f\n\nwrote D:\\project\\EasyHe\\backend\\docs\\m8-be-04-baseline-run.json\nBASELINE_OK\n\nnpm warn Unknown env config \"devdir\". This will stop working in the next major version of npm.",
+    "m8_be_05": "> easyhe-backend@0.1.0 integrate:m8-be-05\n> node scripts/m8-be-05-restore-drill.cjs\n\nM8-BE-05 restore drill start=2026-11-20T02:40:46.135Z\npg=easyhe-postgres-1 redis=easyhe-redis-1 storage=D:\\project\\EasyHe\\backend\\storage\nPASS dump=D:\\project\\EasyHe\\backend\\backups\\m8-be-05\\drill-2026-11-20T02-40-46-132Z.dump\nPASS reconcile fixture=true active=118 orphanVsLive=0\nPASS redis aof_enabled=true\nwrote D:\\project\\EasyHe\\backend\\backups\\m8-be-05\\drill-report-2026-11-20T02-40-46-132Z.json\nwrote D:\\project\\EasyHe\\backend\\docs\\m8-be-05-drill-report-latest.json\nDRILL_OK\n\nnpm warn Unknown env config \"devdir\". This will stop working in the next major version of npm.",
+    "m8_be_06": "> easyhe-backend@0.1.0 integrate:m8-be-06\n> node scripts/m8-be-06-ops-smoke.cjs\n\nPASS  docker_compose_config  ok\nPASS  api_health_live  HTTP 200 code=OK\nPASS  api_health_ready  HTTP 200 deps={\"postgres\":\"up\",\"redis\":\"up\"}\nPASS  worker_dependency_ping  WORKER_READY\nPASS  alert_inventory_sql  ok\nPASS  redis_aof  aof_enabled=1\nwrote D:\\project\\EasyHe\\backend\\docs\\m8-be-06-ops-smoke-latest.json\nOPS_SMOKE_OK\n\nnpm warn Unknown env config \"devdir\". This will stop working in the next major version of npm."
+  }
+}

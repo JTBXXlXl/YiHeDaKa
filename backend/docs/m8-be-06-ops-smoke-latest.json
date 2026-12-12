@@ -1,0 +1,76 @@
+{
+  "task": "M8-BE-06",
+  "startedAt": "2026-11-20T02:57:02.460Z",
+  "finishedAt": "2026-11-20T02:57:03.034Z",
+  "ok": true,
+  "apiBase": "http://127.0.0.1:3000/api/v1",
+  "rows": [
+    {
+      "name": "docker_compose_config",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "name": "api_health_live",
+      "ok": true,
+      "detail": "HTTP 200 code=OK"
+    },
+    {
+      "name": "api_health_ready",
+      "ok": true,
+      "detail": "HTTP 200 deps={\"postgres\":\"up\",\"redis\":\"up\"}"
+    },
+    {
+      "name": "worker_dependency_ping",
+      "ok": true,
+      "detail": "WORKER_READY"
+    },
+    {
+      "name": "alert_inventory_sql",
+      "ok": true,
+      "detail": {
+        "outbox": [
+          {
+            "status": "DEAD_LETTER",
+            "total": 4,
+            "oldest": "2026-11-13T07:10:36.996Z"
+          },
+          {
+            "status": "PENDING",
+            "total": 1,
+            "oldest": "2026-11-20T02:42:28.726Z"
+          }
+        ],
+        "fileDeletion": [],
+        "exports": [],
+        "calibrationRunning": 0
+      }
+    },
+    {
+      "name": "redis_aof",
+      "ok": true,
+      "detail": "aof_enabled=1"
+    }
+  ],
+  "inventory": {
+    "outbox": [
+      {
+        "status": "DEAD_LETTER",
+        "total": 4,
+        "oldest": "2026-11-13T07:10:36.996Z"
+      },
+      {
+        "status": "PENDING",
+        "total": 1,
+        "oldest": "2026-11-20T02:42:28.726Z"
+      }
+    ],
+    "fileDeletion": [],
+    "exports": [],
+    "calibrationRunning": [
+      {
+        "total": 0
+      }
+    ]
+  }
+}
