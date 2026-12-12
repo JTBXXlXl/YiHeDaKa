@@ -1,0 +1,36 @@
+<view class="page safe-bottom">
+  <view class="page-title">模板详情</view>
+  <view class="page-subtitle">使用后生成可二次编辑的活动草稿。</view>
+
+  <view wx:if="{{loading}}" class="card panel">正在加载模板…</view>
+  <view wx:elif="{{error && !template.id}}" class="card panel">
+    <text class="error">{{error}}</text>
+    <button class="secondary-button action" bindtap="reload">重试</button>
+  </view>
+  <view wx:else class="card panel">
+    <view class="name">{{template.name}}</view>
+    <text class="meta">{{scopeLabel}} · {{typeLabel}} · v{{template.version}} · 使用 {{template.usageCount}} 次</text>
+    <text wx:if="{{template.description}}" class="desc">{{template.description}}</text>
+    <text class="field">默认活动标题</text>
+    <text class="value">{{template.titleTemplate}}</text>
+    <text class="field">规则摘要</text>
+    <text class="value">{{ruleSummary}}</text>
+
+    <text class="field">创建草稿时的活动标题（可选）</text>
+    <input class="control" maxlength="100" value="{{title}}" bindinput="titleInput" placeholder="默认使用模板标题" />
+    <text class="field">开始时间（ISO 8601，可选）</text>
+    <input class="control" value="{{startAt}}" bindinput="startInput" placeholder="留空则使用当前时间" />
+    <text class="field">结束时间（可选）</text>
+    <input class="control" value="{{endAt}}" bindinput="endInput" />
+    <view wx:if="{{template.groupId}}">
+      <text class="field">圈子草稿 ID（可选，需具备圈子活动创建权限）</text>
+      <input class="control" value="{{groupId}}" bindinput="groupInput" placeholder="留空则创建个人草稿" />
+      <view class="hint">普通成员使用圈子模板默认创建个人草稿；圈主可填同一圈子 ID。</view>
+    </view>
+
+    <text wx:if="{{error}}" class="error">{{error}}</text>
+    <button class="primary-button action" loading="{{busy}}" disabled="{{busy}}" bindtap="useTemplate">用模板创建草稿</button>
+    <button wx:if="{{canMaintain}}" class="secondary-button action" disabled="{{busy}}" bindtap="editTemplate">编辑模板</button>
+    <button wx:if="{{canMaintain}}" class="danger-button action" disabled="{{busy}}" bindtap="archiveTemplate">归档模板</button>
+  </view>
+</view>

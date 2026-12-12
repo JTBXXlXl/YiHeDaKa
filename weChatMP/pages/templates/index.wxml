@@ -1,0 +1,115 @@
+<view class="page safe-bottom templates-page">
+  <view class="page-heading">
+    <text class="page-title">模板中心</text>
+    <text class="page-subtitle">按范围、分类和类型快速找到合适模板。</text>
+  </view>
+
+  <view class="browse-section">
+    <view class="filter-panel card">
+      <view class="filter-row-line">
+        <text class="filter-label">范围</text>
+        <view class="scope-seg">
+          <view
+            wx:for="{{scopeFilters}}"
+            wx:key="key"
+            class="scope-seg-item {{activeScope === item.key ? 'scope-seg-item--active' : ''}} pressable"
+            data-key="{{item.key}}"
+            bindtap="selectScope"
+            aria-role="button"
+            aria-label="范围 {{item.label}}"
+          >{{item.label}}</view>
+        </view>
+      </view>
+
+      <view class="filter-row-line">
+        <text class="filter-label">活动类型</text>
+        <view class="type-grid">
+          <view
+            wx:for="{{typeFilters}}"
+            wx:key="key"
+            class="type-card {{activeType === item.key ? 'type-card--active' : ''}} pressable"
+            data-key="{{item.key}}"
+            bindtap="selectType"
+            aria-role="button"
+            aria-label="类型 {{item.label}}"
+          >
+            <image
+              class="type-card-icon"
+              src="/assets/icons/{{item.key === 'SIGNIN' ? 'calendar' : item.key === 'CHECKIN' ? 'activity' : 'book'}}.svg"
+              mode="aspectFit"
+              aria-hidden="true"
+            />
+            <text class="type-card-label">{{item.label}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="filter-row-line filter-row-line--category">
+        <text class="filter-label">分类</text>
+        <view class="category-wrap">
+          <view
+            wx:for="{{categoryFilters}}"
+            wx:key="key"
+            class="category-chip {{activeCategory === item.key ? 'category-chip--active' : ''}} pressable"
+            data-key="{{item.key}}"
+            bindtap="selectCategory"
+            aria-role="button"
+            aria-label="分类 {{item.label}}"
+          >{{item.label}}</view>
+        </view>
+      </view>
+
+      <view wx:if="{{hasActiveFilters}}" class="filter-summary">
+        <text class="filter-summary-text">已筛选 {{filterSummary}}</text>
+        <text class="filter-clear pressable" bindtap="clearFilters" aria-role="button">清除</text>
+      </view>
+    </view>
+
+    <view class="result-heading">
+      <text class="section-label">模板列表</text>
+      <text wx:if="{{!loading && !error}}" class="result-count">{{items.length}}{{hasMore ? '+' : ''}} 个</text>
+    </view>
+
+    <view wx:if="{{loading && items.length === 0}}" class="card state-card">
+      <text class="state-title">正在加载模板…</text>
+      <text class="state-desc">请稍候，马上为你呈现可用模板。</text>
+    </view>
+    <view wx:if="{{error}}" class="card state-card">
+      <text class="state-title">模板暂时无法加载</text>
+      <text class="state-desc state-desc--error">{{error}}</text>
+      <button class="secondary-button state-action pressable" bindtap="load">重新加载</button>
+    </view>
+
+    <view wx:if="{{items.length}}" class="template-list card">
+      <view
+        wx:for="{{items}}"
+        wx:key="id"
+        class="template-row pressable"
+        data-id="{{item.id}}"
+        bindtap="openDetail"
+      >
+        <image class="template-icon" src="/assets/icons/book.svg" mode="aspectFit" aria-hidden="true"></image>
+        <view class="template-copy">
+          <text class="template-title">{{item.name}}</text>
+          <text class="template-meta">{{item.scopeLabel}} · {{item.typeLabel}} · 使用 {{item.usageCount}} 次</text>
+          <text wx:if="{{item.description}}" class="template-desc">{{item.description}}</text>
+        </view>
+        <image class="row-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
+      </view>
+    </view>
+    <button wx:if="{{hasMore && !loading && !error}}" class="secondary-button more-action pressable" bindtap="more">加载更多模板</button>
+    <empty-state
+      wx:if="{{!loading && !error && items.length === 0}}"
+      icon="book"
+      title="{{hasActiveFilters ? '当前筛选暂无模板' : '暂无可用模板'}}"
+      description="{{hasActiveFilters ? '试试调整范围、分类或类型。' : '可新建模板，或等待他人上传模板。'}}"
+      action-text="新建模板"
+      bind:action="createTemplate"
+    ></empty-state>
+  </view>
+
+  <view wx:if="{{items.length}}" class="create-section">
+    <text class="section-label">建立自己的模板</text>
+    <button class="secondary-button create-action pressable" bindtap="createTemplate">新建个人或圈子模板</button>
+  </view>
+</view>

@@ -1,0 +1,49 @@
+<view class="page safe-bottom reports-page">
+  <view class="hero">
+    <text class="hero-mark">REPORTS</text>
+    <text class="hero-title">举报审核</text>
+    <text class="hero-sub">{{activityTitle || '本活动'}}</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="state-card">正在读取举报…</view>
+  <view wx:elif="{{error}}" class="error-banner">{{error}}</view>
+
+  <block wx:else>
+    <view wx:if="{{!items.length}}" class="state-card empty">{{emptyLabel}}</view>
+    <view wx:for="{{items}}" wx:key="id" class="report-card">
+      <view class="report-head">
+        <text class="report-target">{{item.targetLabel}}</text>
+        <text class="report-status">{{item.statusLabel}}</text>
+      </view>
+      <text class="report-reason">原因：{{item.reasonLabel}}</text>
+      <text wx:if="{{item.description}}" class="report-desc">{{item.description}}</text>
+      <view wx:if="{{item.canReview}}" class="action-row">
+        <button
+          class="soft-btn pressable"
+          size="mini"
+          data-id="{{item.id}}"
+          data-action="HIDE"
+          disabled="{{busyId === item.id}}"
+          bindtap="onResolve"
+        >{{hideLabel}}</button>
+        <button
+          class="soft-btn pressable"
+          size="mini"
+          data-id="{{item.id}}"
+          data-action="NO_ACTION"
+          disabled="{{busyId === item.id}}"
+          bindtap="onReject"
+        >{{noneLabel}}</button>
+        <button
+          wx:if="{{item.canSoftDelete}}"
+          class="soft-btn pressable"
+          size="mini"
+          data-id="{{item.id}}"
+          data-action="DELETE_SOFT"
+          disabled="{{busyId === item.id}}"
+          bindtap="onResolve"
+        >{{deleteLabel}}</button>
+      </view>
+    </view>
+  </block>
+</view>

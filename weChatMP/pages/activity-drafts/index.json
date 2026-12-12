@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "从草稿中创建",
+  "usingComponents": {
+    "empty-state": "/components/empty-state/index"
+  }
+}

@@ -1,0 +1,28 @@
+<view class="page safe-bottom">
+  <view class="page-title">附件上传联调</view>
+  <view class="page-subtitle">图片/文件与视频分片上传。需已发布 CHECKIN 活动的有效成员；本地模式可验视频分片。</view>
+
+  <view class="card panel">
+    <text class="field">活动 ID</text>
+    <input class="control" value="{{activityId}}" bindinput="activityInput" placeholder="已发布 CHECKIN 活动 UUID" />
+  </view>
+
+  <view wx:if="{{activityId}}" class="card panel">
+    <view class="section">图片 / 文件</view>
+    <view class="hint">任一附件未完成时禁止提交。</view>
+    <attachment-uploader activity-id="{{activityId}}" bind:change="onUploadChange" />
+    <text class="status {{ready ? 'ok' : 'wait'}}">{{ready ? '图片/文件就绪' : '图片/文件未完成'}}</text>
+    <text wx:if="{{sessionIds.length}}" class="sessions">已完成会话：{{sessionIds.length}} 个</text>
+  </view>
+
+  <view wx:if="{{activityId}}" class="card panel">
+    <view class="section">视频（M3-FE-02）</view>
+    <view class="hint">选择后优先压缩，再按 5MB 分片上传；COS 真云分片待凭证。</view>
+    <video-uploader activity-id="{{activityId}}" bind:change="onVideoChange" />
+    <text class="status {{videoReady ? 'ok' : 'wait'}}">{{videoReady ? '视频就绪或未选择' : '视频上传未完成'}}</text>
+  </view>
+
+  <view wx:else class="card panel">
+    <view class="hint">填写活动 ID 后显示上传组件。</view>
+  </view>
+</view>

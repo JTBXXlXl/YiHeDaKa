@@ -1,0 +1,44 @@
+<view class="page safe-bottom activity-history-page">
+  <view class="page-heading">
+    <view class="page-title">活动历史</view>
+    <view class="page-subtitle">查看已结束与已归档的活动，支持按名称搜索。</view>
+  </view>
+
+  <view class="search-row card">
+    <input
+      class="search-input"
+      value="{{titleQuery}}"
+      placeholder="按活动名称搜索"
+      bindinput="onTitle"
+      confirm-type="search"
+      bindconfirm="search"
+    />
+    <button class="secondary-button search-btn pressable" bindtap="search">搜索</button>
+  </view>
+
+  <view wx:if="{{loading && activities.length === 0}}" class="card list-state">
+    <text class="state-title">正在加载活动历史…</text>
+    <text class="state-desc">请稍候。</text>
+  </view>
+  <view wx:elif="{{error}}" class="card list-state">
+    <text class="state-title">活动历史暂时无法加载</text>
+    <text class="state-desc state-desc--error">{{error}}</text>
+    <button class="secondary-button retry-button pressable" bindtap="search">重新加载</button>
+  </view>
+  <view wx:elif="{{activities.length}}" class="activity-list card">
+    <view wx:for="{{activities}}" wx:key="id" class="activity-row pressable" data-id="{{item.id}}" bindtap="openActivity">
+      <view class="activity-copy">
+        <text class="activity-title">{{item.title}}</text>
+        <text class="activity-meta">{{item.typeLabel}} · {{item.statusLabel}}</text>
+      </view>
+      <image class="row-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
+    </view>
+  </view>
+  <button wx:if="{{hasMore && !loading && !error}}" class="secondary-button more-button pressable" bindtap="more">加载更多</button>
+  <empty-state
+    wx:if="{{!loading && !error && activities.length === 0}}"
+    icon="activity"
+    title="{{titleQuery ? '没有匹配的活动' : '暂无活动历史'}}"
+    description="{{titleQuery ? '试试其他关键词。' : '已结束或已归档的活动会出现在这里。'}}"
+  ></empty-state>
+</view>

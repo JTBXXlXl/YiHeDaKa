@@ -1,0 +1,132 @@
+<view class="page safe-bottom account-page">
+  <view class="hero">
+    <text class="hero-mark">SAFE</text>
+    <text class="hero-title">安然自守</text>
+    <text class="hero-sub">管理登录状态与联系方式，普通打卡不必绑定手机号。</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="info-module card">
+    <view class="module-state">
+      <text class="module-state-text">正在读取账号状态…</text>
+    </view>
+  </view>
+
+  <view wx:elif="{{error}}" class="info-module card">
+    <view class="module-state">
+      <text class="module-state-text module-state-text--error">{{error}}</text>
+      <button class="secondary-button module-retry pressable" bindtap="load">重新加载</button>
+    </view>
+  </view>
+
+  <block wx:else>
+    <view class="info-module card">
+      <view class="module-header">
+        <view class="module-heading">
+          <text class="module-title">账号信息</text>
+          <text class="module-sub">此刻的登录状态</text>
+        </view>
+        <text class="status-pill {{statusTone}}">{{statusText}}</text>
+      </view>
+
+      <view class="info-list">
+        <view class="info-row">
+          <text class="info-label">账号状态</text>
+          <text class="info-value">{{statusText}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">手机号</text>
+          <text class="info-value {{bound ? '' : 'info-value--muted'}}">{{phoneText}}</text>
+        </view>
+        <view wx:if="{{boundAtLabel}}" class="info-row">
+          <text class="info-label">绑定时间</text>
+          <text class="info-value">{{boundAtLabel}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="phone-module card">
+      <view class="module-header">
+        <view class="module-heading">
+          <text class="module-title">手机号管理</text>
+          <text class="module-sub">仅用于联系或身份核验</text>
+        </view>
+        <text class="status-pill {{bound ? 'status-pill--ok' : 'status-pill--warn'}}">{{bound ? '已绑定' : '未绑定'}}</text>
+      </view>
+
+      <text class="phone-hint">手机号只用于需要联系或身份核验的功能。普通打卡无需绑定。</text>
+
+      <view wx:if="{{!bound}}" class="phone-actions phone-actions--single">
+        <button
+          open-type="getPhoneNumber"
+          bindgetphonenumber="bindPhone"
+          disabled="{{busy}}"
+          loading="{{busy}}"
+          class="phone-btn phone-btn--accent pressable"
+        >{{busy ? '处理中…' : '绑定微信手机号'}}</button>
+      </view>
+
+      <view wx:else class="phone-actions phone-actions--pair">
+        <button
+          open-type="getPhoneNumber"
+          bindgetphonenumber="replacePhone"
+          disabled="{{busy}}"
+          loading="{{busy}}"
+          class="phone-btn phone-btn--accent pressable"
+        >{{busy ? '处理中…' : '换绑'}}</button>
+        <button
+          disabled="{{busy}}"
+          bindtap="confirmUnbind"
+          class="phone-btn phone-btn--ghost pressable"
+        >解绑</button>
+      </view>
+
+      <text wx:if="{{notice}}" class="notice {{noticeKind === 'error' ? 'notice--error' : 'notice--ok'}}">{{notice}}</text>
+
+      <view
+        wx:if="{{showSettings}}"
+        class="settings-chip pressable"
+        bindtap="openSettings"
+        aria-role="button"
+        aria-label="前往设置"
+      >
+        <text class="settings-chip-label">前往设置</text>
+      </view>
+    </view>
+
+  </block>
+
+  <view class="danger-module card">
+      <view class="danger-heading">
+        <text class="module-title">账号注销</text>
+        <text class="danger-tag">谨慎操作</text>
+      </view>
+      <view class="danger-explainer">
+        <text class="danger-explainer-title">注销后，账号无法恢复</text>
+        <text class="danger-explainer-body">{{deletionHint}}与退出登录不同，注销后再次登录将创建新账号。</text>
+      </view>
+      <view wx:if="{{deletionLoading}}" class="module-state">
+        <text class="module-state-text">正在检查可否注销…</text>
+      </view>
+      <view wx:elif="{{deletionBlockers.length}}" class="blocker-list">
+        <text class="blocker-title">暂时无法注销</text>
+        <view wx:for="{{deletionBlockers}}" wx:key="*this" class="blocker-row">
+          <text class="blocker-dot"></text>
+          <text class="blocker-item">{{item}}</text>
+        </view>
+      </view>
+      <view class="phone-actions phone-actions--single">
+        <button
+          class="phone-btn phone-btn--danger pressable"
+          disabled="{{busy || deletionBusy || deletionLoading || !canDelete}}"
+          loading="{{deletionBusy}}"
+          bindtap="confirmDeleteAccount"
+        >{{deletionBusy ? '注销中…' : '注销账号'}}</button>
+      </view>
+      <text wx:if="{{deletionNotice}}" class="notice notice--error">{{deletionNotice}}</text>
+  </view>
+
+  <view class="page-end">
+    <view class="end-rule"></view>
+    <text class="end-text">易合打卡</text>
+  </view>
+</view>

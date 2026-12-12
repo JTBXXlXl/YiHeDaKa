@@ -1,0 +1,151 @@
+.book-recommend-page {
+  padding-top: 24rpx;
+}
+
+.book-recommend-page .toolbar {
+  margin-bottom: 24rpx;
+}
+
+.book-recommend-page .search-box {
+  display: flex;
+  align-items: center;
+  padding: 8rpx 8rpx 8rpx 24rpx;
+  gap: 8rpx;
+}
+
+.book-recommend-page .search-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 72rpx;
+  font-size: 28rpx;
+  color: var(--color-text);
+}
+
+.book-recommend-page .search-action {
+  flex: 0 0 auto;
+  min-width: 96rpx;
+  min-height: 72rpx;
+  padding: 0 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16rpx;
+  background: var(--color-primary-soft);
+}
+
+.book-recommend-page .search-action-text {
+  font-size: 26rpx;
+  font-weight: 500;
+  color: var(--color-primary);
+}
+
+.book-recommend-page .list-card {
+  padding: 8rpx 0;
+}
+
+.book-recommend-page .inline-state {
+  padding: 48rpx 32rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20rpx;
+}
+
+.book-recommend-page .inline-state-text {
+  font-size: 26rpx;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+.book-recommend-page .inline-error {
+  font-size: 26rpx;
+  color: var(--color-danger);
+  line-height: 1.5;
+}
+
+.book-recommend-page .inline-retry {
+  width: 100%;
+}
+
+.book-recommend-page .book-row {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 20rpx 28rpx;
+  border-bottom: 2rpx solid var(--color-border);
+}
+
+.book-recommend-page .book-row:last-child {
+  border-bottom: none;
+}
+
+.book-recommend-page .book-cover {
+  width: 88rpx;
+  height: 118rpx;
+  flex: 0 0 auto;
+  border-radius: 12rpx;
+  overflow: hidden;
+  border: 2rpx solid var(--color-border);
+  background: var(--color-primary-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.book-recommend-page .book-cover-image {
+  width: 100%;
+  height: 100%;
+}
+
+.book-recommend-page .book-cover-placeholder {
+  color: var(--color-primary);
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.book-recommend-page .book-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.book-recommend-page .book-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.book-recommend-page .book-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.book-recommend-page .source-chip {
+  flex: 0 0 auto;
+  padding: 4rpx 12rpx;
+  border-radius: 999rpx;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: 20rpx;
+  font-weight: 500;
+}
+
+.book-recommend-page .book-author {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: var(--color-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.book-recommend-page .more-action {
+  width: calc(100% - 56rpx);
+  margin: 20rpx 28rpx 28rpx;
+}

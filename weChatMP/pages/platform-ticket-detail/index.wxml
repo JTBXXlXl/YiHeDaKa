@@ -1,0 +1,120 @@
+<view class="page safe-bottom ops-detail">
+  <view wx:if="{{loading}}" class="state-module card">
+    <text class="state-text">正在加载…</text>
+  </view>
+  <view wx:elif="{{error}}" class="state-module card state-module--error">
+    <text class="state-text state-text--error">{{error}}</text>
+  </view>
+
+  <block wx:elif="{{ticket}}">
+    <view class="hero">
+      <text class="hero-mark">{{categoryLabel}}</text>
+      <text class="hero-title">{{ticket.subject}}</text>
+      <text class="hero-sub">{{statusLabel}}{{priorityLabel ? ' · ' + priorityLabel : ''}}</text>
+    </view>
+
+    <view class="mood-card mood-card--lamp mood-card--featured">
+      <text class="mood-glyph mood-glyph--warm" aria-hidden="true">听</text>
+      <image class="mood-art" src="/assets/icons/mood-lamp.svg" mode="aspectFit" aria-hidden="true"></image>
+      <view class="mood-copy">
+        <text class="mood-title">灯下细听</text>
+        <text class="mood-line">公开回复可见，内部备注仅同事可见。</text>
+        <text class="mood-aside">可接单、调优先级、待用户或关闭。</text>
+      </view>
+    </view>
+
+    <view class="content-module card">
+      <view class="module-header">
+        <view class="module-heading">
+          <text class="module-title">问题描述</text>
+          <text class="module-sub">用户提交的说明</text>
+        </view>
+      </view>
+      <text class="body-text">{{ticket.description}}</text>
+      <view wx:if="{{phoneLabel}}" class="meta-row">
+        <text class="meta-label">联系电话</text>
+        <text class="meta-value">{{phoneLabel}}</text>
+      </view>
+    </view>
+
+    <view class="content-module card">
+      <view class="module-header">
+        <view class="module-heading">
+          <text class="module-title">优先级</text>
+          <text class="module-sub">点击调整</text>
+        </view>
+      </view>
+      <view class="priority-bar">
+        <view
+          wx:for="{{priorities}}"
+          wx:key="value"
+          class="filter-chip pressable {{ticket.priority === item.value ? 'filter-chip--on' : ''}}"
+          data-value="{{item.value}}"
+          bindtap="onPriority"
+        >
+          <text class="filter-chip-label">{{item.label}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="content-module card">
+      <view class="module-header">
+        <view class="module-heading">
+          <text class="module-title">会话</text>
+          <text class="module-sub">含内部备注</text>
+        </view>
+      </view>
+      <view wx:if="{{!messages.length}}" class="module-state">
+        <text class="module-state-text">暂无往来消息</text>
+      </view>
+      <view wx:else class="msg-list">
+        <view
+          wx:for="{{messages}}"
+          wx:key="id"
+          class="msg-row {{item.isInternal ? 'msg-row--internal' : ''}}"
+        >
+          <view class="msg-meta">
+            <text class="msg-sender">{{item.senderLabel}}{{item.isInternal ? ' · ' + internalHint : ''}}</text>
+            <text class="msg-time">{{item.timeLabel}}</text>
+          </view>
+          <text class="msg-body">{{item.body}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{canAct}}" class="content-module card">
+      <view class="module-header">
+        <view class="module-heading">
+          <text class="module-title">{{replyLabel}}</text>
+          <text class="module-sub">用户可见</text>
+        </view>
+      </view>
+      <textarea class="field-area" maxlength="2000" value="{{replyBody}}" bindinput="onReplyInput" placeholder="用户可见" />
+      <button class="primary-button pressable action-btn" loading="{{busy}}" disabled="{{busy}}" bindtap="onReply">发送公开回复</button>
+
+      <view class="module-header module-header--spaced">
+        <view class="module-heading">
+          <text class="module-title">{{internalLabel}}</text>
+          <text class="module-sub">{{internalHint}}</text>
+        </view>
+      </view>
+      <textarea class="field-area" maxlength="2000" value="{{internalBody}}" bindinput="onInternalInput" placeholder="{{internalHint}}" />
+      <button class="secondary-button pressable action-btn" loading="{{busy}}" disabled="{{busy}}" bindtap="onInternal">保存内部备注</button>
+    </view>
+
+    <view wx:if="{{notice}}" class="notice-banner">{{notice}}</view>
+
+    <view class="action-stack">
+      <button wx:if="{{canClaim}}" class="primary-button pressable action-btn" loading="{{busy}}" disabled="{{busy}}" bindtap="onClaim">{{claimLabel}}</button>
+      <button wx:if="{{canAct}}" class="secondary-button pressable action-btn" loading="{{busy}}" disabled="{{busy}}" bindtap="onWaiting">{{waitingLabel}}</button>
+      <button wx:if="{{canAct}}" class="secondary-button pressable action-btn" loading="{{busy}}" disabled="{{busy}}" bindtap="onResolve">{{resolveLabel}}</button>
+      <button wx:if="{{canAct}}" class="secondary-button pressable action-btn" loading="{{busy}}" disabled="{{busy}}" bindtap="onClose">{{closeLabel}}</button>
+      <button wx:if="{{canReopen}}" class="primary-button pressable action-btn" loading="{{busy}}" disabled="{{busy}}" bindtap="onReopen">{{reopenLabel}}</button>
+    </view>
+
+    <view class="page-end">
+      <view class="end-rule"></view>
+      <text class="end-text">易合打卡</text>
+    </view>
+  </block>
+</view>

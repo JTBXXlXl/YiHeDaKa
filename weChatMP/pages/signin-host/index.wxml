@@ -1,0 +1,86 @@
+<view class="page safe-bottom">
+  <view wx:if="{{loading}}" class="card panel">正在加载场次…</view>
+  <view wx:elif="{{error}}" class="card panel">
+    <text class="error">{{error}}</text>
+    <button class="secondary-button action" bindtap="reload">重试</button>
+  </view>
+  <view wx:else>
+    <view class="page-title">{{sessionTitle}}</view>
+    <view class="page-subtitle">动态码约每 {{rotationSeconds}} 秒轮换；请用微信扫一扫识别小程序码完成签到。</view>
+
+    <view class="card panel">
+      <view class="section">动态签到码</view>
+      <view wx:if="{{sessionClosed}}" class="hint">场次已关闭，二维码不再刷新。</view>
+      <block wx:else>
+        <image
+          wx:if="{{miniCodePath && !useCanvasFallback}}"
+          class="qr-image"
+          src="{{miniCodePath}}"
+          mode="aspectFit"
+        />
+        <canvas
+          wx:else
+          canvas-id="signinQr"
+          class="qr-canvas"
+          width="240"
+          height="240"
+        ></canvas>
+        <view class="hint">{{countdownText}}</view>
+        <view wx:if="{{useCanvasFallback}}" class="hint">
+          当前为备用码：请成员在小程序内点「扫一扫」。微信系统相机扫备用码只会显示文本。
+        </view>
+        <view wx:else class="hint">成员用微信扫一扫即可打开签到页并完成签到。</view>
+        <view wx:if="{{qrError}}" class="error">{{qrError}}</view>
+        <button class="secondary-button action" disabled="{{busy}}" bindtap="refreshQr">立即刷新</button>
+      </block>
+    </view>
+
+    <view class="card panel">
+      <view class="section">实时进度</view>
+      <view class="progress">{{progressText}}</view>
+      <view class="hint">通道：{{progressSourceText}} · 更新 {{progressUpdatedAt}}</view>
+      <view wx:if="{{progressError}}" class="error">{{progressError}}</view>
+      <button class="secondary-button action" bindtap="refreshProgress">立即刷新进度</button>
+    </view>
+
+    <view class="card panel">
+      <view class="section">成员</view>
+      <view class="filter-row">
+        <button
+          class="chip {{memberFilter === 'ALL' ? 'chip-active' : ''}}"
+          data-filter="ALL"
+          bindtap="changeFilter"
+        >全部</button>
+        <button
+          class="chip {{memberFilter === 'SIGNED' ? 'chip-active' : ''}}"
+          data-filter="SIGNED"
+          bindtap="changeFilter"
+        >已签</button>
+        <button
+          class="chip {{memberFilter === 'UNSIGNED' ? 'chip-active' : ''}}"
+          data-filter="UNSIGNED"
+          bindtap="changeFilter"
+        >未签</button>
+      </view>
+      <view wx:if="{{membersLoading}}" class="hint">成员加载中…</view>
+      <view wx:elif="{{!members.length}}" class="hint">暂无成员</view>
+      <view wx:for="{{members}}" wx:key="userId" class="member-row">
+        <view>{{item.nickname || '未命名成员'}}</view>
+        <text class="member-meta">{{item.status === 'SIGNED' ? '已签' : '未签'}}{{item.sourceText}}</text>
+      </view>
+      <button
+        wx:if="{{membersHasMore}}"
+        class="secondary-button action"
+        disabled="{{membersLoading}}"
+        bindtap="loadMoreMembers"
+      >加载更多</button>
+    </view>
+
+    <view wx:if="{{!sessionClosed}}" class="card panel">
+      <view class="section">场次管理</view>
+      <button class="primary-button action" disabled="{{busy}}" loading="{{busy}}" bindtap="confirmClose">提前关闭场次</button>
+    </view>
+
+    <text wx:if="{{notice}}" class="error notice">{{notice}}</text>
+  </view>
+</view>

@@ -1,0 +1,38 @@
+.empty-state {
+  padding: 56rpx 40rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.empty-icon-wrap {
+  width: 96rpx;
+  height: 96rpx;
+  margin-bottom: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-primary-soft);
+  border: 2rpx solid var(--color-primary-border);
+  border-radius: 50%;
+}
+.empty-icon { width: 48rpx; height: 48rpx; }
+
+.empty-title {
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.empty-description {
+  max-width: 520rpx;
+  margin-top: 12rpx;
+  color: var(--color-text-secondary);
+  font-size: 26rpx;
+}
+
+.empty-action {
+  width: 320rpx;
+  margin-top: 36rpx;
+}
+

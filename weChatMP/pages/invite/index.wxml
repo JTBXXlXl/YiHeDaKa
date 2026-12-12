@@ -1,0 +1,88 @@
+<view class="page safe-bottom invite-page">
+  <view class="page-heading">
+    <view class="page-title">加入邀请</view>
+    <view class="page-subtitle">{{pageSubtitle}}</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="card state-card">
+    <image class="state-icon" src="/assets/icons/invite.svg" mode="aspectFit" aria-hidden="true"></image>
+    <text class="state-title">正在核对邀请…</text>
+    <text class="state-desc">请稍候，马上就能看到邀请详情。</text>
+  </view>
+
+  <view wx:elif="{{needsLogin}}" class="card state-card">
+    <image class="state-icon" src="/assets/icons/lock.svg" mode="aspectFit" aria-hidden="true"></image>
+    <text class="state-title">登录后查看邀请</text>
+    <text class="state-desc">登录不会自动加入；你可以先查看目标和加入方式。</text>
+    <button class="primary-button state-action pressable" bindtap="goLogin">微信登录</button>
+  </view>
+
+  <view wx:elif="{{error}}" class="card state-card">
+    <image class="state-icon" src="/assets/icons/help.svg" mode="aspectFit" aria-hidden="true"></image>
+    <text class="state-title">暂时无法加载</text>
+    <text class="state-desc state-desc--error">{{error}}</text>
+    <button class="secondary-button state-action pressable" bindtap="load">重新加载</button>
+  </view>
+
+  <block wx:else>
+    <view class="detail-section">
+      <view class="section-heading">
+        <text class="section-label">邀请详情</text>
+      </view>
+      <view class="card detail-card">
+        <view class="detail-hero">
+          <view class="target-pill">
+            <image
+              class="target-pill-icon"
+              src="{{summary.targetType === 'GROUP' ? '/assets/icons/group.svg' : '/assets/icons/activity.svg'}}"
+              mode="aspectFit"
+              aria-hidden="true"
+            ></image>
+            <text class="target-pill-text">{{targetTypeLabel}}</text>
+          </view>
+          <text class="detail-title">{{summary.targetTitle || '学习圈子或活动'}}</text>
+          <text class="detail-status">{{statusText}}</text>
+        </view>
+
+        <view class="status-list">
+          <view class="status-row">
+            <text class="status-label">加入方式</text>
+            <text class="status-value">{{joinPolicyLabel}}</text>
+          </view>
+          <view class="status-divider" aria-hidden="true"></view>
+          <view class="status-row">
+            <text class="status-label">当前状态</text>
+            <text class="status-value">{{statusText}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{summary.requiresGroupMembership}}" class="hint-section">
+      <view class="card hint-card">
+        <image class="hint-icon" src="/assets/icons/shield.svg" mode="aspectFit" aria-hidden="true"></image>
+        <view class="hint-copy">
+          <text class="hint-title">需要先加入圈子</text>
+          <text class="hint-desc">加入活动前，需先成为所属圈子的有效成员。</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="action-section">
+      <text wx:if="{{notice}}" class="error-banner">{{notice}}</text>
+      <button
+        wx:if="{{canJoin}}"
+        class="primary-button join-action pressable"
+        loading="{{joining}}"
+        disabled="{{joining}}"
+        bindtap="join"
+      >{{joining ? '正在提交…' : joinButtonText}}</button>
+      <button
+        wx:if="{{joined}}"
+        class="secondary-button join-action pressable"
+        bindtap="openTarget"
+      >查看{{summary.targetType === 'GROUP' ? '圈子' : '活动'}}</button>
+      <text wx:if="{{canJoin || joined}}" class="action-aside">{{actionAside}}</text>
+    </view>
+  </block>
+</view>

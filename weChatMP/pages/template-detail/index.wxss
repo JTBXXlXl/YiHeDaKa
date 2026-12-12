@@ -1,0 +1,28 @@
+.panel { margin-top: 24rpx; padding: 28rpx; }
+.name { font-size: 34rpx; font-weight: 600; }
+.meta { display: block; margin-top: 10rpx; color: var(--color-text-secondary); font-size: 23rpx; }
+.desc { display: block; margin-top: 16rpx; color: var(--color-text-secondary); font-size: 26rpx; line-height: 1.5; }
+.field { display: block; margin-top: 22rpx; font-size: 25rpx; font-weight: 600; }
+.value { display: block; margin-top: 8rpx; color: var(--color-text-secondary); font-size: 25rpx; line-height: 1.45; }
+.control {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 76rpx;
+  margin-top: 8rpx;
+  padding: 14rpx;
+  border: 2rpx solid var(--color-border);
+  border-radius: 12rpx;
+}
+.hint { margin-top: 10rpx; color: var(--color-text-secondary); font-size: 22rpx; line-height: 1.45; }
+.error { display: block; margin-top: 18rpx; color: var(--color-danger); }
+.action { margin-top: 18rpx; }
+.danger-button {
+  min-height: 96rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  background: var(--color-danger);
+  border-radius: 24rpx;
+  font-size: 30rpx;
+}

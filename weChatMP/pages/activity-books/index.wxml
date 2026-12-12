@@ -1,0 +1,58 @@
+<view class="page safe-bottom activity-books-page">
+  <view wx:if="{{loading}}" class="card state-card">
+    <text class="state-title">正在加载绑定书本…</text>
+  </view>
+  <view wx:elif="{{error && !canView}}" class="card state-card">
+    <text class="state-title">无法管理绑书</text>
+    <text class="state-desc state-desc--error">{{error}}</text>
+    <button class="secondary-button state-action pressable" bindtap="load">重新加载</button>
+  </view>
+  <view wx:else>
+    <view class="page-heading">
+      <text class="eyebrow">活动书本</text>
+      <view class="page-title">{{activity.title || '绑定书本'}}</view>
+      <view class="page-subtitle">
+        {{canManage ? '绑定后成员提交须选择其中一本。' : readOnly ? '活动已结束或无权修改，仅可查看当前绑定。' : '查看本活动已绑定的书本。'}}
+      </view>
+    </view>
+
+    <view wx:if="{{canManage}}" class="action-row">
+      <button class="primary-button action pressable" disabled="{{busy || atLimit}}" bindtap="openCreate">新建并绑定</button>
+      <button class="secondary-button action pressable" disabled="{{busy || atLimit}}" bindtap="openPick">选择书本</button>
+    </view>
+    <text wx:if="{{canManage && atLimit}}" class="limit-hint">{{limitHint}}</text>
+
+    <view class="card list-card">
+      <view wx:if="{{listLoading && books.length === 0}}" class="inline-state">正在加载…</view>
+      <view wx:elif="{{error}}" class="inline-state">
+        <text class="inline-error">{{error}}</text>
+        <button class="inline-retry pressable" bindtap="load">重试</button>
+      </view>
+      <view wx:elif="{{books.length === 0}}" class="inline-state empty">{{emptyText}}</view>
+      <view wx:else>
+        <view wx:for="{{books}}" wx:key="id" class="book-row">
+          <view class="book-copy">
+            <text class="book-title">《{{item.title}}》</text>
+            <text wx:if="{{item.meta}}" class="book-meta">{{item.meta}}</text>
+          </view>
+          <button class="secondary-button pressable" data-id="{{item.id}}" bindtap="openRead">阅读</button>
+          <button
+            wx:if="{{canManage}}"
+            class="remove-button pressable"
+            data-id="{{item.id}}"
+            data-title="{{item.title}}"
+            disabled="{{busy}}"
+            bindtap="confirmUnbind"
+          >解绑</button>
+        </view>
+        <button
+          wx:if="{{hasMore}}"
+          class="secondary-button more-action pressable"
+          disabled="{{listLoading}}"
+          bindtap="more"
+        >加载更多</button>
+      </view>
+    </view>
+    <text wx:if="{{notice}}" class="notice notice--error">{{notice}}</text>
+  </view>
+</view>

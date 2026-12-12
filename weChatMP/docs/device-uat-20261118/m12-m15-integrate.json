@@ -1,0 +1,77 @@
+{
+  "at": "2026-11-18T13:51:00.764Z",
+  "out": [
+    {
+      "script": "m12-fe-01",
+      "ok": false,
+      "status": 1,
+      "tail": "FAIL  seed-multi-tasks  fetch failed |  | 2/3 passed"
+    },
+    {
+      "script": "m12-fe-02",
+      "ok": false,
+      "status": 1,
+      "tail": "FAIL  health  fetch failed |  | 0/1 passed"
+    },
+    {
+      "script": "m12-fe-03",
+      "ok": true,
+      "status": 0,
+      "tail": "PASS  independent-filter-compatible  total=2 |  | 9/9 passed"
+    },
+    {
+      "script": "m12-fe-04",
+      "ok": true,
+      "status": 0,
+      "tail": "PASS  detail-rule-meta  v=3 |  | 9/9 passed"
+    },
+    {
+      "script": "m13-fe-01",
+      "ok": true,
+      "status": 0,
+      "tail": "PASS  history-list-title  今日阅读 30 分钟 |  | 9/9 passed"
+    },
+    {
+      "script": "m13-fe-02",
+      "ok": true,
+      "status": 0,
+      "tail": "PASS  detail-for-playback  e2304e3a-2317-4154-bf67-706e69d1ca9b |  | 10/10 passed"
+    },
+    {
+      "script": "m13-fe-03",
+      "ok": true,
+      "status": 0,
+      "tail": "PASS  outsider-404  记录不存在 |  | 10/10 passed"
+    },
+    {
+      "script": "m14-fe-01",
+      "ok": true,
+      "status": 0,
+      "tail": "PASS  task-multi-submit-one-day  valid=2 |  | 8/8 passed"
+    },
+    {
+      "script": "m14-fe-02",
+      "ok": true,
+      "status": 0,
+      "tail": "PASS  leave-revokes-capabilities  404 after leave |  | 9/9 passed"
+    },
+    {
+      "script": "m14-fe-03",
+      "ok": true,
+      "status": 0,
+      "tail": "PASS  outsider-404  ok |  | 8/8 passed"
+    },
+    {
+      "script": "m14-fe-04",
+      "ok": true,
+      "status": 0,
+      "tail": "PASS  export-member-denied  ok |  | 8/8 passed"
+    },
+    {
+      "script": "m15-fe-01",
+      "ok": true,
+      "status": 0,
+      "tail": "PASS  subscription-reject  recorded |  | 10/10 passed"
+    }
+  ]
+}

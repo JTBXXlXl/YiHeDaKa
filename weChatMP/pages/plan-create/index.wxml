@@ -1,0 +1,93 @@
+<view class="page safe-bottom plan-create-page">
+  <view class="hero">
+    <text class="hero-mark">PLAN</text>
+    <view class="hero-title-row">
+      <text class="hero-title">立一份约</text>
+      <view class="hero-glyph" aria-hidden="true">
+        <text class="hero-glyph-char hero-glyph-char--top">计</text>
+        <text class="hero-glyph-char hero-glyph-char--bottom">划</text>
+      </view>
+    </view>
+    <text class="hero-sub">把日子轻轻排开，一起往前读。</text>
+  </view>
+
+  <view class="form-card form-card--identity">
+    <view class="card-head">
+      <text class="card-glyph" aria-hidden="true">约</text>
+      <text class="card-kicker">PLAN NAME</text>
+      <text class="card-lead">先给计划一个名字，再写下想一起完成的事。</text>
+    </view>
+
+    <view class="field field--first">
+      <text class="field-label">计划名称</text>
+      <input
+        class="field-control"
+        value="{{name}}"
+        maxlength="60"
+        placeholder="例如：十一月共读计划"
+        bindinput="nameInput"
+      />
+    </view>
+
+    <view class="field">
+      <text class="field-label">目标说明（可选）</text>
+      <textarea
+        class="field-control description-control"
+        value="{{goal}}"
+        maxlength="500"
+        placeholder="说明本计划要达成什么"
+        bindinput="goalInput"
+      />
+      <text class="field-help">最多 500 字 · 计划非必选，也可先创建独立任务</text>
+    </view>
+  </view>
+
+  <view class="form-card form-card--schedule">
+    <view class="card-head">
+      <text class="card-glyph card-glyph--soft" aria-hidden="true">期</text>
+      <text class="card-kicker">SCHEDULE</text>
+      <text class="card-lead">选定开始的日子；结束日可以先留白。</text>
+    </view>
+
+    <view class="field field--first">
+      <text class="field-label">开始日期</text>
+      <picker mode="date" value="{{startDate}}" bindchange="onStartDate">
+        <view class="field-control picker-control pressable">
+          <text class="picker-value">{{startDate}}</text>
+          <text class="picker-hint">选择</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="field">
+      <text class="field-label">结束日期（可选）</text>
+      <picker mode="date" value="{{endDate || startDate}}" bindchange="onEndDate">
+        <view class="field-control picker-control pressable">
+          <text class="picker-value {{endDate ? '' : 'picker-value--empty'}}">{{endDate || '不设置结束日'}}</text>
+          <text class="picker-hint">选择</text>
+        </view>
+      </picker>
+      <view wx:if="{{endDate}}" class="clear-row">
+        <view class="clear-chip pressable" bindtap="clearEndDate" aria-role="button">
+          <text class="clear-chip-label">清除结束日期</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="submit-section">
+    <text wx:if="{{error}}" class="error">{{error}}</text>
+    <button
+      class="create-submit pressable"
+      loading="{{submitting}}"
+      disabled="{{submitting}}"
+      bindtap="submit"
+    >{{submitting ? '创建中…' : '创建草稿计划'}}</button>
+    <text class="submit-aside">发布计划不会自动发布下属任务。</text>
+  </view>
+
+  <view class="page-end">
+    <view class="end-rule"></view>
+    <text class="end-text">易合打卡</text>
+  </view>
+</view>

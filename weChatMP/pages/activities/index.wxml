@@ -1,0 +1,47 @@
+<view class="page safe-bottom activities-page">
+  <view class="create-section">
+    <view class="create-tile card pressable" bindtap="createActivity">
+      <image class="create-icon" src="/assets/icons/add.svg" mode="aspectFit" aria-hidden="true"></image>
+      <view class="create-copy">
+        <text class="create-title">创建活动</text>
+        <text class="create-desc">直接创建、从草稿/模板创建，或输入邀请码加入</text>
+      </view>
+      <image class="create-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
+    </view>
+  </view>
+
+  <view class="list-section">
+    <view class="list-heading">
+      <text class="section-label">正在进行中的活动</text>
+    </view>
+
+    <view wx:if="{{loading && activities.length === 0}}" class="card list-state">
+      <text class="state-title">正在加载活动…</text>
+      <text class="state-desc">请稍候，正在获取你的学习计划。</text>
+    </view>
+    <view wx:if="{{error}}" class="card list-state">
+      <text class="state-title">活动暂时无法加载</text>
+      <text class="state-desc state-desc--error">{{error}}</text>
+      <button class="secondary-button retry-button pressable" bindtap="load">重新加载</button>
+    </view>
+
+    <view wx:if="{{activities.length}}" class="activity-list card">
+      <view wx:for="{{activities}}" wx:key="id" class="activity-row pressable" data-id="{{item.id}}" bindtap="openActivity">
+        <view class="activity-copy">
+          <text class="activity-title">{{item.title}}</text>
+          <text class="activity-meta">{{item.type === 'CHECKIN' ? '打卡' : '签到'}} · 进行中{{item.participationHint ? ' · ' + item.participationHint : ''}}</text>
+        </view>
+        <image class="row-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
+      </view>
+    </view>
+    <button wx:if="{{hasMore && !loading && !error}}" class="secondary-button more-button pressable" bindtap="more">加载更多活动</button>
+    <empty-state
+      wx:if="{{!loading && !error && activities.length === 0}}"
+      icon="activity"
+      title="暂无进行中的活动"
+      description="创建个人计划，或通过邀请加入伙伴的活动。"
+      action-text="创建活动"
+      bind:action="createActivity"
+    ></empty-state>
+  </view>
+</view>

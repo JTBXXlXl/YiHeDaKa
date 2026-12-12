@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "编辑打卡",
+  "usingComponents": {
+    "attachment-uploader": "/components/attachment-uploader/index",
+    "audio-recorder": "/components/audio-recorder/index",
+    "video-uploader": "/components/video-uploader/index"
+  }
+}

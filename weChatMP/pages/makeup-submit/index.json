@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "补卡提交",
+  "usingComponents": {
+    "attachment-uploader": "/components/attachment-uploader/index",
+    "video-uploader": "/components/video-uploader/index"
+  }
+}

@@ -1,0 +1,19 @@
+<scroll-view class="page agreement-page safe-bottom" scroll-y enhanced show-scrollbar="{{false}}">
+  <view class="agreement-body card">
+    <text class="agreement-title">{{title}}</text>
+    <text class="agreement-meta agreement-meta--after-title">更新日期：{{updatedAt}}</text>
+    <text class="agreement-meta">生效日期：{{effectiveAt}}</text>
+
+    <block wx:for="{{blocks}}" wx:key="index">
+      <text
+        wx:if="{{item.type === 'heading'}}"
+        class="agreement-heading"
+      >{{item.text}}</text>
+
+      <text
+        wx:elif="{{item.type === 'lead' || item.type === 'paragraph'}}"
+        class="agreement-paragraph {{item.emphasis ? 'is-emphasis' : ''}}"
+      >{{item.text}}</text>
+    </block>
+  </view>
+</scroll-view>

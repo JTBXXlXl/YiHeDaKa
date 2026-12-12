@@ -1,0 +1,231 @@
+<view class="page safe-bottom circles-page">
+  <view class="custom-nav" style="padding-top: {{statusBarHeight}}px; height: {{navHeight}}px;">
+    <view class="custom-nav-inner" style="height: {{navBarHeight}}px;">
+      <view
+        class="nav-search pressable"
+        style="top: {{searchTop}}px; right: {{searchRight}}px; width: {{searchSize}}px; height: {{searchSize}}px;"
+        bindtap="openSearch"
+        aria-role="button"
+        aria-label="搜索圈子"
+      >
+        <image class="nav-search-icon" src="/assets/icons/search.svg" mode="aspectFit" aria-hidden="true"></image>
+      </view>
+    </view>
+  </view>
+  <view style="height: {{navHeight}}px;"></view>
+
+  <view class="hero">
+    <text class="hero-mark">CIRCLE</text>
+    <text class="hero-sub">安静地聚在一起，认真地读。</text>
+    <view class="hero-inbox pressable" bindtap="openInbox" aria-role="button" aria-label="站内信">
+      <image class="hero-inbox-icon" src="/assets/icons/inbox-bell.svg" mode="aspectFit" aria-hidden="true"></image>
+      <view wx:if="{{hasUnreadInbox}}" class="hero-inbox-dot" aria-hidden="true"></view>
+    </view>
+  </view>
+
+  <view class="mood-card mood-card--lamp mood-card--featured">
+    <text class="mood-glyph mood-glyph--warm" aria-hidden="true">灯</text>
+    <image class="mood-art" src="/assets/icons/mood-lamp.svg" mode="aspectFit" aria-hidden="true"></image>
+    <view class="mood-copy">
+      <text class="mood-title">灯下成书</text>
+      <text class="mood-line">一盏灯亮着，故事便有了归处。</text>
+      <text class="mood-aside">愿你的圈子，始终有光可依。</text>
+    </view>
+  </view>
+
+  <view wx:if="{{!isAuthenticated}}" class="gate-card">
+    <text class="gate-glyph" aria-hidden="true">圈</text>
+    <view class="gate-copy">
+      <text class="gate-kicker">MY CIRCLES</text>
+      <text class="gate-title">登录后查看我的圈子</text>
+      <text class="gate-line">把常去的圈子收在一处，随时回到熟悉的页码。</text>
+      <text class="gate-aside">登录后可新建圈子，或加入喜欢的圈子。</text>
+    </view>
+    <button class="gate-action pressable" bindtap="goLogin">去登录</button>
+  </view>
+
+  <block wx:else>
+    <view
+      class="mine-create pressable"
+      bindtap="createGroup"
+      aria-role="button"
+      aria-label="新建圈子"
+    >
+      <text class="mine-create-label">新建圈子</text>
+    </view>
+    <view class="mine-module card">
+      <view class="mine-header">
+        <text class="mine-title">我的圈子</text>
+        <view class="mine-all pressable" bindtap="openAllMine" aria-role="button" aria-label="查看全部圈子">
+          <text class="mine-all-text">全部</text>
+          <text class="mine-all-arrow">›</text>
+        </view>
+      </view>
+
+      <view wx:if="{{loading && items.length === 0}}" class="mine-state">
+        <text class="mine-state-text">正在加载…</text>
+      </view>
+      <view wx:elif="{{error && items.length === 0}}" class="mine-state">
+        <text class="mine-state-text mine-state-text--error">{{error}}</text>
+        <button class="secondary-button mine-retry pressable" bindtap="reloadMine">重新加载</button>
+      </view>
+      <view wx:elif="{{previewItems.length === 0}}" class="mine-state">
+        <text class="mine-state-text">还没有加入圈子</text>
+      </view>
+      <view wx:elif="{{!mineScrollable}}" class="mine-grid">
+        <view
+          wx:for="{{previewItems}}"
+          wx:key="id"
+          class="mine-item pressable"
+          data-id="{{item.id}}"
+          bindtap="openGroup"
+        >
+          <view class="mine-cover-wrap">
+            <image
+              wx:if="{{!item.isPlaceholder}}"
+              class="mine-cover"
+              src="{{item.coverUrl}}"
+              mode="aspectFill"
+            />
+            <view wx:else class="mine-cover mine-cover--empty">
+              <text class="mine-initial">{{item.nameInitial}}</text>
+            </view>
+            <text wx:if="{{item.isOwner}}" class="owner-badge">圈主</text>
+          </view>
+          <view class="mine-name">
+            <text class="mine-name-text">{{item.name}}</text>
+          </view>
+        </view>
+      </view>
+      <scroll-view
+        wx:else
+        class="mine-scroll"
+        scroll-x
+        enhanced
+        show-scrollbar="{{false}}"
+        enable-flex
+      >
+        <view
+          wx:for="{{previewItems}}"
+          wx:key="id"
+          class="mine-item mine-item--scroll pressable"
+          data-id="{{item.id}}"
+          bindtap="openGroup"
+        >
+          <view class="mine-cover-wrap">
+            <image
+              wx:if="{{!item.isPlaceholder}}"
+              class="mine-cover"
+              src="{{item.coverUrl}}"
+              mode="aspectFill"
+            />
+            <view wx:else class="mine-cover mine-cover--empty">
+              <text class="mine-initial">{{item.nameInitial}}</text>
+            </view>
+            <text wx:if="{{item.isOwner}}" class="owner-badge">圈主</text>
+          </view>
+          <view class="mine-name">
+            <text class="mine-name-text">{{item.name}}</text>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </block>
+
+  <view class="mood-stack">
+    <view class="mood-card mood-card--bloom mood-card--flip">
+      <text class="mood-glyph mood-glyph--soft" aria-hidden="true">遇</text>
+      <image class="mood-art" src="/assets/icons/mood-bloom.svg" mode="aspectFit" aria-hidden="true"></image>
+      <view class="mood-copy">
+        <text class="mood-title">同页相遇</text>
+        <text class="mood-line">不必同声，也听得见彼此翻页的回响。</text>
+        <text class="mood-aside">圈子里，安静也是一种靠近。</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="recommend-module card">
+    <view class="recommend-header">
+      <view class="recommend-heading">
+        <text class="recommend-title">推荐圈子</text>
+        <text class="recommend-sub">遇见同频的阅读者</text>
+      </view>
+      <view class="recommend-more pressable" bindtap="openSearch" aria-role="button" aria-label="查看更多圈子">
+        <text class="recommend-more-text">更多</text>
+        <text class="recommend-more-arrow">›</text>
+      </view>
+    </view>
+
+    <view wx:if="{{recommendLoading && recommendItems.length === 0}}" class="recommend-state">
+      <text class="recommend-state-text">正在为你挑选…</text>
+    </view>
+    <view wx:elif="{{recommendError && recommendItems.length === 0}}" class="recommend-state">
+      <text class="recommend-state-text recommend-state-text--error">{{recommendError}}</text>
+      <button class="secondary-button recommend-retry pressable" bindtap="reloadRecommend">重新加载</button>
+    </view>
+    <view wx:elif="{{recommendItems.length === 0}}" class="recommend-state">
+      <text class="recommend-state-text">暂时没有可发现的圈子</text>
+      <text class="recommend-state-hint">可以去搜索，发现更多同好。</text>
+    </view>
+    <view wx:else class="recommend-list">
+      <view
+        wx:for="{{recommendItems}}"
+        wx:key="id"
+        class="recommend-row pressable"
+        data-id="{{item.id}}"
+        bindtap="openGroup"
+      >
+        <view class="recommend-cover-wrap">
+          <image
+            wx:if="{{!item.isPlaceholder}}"
+            class="recommend-cover"
+            src="{{item.coverUrl}}"
+            mode="aspectFill"
+          />
+          <view wx:else class="recommend-cover recommend-cover--empty">
+            <text class="recommend-initial">{{item.nameInitial}}</text>
+          </view>
+        </view>
+        <view class="recommend-body">
+          <text class="recommend-name">{{item.name}}</text>
+          <view wx:if="{{item.tagList.length}}" class="recommend-tags">
+            <text wx:for="{{item.tagList}}" wx:for-item="tag" wx:key="*this" class="recommend-tag">{{tag}}</text>
+          </view>
+          <text wx:if="{{item.descText}}" class="recommend-desc">{{item.descText}}</text>
+          <view class="recommend-owner">
+            <image
+              wx:if="{{item.ownerAvatarUrl}}"
+              class="recommend-owner-avatar"
+              src="{{item.ownerAvatarUrl}}"
+              mode="aspectFill"
+            />
+            <view wx:else class="recommend-owner-avatar recommend-owner-avatar--empty">
+              <text class="recommend-owner-initial">{{item.ownerInitial}}</text>
+            </view>
+            <text class="recommend-owner-name">{{item.ownerLabel}}</text>
+            <text class="recommend-members">{{item.memberCount}} 人</text>
+          </view>
+        </view>
+        <view wx:if="{{!isAuthenticated}}" class="recommend-join pressable" data-id="{{item.id}}" catchtap="joinRecommended" aria-role="button" aria-label="加入{{item.name}}">加入圈子</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="mood-stack mood-stack--after-recommend">
+    <view class="mood-card mood-card--verse">
+      <text class="mood-glyph" aria-hidden="true">闲</text>
+      <image class="mood-art" src="/assets/icons/mood-page.svg" mode="aspectFit" aria-hidden="true"></image>
+      <view class="mood-copy">
+        <text class="mood-title">纸上的风</text>
+        <text class="mood-line">一页未读完的句子，把午后吹得很轻。</text>
+        <text class="mood-aside">阅读，是把时间折成柔软的折痕。</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="page-end">
+    <view class="end-rule"></view>
+    <text class="end-text">易合打卡</text>
+  </view>
+</view>
+

@@ -1,0 +1,11 @@
+node_modules/
+miniprogram_npm/
+.test-build/
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/
+project.private.config.json
+config/local-api.override.ts
+

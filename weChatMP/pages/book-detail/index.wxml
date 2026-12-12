@@ -1,0 +1,80 @@
+<view class="page safe-bottom book-detail-page">
+  <view wx:if="{{loading}}" class="card state-card">
+    <text class="state-title">正在准备这本书</text>
+    <text class="state-desc">书籍信息加载中，请稍候。</text>
+  </view>
+  <view wx:elif="{{error && !title}}" class="card state-card">
+    <text class="state-title">暂时无法打开图书</text>
+    <text class="state-desc state-desc--error">{{error}}</text>
+    <button class="secondary-button state-action pressable" bindtap="reload">重新加载</button>
+  </view>
+  <view wx:else>
+    <view wx:if="{{showManageMenu}}" class="manage-mask" bindtap="closeManageMenu" aria-hidden="true"></view>
+
+    <view class="book-hero">
+      <view class="cover-frame">
+        <view class="cover {{coverLocalPath ? '' : 'cover--empty'}}">
+          <image wx:if="{{coverLocalPath}}" class="cover-image" src="{{coverLocalPath}}" mode="aspectFill" />
+          <image wx:else class="cover-placeholder" src="/assets/icons/book.svg" mode="aspectFit" aria-hidden="true" />
+        </view>
+      </view>
+      <text class="book-title">{{title}}</text>
+      <text wx:if="{{author}}" class="book-author">{{author}}</text>
+      <view class="status-line">
+        <text wx:if="{{sourceLabel}}" class="status-text">{{sourceLabel}}</text>
+        <text wx:if="{{publicationLabel}}" class="status-text">{{publicationLabel}}</text>
+        <text wx:if="{{statusLabel === '已归档'}}" class="status-text status-text--danger">已归档</text>
+      </view>
+    </view>
+
+    <view class="reading-actions card">
+      <view class="reading-copy">
+        <text class="reading-kicker">继续这段阅读</text>
+        <text class="reading-last">{{lastReadLabel === '尚未阅读' ? '还没有阅读记录' : lastReadLabel}}</text>
+      </view>
+      <view class="read-row">
+        <view wx:if="{{canManage}}" class="manage-wrap">
+          <view
+            class="manage-trigger pressable {{showManageMenu ? 'manage-trigger--open' : ''}}"
+            bindtap="toggleManageMenu"
+            aria-role="button"
+            aria-label="图书管理"
+          >
+            <view class="manage-dots" aria-hidden="true"><view></view><view></view><view></view></view>
+          </view>
+          <view wx:if="{{showManageMenu}}" class="manage-dropdown" catchtap="noop">
+            <view
+              wx:if="{{canRequestPublish}}"
+              class="manage-item {{busy ? 'manage-item--disabled' : ''}} pressable"
+              bindtap="confirmPublish"
+            >申请发布</view>
+            <view
+              wx:if="{{canWithdrawPublish}}"
+              class="manage-item {{busy ? 'manage-item--disabled' : ''}} pressable"
+              bindtap="confirmWithdraw"
+            >撤回公开</view>
+            <view
+              wx:if="{{canArchive}}"
+              class="manage-item manage-item--danger {{busy ? 'manage-item--disabled' : ''}} pressable"
+              bindtap="confirmArchive"
+            >归档图书</view>
+          </view>
+        </view>
+        <button class="primary-button read-button pressable" bindtap="openReader">开始阅读</button>
+      </view>
+      <view wx:if="{{activityId || canStartReading}}" class="activity-entry pressable" bindtap="startReadingCheckin" aria-role="button">参加活动打卡<image src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true" /></view>
+    </view>
+
+    <view class="section-block">
+      <text class="section-label">书籍信息</text>
+      <view class="card facts-card">
+        <view class="fact-row"><text class="fact-label">最近阅读</text><text class="fact-value">{{lastReadLabel}}</text></view>
+        <view class="fact-row"><text class="fact-label">ISBN</text><text class="fact-value">{{isbn || '未填写'}}</text></view>
+        <view class="fact-row"><text class="fact-label">加入时间</text><text class="fact-value">{{createdLabel || '—'}}</text></view>
+        <view wx:if="{{groupHint}}" class="fact-row"><text class="fact-label">归属</text><text class="fact-value">{{groupHint}}</text></view>
+      </view>
+      <button class="secondary-button checkin-history-button pressable" bindtap="goBookCheckins">打卡记录</button>
+    </view>
+    <text wx:if="{{error}}" class="notice notice--error">{{error}}</text>
+  </view>
+</view>

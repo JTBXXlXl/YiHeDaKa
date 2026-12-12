@@ -1,0 +1,38 @@
+<view class="page safe-bottom versions-page">
+  <view class="page-heading"><view class="page-title">打卡记录</view></view>
+
+  <view wx:if="{{loading}}" class="card state-card"><text class="state-title">正在加载更多…</text><text class="state-desc">请稍候，马上为你呈现历史记录。</text></view>
+  <view wx:elif="{{error}}" class="card state-card"><text class="state-title">打卡记录暂时无法加载</text><text class="state-desc state-desc--error">{{error}}</text><button class="secondary-button state-action pressable" bindtap="reload">重新加载</button></view>
+  <block wx:else>
+    <empty-state wx:if="{{!versions.length}}" icon="calendar" title="暂无打卡记录" description="这条打卡暂时没有可查看的历史打卡记录。"></empty-state>
+    <block wx:else>
+      <view wx:if="{{selected}}" class="selected-section">
+        <view class="section-heading"><text class="section-label">当前查看</text><text class="section-count">第 {{selected.versionNo}} 条</text></view>
+        <view class="card selected-card">
+          <view class="selected-head"><view><text class="selected-title">{{selected.changeLabel}}</text><text class="selected-time">{{selected.timeLabel}}</text></view><text class="selected-number">V{{selected.versionNo}}</text></view>
+          <view wx:if="{{selected.changeReason}}" class="reason-box"><text class="detail-label">变更原因</text><text class="reason-text">{{selected.changeReason}}</text></view>
+          <view class="detail-group"><text class="detail-label">标题</text><text class="content">{{selected.diaryTitle}}</text></view>
+          <view class="detail-group"><text class="detail-label">正文</text><text wx:if="{{selected.bookLabel}}" class="book-label">{{selected.bookLabel}}</text><text class="content">{{selected.contentText || '（无文字）'}}</text></view>
+          <view wx:if="{{selected.audio}}" class="detail-group"><text class="detail-label">录音{{selected.audioBadge ? ' · ' + selected.audioBadge : ''}}</text><audio-player audio="{{selected.audio}}" /></view>
+          <view class="detail-group"><text class="detail-label">附件 · {{selected.displayFiles.length}} 个</text><view wx:if="{{selected.displayFiles.length}}" class="file-list"><text wx:for="{{selected.displayFiles}}" wx:key="id" class="file-name">{{item.originalName}}（{{item.category}}）</text></view><text wx:else class="quiet-text">此打卡记录没有附件。</text></view>
+          <!-- TEMP 2026-11-19：暂时关闭定位展示，保留代码便于恢复
+          <view class="detail-group"><text class="detail-label">位置</text><text class="location-text">{{selected.locationLabel}}</text><button wx:if="{{selected.precise}}" class="secondary-button map-action pressable" bindtap="openMap">在地图中查看</button></view>
+          -->
+        </view>
+      </view>
+
+      <view class="timeline-section">
+        <view class="section-heading"><text class="section-label">全部历史记录</text><text class="section-count">共 {{total}} 条</text></view>
+        <view class="card timeline-list">
+          <view wx:for="{{versions}}" wx:key="id" class="version-row {{selected && selected.versionNo === item.versionNo ? 'version-row--active' : ''}} pressable" data-no="{{item.versionNo}}" bindtap="openVersion">
+            <view class="version-index"><text>{{item.versionNo}}</text></view>
+            <view class="version-copy"><text class="version-title">{{item.diaryTitle}}</text><text class="version-time">{{item.changeLabel}} · {{item.timeLabel}}</text><text wx:if="{{item.changeReason}}" class="version-reason">{{item.changeReason}}</text></view>
+            <text wx:if="{{selected && selected.versionNo === item.versionNo}}" class="selected-mark">查看中</text><image wx:else class="row-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
+          </view>
+        </view>
+        <button wx:if="{{hasMore}}" class="secondary-button more-action pressable" loading="{{loadingMore}}" disabled="{{loadingMore}}" bindtap="loadMore">{{loadingMore ? '正在加载…' : '加载更多历史记录'}}</button>
+      </view>
+      <text wx:if="{{notice}}" class="notice">{{notice}}</text>
+    </block>
+  </block>
+</view>

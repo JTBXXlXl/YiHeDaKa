@@ -1,0 +1,98 @@
+<view class="page safe-bottom member-checkin-detail-page">
+  <view wx:if="{{loading}}" class="state-block">
+    <text class="state-title">正在打开记录</text>
+    <text class="state-desc">请稍候，马上为你呈现打卡内容。</text>
+  </view>
+
+  <view wx:elif="{{error}}" class="state-block">
+    <text class="state-title">记录暂时无法加载</text>
+    <text class="state-desc state-desc--error">{{error}}</text>
+    <button class="secondary-button state-action pressable" bindtap="reload">重新加载</button>
+  </view>
+
+  <block wx:elif="{{detail}}">
+    <view class="hero">
+      <text class="hero-mark">RECORD</text>
+      <text class="hero-sub">翻开这一次认真留下的页码。</text>
+    </view>
+
+    <view class="profile-module card">
+      <view class="profile-top">
+        <view class="date-badge" aria-hidden="true">
+          <text class="date-month">{{monthLabel}}</text>
+          <text class="date-day">{{dayLabel}}</text>
+        </view>
+        <view class="profile-copy">
+          <text class="profile-name">{{detail.activityTitle}}</text>
+          <!-- <view class="profile-meta">
+            <text class="meta-chip meta-chip--status-{{detail.status}}">{{statusText}}</text>
+            <text class="meta-chip meta-chip--soft">第 {{detail.currentVersion}} 版</text>
+          </view> -->
+          <text class="profile-time">提交时间 {{submittedLabel}}</text>
+        </view>
+      </view>
+
+      <text wx:if="{{bookLabel}}" class="profile-book">{{bookLabel}}</text>
+      <text wx:if="{{detail.locationName}}" class="profile-location">地点 · {{detail.locationName}}</text>
+      <text wx:if="{{notice}}" class="profile-notice">{{notice}}</text>
+    </view>
+
+    <view class="section-module card">
+      <view class="section-header">
+        <view class="section-heading">
+          <text class="section-title">打卡内容</text>
+          <text class="section-sub">这一次写下的痕迹</text>
+        </view>
+      </view>
+
+      <view class="content-body">
+        <text class="content">{{contentText}}</text>
+
+        <view wx:if="{{audios.length || imageFiles.length || otherFiles.length}}" class="content-media">
+          <view wx:if="{{audios.length}}" class="media-block">
+            <text class="media-label">朗读录音</text>
+            <view wx:for="{{audios}}" wx:key="fileId" class="audio-block">
+              <audio-player audio="{{item}}" groupId="{{groupId}}" submissionId="{{submissionId}}" hideTitle="{{true}}" />
+            </view>
+          </view>
+
+          <view wx:if="{{imageFiles.length}}" class="media-images">
+            <view
+              wx:for="{{imageFiles}}"
+              wx:key="id"
+              class="media-image-wrap pressable"
+              data-id="{{item.id}}"
+              bindtap="previewFile"
+            >
+              <image wx:if="{{item.previewUrl}}" class="media-image" src="{{item.previewUrl}}" mode="aspectFill" />
+              <view wx:else class="media-image media-image--pending">图片</view>
+            </view>
+          </view>
+
+          <view wx:if="{{otherFiles.length}}" class="file-list file-list--inset">
+            <view
+              wx:for="{{otherFiles}}"
+              wx:key="id"
+              class="file-row pressable"
+              data-id="{{item.id}}"
+              bindtap="previewFile"
+            >
+              <image wx:if="{{item.previewUrl}}" class="file-thumb" src="{{item.previewUrl}}" mode="aspectFill" />
+              <view wx:else class="file-thumb file-placeholder">{{item.categoryLabel}}</view>
+              <view class="file-meta">
+                <text class="file-name">{{item.originalName}}</text>
+                <text class="file-detail">{{item.sizeLabel}}{{item.detailHint ? ' · ' + item.detailHint : ''}}</text>
+              </view>
+              <image class="row-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="page-end">
+      <view class="end-rule"></view>
+      <text class="end-text">易合打卡</text>
+    </view>
+  </block>
+</view>

@@ -1,0 +1,122 @@
+.book-select-page .source-tabs {
+  display: flex;
+  gap: 8rpx;
+  padding: 12rpx;
+  margin-bottom: 16rpx;
+}
+
+.book-select-page .source-tab {
+  flex: 1;
+  min-height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12rpx;
+  font-size: 24rpx;
+  color: var(--color-text-secondary);
+  background: transparent;
+}
+
+.book-select-page .source-tab.active {
+  color: var(--color-primary, #FF2D78);
+  background: var(--color-primary-soft, #FFE0EC);
+  font-weight: 600;
+}
+
+.book-select-page .book-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8rpx;
+  margin-bottom: 8rpx;
+}
+
+.book-select-page .source-pill,
+.book-select-page .status-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36rpx;
+  padding: 0 12rpx;
+  border-radius: 8rpx;
+  font-size: 20rpx;
+  color: var(--color-primary, #FF2D78);
+  background: var(--color-primary-soft, #FFE0EC);
+}
+
+.book-select-page .status-pill {
+  color: var(--color-text-secondary);
+  background: var(--color-bg-muted, #f3f5f8);
+}
+
+.book-select-page .search-row {
+  display: flex;
+  gap: 12rpx;
+  align-items: center;
+  padding: 16rpx 20rpx;
+  margin-bottom: 20rpx;
+}
+
+.book-select-page .search-input {
+  flex: 1;
+  min-height: 64rpx;
+  padding: 0 16rpx;
+}
+
+.book-select-page .search-btn {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0 24rpx;
+  height: 64rpx;
+  line-height: 64rpx;
+  font-size: 24rpx;
+}
+
+.book-select-page .create-btn {
+  margin-bottom: 20rpx;
+}
+
+.book-select-page .list-card {
+  padding: 8rpx 0;
+}
+
+.book-select-page .book-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding: 24rpx 28rpx;
+  border-bottom: 2rpx solid var(--color-border);
+}
+
+.book-select-page .book-title {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.book-select-page .book-meta {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: var(--color-text-secondary);
+}
+
+.book-select-page .pick-hint {
+  color: var(--color-primary, #FF2D78);
+  font-size: 24rpx;
+}
+
+.book-select-page .inline-state {
+  padding: 48rpx 28rpx;
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.book-select-page .inline-error {
+  display: block;
+  margin-bottom: 16rpx;
+  color: var(--color-danger, #c62828);
+}
+
+.book-select-page .more-action {
+  margin: 16rpx 28rpx 28rpx;
+}

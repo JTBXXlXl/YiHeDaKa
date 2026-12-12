@@ -1,0 +1,68 @@
+<view class="page safe-bottom ops-list">
+  <view class="hero">
+    <text class="hero-mark">BOOKS</text>
+    <text class="hero-title">公开书审核</text>
+    <text class="hero-sub">通过或驳回，让好书安静上架。</text>
+  </view>
+
+  <view class="mood-card mood-card--lamp mood-card--featured">
+    <text class="mood-glyph mood-glyph--warm" aria-hidden="true">书</text>
+    <image class="mood-art" src="/assets/icons/mood-lamp.svg" mode="aspectFit" aria-hidden="true"></image>
+    <view class="mood-copy">
+      <text class="mood-title">灯下审书</text>
+      <text class="mood-line">一盏灯亮着，公开申请便有了归处。</text>
+      <text class="mood-aside">仅审核与超管可见本入口。</text>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="state-module card">
+    <text class="state-text">正在加载待审书目…</text>
+  </view>
+  <view wx:elif="{{error}}" class="state-module card state-module--error">
+    <text class="state-text state-text--error">{{error}}</text>
+  </view>
+
+  <block wx:else>
+    <view class="content-module card">
+      <view class="module-header">
+        <view class="module-heading">
+          <text class="module-title">待审书目</text>
+          <text class="module-sub">公开申请队列</text>
+        </view>
+      </view>
+
+      <view wx:if="{{!items.length}}" class="module-state">
+        <text class="module-state-text">{{emptyLabel}}</text>
+      </view>
+      <view wx:else class="item-list">
+        <view wx:for="{{items}}" wx:key="id" class="item-row">
+          <text class="item-title">{{item.title}}</text>
+          <text class="item-desc">{{item.author || '作者未知'}} · {{item.reviewStatus || 'PENDING'}}</text>
+          <view class="action-row">
+            <view
+              class="action-chip action-chip--accent pressable"
+              data-id="{{item.id}}"
+              data-decision="APPROVED"
+              bindtap="onDecide"
+            >
+              <text class="action-chip-label">{{busyId === item.id ? '…' : '通过'}}</text>
+            </view>
+            <view
+              class="action-chip pressable"
+              data-id="{{item.id}}"
+              data-decision="REJECTED"
+              bindtap="onDecide"
+            >
+              <text class="action-chip-label">{{busyId === item.id ? '…' : '驳回'}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <view class="page-end">
+    <view class="end-rule"></view>
+    <text class="end-text">易合打卡</text>
+  </view>
+</view>

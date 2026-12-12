@@ -1,0 +1,241 @@
+<view class="page safe-bottom home-page">
+  <view class="home-heading">
+    <view class="heading-copy">
+      <view class="page-title">今天，从这里开始</view>
+      <text class="eyebrow">{{dateText}} · 易合打卡</text>
+      <!-- <view class="page-subtitle">{{isAuthenticated ? nickname + '，看看今天的学习安排' : '登录后查看今天的学习安排'}}</view> -->
+    </view>
+    <view class="heading-aside">
+      <text
+        wx:if="{{isAuthenticated}}"
+        class="streak-num"
+        aria-label="连续打卡天数"
+      >{{streakDays}}</text>
+      <view
+        wx:if="{{isAuthenticated}}"
+        class="create-entry pressable"
+        bindtap="goLeaderboard"
+        aria-role="button"
+        aria-label="排行榜"
+      >
+        <image class="create-entry-icon" src="/assets/icons/leaderboard.svg" mode="aspectFit" aria-hidden="true"></image>
+      </view>
+      <view wx:if="{{isAuthenticated}}" class="create-entry pressable" bindtap="openCreateSheet" aria-role="button" aria-label="创建">
+        <image class="create-entry-icon" src="/assets/icons/add.svg" mode="aspectFit" aria-hidden="true"></image>
+      </view>
+    </view>
+  </view>
+
+  <view class="overview-section">
+    <view class="section-heading">
+      <text class="section-label">今日学习</text>
+    </view>
+    <view wx:if="{{!isAuthenticated}}" class="card state-card">
+      <image class="state-icon" src="/assets/icons/calendar.svg" mode="aspectFit" aria-hidden="true"></image>
+      <text class="state-title">登录后继续今天的学习</text>
+      <text class="state-desc">待办与完成记录会在这里同步。</text>
+      <button class="primary-button state-action pressable" bindtap="goLogin">去登录</button>
+    </view>
+    <view wx:elif="{{loading}}" class="card state-card">
+      <text class="state-title">正在整理今天的安排…</text>
+      <text class="state-desc">请稍候。</text>
+    </view>
+    <view wx:elif="{{error}}" class="card state-card">
+      <text class="state-title">暂时无法加载</text>
+      <text class="state-desc error">{{error}}</text>
+      <button class="secondary-button state-action pressable" bindtap="reload">重新加载</button>
+    </view>
+    <view wx:else class="card overview-card">
+      <view class="overview-today">
+        <view class="overview-metric pressable" data-key="pending" bindtap="onDynamicTap">
+          <text class="overview-metric-label">待办</text>
+          <view class="overview-metric-value">
+            <text class="overview-metric-number">{{pendingToday.length}}</text>
+            <text class="overview-metric-unit">项</text>
+          </view>
+        </view>
+        <view class="overview-vdivider" aria-hidden="true"></view>
+        <view class="overview-metric pressable" data-key="done" bindtap="onDynamicTap">
+          <text class="overview-metric-label">已完成</text>
+          <view class="overview-metric-value">
+            <text class="overview-metric-number">{{doneToday.length}}</text>
+            <text class="overview-metric-unit">项</text>
+          </view>
+        </view>
+        <view class="overview-vdivider" aria-hidden="true"></view>
+        <view class="overview-metric pressable" data-key="ongoing" bindtap="onDynamicTap">
+          <text class="overview-metric-label">进行中</text>
+          <view class="overview-metric-value">
+            <text class="overview-metric-number">{{ongoing.length}}</text>
+            <text class="overview-metric-unit">项</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <block wx:if="{{isAuthenticated}}">
+    <view class="books-section">
+      <view class="section-heading books-heading">
+        <text class="section-label">我的书籍</text>
+        <view class="books-all pressable" bindtap="goMyBooks" aria-role="button">查看全部 ›</view>
+      </view>
+      <view wx:if="{{booksLoading}}" class="card books-state">正在加载书籍…</view>
+      <view wx:elif="{{booksError}}" class="card books-state">
+        <text>书籍暂时无法加载：{{booksError}}</text>
+        <button class="secondary-button books-retry pressable" bindtap="loadRecentBooks">重试</button>
+      </view>
+      <view wx:elif="{{recentBooks.length === 0}}" class="card books-state">
+        <text>还没有个人书籍，添加一本开始阅读吧。</text>
+        <button class="secondary-button books-retry pressable" bindtap="goBookCreate">添加书籍</button>
+      </view>
+      <view wx:else class="card books-panel">
+        <view class="books-grid">
+          <view
+            wx:for="{{recentBooks}}"
+            wx:key="id"
+            class="book-preview pressable"
+            data-id="{{item.id}}"
+            bindtap="openBookDetail"
+            aria-role="button"
+          >
+            <view class="book-preview-cover">
+              <image wx:if="{{item.coverLocalPath}}" class="book-preview-cover-image" src="{{item.coverLocalPath}}" mode="aspectFill" />
+              <text wx:else>书</text>
+            </view>
+            <text class="book-preview-title">{{item.title}}</text>
+            <text wx:if="{{item.readLabel}}" class="book-preview-meta">{{item.readLabel}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="books-section">
+      <view class="section-heading books-heading">
+        <text class="section-label">推荐书籍</text>
+        <view class="books-all pressable" bindtap="goBookRecommend" aria-role="button">查看全部 ›</view>
+      </view>
+      <view wx:if="{{recommendLoading}}" class="card books-state">正在加载推荐…</view>
+      <view wx:elif="{{recommendError}}" class="card books-state">
+        <text>推荐暂时无法加载：{{recommendError}}</text>
+        <button class="secondary-button books-retry pressable" bindtap="loadRecommendedBooks">重试</button>
+      </view>
+      <view wx:elif="{{recommendedBooks.length === 0}}" class="card books-state">
+        <text>暂无推荐书籍，稍后再来看看。</text>
+      </view>
+      <view wx:else class="card books-panel">
+        <view class="books-grid">
+          <view
+            wx:for="{{recommendedBooks}}"
+            wx:key="id"
+            class="book-preview pressable"
+            data-id="{{item.id}}"
+            bindtap="openBookDetail"
+            aria-role="button"
+          >
+            <view class="book-preview-cover">
+              <image wx:if="{{item.coverLocalPath}}" class="book-preview-cover-image" src="{{item.coverLocalPath}}" mode="aspectFill" />
+              <text wx:else>书</text>
+            </view>
+            <text class="book-preview-title">{{item.title}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <view wx:if="{{showPendingSheet}}" class="sheet-mask" catchtouchmove="preventMove" bindtap="closePendingSheet">
+    <view class="home-sheet" catchtap="noop">
+      <view class="home-sheet-header">
+        <text class="section-label">今日待办</text>
+        <text class="home-sheet-close pressable" bindtap="closePendingSheet">关闭</text>
+      </view>
+      <view wx:if="{{pendingToday.length}}" class="today-list card sheet-list">
+        <view wx:for="{{pendingToday}}" wx:key="id" class="today-item">
+          <view class="today-item-main pressable" data-id="{{item.id}}" bindtap="openActivityFromSheet">
+            <text class="today-item-title">{{item.title}}</text>
+            <text class="today-item-meta">{{item.meta}} · {{item.statusLabel}}</text>
+          </view>
+          <button class="today-action pressable" data-id="{{item.id}}" data-type="{{item.type}}" data-status="{{item.status}}" bindtap="openTodayAction">{{item.actionLabel}}</button>
+        </view>
+      </view>
+      <view wx:else class="card state-card sheet-empty">
+        <text class="state-title">今天没有待办的事</text>
+        <text class="state-desc">可以创建或加入学习活动，安排下一次打卡。</text>
+        <button class="primary-button state-action pressable" bindtap="goCreateActivity">创建活动</button>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{showDoneSheet}}" class="sheet-mask" catchtouchmove="preventMove" bindtap="closeDoneSheet">
+    <view class="home-sheet" catchtap="noop">
+      <view class="home-sheet-header">
+        <text class="section-label">今日已完成</text>
+        <text class="home-sheet-close pressable" bindtap="closeDoneSheet">关闭</text>
+      </view>
+      <view wx:if="{{doneToday.length}}" class="compact-list card sheet-list">
+        <view wx:for="{{doneToday}}" wx:key="id" class="compact-row">
+          <view class="compact-main pressable" data-id="{{item.id}}" bindtap="openActivityFromSheet">
+            <text class="compact-title">{{item.title}}</text>
+            <text class="compact-meta">{{item.meta}} · {{item.statusLabel}}</text>
+          </view>
+          <button class="compact-action pressable" data-id="{{item.id}}" bindtap="openActivityFromSheet">详情</button>
+        </view>
+      </view>
+      <view wx:else class="card state-card sheet-empty">
+        <text class="state-title">今天还没有完成记录</text>
+        <text class="state-desc">完成待办后，会显示在这里。</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{showOngoingSheet}}" class="sheet-mask" catchtouchmove="preventMove" bindtap="closeOngoingSheet">
+    <view class="home-sheet" catchtap="noop">
+      <view class="home-sheet-header">
+        <text class="section-label">进行中的活动</text>
+        <text class="home-sheet-close pressable" bindtap="closeOngoingSheet">关闭</text>
+      </view>
+      <view wx:if="{{ongoing.length}}" class="compact-list card sheet-list">
+        <view wx:for="{{ongoing}}" wx:key="id" class="compact-row pressable" data-id="{{item.id}}" bindtap="openActivityFromSheet">
+          <view class="compact-main">
+            <text class="compact-title">{{item.title}}</text>
+            <text class="compact-meta">{{item.type === 'CHECKIN' ? '打卡' : '签到'}} · 进行中</text>
+          </view>
+          <image class="shortcut-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
+        </view>
+      </view>
+      <view wx:else class="card state-card sheet-empty">
+        <text class="state-title">还没有进行中的活动</text>
+        <text class="state-desc">创建活动或用邀请码加入，开始今天的学习。</text>
+        <button class="primary-button state-action pressable" bindtap="goCreateActivity">创建活动</button>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{showCreateSheet}}" class="sheet-mask" catchtouchmove="preventMove" bindtap="closeCreateSheet">
+    <view class="home-sheet" catchtap="noop">
+      <view class="home-sheet-header">
+        <text class="section-label">开始一项学习</text>
+        <text class="home-sheet-close pressable" bindtap="closeCreateSheet">关闭</text>
+      </view>
+      <view class="shortcut-list card sheet-list">
+        <view class="shortcut-row pressable" bindtap="goCreateActivity">
+          <image class="shortcut-icon" src="/assets/icons/add.svg" mode="aspectFit" aria-hidden="true"></image>
+          <view class="shortcut-copy">
+            <text class="shortcut-title">创建活动</text>
+            <text class="shortcut-desc">直接创建、用模板，或输入邀请码加入</text>
+          </view>
+          <image class="shortcut-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
+        </view>
+        <view class="shortcut-row pressable" bindtap="goCreateGroup">
+          <image class="shortcut-icon" src="/assets/icons/group.svg" mode="aspectFit" aria-hidden="true"></image>
+          <view class="shortcut-copy">
+            <text class="shortcut-title">创建圈子</text>
+            <text class="shortcut-desc">与志同道合的伙伴一起</text>
+          </view>
+          <image class="shortcut-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

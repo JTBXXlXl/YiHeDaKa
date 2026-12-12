@@ -1,0 +1,195 @@
+<view class="page safe-bottom checkin-edit-page">
+  <view class="hero">
+    <text class="hero-mark">EDIT</text>
+    <view class="hero-title-row">
+      <text class="hero-title">改写此刻</text>
+      <view class="hero-glyph" aria-hidden="true">
+        <text class="hero-glyph-char hero-glyph-char--top">改</text>
+        <text class="hero-glyph-char hero-glyph-char--bottom">写</text>
+      </view>
+    </view>
+    <text class="hero-sub">{{editHint || '把想补充的内容轻轻写进去。'}}</text>
+    <text class="hero-aside">省略字段沿用上一版；空编辑会被拒绝。</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="card state-card">
+    <text class="state-title">正在准备编辑…</text>
+    <text class="state-desc">请稍候，正在读取打卡记录。</text>
+  </view>
+
+  <view wx:elif="{{error}}" class="card state-card">
+    <text class="state-title">暂时无法编辑</text>
+    <text class="state-desc state-desc--error">{{error}}</text>
+  </view>
+
+  <block wx:else>
+    <block wx:if="{{canEditForm}}">
+      <view class="section-heading">
+        <text class="section-label">打卡内容</text>
+        <text class="section-badge">编辑</text>
+      </view>
+
+      <view class="form-card compose-card">
+        <input
+          class="compose-title"
+          maxlength="40"
+          value="{{diaryTitle}}"
+          placeholder="例如：今日阅读 20 分钟"
+          bindinput="onTitleInput"
+          disabled="{{busy}}"
+        />
+        <text class="compose-count">{{diaryTitle.length}} / 40</text>
+
+        <block wx:if="{{textEnabled}}">
+          <view class="compose-divider"></view>
+          <textarea
+            class="compose-text"
+            maxlength="{{textMaxLength}}"
+            value="{{text}}"
+            placeholder="写下想补充或修订的文字"
+            bindinput="onTextInput"
+            disabled="{{busy}}"
+            show-confirm-bar="{{false}}"
+            hold-keyboard="{{true}}"
+          />
+          <text class="compose-count">{{text.length}} / {{textMaxLength}}</text>
+        </block>
+
+        <view class="compose-media">
+          <view class="compose-tools">
+            <view
+              wx:if="{{imageEnabled}}"
+              class="compose-tool pressable"
+              hover-class="compose-tool--hover"
+              catchtap="pickImage"
+              aria-role="button"
+              aria-label="添加图片"
+            >
+              <image class="compose-tool-icon" src="/assets/icons/compose-image.svg" mode="aspectFit" aria-hidden="true"></image>
+            </view>
+            <view
+              wx:if="{{fileEnabled}}"
+              class="compose-tool pressable"
+              hover-class="compose-tool--hover"
+              catchtap="pickFile"
+              aria-role="button"
+              aria-label="添加文件"
+            >
+              <image class="compose-tool-icon" src="/assets/icons/compose-file.svg" mode="aspectFit" aria-hidden="true"></image>
+            </view>
+            <view
+              class="compose-tool pressable {{showRecorder ? 'compose-tool--active' : ''}}"
+              hover-class="compose-tool--hover"
+              catchtap="toggleRecorder"
+              aria-role="button"
+              aria-label="录音"
+            >
+              <image class="compose-tool-icon" src="/assets/icons/compose-mic.svg" mode="aspectFit" aria-hidden="true"></image>
+            </view>
+            <view
+              wx:if="{{videoEnabled}}"
+              class="compose-tool pressable {{showVideo ? 'compose-tool--active' : ''}}"
+              hover-class="compose-tool--hover"
+              catchtap="toggleVideo"
+              aria-role="button"
+              aria-label="视频"
+            >
+              <image class="compose-tool-icon" src="/assets/icons/activity.svg" mode="aspectFit" aria-hidden="true"></image>
+            </view>
+          </view>
+
+          <attachment-uploader
+            wx:if="{{imageEnabled || fileEnabled}}"
+            id="editUploader"
+            activityId="{{activityId}}"
+            batchId="{{batchId}}"
+            enableImage="{{imageEnabled}}"
+            enableFile="{{fileEnabled}}"
+            hideToolbar="{{true}}"
+            pickImageSignal="{{pickImageSignal}}"
+            pickFileSignal="{{pickFileSignal}}"
+            disabled="{{busy}}"
+            bind:change="onAttachmentChange"
+          />
+
+          <view wx:if="{{showRecorder}}" class="compose-recorder">
+            <audio-recorder
+              activityId="{{activityId}}"
+              batchId="{{batchId}}"
+              variant="compose"
+              disabled="{{busy}}"
+              maxCount="{{audioMaxCount}}"
+              minDurationMs="{{audioMinDurationMs}}"
+              maxDurationMs="{{audioMaxDurationMs}}"
+              bind:change="onAudioChange"
+            />
+          </view>
+
+          <view wx:if="{{showVideo && videoEnabled}}" class="compose-video">
+            <video-uploader
+              activityId="{{activityId}}"
+              batchId="{{batchId}}"
+              disabled="{{busy}}"
+              bind:change="onVideoChange"
+            />
+          </view>
+        </view>
+
+        <view class="compose-meta">
+          <text class="compose-meta-text">当前缓存附件 {{existingFileCount}} 个；上传新附件将替换为新文件。</text>
+          <view class="clear-row clear-row--compact">
+            <view wx:if="{{textEnabled}}" class="clear-chip">
+              <text>清空文字</text>
+              <switch checked="{{clearText}}" disabled="{{busy}}" color="#FF2D78" bindchange="onClearText" />
+            </view>
+            <view class="clear-chip">
+              <text>清空附件</text>
+              <switch checked="{{clearFiles}}" disabled="{{busy}}" color="#FF2D78" bindchange="onClearFiles" />
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="submit-section">
+        <text wx:if="{{notice}}" class="notice">{{notice}}</text>
+        <button
+          class="save-button pressable"
+          loading="{{busy}}"
+          disabled="{{busy || !canSave}}"
+          bindtap="onSave"
+        >{{busy ? '保存中…' : '保存新版本'}}</button>
+        <text class="submit-aside">易合打卡 · 把这一次写得更完整</text>
+      </view>
+    </block>
+
+    <view wx:if="{{canDelete || canVoid}}" class="form-card manage-card">
+      <view class="card-head">
+        <text class="card-kicker">MANAGE</text>
+        <text class="card-lead">记录管理</text>
+        <text class="card-help">{{deleteHelp}}</text>
+      </view>
+      <text wx:if="{{!canEditForm && notice}}" class="notice notice--inline">{{notice}}</text>
+      <view wx:if="{{needsDeleteReason}}" class="void-form">
+        <text class="field-label">说明原因（必填）</text>
+        <textarea
+          class="reason-control"
+          maxlength="500"
+          value="{{voidReason}}"
+          bindinput="onVoidReason"
+          placeholder="请说明删除原因"
+          disabled="{{busy}}"
+        />
+      </view>
+      <button
+        class="manage-action pressable"
+        disabled="{{busy}}"
+        bindtap="confirmRemove"
+      >删除打卡</button>
+    </view>
+
+    <view class="page-end">
+      <view class="end-rule"></view>
+      <text class="end-text">易合打卡</text>
+    </view>
+  </block>
+</view>

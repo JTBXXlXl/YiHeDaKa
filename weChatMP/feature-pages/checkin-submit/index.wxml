@@ -1,0 +1,205 @@
+<view class="page safe-bottom submit-page">
+  <view class="submit-heading">
+    <view class="heading-copy">
+      <view class="page-title">{{activity.title || '打卡'}}</view>
+      <text wx:if="{{dateText}}" class="page-date">{{dateText}}</text>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="card state-card">
+    <image class="state-icon" src="/assets/icons/calendar.svg" mode="aspectFit" aria-hidden="true"></image>
+    <text class="state-title">正在准备打卡…</text>
+    <text class="state-desc">请稍候，正在读取活动规则。</text>
+  </view>
+
+  <view wx:elif="{{error}}" class="card state-card">
+    <text class="state-title">暂时无法打卡</text>
+    <text class="state-desc state-desc--error">{{error}}</text>
+    <button class="secondary-button state-action pressable" bindtap="reload">重新加载</button>
+  </view>
+
+  <block wx:else>
+    <view class="form-module">
+      <view class="section-heading">
+        <text class="section-label">打卡内容</text>
+      </view>
+
+      <view class="card form-card unified-card">
+        <input
+          class="title-input"
+          maxlength="40"
+          value="{{diaryTitle}}"
+          placeholder="填写本次打卡标题"
+          bindinput="onTitleInput"
+          disabled="{{busy || submitted}}"
+        />
+        <text class="text-count">{{diaryTitle.length}} / 40</text>
+        <text wx:if="{{viewOthersHint}}" class="view-others-hint">{{viewOthersHint}}</text>
+
+        <block wx:if="{{textEnabled}}">
+          <view class="unified-divider"></view>
+          <view class="inline-heading">
+            <text class="inline-label">打卡描述</text>
+            <text wx:if="{{textRequired}}" class="inline-badge">必填</text>
+          </view>
+          <textarea
+            class="text-input"
+            maxlength="{{textMaxLength}}"
+            value="{{text}}"
+            placeholder="记录本次完成的内容或心得"
+            bindinput="onTextInput"
+            disabled="{{busy || submitted}}"
+          />
+        </block>
+
+        <view class="composer-toolbar">
+          <view class="compose-tools">
+            <view
+              wx:if="{{imageEnabled}}"
+              class="compose-tool pressable {{imageCount ? 'compose-tool--active' : ''}} {{busy || submitted ? 'compose-tool--disabled' : ''}}"
+              hover-class="compose-tool--hover"
+              catchtap="pickImage"
+              aria-role="button"
+              aria-label="添加图片"
+            >
+              <image class="compose-tool-icon" src="/assets/icons/compose-image.svg" mode="aspectFit" aria-hidden="true"></image>
+            </view>
+            <view
+              wx:if="{{fileEnabled}}"
+              class="compose-tool pressable {{fileCount ? 'compose-tool--active' : ''}} {{busy || submitted ? 'compose-tool--disabled' : ''}}"
+              hover-class="compose-tool--hover"
+              catchtap="pickFile"
+              aria-role="button"
+              aria-label="添加文件"
+            >
+              <image class="compose-tool-icon" src="/assets/icons/compose-file.svg" mode="aspectFit" aria-hidden="true"></image>
+            </view>
+            <view
+              wx:if="{{audioEnabled}}"
+              class="compose-tool pressable {{showRecorder || audioPreview.visible ? 'compose-tool--active' : ''}} {{busy || submitted ? 'compose-tool--disabled' : ''}}"
+              hover-class="compose-tool--hover"
+              catchtap="toggleRecorder"
+              aria-role="button"
+              aria-label="录音"
+            >
+              <image class="compose-tool-icon" src="/assets/icons/compose-mic.svg" mode="aspectFit" aria-hidden="true"></image>
+            </view>
+            <view
+              wx:if="{{videoEnabled}}"
+              class="compose-tool pressable {{showVideo || videoPreview ? 'compose-tool--active' : ''}} {{busy || submitted ? 'compose-tool--disabled' : ''}}"
+              hover-class="compose-tool--hover"
+              catchtap="toggleVideo"
+              aria-role="button"
+              aria-label="视频"
+            >
+              <image class="compose-tool-icon" src="/assets/icons/activity.svg" mode="aspectFit" aria-hidden="true"></image>
+            </view>
+          </view>
+          <view class="toolbar-meta">
+            <text wx:if="{{textEnabled}}" class="text-count toolbar-count">{{text.length}} / {{textMaxLength}}</text>
+            <view
+              class="draft-action pressable {{busy || submitted ? 'draft-action--disabled' : ''}}"
+              hover-class="draft-action--hover"
+              catchtap="saveDraft"
+              aria-role="button"
+              aria-label="保存草稿"
+            >保存草稿</view>
+          </view>
+        </view>
+
+        <view
+          wx:if="{{imageEnabled || fileEnabled || audioEnabled || videoEnabled}}"
+          class="compose-media"
+        >
+          <attachment-uploader
+            wx:if="{{imageEnabled || fileEnabled}}"
+            id="attachmentUploader"
+            activityId="{{activityId}}"
+            batchId="{{batchId}}"
+            enableImage="{{imageEnabled}}"
+            enableFile="{{fileEnabled}}"
+            maxImageCount="{{imageMaxCount}}"
+            maxFileCount="{{fileMaxCount}}"
+            hideToolbar="{{true}}"
+            pickImageSignal="{{pickImageSignal}}"
+            pickFileSignal="{{pickFileSignal}}"
+            disabled="{{busy || submitted}}"
+            bind:change="onAttachmentChange"
+          />
+
+          <view
+            wx:if="{{audioEnabled}}"
+            class="compose-recorder {{showRecorder ? '' : 'compose-panel--hidden'}}"
+          >
+            <audio-recorder
+              id="audioRecorder"
+              activityId="{{activityId}}"
+              batchId="{{batchId}}"
+              variant="compose"
+              required="{{audioRequired}}"
+              maxCount="{{audioMaxCount}}"
+              minDurationMs="{{audioMinMs}}"
+              maxDurationMs="{{audioMaxMs}}"
+              disabled="{{busy || submitted}}"
+              importPath="{{importedAudioPath}}"
+              importDurationMs="{{importedAudioDurationMs}}"
+              bind:change="onAudioChange"
+            />
+          </view>
+
+          <view
+            wx:if="{{videoEnabled}}"
+            class="compose-video {{showVideo ? '' : 'compose-panel--hidden'}}"
+          >
+            <video-uploader
+              id="videoUploader"
+              activityId="{{activityId}}"
+              batchId="{{batchId}}"
+              disabled="{{busy || submitted}}"
+              bind:change="onVideoChange"
+            />
+          </view>
+        </view>
+
+        <!-- TEMP 2026-11-19：暂时关闭定位打卡，保留代码便于恢复
+        <block wx:if="{{locationEnabled}}">
+          <view class="unified-divider"></view>
+          <view class="inline-heading">
+            <text class="inline-label">位置凭证</text>
+            <text wx:if="{{locationRequired}}" class="inline-badge">必填</text>
+          </view>
+          <location-picker
+            enabled="{{locationEnabled}}"
+            required="{{locationRequired}}"
+            viewer-role="owner"
+            disabled="{{busy || submitted}}"
+            bind:change="onLocationChange"
+          />
+        </block>
+        -->
+      </view>
+    </view>
+
+    <view class="review-section">
+      <view wx:if="{{resultId}}" class="card result-card">
+        <text class="result-kicker">已完成</text>
+        <text class="result-title">{{resultTitle || '打卡成功'}}</text>
+        <text class="result-sub">{{resultSubtitle || ('业务日 ' + resultDate)}}</text>
+        <button class="primary-button submit-action pressable" bindtap="openResultDetail">查看打卡详情</button>
+      </view>
+
+      <text wx:if="{{notice}}" class="notice">{{notice}}</text>
+
+      <view wx:if="{{!resultId}}" class="submit-dock">
+        <text wx:if="{{readyHint}}" class="submit-dock-hint">{{readyHint}}</text>
+        <button
+          class="primary-button submit-action pressable"
+          loading="{{busy}}"
+          disabled="{{busy || submitted || !canSubmit}}"
+          bindtap="onSubmit"
+        >{{submitted ? '已提交' : busy ? '正在提交…' : '提交打卡'}}</button>
+      </view>
+    </view>
+  </block>
+
+</view>

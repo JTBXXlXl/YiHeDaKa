@@ -1,0 +1,117 @@
+<view class="page safe-bottom group-edit-page">
+  <view class="hero">
+    <text class="hero-mark">EDIT</text>
+    <view class="hero-title-row">
+      <text class="hero-title">轻轻改写</text>
+      <view class="hero-glyph" aria-hidden="true">
+        <text class="hero-glyph-char hero-glyph-char--top">资</text>
+        <text class="hero-glyph-char hero-glyph-char--bottom">料</text>
+      </view>
+    </view>
+    <text class="hero-sub">封面、名字与简介，让圈子的样子更贴近此刻。</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="card state-card">
+    <text class="state-title">正在整理圈子资料…</text>
+    <text class="state-desc">请稍候。</text>
+  </view>
+  <view wx:elif="{{error && !name && !hasCover}}" class="card state-card">
+    <text class="state-title">暂时无法编辑</text>
+    <text class="state-desc state-desc--error">{{error}}</text>
+    <button class="secondary-button state-action pressable" bindtap="load">重新加载</button>
+  </view>
+  <block wx:else>
+    <view class="form-card form-card--identity">
+      <view class="field field--first">
+        <text class="field-label">圈子封面</text>
+        <view class="cover-panel">
+          <view class="cover-preview-wrap pressable" bindtap="chooseCover" aria-role="button" aria-label="更换封面">
+            <image
+              wx:if="{{hasCover}}"
+              class="cover-preview"
+              src="{{coverUrl}}"
+              mode="aspectFill"
+            ></image>
+            <view wx:else class="cover-preview cover-preview--he">
+              <text class="cover-he">合</text>
+            </view>
+            <view class="cover-edit" aria-hidden="true">
+              <image class="cover-edit-icon" src="/assets/icons/edit-circle.svg" mode="aspectFit"></image>
+            </view>
+          </view>
+          <view class="cover-side">
+            <view class="cover-actions">
+              <button
+                class="cover-btn pressable"
+                disabled="{{submitting || uploading}}"
+                bindtap="chooseCover"
+              >{{hasCover ? '更换封面' : '选择图片'}}</button>
+              <button
+                wx:if="{{hasCover}}"
+                class="cover-btn cover-btn--muted pressable"
+                disabled="{{submitting || uploading}}"
+                bindtap="removeCover"
+              >清除</button>
+            </view>
+            <text wx:if="{{coverSizeLabel}}" class="field-help cover-size">{{coverSizeLabel}}</text>
+            <text wx:else class="field-help cover-size">支持相册或拍照</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="field">
+        <text class="field-label">圈子名称</text>
+        <input
+          class="field-control"
+          value="{{name}}"
+          maxlength="60"
+          placeholder="例如：午后共读会"
+          bindinput="nameInput"
+        />
+        <text class="field-help">最多 60 字</text>
+      </view>
+
+      <view class="field">
+        <text class="field-label">圈子简介</text>
+        <textarea
+          class="field-control description-control"
+          value="{{description}}"
+          maxlength="500"
+          placeholder="写下方向、节奏，或一句欢迎的话"
+          bindinput="descriptionInput"
+          show-confirm-bar="{{false}}"
+        />
+        <text class="field-help">{{descriptionLength}} / 500</text>
+      </view>
+
+      <view class="field">
+        <text class="field-label">标签（可选）</text>
+        <input
+          class="field-control"
+          value="{{tagsText}}"
+          placeholder="空格分隔，最多 5 个"
+          bindinput="tagsInput"
+        />
+        <text class="field-help">例如：阅读 朗读 共学 · 每个 1–12 字</text>
+      </view>
+    </view>
+
+    <view class="submit-section">
+      <text wx:if="{{error}}" class="error">{{error}}</text>
+      <button
+        class="save-button pressable"
+        loading="{{submitting || uploading}}"
+        disabled="{{submitting || uploading}}"
+        bindtap="submit"
+      >
+        {{uploading ? '上传封面中…' : submitting ? '保存中…' : '保存资料'}}
+      </button>
+      <text class="submit-aside">易合打卡 · 把圈子变得更像你们</text>
+    </view>
+
+    <view class="page-end">
+      <view class="end-rule"></view>
+      <text class="end-text">易合打卡</text>
+    </view>
+  </block>
+</view>

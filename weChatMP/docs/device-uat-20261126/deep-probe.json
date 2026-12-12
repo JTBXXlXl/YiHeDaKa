@@ -1,0 +1,63 @@
+{
+  "startedAt": "2026-12-02T00:48:01.215Z",
+  "pages": [
+    {
+      "name": "账号与安全",
+      "url": "/pages/account/index",
+      "actual": "pages/account/index",
+      "ok": false,
+      "reason": "timeout data 账号与安全"
+    },
+    {
+      "name": "提醒中心",
+      "url": "/pages/notifications/index",
+      "actual": "pages/notifications/index",
+      "ok": false,
+      "reason": "timeout data 提醒中心"
+    },
+    {
+      "name": "个人提醒",
+      "url": "/pages/personal-reminder/index?activityId=cef827d9-1b64-43b0-948d-0e85554df86e",
+      "actual": "pages/personal-reminder/index",
+      "ok": false,
+      "reason": "timeout data 个人提醒"
+    },
+    {
+      "name": "圈子Tab",
+      "url": "/pages/circles/index",
+      "actual": "pages/circles/index",
+      "ok": false,
+      "reason": "timeout data 圈子Tab"
+    },
+    {
+      "name": "我的",
+      "url": "/pages/profile/index",
+      "actual": "pages/profile/index",
+      "ok": false,
+      "reason": "timeout data 我的"
+    },
+    {
+      "name": "活动详情",
+      "url": "/feature-pages/activity-detail/index?id=cef827d9-1b64-43b0-948d-0e85554df86e",
+      "actual": "feature-pages/activity-detail/index",
+      "ok": false,
+      "reason": "timeout data 活动详情"
+    },
+    {
+      "name": "打卡提交",
+      "url": "/feature-pages/checkin-submit/index?activityId=cef827d9-1b64-43b0-948d-0e85554df86e",
+      "actual": "feature-pages/checkin-submit/index",
+      "ok": false,
+      "reason": "timeout data 打卡提交"
+    },
+    {
+      "name": "资料编辑",
+      "url": "/pages/profile-edit/index",
+      "actual": "pages/profile-edit/index",
+      "ok": false,
+      "reason": "timeout data 资料编辑"
+    }
+  ],
+  "hasToken": true,
+  "userId": "a0f42f45-30e1-415e-b96b-43337d1acd61"
+}

@@ -1,0 +1,123 @@
+<view class="page safe-bottom search-page">
+  <view class="hero">
+    <text class="hero-mark">FIND</text>
+    <text class="hero-title">寻一扇门</text>
+    <text class="hero-sub">遇见同频的爱好者。</text>
+  </view>
+
+  <view class="search-box">
+    <image class="search-icon" src="/assets/icons/search.svg" mode="aspectFit" aria-hidden="true"></image>
+    <input
+      class="search-input"
+      value="{{q}}"
+      placeholder="输入圈子名称"
+      confirm-type="search"
+      focus="{{inputFocus}}"
+      bindinput="onQuery"
+      bindconfirm="search"
+    />
+    <view
+      class="search-action pressable {{loading ? 'search-action--busy' : ''}}"
+      bindtap="search"
+      aria-role="button"
+      aria-label="搜索"
+    >
+      <text class="search-action-text">{{loading ? '…' : '搜索'}}</text>
+    </view>
+  </view>
+
+  <text wx:if="{{notice}}" class="notice {{noticeKind === 'error' ? 'notice--error' : 'notice--ok'}}">{{notice}}</text>
+
+  <view class="result-module card">
+    <view class="result-header">
+      <view class="result-heading">
+        <text class="result-title">{{searched ? (q ? '搜索结果' : '可发现的圈子') : '可发现的圈子'}}</text>
+        <text class="result-sub">{{resultHint}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{loading && items.length === 0}}" class="result-state">
+      <text class="result-state-text">正在为你寻找…</text>
+    </view>
+    <view wx:elif="{{error && items.length === 0}}" class="result-state">
+      <text class="result-state-text result-state-text--error">{{error}}</text>
+      <button class="secondary-button result-retry pressable" bindtap="search">重新搜索</button>
+    </view>
+    <view wx:elif="{{searched && items.length === 0}}" class="result-state">
+      <text class="result-state-text">未找到相关圈子</text>
+      <text class="result-state-hint">换个词试试，或请同伴分享邀请码。</text>
+    </view>
+    <view wx:elif="{{items.length === 0}}" class="result-state">
+      <text class="result-state-text">输入关键词开始搜索</text>
+      <text class="result-state-hint">也可以留空搜索，看看有哪些公开圈子。</text>
+    </view>
+    <view wx:else class="result-list">
+      <view
+        wx:for="{{items}}"
+        wx:key="id"
+        class="result-row"
+      >
+        <view class="result-main pressable" data-id="{{item.id}}" bindtap="openGroup">
+          <view class="result-cover-wrap">
+            <image
+              wx:if="{{!item.isPlaceholder}}"
+              class="result-cover"
+              src="{{item.coverUrl}}"
+              mode="aspectFill"
+            />
+            <view wx:else class="result-cover result-cover--empty">
+              <text class="result-initial">{{item.nameInitial}}</text>
+            </view>
+          </view>
+          <view class="result-body">
+            <text class="result-name">{{item.name}}</text>
+            <view wx:if="{{item.tagList.length}}" class="result-tags">
+              <text wx:for="{{item.tagList}}" wx:for-item="tag" wx:key="*this" class="result-tag">{{tag}}</text>
+            </view>
+            <text wx:if="{{item.descText}}" class="result-desc">{{item.descText}}</text>
+            <view class="result-owner">
+              <image
+                wx:if="{{item.ownerAvatarUrl}}"
+                class="result-owner-avatar"
+                src="{{item.ownerAvatarUrl}}"
+                mode="aspectFill"
+              />
+              <view wx:else class="result-owner-avatar result-owner-avatar--empty">
+                <text class="result-owner-initial">{{item.ownerInitial}}</text>
+              </view>
+              <text class="result-owner-name">{{item.ownerLabel}}</text>
+              <text class="result-members">{{item.memberCount}} 人</text>
+            </view>
+          </view>
+        </view>
+        <view wx:if="{{item.showAction}}" class="result-actions">
+          <view
+            class="result-chip pressable {{item.action === 'pending' ? 'result-chip--muted' : 'result-chip--accent'}} {{busyId === item.id ? 'result-chip--busy' : ''}}"
+            data-id="{{item.id}}"
+            data-action="{{item.action}}"
+            bindtap="onAction"
+            aria-role="button"
+            aria-label="{{item.actionChipLabel}}"
+          >
+            <text class="result-chip-label">{{busyId === item.id ? '处理中' : item.actionChipLabel}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view
+      wx:if="{{hasMore}}"
+      class="more-chip pressable {{loading ? 'more-chip--busy' : ''}}"
+      bindtap="more"
+      aria-role="button"
+      aria-label="加载更多"
+    >
+      <text class="more-chip-label">{{loading ? '加载中…' : '加载更多'}}</text>
+    </view>
+  </view>
+
+  <view class="page-end">
+    <view class="end-rule"></view>
+    <text class="end-text">易合打卡</text>
+  </view>
+</view>

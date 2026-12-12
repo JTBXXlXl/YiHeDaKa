@@ -1,0 +1,299 @@
+.book-create-page .page-heading {
+  margin-bottom: 28rpx;
+}
+
+.book-create-page .hero-card {
+  display: flex;
+  gap: 28rpx;
+  padding: 28rpx;
+  margin-bottom: 24rpx;
+  align-items: stretch;
+}
+
+.book-create-page .cover-stage {
+  position: relative;
+  flex: 0 0 220rpx;
+  width: 220rpx;
+  height: 308rpx;
+  border-radius: 18rpx;
+  overflow: hidden;
+  background:
+    linear-gradient(160deg, rgba(23, 105, 204, 0.12), rgba(187, 133, 0, 0.1)),
+    var(--color-primary-soft);
+  border: 2rpx dashed rgba(23, 105, 204, 0.35);
+  box-shadow: inset 0 0 0 1rpx rgba(255, 255, 255, 0.4);
+}
+
+.book-create-page .cover-stage--filled {
+  border-style: solid;
+  border-color: var(--color-border);
+}
+
+.book-create-page .cover-image {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.book-create-page .cover-empty {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  padding: 16rpx;
+  box-sizing: border-box;
+}
+
+.book-create-page .cover-plus {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--color-primary);
+  font-size: 40rpx;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.book-create-page .cover-empty-title {
+  color: var(--color-text);
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.book-create-page .cover-empty-hint {
+  color: var(--color-text-secondary);
+  font-size: 20rpx;
+  text-align: center;
+}
+
+.book-create-page .cover-badge {
+  position: absolute;
+  left: 12rpx;
+  bottom: 12rpx;
+  padding: 6rpx 14rpx;
+  border-radius: 999rpx;
+  background: rgba(24, 43, 66, 0.72);
+  color: #fff;
+  font-size: 20rpx;
+}
+
+.book-create-page .cover-side {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.book-create-page .cover-side .section-label {
+  margin-bottom: 8rpx;
+}
+
+.book-create-page .cover-side .section-help {
+  display: block;
+  margin-bottom: 20rpx;
+  color: var(--color-text-secondary);
+  font-size: 23rpx;
+  line-height: 1.5;
+}
+
+.book-create-page .cover-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.book-create-page .cover-btn {
+  margin: 0;
+  min-height: 72rpx;
+  padding: 0 24rpx;
+  font-size: 24rpx;
+}
+
+.book-create-page .cover-meta {
+  margin-top: 14rpx;
+  color: var(--color-text-tertiary);
+  font-size: 22rpx;
+}
+
+.book-create-page .form-card {
+  padding: 28rpx;
+  margin-bottom: 24rpx;
+}
+
+.book-create-page .section-heading {
+  display: flex;
+  gap: 16rpx;
+  align-items: flex-start;
+  margin-bottom: 28rpx;
+  padding-bottom: 20rpx;
+  border-bottom: 2rpx solid var(--color-border);
+}
+
+.book-create-page .section-step {
+  flex: 0 0 auto;
+  min-width: 48rpx;
+  color: var(--color-primary);
+  font-size: 28rpx;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.book-create-page .section-heading .section-help {
+  display: block;
+  margin-top: 6rpx;
+  color: var(--color-text-secondary);
+  font-size: 23rpx;
+  line-height: 1.5;
+}
+
+.book-create-page .field {
+  margin-bottom: 24rpx;
+}
+
+.book-create-page .field:last-child {
+  margin-bottom: 0;
+}
+
+.book-create-page .field-grid {
+  display: flex;
+  gap: 16rpx;
+}
+
+.book-create-page .field-grid__item {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.book-create-page .field-control {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 80rpx;
+  padding: 16rpx 20rpx;
+  border: 2rpx solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-muted, #f7fafc);
+}
+
+.book-create-page .mode-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-bottom: 20rpx;
+}
+
+.book-create-page .mode-chip {
+  padding: 12rpx 22rpx;
+  border: 2rpx solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: 24rpx;
+}
+
+.book-create-page .mode-chip--active {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.book-create-page .content-textarea {
+  min-height: 280rpx;
+  line-height: 1.55;
+}
+
+.book-create-page .text-count {
+  display: block;
+  margin-top: 10rpx;
+  color: var(--color-text-secondary);
+  font-size: 22rpx;
+}
+
+.book-create-page .field-help {
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: 22rpx;
+  line-height: 1.5;
+}
+
+.book-create-page .content-actions {
+  display: flex;
+  gap: 12rpx;
+}
+
+.book-create-page .content-action {
+  flex: 1;
+  margin: 0;
+  min-height: 72rpx;
+  line-height: 72rpx;
+  font-size: 24rpx;
+}
+
+.book-create-page .content-file {
+  margin-top: 16rpx;
+  padding: 18rpx 20rpx;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  border: 2rpx solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.book-create-page .content-file-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.book-create-page .content-file-name {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 600;
+  word-break: break-all;
+}
+
+.book-create-page .content-file-meta {
+  display: block;
+  margin-top: 4rpx;
+  color: var(--color-text-secondary);
+  font-size: 22rpx;
+}
+
+.book-create-page .content-file-error {
+  display: block;
+  margin-top: 6rpx;
+  color: var(--color-danger);
+  font-size: 22rpx;
+}
+
+.book-create-page .content-clear {
+  margin: 0;
+  min-height: 64rpx;
+  line-height: 64rpx;
+  padding: 0 18rpx;
+  font-size: 24rpx;
+}
+
+.book-create-page .submit-section {
+  margin-top: 12rpx;
+  margin-bottom: 24rpx;
+}
+
+.book-create-page .action {
+  margin-top: 16rpx;
+}
+
+.book-create-page .error {
+  display: block;
+  color: var(--color-danger);
+  font-size: 24rpx;
+  line-height: 1.5;
+}

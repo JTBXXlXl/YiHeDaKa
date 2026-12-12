@@ -1,0 +1,71 @@
+<view class="page safe-bottom member-checkins-page">
+  <view class="hero">
+    <text class="hero-mark">DIARY</text>
+    <text class="hero-title">{{displayName}}</text>
+    <text class="hero-sub">{{subtitle}}</text>
+  </view>
+
+  <text wx:if="{{notice}}" class="notice notice--ok">{{notice}}</text>
+
+  <view class="list-module card">
+    <view class="list-header">
+      <view class="list-heading">
+        <text class="list-title">打卡记录</text>
+        <text class="list-sub">{{listHint}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{loading && items.length === 0}}" class="list-state">
+      <text class="list-state-text">正在翻开她的页码…</text>
+    </view>
+    <view wx:elif="{{error && items.length === 0}}" class="list-state">
+      <text class="list-state-text list-state-text--error">{{error}}</text>
+      <button class="secondary-button list-retry pressable" bindtap="reload">重新加载</button>
+    </view>
+    <view wx:elif="{{!loading && items.length === 0}}" class="list-state">
+      <text class="list-state-text">{{emptyText}}</text>
+      <text class="list-state-hint">圈子活动里的提交会出现在这里。</text>
+    </view>
+    <view wx:else class="checkin-list">
+      <view
+        wx:for="{{items}}"
+        wx:key="submissionId"
+        class="checkin-row pressable"
+        data-id="{{item.submissionId}}"
+        bindtap="openDetail"
+      >
+        <view class="date-badge">
+          <text class="date-month">{{item.monthLabel}}</text>
+          <text class="date-day">{{item.dayLabel}}</text>
+        </view>
+        <view class="checkin-body">
+          <view class="checkin-top">
+            <text class="checkin-activity">{{item.activityTitle}}</text>
+            <text class="status-chip {{item.statusTone}}">{{item.statusLabel}}</text>
+          </view>
+          <text wx:if="{{item.bookTitle}}" class="checkin-book">《{{item.bookTitle}}》</text>
+          <text wx:if="{{item.summaryText}}" class="checkin-summary">{{item.summaryText}}</text>
+          <view wx:if="{{item.flagList.length}}" class="checkin-flags">
+            <text wx:for="{{item.flagList}}" wx:for-item="flag" wx:key="*this" class="flag-chip">{{flag}}</text>
+          </view>
+        </view>
+        <image class="chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
+      </view>
+    </view>
+
+    <view
+      wx:if="{{hasMore}}"
+      class="more-chip pressable {{listLoading ? 'more-chip--busy' : ''}}"
+      bindtap="more"
+      aria-role="button"
+      aria-label="加载更多"
+    >
+      <text class="more-chip-label">{{listLoading ? '加载中…' : '加载更多'}}</text>
+    </view>
+  </view>
+
+  <view class="page-end">
+    <view class="end-rule"></view>
+    <text class="end-text">易合打卡</text>
+  </view>
+</view>

@@ -1,0 +1,130 @@
+<view class="page safe-bottom fb-detail">
+  <view wx:if="{{loading}}" class="state-module card">
+    <text class="state-text">正在加载…</text>
+  </view>
+  <view wx:elif="{{error}}" class="state-module card state-module--error">
+    <text class="state-text state-text--error">{{error}}</text>
+    <button class="secondary-button retry-btn pressable" bindtap="load">重新加载</button>
+  </view>
+
+  <block wx:elif="{{ticket}}">
+    <view class="hero">
+      <text class="hero-mark">{{categoryLabel}}</text>
+      <text class="hero-title">{{ticket.subject}}</text>
+      <text class="hero-sub">{{statusLabel}}{{priorityLabel ? ' · ' + priorityLabel : ''}}</text>
+    </view>
+
+    <view class="mood-card mood-card--lamp mood-card--featured">
+      <text class="mood-glyph mood-glyph--warm" aria-hidden="true">听</text>
+      <image class="mood-art" src="/assets/icons/mood-lamp.svg" mode="aspectFit" aria-hidden="true"></image>
+      <view class="mood-copy">
+        <text class="mood-title">灯下细听</text>
+        <text class="mood-line">你的说明，我们会认真读完。</text>
+        <text class="mood-aside">可补充、可取消，也可在解决后重开。</text>
+      </view>
+    </view>
+
+    <view class="content-module card">
+      <view class="module-header">
+        <view class="module-heading">
+          <text class="module-title">问题描述</text>
+          <text class="module-sub">提交时留下的说明</text>
+        </view>
+      </view>
+      <text class="body-text">{{ticket.description}}</text>
+      <view wx:if="{{phoneLabel}}" class="meta-row">
+        <text class="meta-label">联系电话</text>
+        <text class="meta-value">{{phoneLabel}}</text>
+      </view>
+      <view wx:if="{{ticket.status === 'WAITING_USER'}}" class="hint-banner">{{waitingHint}}</view>
+      <view wx:elif="{{ticket.status === 'RESOLVED'}}" class="hint-banner">{{resolvedHint}}</view>
+      <view wx:elif="{{ticket.status === 'CLOSED'}}" class="hint-banner">{{closedHint}}</view>
+    </view>
+
+    <view class="content-module card">
+      <view class="module-header">
+        <view class="module-heading">
+          <text class="module-title">会话</text>
+          <text class="module-sub">与客服的往来</text>
+        </view>
+      </view>
+      <view wx:if="{{!messages.length}}" class="module-state">
+        <text class="module-state-text">暂无往来消息</text>
+      </view>
+      <view wx:else class="msg-list">
+        <view
+          wx:for="{{messages}}"
+          wx:key="id"
+          class="msg-row {{item.isMine ? 'msg-row--mine' : ''}}"
+        >
+          <view class="msg-meta">
+            <text class="msg-sender">{{item.senderLabel}}</text>
+            <text class="msg-time">{{item.timeLabel}}</text>
+          </view>
+          <text class="msg-body">{{item.body}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{canReply}}" class="content-module card">
+      <view class="module-header">
+        <view class="module-heading">
+          <text class="module-title">补充信息</text>
+          <text class="module-sub">回答客服问题或补充说明</text>
+        </view>
+      </view>
+      <textarea
+        class="field-area"
+        maxlength="2000"
+        value="{{replyBody}}"
+        placeholder="补充说明或回答客服问题"
+        bindinput="onReplyInput"
+      />
+    </view>
+
+    <view wx:if="{{notice}}" class="notice-banner">{{notice}}</view>
+
+    <view wx:if="{{canCancel || canReply}}" class="action-row">
+      <button
+        wx:if="{{canCancel}}"
+        class="outline-button action-row-btn pressable"
+        loading="{{busy}}"
+        disabled="{{busy}}"
+        bindtap="onCancel"
+      >取消反馈</button>
+      <button
+        wx:if="{{canReply}}"
+        class="outline-button action-row-btn pressable"
+        loading="{{busy}}"
+        disabled="{{busy}}"
+        bindtap="onReply"
+      >发送补充</button>
+    </view>
+
+    <view wx:if="{{canReopen}}" class="action-stack">
+      <button
+        class="outline-button pressable action-btn"
+        loading="{{busy}}"
+        disabled="{{busy}}"
+        bindtap="onReopen"
+      >仍未解决，申请重开</button>
+    </view>
+
+    <view class="mood-stack">
+      <view class="mood-card mood-card--verse">
+        <text class="mood-glyph" aria-hidden="true">页</text>
+        <image class="mood-art" src="/assets/icons/mood-page.svg" mode="aspectFit" aria-hidden="true"></image>
+        <view class="mood-copy">
+          <text class="mood-title">纸上的等候</text>
+          <text class="mood-line">一页未读完的回复，把时间折得很轻。</text>
+          <text class="mood-aside">有新消息时，再回来看看即可。</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="page-end">
+      <view class="end-rule"></view>
+      <text class="end-text">易合打卡</text>
+    </view>
+  </block>
+</view>

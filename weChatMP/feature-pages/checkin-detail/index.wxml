@@ -1,0 +1,571 @@
+<view class="page safe-bottom checkin-detail-page">
+  <view wx:if="{{loading}}" class="state-block">
+    <text class="state-title">正在打开记录</text>
+    <text class="state-desc">请稍候，马上为你呈现打卡内容。</text>
+  </view>
+  <view wx:elif="{{error}}" class="state-block">
+    <text class="state-title">记录暂时无法加载</text>
+    <text class="state-desc state-desc--error">{{error}}</text>
+    <button class="secondary-button state-action pressable" bindtap="load">重新加载</button>
+  </view>
+  <block wx:elif="{{detail}}">
+    <view class="hero">
+      <text class="hero-mark">RECORD</text>
+      <text class="hero-sub">翻开这一次认真留下的页码。</text>
+    </view>
+
+    <view class="profile-module card">
+      <view class="profile-top">
+        <view class="date-badge" aria-hidden="true">
+          <text class="date-month">{{monthLabel}}</text>
+          <text class="date-day">{{dayLabel}}</text>
+        </view>
+        <view class="profile-copy">
+          <text class="profile-name">{{activityTitle}}</text>
+          <view class="profile-meta">
+            <text class="meta-chip meta-chip--status-{{detail.status}}">{{statusText}}</text>
+            <text class="meta-chip meta-chip--soft">第 {{detail.currentVersion}} 版</text>
+            <text wx:if="{{changeLabel}}" class="meta-chip meta-chip--soft">{{changeLabel}}</text>
+          </view>
+          <text class="profile-time">提交于 {{submittedLabel}}</text>
+        </view>
+      </view>
+      <text wx:if="{{bookLabel}}" class="profile-book">{{bookLabel}}</text>
+    </view>
+
+    <view wx:if="{{canRestore}}" class="restore-module card">
+      <text class="restore-title">恢复这条记录</text>
+      <text class="restore-desc">{{editHint}}</text>
+      <button class="primary-button restore-action pressable" disabled="{{busy}}" bindtap="confirmRestore">恢复记录</button>
+    </view>
+
+    <view class="section-module card">
+      <view class="section-header">
+        <view class="section-heading">
+          <text class="section-title">打卡内容</text>
+          <text class="section-sub">这一次写下的痕迹</text>
+        </view>
+        <view class="section-action pressable" bindtap="goVersions" aria-role="button">
+          <text class="section-action-text">历史</text>
+        </view>
+      </view>
+
+      <view class="content-body">
+        <text class="diary-title">{{diaryTitle}}</text>
+        <text class="content">{{contentText}}</text>
+
+        <view wx:if="{{audio || files.length}}" class="content-media">
+          <view wx:if="{{audio}}" class="content-audio">
+            <audio-player audio="{{audio}}" disabled="{{busy || previewBusy}}" hideTitle="{{true}}" />
+          </view>
+
+          <view wx:if="{{imageFiles.length}}" class="media-images">
+            <view
+              wx:for="{{imageFiles}}"
+              wx:key="id"
+              class="media-image-wrap pressable"
+              data-id="{{item.id}}"
+              bindtap="previewFile"
+            >
+              <image wx:if="{{item.previewUrl}}" class="media-image" src="{{item.previewUrl}}" mode="aspectFill" />
+              <view wx:else class="media-image media-image--pending">图片</view>
+            </view>
+          </view>
+
+          <view wx:if="{{otherFiles.length}}" class="file-list file-list--inset">
+            <view
+              wx:for="{{otherFiles}}"
+              wx:key="id"
+              class="file-row pressable"
+              data-id="{{item.id}}"
+              bindtap="previewFile"
+            >
+              <image wx:if="{{item.previewUrl}}" class="file-thumb" src="{{item.previewUrl}}" mode="aspectFill" />
+              <view wx:else class="file-thumb file-placeholder">{{item.categoryLabel}}</view>
+              <view class="file-meta">
+                <text class="file-name">{{item.originalName}}</text>
+                <text class="file-detail">{{item.sizeLabel}}{{item.detailHint ? ' · ' + item.detailHint : ''}}</text>
+              </view>
+              <image class="row-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
+            </view>
+          </view>
+        </view>
+
+        <view wx:if="{{canEdit || canDelete || canVoid || canInteract}}" class="content-stats">
+          <view
+            wx:if="{{canEdit || canDelete || canVoid}}"
+            class="stat-edit pressable {{busy ? 'stat-action--disabled' : ''}}"
+            bindtap="goEdit"
+            aria-role="button"
+            aria-label="编辑"
+          >
+            <image class="stat-edit-icon" src="/assets/icons/edit-circle.svg" mode="aspectFit" aria-hidden="true"></image>
+            <text class="stat-count">编辑</text>
+          </view>
+          <view wx:else class="stat-edit-spacer"></view>
+
+          <view wx:if="{{canInteract}}" class="content-stats-right">
+            <view
+              class="stat-action pressable {{likedByMe ? 'stat-action--liked' : ''}} {{interactionBusy || (!canCompose && !likedByMe) ? 'stat-action--disabled' : ''}}"
+              bindtap="toggleLike"
+              aria-role="button"
+              aria-label="{{likedByMe ? '取消点赞' : '点赞'}}"
+            >
+              <image
+                class="stat-icon"
+                src="{{likedByMe ? '/assets/icons/heart-filled.svg' : '/assets/icons/heart.svg'}}"
+                mode="aspectFit"
+                aria-hidden="true"
+              ></image>
+              <text class="stat-count">{{likeCount}}</text>
+            </view>
+            <view
+              class="stat-action pressable {{showInteractionSheet && interactionTab === 'comment' ? 'stat-action--active' : ''}}"
+              data-tab="comment"
+              bindtap="onStatTab"
+              aria-role="button"
+              aria-label="评论"
+            >
+              <image class="stat-icon" src="/assets/icons/comment.svg" mode="aspectFit" aria-hidden="true"></image>
+              <text class="stat-count">{{commentCount}}</text>
+            </view>
+            <view
+              class="stat-action pressable {{showInteractionSheet && interactionTab === 'review' ? 'stat-action--active' : ''}}"
+              data-tab="review"
+              bindtap="onStatTab"
+              aria-role="button"
+              aria-label="点评"
+            >
+              <image class="stat-icon" src="/assets/icons/checkin-review.svg" mode="aspectFit" aria-hidden="true"></image>
+              <text class="stat-count">{{reviewCount}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view
+      wx:if="{{notice || (!canEdit && !canRestore && editHint)}}"
+      class="section-module card hint-module"
+    >
+      <text class="section-title">记录提示</text>
+      <text wx:if="{{!canEdit && !canRestore && editHint}}" class="edit-hint">{{editHint}}</text>
+      <text wx:if="{{notice}}" class="notice">{{notice}}</text>
+    </view>
+
+    <view class="page-end">
+      <view class="end-rule"></view>
+      <text class="end-text">易合打卡</text>
+    </view>
+  </block>
+
+  <view
+    wx:if="{{showInteractionSheet}}"
+    class="sheet-mask"
+    catchtouchmove="preventMove"
+    bindtap="closeInteractionSheet"
+  >
+    <view class="interaction-sheet" catchtap="noop">
+      <view class="cmt-header">
+        <view
+          class="cmt-header-close pressable"
+          bindtap="closeInteractionSheet"
+          aria-role="button"
+          aria-label="收起"
+        >
+          <image class="cmt-header-chevron" src="/assets/icons/chevron-down.svg" mode="aspectFit" aria-hidden="true"></image>
+        </view>
+        <text class="cmt-header-title">
+          {{interactionTab === 'review' ? '点评' : '评论'}} {{interactionTab === 'review' ? reviewCount : commentCount}}
+        </text>
+      </view>
+
+      <text wx:if="{{!canCompose && interactionTab === 'comment'}}" class="interaction-closed">{{closedHint}}</text>
+      <text wx:elif="{{interactionTab === 'review' && !canModerate}}" class="interaction-hint">仅圈主可点评</text>
+
+      <scroll-view
+        class="interaction-sheet-scroll"
+        scroll-y="{{true}}"
+        lower-threshold="80"
+        bindscrolltolower="onInteractionSheetReachBottom"
+      >
+        <text wx:if="{{interactionLoading && !listHasItems}}" class="interaction-hint">正在加载…</text>
+        <text wx:elif="{{interactionError && !listHasItems}}" class="interaction-error">{{interactionError}}</text>
+
+        <block wx:elif="{{interactionTab === 'comment'}}">
+          <view wx:if="{{commentThreads.length}}" class="cmt-list">
+            <view wx:for="{{commentThreads}}" wx:key="id" class="cmt-thread">
+              <view class="cmt-row">
+                <view class="cmt-avatar" aria-hidden="true">
+                  <image wx:if="{{item.avatarSrc}}" class="cmt-avatar-image" src="{{item.avatarSrc}}" mode="aspectFill"></image>
+                  <text wx:else class="cmt-avatar-text">{{item.avatarInitial}}</text>
+                </view>
+                <view class="cmt-main">
+                  <view class="cmt-top">
+                    <view class="cmt-meta">
+                      <text class="cmt-name">{{item.authorLabel}}</text>
+                      <text class="cmt-time">{{item.timeLabel}}</text>
+                    </view>
+                    <view
+                      wx:if="{{canCompose && !item.hidden}}"
+                      class="cmt-side pressable"
+                      data-id="{{item.id}}"
+                      data-name="{{item.authorLabel}}"
+                      bindtap="startReply"
+                      aria-role="button"
+                      aria-label="回复"
+                    >
+                      <text class="cmt-side-label">回复</text>
+                    </view>
+                  </view>
+                  <text
+                    wx:if="{{item.content}}"
+                    class="cmt-body {{item.hidden ? 'cmt-body--hidden' : ''}}"
+                    data-id="{{item.id}}"
+                    data-content="{{item.content}}"
+                    data-candelete="{{item.canDelete}}"
+                    bindlongpress="onCommentLongPress"
+                  >{{item.content}}</text>
+                  <view wx:if="{{item.hasMedia}}" class="cmt-media">
+                    <view wx:if="{{item.audioItem}}" class="cmt-audio">
+                      <audio-player audio="{{item.audioItem}}" disabled="{{interactionBusy || previewBusy}}" hideTitle="{{true}}" />
+                    </view>
+                    <view wx:if="{{item.imageFiles.length}}" class="cmt-images">
+                      <view
+                        wx:for="{{item.imageFiles}}"
+                        wx:for-item="file"
+                        wx:key="id"
+                        class="cmt-image-wrap pressable"
+                        data-id="{{file.id}}"
+                        data-owner="{{item.id}}"
+                        bindtap="previewInteractionFile"
+                      >
+                        <image wx:if="{{file.previewUrl}}" class="cmt-image" src="{{file.previewUrl}}" mode="aspectFill" />
+                        <view wx:else class="cmt-image cmt-image--pending">图片</view>
+                      </view>
+                    </view>
+                    <view wx:if="{{item.otherFiles.length}}" class="cmt-files">
+                      <view
+                        wx:for="{{item.otherFiles}}"
+                        wx:for-item="file"
+                        wx:key="id"
+                        class="cmt-file-row pressable"
+                        data-id="{{file.id}}"
+                        data-owner="{{item.id}}"
+                        bindtap="previewInteractionFile"
+                        aria-role="button"
+                        aria-label="下载 {{file.originalName}}"
+                      >
+                        <view class="cmt-file-icon">{{file.categoryLabel}}</view>
+                        <view class="cmt-file-meta">
+                          <text class="cmt-file-name">{{file.originalName}}</text>
+                          <text class="cmt-file-detail">{{file.sizeLabel}}{{file.detailHint ? ' · ' + file.detailHint : ''}}</text>
+                        </view>
+                        <text class="cmt-file-action">下载</text>
+                      </view>
+                    </view>
+                  </view>
+                  <view class="cmt-ops">
+                    <text
+                      wx:if="{{!item.hidden && item.authorLabel !== '我'}}"
+                      class="cmt-op pressable"
+                      data-id="{{item.id}}"
+                      data-author="{{item.authorId}}"
+                      bindtap="onReportComment"
+                    >举报</text>
+                  </view>
+
+                  <view wx:if="{{item.replyCount}}" class="cmt-replies">
+                    <view
+                      wx:for="{{item.visibleReplies}}"
+                      wx:for-item="reply"
+                      wx:key="id"
+                      class="cmt-row cmt-row--reply"
+                    >
+                      <view class="cmt-avatar cmt-avatar--sm" aria-hidden="true">
+                        <image wx:if="{{reply.avatarSrc}}" class="cmt-avatar-image" src="{{reply.avatarSrc}}" mode="aspectFill"></image>
+                        <text wx:else class="cmt-avatar-text">{{reply.avatarInitial}}</text>
+                      </view>
+                      <view class="cmt-main">
+                        <view class="cmt-top">
+                          <view class="cmt-meta">
+                            <text class="cmt-name">{{reply.authorLabel}}</text>
+                            <text class="cmt-time">{{reply.timeLabel}}</text>
+                          </view>
+                        </view>
+                        <text
+                          wx:if="{{reply.content}}"
+                          class="cmt-body {{reply.hidden ? 'cmt-body--hidden' : ''}}"
+                          data-id="{{reply.id}}"
+                          data-content="{{reply.content}}"
+                          data-candelete="{{reply.canDelete}}"
+                          bindlongpress="onCommentLongPress"
+                        >{{reply.content}}</text>
+                        <view wx:if="{{reply.hasMedia}}" class="cmt-media cmt-media--reply">
+                          <view wx:if="{{reply.audioItem}}" class="cmt-audio">
+                            <audio-player audio="{{reply.audioItem}}" disabled="{{interactionBusy || previewBusy}}" hideTitle="{{true}}" />
+                          </view>
+                          <view wx:if="{{reply.imageFiles.length}}" class="cmt-images">
+                            <view
+                              wx:for="{{reply.imageFiles}}"
+                              wx:for-item="file"
+                              wx:key="id"
+                              class="cmt-image-wrap cmt-image-wrap--sm pressable"
+                              data-id="{{file.id}}"
+                              data-owner="{{reply.id}}"
+                              bindtap="previewInteractionFile"
+                            >
+                              <image wx:if="{{file.previewUrl}}" class="cmt-image" src="{{file.previewUrl}}" mode="aspectFill" />
+                              <view wx:else class="cmt-image cmt-image--pending">图片</view>
+                            </view>
+                          </view>
+                          <view wx:if="{{reply.otherFiles.length}}" class="cmt-files">
+                            <view
+                              wx:for="{{reply.otherFiles}}"
+                              wx:for-item="file"
+                              wx:key="id"
+                              class="cmt-file-row pressable"
+                              data-id="{{file.id}}"
+                              data-owner="{{reply.id}}"
+                              bindtap="previewInteractionFile"
+                              aria-role="button"
+                              aria-label="下载 {{file.originalName}}"
+                            >
+                              <view class="cmt-file-icon">{{file.categoryLabel}}</view>
+                              <view class="cmt-file-meta">
+                                <text class="cmt-file-name">{{file.originalName}}</text>
+                                <text class="cmt-file-detail">{{file.sizeLabel}}{{file.detailHint ? ' · ' + file.detailHint : ''}}</text>
+                              </view>
+                              <text class="cmt-file-action">下载</text>
+                            </view>
+                          </view>
+                        </view>
+                        <view class="cmt-ops">
+                          <text
+                            wx:if="{{!reply.hidden && reply.authorLabel !== '我'}}"
+                            class="cmt-op pressable"
+                            data-id="{{reply.id}}"
+                            data-author="{{reply.authorId}}"
+                            bindtap="onReportComment"
+                          >举报</text>
+                        </view>
+                      </view>
+                    </view>
+                    <view
+                      wx:if="{{item.moreRepliesLabel && !item.repliesExpanded}}"
+                      class="cmt-more pressable"
+                      data-id="{{item.id}}"
+                      bindtap="toggleReplies"
+                      aria-role="button"
+                    >
+                      <text class="cmt-more-text">{{item.moreRepliesLabel}}</text>
+                      <image class="cmt-more-chevron" src="/assets/icons/chevron-down.svg" mode="aspectFit" aria-hidden="true"></image>
+                    </view>
+                  </view>
+                </view>
+              </view>
+            </view>
+            <view wx:if="{{interactionLoading && commentsHasMore}}" class="list-footer">正在加载更多…</view>
+            <view wx:elif="{{!commentsHasMore}}" class="list-footer">已经到底了</view>
+          </view>
+          <text wx:else class="interaction-empty">还没有评论</text>
+        </block>
+
+        <block wx:else>
+          <view wx:if="{{reviews.length}}" class="cmt-list">
+            <view wx:for="{{reviews}}" wx:key="id" class="cmt-row cmt-row--review">
+              <view class="cmt-avatar" aria-hidden="true">
+                <image wx:if="{{item.avatarSrc}}" class="cmt-avatar-image" src="{{item.avatarSrc}}" mode="aspectFill"></image>
+                <text wx:else class="cmt-avatar-text">{{item.avatarInitial}}</text>
+              </view>
+              <view class="cmt-main">
+                <view class="cmt-top">
+                  <view class="cmt-meta">
+                    <text class="cmt-name">{{item.authorLabel}}</text>
+                    <text class="cmt-time">{{item.timeLabel}}</text>
+                  </view>
+                </view>
+                <text wx:if="{{item.content}}" class="cmt-body {{item.hidden ? 'cmt-body--hidden' : ''}}">{{item.content}}</text>
+                <view wx:if="{{item.hasMedia}}" class="cmt-media">
+                  <view wx:if="{{item.audioItem}}" class="cmt-audio">
+                    <audio-player audio="{{item.audioItem}}" disabled="{{interactionBusy || previewBusy}}" hideTitle="{{true}}" />
+                  </view>
+                  <view wx:if="{{item.imageFiles.length}}" class="cmt-images">
+                    <view
+                      wx:for="{{item.imageFiles}}"
+                      wx:for-item="file"
+                      wx:key="id"
+                      class="cmt-image-wrap pressable"
+                      data-id="{{file.id}}"
+                      data-owner="{{item.id}}"
+                      bindtap="previewInteractionFile"
+                    >
+                      <image wx:if="{{file.previewUrl}}" class="cmt-image" src="{{file.previewUrl}}" mode="aspectFill" />
+                      <view wx:else class="cmt-image cmt-image--pending">图片</view>
+                    </view>
+                  </view>
+                  <view wx:if="{{item.otherFiles.length}}" class="cmt-files">
+                    <view
+                      wx:for="{{item.otherFiles}}"
+                      wx:for-item="file"
+                      wx:key="id"
+                      class="cmt-file-row pressable"
+                      data-id="{{file.id}}"
+                      data-owner="{{item.id}}"
+                      bindtap="previewInteractionFile"
+                      aria-role="button"
+                      aria-label="下载 {{file.originalName}}"
+                    >
+                      <view class="cmt-file-icon">{{file.categoryLabel}}</view>
+                      <view class="cmt-file-meta">
+                        <text class="cmt-file-name">{{file.originalName}}</text>
+                        <text class="cmt-file-detail">{{file.sizeLabel}}{{file.detailHint ? ' · ' + file.detailHint : ''}}</text>
+                      </view>
+                      <text class="cmt-file-action">下载</text>
+                    </view>
+                  </view>
+                </view>
+                <view class="cmt-ops">
+                  <text
+                    wx:if="{{!item.hidden && item.authorLabel !== '我'}}"
+                    class="cmt-op pressable"
+                    data-id="{{item.id}}"
+                    data-author="{{item.authorId}}"
+                    bindtap="onReportReview"
+                  >举报</text>
+                  <text
+                    wx:if="{{canModerate && item.canDelete}}"
+                    class="cmt-op cmt-op--danger pressable"
+                    data-id="{{item.id}}"
+                    bindtap="confirmDeleteReview"
+                  >撤回</text>
+                </view>
+              </view>
+            </view>
+            <view wx:if="{{interactionLoading && reviewsHasMore}}" class="list-footer">正在加载更多…</view>
+            <view wx:elif="{{!reviewsHasMore}}" class="list-footer">已经到底了</view>
+          </view>
+          <text wx:else class="interaction-empty">还没有点评</text>
+        </block>
+      </scroll-view>
+
+      <view
+        wx:if="{{interactionTab === 'review' ? canModerate : canCompose}}"
+        class="cmt-composer pressable"
+        bindtap="openComposeSheet"
+        aria-role="button"
+        aria-label="{{interactionTab === 'review' ? '发表点评' : '发表评论'}}"
+      >
+        <view class="cmt-composer-avatar" aria-hidden="true">
+          <image wx:if="{{myAvatarSrc}}" class="cmt-avatar-image" src="{{myAvatarSrc}}" mode="aspectFill"></image>
+          <text wx:else class="cmt-avatar-text">{{myAvatarInitial}}</text>
+        </view>
+        <view class="cmt-composer-field">
+          <text class="cmt-composer-placeholder">{{interactionTab === 'review' ? '发表点评...' : '发表评论...'}}</text>
+        </view>
+        <image
+          wx:if="{{interactionTab === 'comment'}}"
+          class="cmt-composer-tool"
+          src="/assets/icons/compose-image.svg"
+          mode="aspectFit"
+          aria-hidden="true"
+        ></image>
+      </view>
+    </view>
+  </view>
+
+  <view
+    wx:if="{{showComposeSheet}}"
+    class="sheet-mask sheet-mask--compose"
+    catchtouchmove="preventMove"
+    bindtap="closeComposeSheet"
+  >
+    <view class="compose-sheet" catchtap="noop">
+      <view class="compose-header">
+        <text class="section-label">{{composeMode === 'review' ? '发表点评' : (replyToId ? '回复评论' : '发表评论')}}</text>
+        <text class="compose-close pressable" bindtap="closeComposeSheet">关闭</text>
+      </view>
+
+      <view wx:if="{{replyToId}}" class="reply-banner">
+        <text>回复 {{replyToLabel}}</text>
+        <button class="text-action pressable" bindtap="cancelReply">取消</button>
+      </view>
+
+      <textarea
+        class="interaction-input"
+        maxlength="500"
+        value="{{composeDraft}}"
+        placeholder="{{composePlaceholder}}"
+        bindinput="onComposeInput"
+        disabled="{{interactionBusy}}"
+        hold-keyboard="{{true}}"
+      ></textarea>
+
+      <!-- 后端：回复暂不支持附件；顶级评论/点评最多 9 个附件 -->
+      <view wx:if="{{activityId && !replyToId}}" class="compose-media">
+        <view class="compose-tools">
+          <view
+            class="compose-tool pressable"
+            hover-class="compose-tool--hover"
+            catchtap="composePickImage"
+            aria-role="button"
+            aria-label="添加图片"
+          >
+            <image class="compose-tool-icon" src="/assets/icons/compose-image.svg" mode="aspectFit" aria-hidden="true"></image>
+          </view>
+          <view
+            class="compose-tool pressable"
+            hover-class="compose-tool--hover"
+            catchtap="composePickFile"
+            aria-role="button"
+            aria-label="添加文件"
+          >
+            <image class="compose-tool-icon" src="/assets/icons/compose-file.svg" mode="aspectFit" aria-hidden="true"></image>
+          </view>
+          <view
+            class="compose-tool pressable {{showComposeRecorder ? 'compose-tool--active' : ''}}"
+            hover-class="compose-tool--hover"
+            catchtap="toggleComposeRecorder"
+            aria-role="button"
+            aria-label="录音"
+          >
+            <image class="compose-tool-icon" src="/assets/icons/compose-mic.svg" mode="aspectFit" aria-hidden="true"></image>
+          </view>
+        </view>
+
+        <attachment-uploader
+          id="composeUploader"
+          activityId="{{activityId}}"
+          batchId="{{composeBatchId}}"
+          enableImage="{{true}}"
+          enableFile="{{true}}"
+          hideToolbar="{{true}}"
+          maxImageCount="{{9}}"
+          maxFileCount="{{9}}"
+          pickImageSignal="{{composePickImageSignal}}"
+          pickFileSignal="{{composePickFileSignal}}"
+          disabled="{{interactionBusy}}"
+          bind:change="onComposeAttachmentChange"
+        />
+
+        <view wx:if="{{showComposeRecorder}}" class="compose-recorder">
+          <audio-recorder
+            id="composeRecorder"
+            activityId="{{activityId}}"
+            batchId="{{composeBatchId}}"
+            variant="compose"
+            disabled="{{interactionBusy}}"
+            bind:change="onComposeAudioChange"
+          />
+        </view>
+      </view>
+
+      <button
+        class="primary-button interaction-submit pressable"
+        disabled="{{interactionBusy}}"
+        loading="{{interactionBusy}}"
+        bindtap="submitCompose"
+      >{{composeMode === 'review' ? '发表点评' : (replyToId ? '发送回复' : '发表评论')}}</button>
+    </view>
+  </view>
+</view>

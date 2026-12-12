@@ -1,0 +1,105 @@
+<view class="page safe-bottom board-page">
+  <view class="hero">
+    <view class="hero-title-row">
+      <view class="hero-glyph" aria-hidden="true">
+        <text class="hero-glyph-char hero-glyph-char--top">排</text>
+        <text class="hero-glyph-char hero-glyph-char--bottom">行</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="state-card">正在加载圈内排行…</view>
+  <view wx:elif="{{error && !canView}}" class="state-card state-card--error">
+    <text class="state-title">无法查看排行</text>
+    <text class="state-desc">{{error}}</text>
+    <button class="ghost-btn pressable" bindtap="load">重新加载</button>
+  </view>
+
+  <block wx:else>
+    <view class="board-card">
+      <view class="board-head">
+        <text class="board-badge">累计</text>
+      </view>
+
+      <view wx:if="{{myRank.visible}}" class="my-rank">
+        <view class="my-rank-copy">
+          <text class="my-rank-label">我的位置</text>
+          <text wx:if="{{myRank.rankLabel}}" class="my-rank-place">{{myRank.rankLabel}}</text>
+          <text wx:else class="my-rank-hint">{{myRank.hint}}</text>
+        </view>
+        <text wx:if="{{myRank.valueLabel}}" class="my-rank-value">{{myRank.valueLabel}}</text>
+      </view>
+
+      <view wx:if="{{listLoading && rows.length === 0}}" class="inline-state">
+        <text class="inline-text">正在加载…</text>
+      </view>
+      <view wx:elif="{{error}}" class="inline-state">
+        <text class="inline-text inline-text--error">{{error}}</text>
+        <button class="ghost-btn pressable" bindtap="load">重试</button>
+      </view>
+      <view wx:elif="{{rows.length === 0}}" class="inline-state inline-state--empty">
+        <text class="inline-text">{{emptyText}}</text>
+        <text class="inline-hint">完成圈内打卡后，排行会出现在这里。</text>
+      </view>
+      <view wx:else class="rank-list">
+        <view
+          wx:for="{{rows}}"
+          wx:key="userId"
+          class="rank-row {{item.rankTierClass}} {{item.isMe ? 'rank-row--me' : ''}}"
+        >
+          <view class="rank-badge {{item.rankTierClass}}">
+            <image
+              wx:if="{{item.rankMedalSrc}}"
+              class="rank-medal"
+              src="{{item.rankMedalSrc}}"
+              mode="aspectFit"
+              aria-hidden="true"
+            />
+            <text class="rank-num">{{item.rankLabel}}</text>
+          </view>
+          <view class="rank-avatar-wrap">
+            <image
+              wx:if="{{item.avatarUrl}}"
+              class="rank-avatar"
+              src="{{item.avatarUrl}}"
+              mode="aspectFill"
+            />
+            <view wx:else class="rank-avatar rank-avatar--empty">
+              <text class="rank-initial">{{item.nameInitial}}</text>
+            </view>
+          </view>
+          <view class="rank-copy">
+            <view class="rank-name-row">
+              <text class="rank-name">{{item.displayName}}</text>
+              <text wx:if="{{item.isMe}}" class="rank-me-tag">我</text>
+              <text wx:if="{{item.tied}}" class="rank-tied">并列</text>
+            </view>
+          </view>
+          <view class="rank-value-wrap">
+            <text class="rank-value">{{item.valueNumber}}</text>
+            <text class="rank-unit">次</text>
+          </view>
+        </view>
+
+        <view wx:if="{{page > 1 || hasMore}}" class="pager">
+          <button
+            class="pager-btn pressable"
+            disabled="{{listLoading || page <= 1}}"
+            bindtap="prevPage"
+          >上一页</button>
+          <text class="pager-meta">第 {{page}} 页</text>
+          <button
+            class="pager-btn pressable"
+            disabled="{{listLoading || !hasMore}}"
+            bindtap="nextPage"
+          >下一页</button>
+        </view>
+      </view>
+    </view>
+
+    <view class="page-end">
+      <view class="end-rule"></view>
+      <text class="end-text">易合打卡</text>
+    </view>
+  </block>
+</view>

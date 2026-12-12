@@ -1,0 +1,34 @@
+<view class="page safe-bottom activity-drafts-page">
+  <view class="page-heading">
+    <view class="page-title">从草稿中创建</view>
+    <view class="page-subtitle">继续完善已保存的草稿，编辑后即可发布。</view>
+  </view>
+
+  <view wx:if="{{loading && drafts.length === 0}}" class="card list-state">
+    <text class="state-title">正在加载草稿…</text>
+    <text class="state-desc">请稍候。</text>
+  </view>
+  <view wx:elif="{{error}}" class="card list-state">
+    <text class="state-title">草稿暂时无法加载</text>
+    <text class="state-desc state-desc--error">{{error}}</text>
+    <button class="secondary-button retry-button pressable" bindtap="load">重新加载</button>
+  </view>
+  <view wx:elif="{{drafts.length}}" class="draft-list card">
+    <view wx:for="{{drafts}}" wx:key="id" class="draft-row pressable" data-id="{{item.id}}" bindtap="openDraft">
+      <view class="draft-copy">
+        <text class="draft-title">{{item.title}}</text>
+        <text class="draft-meta">{{item.typeLabel}} · 已保存的草稿</text>
+      </view>
+      <image class="row-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
+    </view>
+  </view>
+  <button wx:if="{{hasMore && !loading && !error}}" class="secondary-button more-button pressable" bindtap="more">加载更多草稿</button>
+  <empty-state
+    wx:if="{{!loading && !error && drafts.length === 0}}"
+    icon="activity"
+    title="暂无已保存的草稿"
+    description="直接创建活动后会先保存为草稿，可随时回来继续。"
+    action-text="直接创建"
+    bind:action="goCreateDirect"
+  ></empty-state>
+</view>

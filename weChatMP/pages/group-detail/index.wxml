@@ -1,0 +1,298 @@
+<view class="page safe-bottom group-detail-page">
+  <view wx:if="{{loading}}" class="state-block">
+    <text class="state-title">正在打开圈子</text>
+    <text class="state-desc">请稍候，马上为你呈现圈子信息。</text>
+  </view>
+
+  <view wx:elif="{{error}}" class="state-block">
+    <text class="state-title">圈子暂时无法加载</text>
+    <text class="state-desc state-desc--error">{{error}}</text>
+    <button class="secondary-button state-action pressable" bindtap="load">重新加载</button>
+  </view>
+
+  <block wx:else>
+    <view class="hero">
+      <text class="hero-mark">CIRCLE</text>
+      <text class="hero-sub">安静地聚在一起，认真地读。</text>
+    </view>
+
+    <view class="profile-module card">
+      <view class="profile-top">
+        <view class="profile-cover-wrap">
+          <image
+            wx:if="{{!coverIsPlaceholder}}"
+            class="profile-cover"
+            src="{{coverUrl}}"
+            mode="aspectFill"
+          />
+          <view wx:else class="profile-cover profile-cover--empty">
+            <text class="profile-initial">{{nameInitial}}</text>
+          </view>
+        </view>
+        <view class="profile-copy">
+          <text class="profile-name">{{group.name}}</text>
+          <text wx:if="{{ownerLabel}}" class="profile-owner">圈主 · {{ownerLabel}}</text>
+          <view class="profile-meta">
+            <text class="meta-chip">{{visibilityLabel}}</text>
+            <text wx:if="{{roleShort}}" class="meta-chip meta-chip--soft">{{roleShort}}</text>
+          </view>
+        </view>
+      </view>
+
+      <text class="profile-desc">{{group.description || '这个圈子还没有简介'}}</text>
+
+      <view wx:if="{{tagList.length}}" class="profile-tags">
+        <text wx:for="{{tagList}}" wx:key="*this" class="profile-tag">{{item}}</text>
+      </view>
+
+      <view class="member-strip">
+        <view class="member-summary">
+          <text class="member-unit">共有</text>
+          <text class="member-count">{{group.memberCount}}</text>
+          <text class="member-unit">位兴趣相同的好友聚在这里</text>
+        </view>
+        <view
+          wx:if="{{canManage && group.status !== 'DISSOLVED'}}"
+          class="profile-edit pressable"
+          bindtap="openEditProfile"
+          aria-role="button"
+          aria-label="编辑"
+        >
+          <image class="profile-edit-icon" src="/assets/icons/edit-profile.svg" mode="aspectFit" aria-hidden="true"></image>
+          <text>编辑</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{group.myRole && group.status !== 'DISSOLVED'}}" class="section-module card">
+      <view class="section-header">
+        <view class="section-heading">
+          <text class="section-title">今日完成</text>
+          <text class="section-sub">圈子节奏，一天一记</text>
+        </view>
+        <view wx:if="{{isOwner}}" class="section-action pressable" bindtap="openRuleEditor" aria-role="button">
+          <text class="section-action-text">配置规则</text>
+        </view>
+      </view>
+      <view wx:if="{{showCompletion}}" class="completion-banner {{completionTone}}">
+        <text class="completion-label">{{completionLabel}}</text>
+        <text class="completion-progress">{{completionProgress}}</text>
+        <text wx:if="{{completionDate}}" class="completion-date">业务日 {{completionDate}}</text>
+      </view>
+      <view wx:else class="inline-state">
+        <text>{{completionProgress || '未配置圈子完成规则；单次打卡成功 ≠ 圈子已完成'}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{showRuleEditor}}" class="section-module card rule-editor">
+      <text class="section-title">圈子完成规则</text>
+      <text class="section-sub rule-intro">仅圈主可配；变更于下一业务日生效。默认关闭，不展示圈子已完成/未完成。</text>
+      <view class="rule-row">
+        <text class="rule-label">启用圈子完成</text>
+        <switch checked="{{ruleEnabled}}" bindchange="onRuleEnabled" color="#FF2D78" />
+      </view>
+      <text class="field-label">必做任务</text>
+      <view wx:if="{{ruleTasks.length === 0}}" class="inline-state inline-state--compact">暂无进行中的打卡任务可选</view>
+      <view
+        wx:for="{{ruleTasks}}"
+        wx:key="id"
+        class="rule-task pressable {{item.selected ? 'rule-task--on' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="toggleRuleTask"
+      >{{item.selected ? '✓ ' : ''}}{{item.title}}</view>
+      <text wx:if="{{ruleNotice}}" class="inline-error">{{ruleNotice}}</text>
+      <view class="rule-actions">
+        <button class="secondary-button pressable" disabled="{{ruleBusy}}" bindtap="closeRuleEditor">取消</button>
+        <button class="primary-button pressable" loading="{{ruleBusy}}" disabled="{{ruleBusy}}" bindtap="saveCompletionRule">保存</button>
+      </view>
+    </view>
+
+    <view wx:if="{{canApply && isAuthenticated}}" class="join-module card">
+      <text class="join-title">加入这个圈子</text>
+      <text class="join-desc">{{group.joinPolicy === 'DIRECT' ? '可直接加入，与伙伴一起学习。' : '提交申请，通过审核后加入。'}}</text>
+      <button class="primary-button join-action pressable" disabled="{{busy}}" loading="{{busy}}" bindtap="apply">{{applyText}}</button>
+    </view>
+    <view wx:elif="{{group.applicationStatus === 'PENDING'}}" class="join-module card join-module--pending">
+      <text class="join-title">申请审核中</text>
+      <text class="join-desc">通过后即可进入圈内任务与书架。</text>
+    </view>
+
+    <view
+      wx:if="{{(group.myRole || canViewLeaderboard) && group.status !== 'DISSOLVED'}}"
+      class="tool-panel card"
+    >
+      <view class="tool-menu-block">
+        <view class="tool-menu">
+          <view
+            class="tool-item pressable {{canViewLeaderboard ? '' : 'tool-item--muted'}}"
+            bindtap="openLeaderboard"
+            aria-role="button"
+            aria-label="排行"
+          >
+            <image class="tool-icon" src="/assets/icons/leaderboard.svg" mode="aspectFit" aria-hidden="true"></image>
+            <text class="tool-label">排行</text>
+          </view>
+          <view wx:if="{{group.myRole}}" class="tool-vdivider" aria-hidden="true"></view>
+          <view
+            wx:if="{{group.myRole}}"
+            class="tool-item pressable {{canViewMembers ? '' : 'tool-item--muted'}}"
+            bindtap="openGroupMembers"
+            aria-role="button"
+            aria-label="成员"
+          >
+            <image class="tool-icon" src="/assets/icons/members.svg" mode="aspectFit" aria-hidden="true"></image>
+            <text class="tool-label">成员</text>
+          </view>
+          <view wx:if="{{group.myRole}}" class="tool-vdivider" aria-hidden="true"></view>
+          <view
+            wx:if="{{group.myRole}}"
+            class="tool-item pressable"
+            bindtap="openPlans"
+            aria-role="button"
+            aria-label="计划"
+          >
+            <image class="tool-icon" src="/assets/icons/plan.svg" mode="aspectFit" aria-hidden="true"></image>
+            <text class="tool-label">计划</text>
+          </view>
+          <view wx:if="{{group.myRole}}" class="tool-vdivider" aria-hidden="true"></view>
+          <view
+            wx:if="{{group.myRole}}"
+            class="tool-item pressable"
+            bindtap="openIndependentTasks"
+            aria-role="button"
+            aria-label="独立任务"
+          >
+            <image class="tool-icon" src="/assets/icons/task.svg" mode="aspectFit" aria-hidden="true"></image>
+            <text class="tool-label">独立任务</text>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{group.myRole || canViewLeaderboard}}" class="tool-section">
+        <view class="section-header">
+          <view class="section-heading">
+            <text class="section-title">今日 / 动态</text>
+            <text class="section-sub">圈内全部任务的打卡动态</text>
+          </view>
+        </view>
+
+        <view class="feed-tabs">
+          <view
+            class="feed-tab pressable {{feedTab === 'today' ? 'feed-tab--active' : ''}}"
+            data-tab="today"
+            bindtap="onFeedTab"
+          >今日</view>
+          <view
+            class="feed-tab pressable {{feedTab === 'feed' ? 'feed-tab--active' : ''}}"
+            data-tab="feed"
+            bindtap="onFeedTab"
+          >动态</view>
+        </view>
+        <text wx:if="{{feedBusinessDate && feedTab === 'today'}}" class="feed-date">{{feedBusinessDate}}</text>
+
+        <view wx:if="{{feedLoading && !feedItems.length}}" class="inline-state">正在加载…</view>
+        <view wx:elif="{{feedError && !feedItems.length}}" class="inline-state">
+          <text class="inline-error">{{feedError}}</text>
+          <button class="inline-retry pressable" bindtap="reloadFeed">重试</button>
+        </view>
+        <view wx:elif="{{!feedItems.length}}" class="inline-state">{{feedEmptyText}}</view>
+        <view wx:else class="feed-list">
+          <view
+            wx:for="{{feedItems}}"
+            wx:key="id"
+            class="feed-row {{isAuthenticated ? 'pressable' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="openFeedDetail"
+            aria-role="button"
+            aria-label="查看打卡详情"
+          >
+            <view class="feed-avatar">
+              <image wx:if="{{item.avatarSrc}}" class="feed-avatar-image" src="{{item.avatarSrc}}" mode="aspectFill"></image>
+              <text wx:else class="feed-avatar-text">{{item.avatarInitial}}</text>
+            </view>
+            <view class="feed-row-main">
+              <view class="feed-meta">
+                <text class="feed-name">{{item.displayName}}</text>
+                <text class="feed-time">{{item.relativeTime}}</text>
+              </view>
+              <text class="feed-row-title">{{item.title}}</text>
+              <view class="feed-row-bottom">
+                <view wx:if="{{item.activityLabel || item.mediaHint}}" class="feed-row-meta">
+                  <text wx:if="{{item.activityLabel}}" class="feed-row-task">{{item.activityLabel}}</text>
+                  <text wx:if="{{item.mediaHint}}" class="feed-row-media">{{item.mediaHint}}</text>
+                </view>
+                <view wx:if="{{isAuthenticated}}" class="feed-actions">
+                  <view
+                    class="feed-action pressable {{item.likedByMe ? 'feed-action--liked' : ''}} {{item.likeBusy ? 'feed-action--busy' : ''}}"
+                    data-id="{{item.id}}"
+                    data-action="like"
+                    catchtap="onFeedAction"
+                    aria-role="button"
+                    aria-label="{{item.likedByMe ? '取消点赞' : '点赞'}}"
+                  >
+                    <image
+                      class="feed-action-icon"
+                      src="{{item.likedByMe ? '/assets/icons/heart-filled.svg' : '/assets/icons/heart.svg'}}"
+                      mode="aspectFit"
+                      aria-hidden="true"
+                    ></image>
+                    <text class="feed-action-count">{{item.likeCount}}</text>
+                  </view>
+                  <view
+                    class="feed-action pressable"
+                    data-id="{{item.id}}"
+                    data-action="comment"
+                    catchtap="onFeedAction"
+                    aria-role="button"
+                    aria-label="评论"
+                  >
+                    <image class="feed-action-icon" src="/assets/icons/comment.svg" mode="aspectFit" aria-hidden="true"></image>
+                    <text class="feed-action-count">{{item.commentCount}}</text>
+                  </view>
+                  <view
+                    class="feed-action pressable"
+                    data-id="{{item.id}}"
+                    data-action="review"
+                    catchtap="onFeedAction"
+                    aria-role="button"
+                    aria-label="点评"
+                  >
+                    <image class="feed-action-icon" src="/assets/icons/checkin-review.svg" mode="aspectFit" aria-hidden="true"></image>
+                    <text class="feed-action-count">{{item.reviewCount}}</text>
+                  </view>
+                </view>
+              </view>
+            </view>
+          </view>
+          <view wx:if="{{feedLoading && feedHasMore}}" class="feed-loading-more">正在加载更多…</view>
+          <view wx:elif="{{feedError && feedItems.length}}" class="inline-state">
+            <text class="inline-error">{{feedError}}</text>
+            <button class="inline-retry pressable" bindtap="reloadFeed">重试</button>
+          </view>
+          <view wx:elif="{{!feedHasMore && feedItems.length}}" class="feed-end">已经到底了</view>
+        </view>
+      </view>
+
+    </view>
+
+    <text
+      wx:if="{{notice}}"
+      class="notice {{notice === '申请已提交，等待审核' || notice === '已加入圈子' || notice === '规则已保存，将于下一业务日生效' ? 'notice--success' : 'notice--error'}}"
+    >{{notice}}</text>
+
+    <view
+      wx:if="{{group.myRole && group.status !== 'DISSOLVED'}}"
+      class="exit-action pressable"
+      bindtap="onOwnExitAction"
+      aria-role="button"
+      aria-label="{{isOwner ? '解散圈子' : '退出圈子'}}"
+    >
+      <text class="exit-action-label">{{isOwner ? '解散圈子' : '退出圈子'}}</text>
+    </view>
+
+    <view class="page-end">
+      <view class="end-rule"></view>
+      <text class="end-text">易合打卡</text>
+    </view>
+  </block>
+</view>

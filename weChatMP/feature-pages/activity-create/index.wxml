@@ -1,0 +1,474 @@
+<view class="page safe-bottom create-page">
+  <view class="hero">
+    <text class="hero-mark">{{heroMark}}</text>
+    <view class="hero-title-row">
+      <text class="hero-title">{{heroTitle}}</text>
+      <view class="hero-glyph" aria-hidden="true">
+        <text class="hero-glyph-char hero-glyph-char--top">活</text>
+        <text class="hero-glyph-char hero-glyph-char--bottom">动</text>
+      </view>
+    </view>
+    <text wx:if="{{ruleVersionHint}}" class="version-hint">{{ruleVersionHint}}</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="state-card">正在加载活动…</view>
+  <view wx:elif="{{editingId && !editReady}}" class="state-card state-card--error">
+    <text class="error-text">{{error || '活动暂不可编辑'}}</text>
+    <button class="ghost-btn pressable" bindtap="retryLoad">重试读取</button>
+  </view>
+
+  <block wx:else>
+    <view class="form-card form-card--basics">
+      <view class="card-head">
+        <text class="card-glyph" aria-hidden="true">壹</text>
+        <text class="card-kicker">01 · 基本信息</text>
+      </view>
+
+      <view class="field field--first">
+        <text class="field-label">活动名称</text>
+        <input
+          class="field-control"
+          maxlength="100"
+          value="{{title}}"
+          bindinput="titleInput"
+          placeholder="例如：每天阅读 30 分钟"
+        />
+      </view>
+
+      <block wx:if="{{groupId && !editingId && typeIndex == 0 && planOptions.length}}">
+        <view class="field">
+          <text class="field-label">任务归属</text>
+          <picker mode="selector" range="{{planOptions}}" range-key="name" value="{{planIndex}}" bindchange="planChange">
+            <view class="field-control field-control--picker">{{planOptions[planIndex].name}}</view>
+          </picker>
+        </view>
+        <view wx:if="{{planId}}" class="setting-row switch-row">
+          <view class="setting-copy">
+            <text class="field-label">计划内必做</text>
+          </view>
+          <switch color="#FF2D78" checked="{{requiredInPlan}}" bindchange="requiredChange" />
+        </view>
+      </block>
+
+      <view class="section-entry pressable" bindtap="toggleDetails" role="button" aria-label="{{detailsExpanded ? '收起更多资料' : '展开更多资料'}}">
+        <view class="section-entry-copy">
+          <text class="section-entry-title">更多资料</text>
+          <text wx:if="{{description || targetEnabled || coverFileId || coverLocalPath || overviewFileIds.length}}" class="section-entry-sub">已填写</text>
+        </view>
+        <text class="section-entry-arrow">{{detailsExpanded ? '收起 −' : '设置 ＋'}}</text>
+      </view>
+      <view wx:if="{{detailsExpanded}}" class="expanded-fields">
+      <view class="field">
+        <text class="field-label">活动描述</text>
+        <textarea
+          class="field-control description-control"
+          maxlength="2000"
+          value="{{description}}"
+          bindinput="descriptionInput"
+          placeholder="介绍活动目标与参与方式"
+        />
+      </view>
+
+      <block wx:if="{{typeIndex == 0}}">
+        <view class="setting-row switch-row">
+          <view class="setting-copy">
+            <text class="field-label">设定目标打卡天数</text>
+          </view>
+          <switch color="#FF2D78" checked="{{targetEnabled}}" bindchange="targetEnabledChange" />
+        </view>
+        <view wx:if="{{targetEnabled}}" class="field">
+          <text class="field-label">目标天数（1–366）</text>
+          <input
+            class="field-control"
+            type="number"
+            value="{{targetDaysText}}"
+            bindinput="targetDaysInput"
+            placeholder="例如：30"
+          />
+        </view>
+      </block>
+
+      <view class="field">
+        <text class="field-label">任务封面（可选）</text>
+        <view class="cover-panel">
+          <view class="cover-preview-wrap">
+            <image
+              wx:if="{{coverLocalPath || coverFileId}}"
+              class="cover-preview"
+              src="{{coverPreview}}"
+              mode="aspectFill"
+            ></image>
+            <view wx:else class="cover-preview cover-preview--he">
+              <text class="cover-he">合</text>
+            </view>
+          </view>
+          <view class="cover-side">
+            <view class="cover-actions">
+              <button
+                class="cover-btn pressable"
+                disabled="{{submitting || overviewUploading}}"
+                bindtap="chooseCover"
+              >{{coverLocalPath || coverFileId ? '更换封面' : '选择封面'}}</button>
+              <button
+                wx:if="{{coverLocalPath || coverFileId}}"
+                class="cover-btn cover-btn--muted pressable"
+                disabled="{{submitting || overviewUploading}}"
+                bindtap="clearCover"
+              >清除</button>
+            </view>
+            <text wx:if="{{coverSizeLabel}}" class="field-help cover-size">{{coverSizeLabel}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="field">
+        <text class="field-label">概述图片（可选，最多 9 张）</text>
+        <view class="overview-row">
+          <button
+            class="cover-btn pressable"
+            disabled="{{submitting || overviewUploading}}"
+            bindtap="addOverviewImages"
+          >{{overviewUploading ? '上传中…' : '添加图片'}}</button>
+          <button
+            wx:if="{{overviewFileIds.length}}"
+            class="cover-btn cover-btn--muted pressable"
+            disabled="{{submitting || overviewUploading}}"
+            bindtap="clearOverview"
+          >清空</button>
+        </view>
+        <text wx:if="{{overviewFileIds.length}}" class="field-help">已选 {{overviewFileIds.length}} 张</text>
+      </view>
+      </view>
+    </view>
+
+    <view wx:if="{{!publishedLocked}}" class="form-card form-card--schedule">
+      <view class="card-head">
+        <text class="card-glyph card-glyph--warm" aria-hidden="true">贰</text>
+        <text class="card-kicker">02 · 时间与频率</text>
+      </view>
+
+      <view wx:if="{{periodMode === 'custom'}}" class="field field--first">
+        <text class="field-label">活动时间</text>
+        <view class="time-range">
+          <view class="time-side {{startDisplay ? '' : 'time-side--placeholder'}}" bindtap="openStartDateTime">
+            {{startDisplay || '开始时间'}}
+          </view>
+          <text class="time-sep">至</text>
+          <view class="time-side {{endDisplay ? '' : 'time-side--placeholder'}}" bindtap="openEndDateTime">
+            {{endDisplay || '结束时间（可选）'}}
+          </view>
+        </view>
+        <view wx:if="{{endDisplay}}" class="text-action pressable" bindtap="clearEndAt">清除结束时间</view>
+      </view>
+
+      <view class="field {{periodMode === 'custom' ? '' : 'field--first'}}">
+        <view class="setting-inline setting-inline--chips">
+          <view class="setting-copy">
+            <text class="field-label">周期</text>
+          </view>
+          <view class="option-row">
+            <view
+              wx:for="{{periodModeOptions}}"
+              wx:key="value"
+              class="option-chip pressable {{periodMode === item.value ? 'option-chip--on' : ''}}"
+              data-value="{{item.value}}"
+              bindtap="periodModeTap"
+            >{{item.label}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{periodMode === 'once'}}" class="field">
+        <text class="field-label">活动日期与时段</text>
+        <view class="time-range time-range--once">
+          <view
+            class="time-side time-side--date {{onceDateDisplay ? '' : 'time-side--placeholder'}}"
+            bindtap="openOnceDate"
+          >{{onceDateDisplay || '选择日期'}}</view>
+          <view
+            class="time-side time-side--time {{dailyStartDisplay ? '' : 'time-side--placeholder'}}"
+            bindtap="openDailyStart"
+          >{{dailyStartDisplay || '开始'}}</view>
+          <text class="time-sep">至</text>
+          <view
+            class="time-side time-side--time {{dailyEndDisplay ? '' : 'time-side--placeholder'}}"
+            bindtap="openDailyEnd"
+          >{{dailyEndDisplay || '结束'}}</view>
+        </view>
+      </view>
+
+      <view wx:if="{{periodMode === 'custom'}}" class="sub-block">
+        <view class="field">
+          <text class="field-label">自定义周期</text>
+          <view class="chip-row">
+            <view
+              wx:for="{{customFreqOptions}}"
+              wx:key="value"
+              class="choice-chip pressable {{customFreq === item.value ? 'choice-chip--on' : ''}}"
+              data-value="{{item.value}}"
+              bindtap="customFreqTap"
+            >{{item.label}}</view>
+          </view>
+        </view>
+
+        <view wx:if="{{customFreq === 'WEEKLY'}}" class="field">
+          <text class="field-label">选择星期</text>
+          <view class="chip-row">
+            <view
+              wx:for="{{weekdayOptions}}"
+              wx:key="value"
+              class="choice-chip pressable {{item.selected ? 'choice-chip--on' : ''}}"
+              data-day="{{item.value}}"
+              bindtap="toggleWeekday"
+            >{{item.label}}</view>
+          </view>
+        </view>
+
+        <view wx:if="{{customFreq === 'MONTHLY'}}" class="field">
+          <text class="field-label">每月日期</text>
+          <picker mode="selector" range="{{monthDayLabels}}" value="{{monthDayIndex}}" bindchange="monthDayChange">
+            <view class="field-control field-control--picker">每月 {{monthDayIndex + 1}} 日</view>
+          </picker>
+        </view>
+
+        <view wx:if="{{customFreq === 'CUSTOM'}}" class="field">
+          <text class="field-label">自定义日期</text>
+          <view class="chip-row" wx:if="{{customDates.length}}">
+            <view class="choice-chip choice-chip--on choice-chip--date" wx:for="{{customDates}}" wx:key="*this">
+              <text>{{item}}</text>
+              <text class="chip-remove" data-date="{{item}}" catchtap="removeCustomDate">×</text>
+            </view>
+          </view>
+          <view class="time-range time-range--single pressable" bindtap="openAddCustomDate">
+            <view class="time-side time-side--placeholder">添加日期</view>
+          </view>
+        </view>
+
+        <view class="field">
+          <text class="field-label">每日时段（可选）</text>
+          <view class="time-range">
+            <view class="time-side {{dailyStartDisplay ? '' : 'time-side--placeholder'}}" bindtap="openDailyStart">
+              {{dailyStartDisplay || '开始时段'}}
+            </view>
+            <text class="time-sep">至</text>
+            <view class="time-side {{dailyEndDisplay ? '' : 'time-side--placeholder'}}" bindtap="openDailyEnd">
+              {{dailyEndDisplay || '结束时段'}}
+            </view>
+          </view>
+          <view wx:if="{{dailyStartDisplay || dailyEndDisplay}}" class="text-action pressable" bindtap="clearDailyWindow">清除每日时段</view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{!publishedLocked}}" class="form-card form-card--rules">
+      <view class="card-head card-head--action pressable" bindtap="toggleRules" role="button" aria-label="{{rulesExpanded ? '收起参与规则' : '展开参与规则'}}">
+        <text class="card-glyph card-glyph--soft" aria-hidden="true">叁</text>
+        <text class="card-kicker">03 · 参与规则</text>
+        <text class="card-lead">{{rulesExpanded ? '收起 −' : '设置 ＋'}}</text>
+      </view>
+
+      <view wx:if="{{rulesExpanded}}" class="expanded-fields">
+
+      <block wx:if="{{typeIndex === 0}}">
+        <view class="field field--first">
+          <text class="field-label">可打卡次数（1–10）</text>
+          <input class="field-control" type="number" value="{{limitText}}" bindinput="limitInput" />
+        </view>
+
+        <view class="field">
+          <text class="field-label">允许附件类型</text>
+          <view class="chip-row">
+            <view
+              class="choice-chip pressable {{imageEnabled ? 'choice-chip--on' : ''}}"
+              data-key="imageEnabled"
+              bindtap="toggleContentFlag"
+            >图片</view>
+            <view
+              class="choice-chip pressable {{fileEnabled ? 'choice-chip--on' : ''}}"
+              data-key="fileEnabled"
+              bindtap="toggleContentFlag"
+            >文件</view>
+            <view
+              class="choice-chip pressable {{audioEnabled ? 'choice-chip--on' : ''}}"
+              data-key="audioEnabled"
+              bindtap="toggleContentFlag"
+            >音频</view>
+          </view>
+        </view>
+
+        <view wx:if="{{audioEnabled}}" class="audio-rule-fields">
+          <view class="audio-rule-row">
+            <view class="audio-rule-field">
+              <text class="field-label">最短时长（秒）</text>
+              <input class="field-control" type="number" value="{{audioMinSeconds}}" bindinput="audioMinInput" />
+            </view>
+            <view class="audio-rule-field">
+              <text class="field-label">最长时长（秒）</text>
+              <input class="field-control" type="number" value="{{audioMaxSeconds}}" bindinput="audioMaxInput" />
+            </view>
+          </view>
+        </view>
+
+      </block>
+
+      <view wx:if="{{groupId}}" class="setting-row switch-row {{typeIndex === 0 ? '' : 'setting-row--first'}}">
+        <view class="setting-copy">
+          <text class="field-label">全员可参与打卡</text>
+          <text class="field-help">{{openToMembersHelp}}</text>
+        </view>
+        <switch checked="{{openToMembers}}" data-field="openToMembers" bindchange="toggle" color="#FF2D78" />
+      </view>
+
+      <view class="setting-row switch-row {{!groupId && typeIndex !== 0 ? 'setting-row--first' : ''}}">
+        <view class="setting-copy">
+          <text class="field-label">成员互看活动记录</text>
+        </view>
+        <switch checked="{{allowViewOthers}}" data-field="allowViewOthers" bindchange="toggle" color="#FF2D78" />
+      </view>
+
+      <view wx:if="{{typeIndex === 0}}" class="setting-row switch-row">
+        <view class="setting-copy">
+          <text class="field-label">{{interactionLabel}}</text>
+          <text class="field-help">{{interactionHelp}}</text>
+        </view>
+        <switch checked="{{interactionEnabled}}" data-field="interactionEnabled" bindchange="toggle" color="#FF2D78" />
+      </view>
+      </view>
+    </view>
+
+    <!-- 已发布：openToMembers / interactionEnabled 非规则版本字段，仍可立即改 -->
+    <view wx:if="{{publishedLocked && (groupId || typeIndex === 0)}}" class="form-card form-card--participation">
+      <view class="card-head">
+        <text class="card-glyph card-glyph--soft" aria-hidden="true">参</text>
+        <text class="card-kicker">参与与互动</text>
+        <text class="card-lead">变更立即生效</text>
+      </view>
+      <view wx:if="{{groupId}}" class="setting-row switch-row setting-row--first">
+        <view class="setting-copy">
+          <text class="field-label">全员可参与打卡</text>
+          <text class="field-help">{{openToMembersHelp}}</text>
+        </view>
+        <switch checked="{{openToMembers}}" data-field="openToMembers" bindchange="toggle" color="#FF2D78" />
+      </view>
+      <view wx:if="{{typeIndex === 0}}" class="setting-row switch-row {{groupId ? '' : 'setting-row--first'}}">
+        <view class="setting-copy">
+          <text class="field-label">{{interactionLabel}}</text>
+          <text class="field-help">{{interactionHelp}}</text>
+        </view>
+        <switch checked="{{interactionEnabled}}" data-field="interactionEnabled" bindchange="toggle" color="#FF2D78" />
+      </view>
+    </view>
+
+    <!-- 临时隐藏「打卡提醒」模块，勿删
+    <view wx:if="{{typeIndex === 0}}" class="form-card form-card--remind">
+      <view class="card-head">
+        <text class="card-glyph card-glyph--warm" aria-hidden="true">肆</text>
+        <text class="card-kicker">04 · 打卡提醒</text>
+        <text class="card-lead">双开关默认关闭；打开不等于保证推送成功。</text>
+      </view>
+      <view class="setting-row switch-row setting-row--first">
+        <view class="setting-copy">
+          <text class="field-label">{{incompleteLabel}}</text>
+          <text class="field-help">{{incompleteHelp}}</text>
+        </view>
+        <switch checked="{{incompleteReminderEnabled}}" data-field="incompleteReminderEnabled" bindchange="toggle" color="#FF2D78" />
+      </view>
+      <view class="setting-row switch-row">
+        <view class="setting-copy">
+          <text class="field-label">{{systemPushLabel}}</text>
+          <text class="field-help">{{systemPushHelp}}</text>
+        </view>
+        <switch checked="{{systemPushEnabled}}" data-field="systemPushEnabled" bindchange="toggle" color="#FF2D78" />
+      </view>
+      <text class="field-help field-help--block">{{reminderTriggerHint}}</text>
+    </view>
+    -->
+
+    <!-- TEMP：暂时隐藏绑定书本模块
+    <view wx:if="{{editingId && typeIndex === 0}}" class="form-card form-card--books">
+      <view class="card-head">
+        <text class="card-glyph" aria-hidden="true">伍</text>
+        <text class="card-kicker">05 · 绑定书本</text>
+        <text class="card-lead">草稿可随时增删；发布后仍可调整，直至活动结束。</text>
+      </view>
+      <button class="ghost-btn pressable" bindtap="openActivityBooks">管理绑定书本</button>
+    </view>
+    -->
+
+    <view wx:if="{{editingId && typeIndex === 0}}" class="form-card form-card--makeup">
+      <view class="card-head">
+        <text class="card-glyph card-glyph--warm" aria-hidden="true">补</text>
+        <text class="card-kicker">补卡规则</text>
+      </view>
+      <view class="link-row pressable" bindtap="openMakeupRule">
+        <view class="link-copy">
+          <text class="link-title">设置补卡规则</text>
+        </view>
+        <image class="link-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
+      </view>
+    </view>
+
+    <view class="submit-section">
+      <text wx:if="{{error}}" class="error">{{error}}</text>
+      <button
+        class="create-submit pressable"
+        loading="{{submitting}}"
+        disabled="{{submitting || loading}}"
+        bindtap="submit"
+      >{{submitLabel}}</button>
+      <text class="submit-aside">{{submitAside}}</text>
+    </view>
+  </block>
+
+  <view class="picker-mask {{showPicker ? 'picker-mask--show' : ''}}" catchtouchmove="noop" bindtap="cancelPicker">
+    <view class="picker-sheet" catchtap="noop">
+      <view class="picker-header">
+        <text class="picker-action" bindtap="cancelPicker">取消</text>
+        <text class="picker-title">{{pickerTitle}}</text>
+        <text class="picker-action picker-action--confirm" bindtap="confirmPicker">确定</text>
+      </view>
+      <picker-view
+        wx:if="{{pickerMode === 'datetime'}}"
+        class="picker-view"
+        value="{{pickerValue}}"
+        indicator-style="height: 80rpx;"
+        bindchange="onPickerChange"
+      >
+        <picker-view-column>
+          <view class="picker-item" wx:for="{{dateTimeRange[0]}}" wx:key="*this">{{item}}</view>
+        </picker-view-column>
+        <picker-view-column>
+          <view class="picker-item" wx:for="{{dateTimeRange[1]}}" wx:key="*this">{{item}}时</view>
+        </picker-view-column>
+        <picker-view-column>
+          <view class="picker-item" wx:for="{{dateTimeRange[2]}}" wx:key="*this">{{item}}分</view>
+        </picker-view-column>
+      </picker-view>
+      <picker-view
+        wx:elif="{{pickerMode === 'time'}}"
+        class="picker-view"
+        value="{{pickerValue}}"
+        indicator-style="height: 80rpx;"
+        bindchange="onPickerChange"
+      >
+        <picker-view-column>
+          <view class="picker-item" wx:for="{{timeOnlyRange[0]}}" wx:key="*this">{{item}}时</view>
+        </picker-view-column>
+        <picker-view-column>
+          <view class="picker-item" wx:for="{{timeOnlyRange[1]}}" wx:key="*this">{{item}}分</view>
+        </picker-view-column>
+      </picker-view>
+      <picker-view
+        wx:elif="{{pickerMode === 'date'}}"
+        class="picker-view"
+        value="{{pickerValue}}"
+        indicator-style="height: 80rpx;"
+        bindchange="onPickerChange"
+      >
+        <picker-view-column>
+          <view class="picker-item" wx:for="{{dateTimeRange[0]}}" wx:key="*this">{{item}}</view>
+        </picker-view-column>
+      </picker-view>
+    </view>
+  </view>
+</view>

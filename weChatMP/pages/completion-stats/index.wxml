@@ -1,0 +1,98 @@
+<view class="page safe-bottom stats-page">
+  <view wx:if="{{loading}}" class="card state-card">
+    <text class="state-title">正在加载完成统计…</text>
+  </view>
+  <view wx:elif="{{error && !canView}}" class="card state-card">
+    <text class="state-title">无法查看完成统计</text>
+    <text class="state-desc state-desc--error">{{error}}</text>
+    <button class="secondary-button state-action pressable" bindtap="load">重新加载</button>
+  </view>
+  <view wx:else>
+    <view class="page-heading">
+      <text class="eyebrow">圈子完成</text>
+      <view class="page-title">{{title}}</view>
+      <view class="page-subtitle">{{subtitle}}</view>
+    </view>
+
+    <view class="card filter-card">
+      <view class="tab-row">
+        <view
+          wx:for="{{scopeTabs}}"
+          wx:key="key"
+          class="tab {{scopeType === item.key ? 'active' : ''}} pressable"
+          data-key="{{item.key}}"
+          bindtap="switchScope"
+        >{{item.label}}</view>
+      </view>
+      <picker wx:if="{{showScopePicker}}" mode="selector" range="{{scopeOptions}}" range-key="title" value="{{scopeIndex}}" bindchange="onScopePick">
+        <view class="picker-row pressable">
+          <text class="picker-label">{{scopeType === 'PLAN' ? '计划' : '任务'}}</text>
+          <text class="picker-value">{{scopeOptions[scopeIndex].title || '请选择'}}</text>
+        </view>
+      </picker>
+
+      <view class="tab-row">
+        <view
+          wx:for="{{periodTabs}}"
+          wx:key="key"
+          class="tab {{periodType === item.key ? 'active' : ''}} pressable"
+          data-key="{{item.key}}"
+          bindtap="switchPeriod"
+        >{{item.label}}</view>
+      </view>
+
+      <view class="range-row">
+        <picker mode="date" value="{{from}}" bindchange="onFrom">
+          <view class="picker">起 {{from}}</view>
+        </picker>
+        <picker mode="date" value="{{to}}" bindchange="onTo">
+          <view class="picker">止 {{to}}</view>
+        </picker>
+        <button class="member-action pressable" disabled="{{querying}}" bindtap="applyRange">查询</button>
+      </view>
+
+      <picker mode="selector" range="{{memberOptions}}" range-key="title" value="{{memberIndex}}" bindchange="onMemberPick">
+        <view class="picker-row pressable">
+          <text class="picker-label">成员</text>
+          <text class="picker-value">{{memberOptions[memberIndex].title}}</text>
+        </view>
+      </picker>
+      <picker mode="selector" range="{{categoryOptions}}" range-key="title" value="{{categoryIndex}}" bindchange="onCategoryPick">
+        <view class="picker-row pressable">
+          <text class="picker-label">分组</text>
+          <text class="picker-value">{{categoryOptions[categoryIndex].title}}</text>
+        </view>
+      </picker>
+
+      <button class="primary-button export-btn pressable" bindtap="openExport">导出 Excel</button>
+    </view>
+
+    <text wx:if="{{ruleHint}}" class="notice">{{ruleHint}}</text>
+    <text wx:if="{{error}}" class="notice notice--error">{{error}}</text>
+
+    <view wx:if="{{totals}}" class="card totals-card">
+      <text class="section-label">合计</text>
+      <view class="metric-grid">
+        <view class="metric"><text class="metric-value">{{totals.memberCount}}</text><text class="metric-label">成员</text></view>
+        <view class="metric"><text class="metric-value">{{totals.requiredLabel}}</text><text class="metric-label">应完成日</text></view>
+        <view class="metric"><text class="metric-value">{{totals.completedLabel}}</text><text class="metric-label">已完成日</text></view>
+        <view class="metric"><text class="metric-value">{{totals.rateLabel}}</text><text class="metric-label">完成率</text></view>
+        <view class="metric"><text class="metric-value">{{totals.validLabel}}</text><text class="metric-label">有效次数</text></view>
+        <view class="metric"><text class="metric-value">{{totals.eligibleLabel}}</text><text class="metric-label">入榜次数</text></view>
+      </view>
+    </view>
+
+    <view class="card rows-card">
+      <view wx:if="{{querying && rows.length === 0}}" class="inline-state">正在统计…</view>
+      <view wx:elif="{{rows.length === 0}}" class="inline-state">{{emptyText}}</view>
+      <view wx:else>
+        <view wx:for="{{rows}}" wx:key="from" class="bucket-row">
+          <text class="bucket-range">{{item.rangeLabel}}</text>
+          <text class="bucket-meta">应 {{item.requiredLabel}} · 实 {{item.completedLabel}} · 率 {{item.rateLabel}}</text>
+          <text class="bucket-meta">有效 {{item.validLabel}} · 入榜 {{item.eligibleLabel}} · 成员 {{item.memberCount}}</text>
+        </view>
+        <button wx:if="{{hasMore}}" class="secondary-button more-btn pressable" disabled="{{querying}}" bindtap="more">加载更多</button>
+      </view>
+    </view>
+  </view>
+</view>

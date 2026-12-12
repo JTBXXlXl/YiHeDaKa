@@ -1,0 +1,120 @@
+{
+  "pages": [
+    "pages/circles/index",
+    "pages/activities/index",
+    "pages/templates/index",
+    "pages/profile/index",
+    "pages/profile-edit/index",
+    "pages/home/index",
+    "pages/activity-history/index",
+    "pages/login/index",
+    "pages/account/index",
+    "pages/notifications/index",
+    "pages/personal-reminder/index",
+    "pages/nudge/index",
+    "pages/inbox/index",
+    "pages/content-reports/index",
+    "pages/help/index",
+    "pages/help-article/index",
+    "pages/onboarding-guide/index",
+    "pages/platform-ops/index",
+    "pages/platform-reports/index",
+    "pages/platform-books/index",
+    "pages/platform-help/index",
+    "pages/platform-exports/index",
+    "pages/group-create/index",
+    "pages/group-detail/index",
+    "pages/group-search/index",
+    "pages/my-circles/index",
+    "pages/group-edit/index",
+    "pages/plan-list/index",
+    "pages/group-tasks/index",
+    "pages/group-members/index",
+    "pages/plan-create/index",
+    "pages/plan-detail/index",
+    "pages/activity-entry/index",
+    "pages/activity-drafts/index",
+    "pages/invite/index",
+    "pages/invite-create/index",
+    "pages/template-detail/index",
+    "pages/template-edit/index",
+    "pages/upload-lab/index",
+    "pages/checkin-versions/index",
+    "pages/signin-host/index",
+    "pages/signin-join/index",
+    "pages/makeup-rule/index",
+    "pages/makeup-apply/index",
+    "pages/makeup-requests/index",
+    "pages/makeup-submit/index",
+    "pages/legal/index",
+    "pages/service-agreement/index",
+    "pages/privacy-policy/index",
+    "pages/book-create/index",
+    "pages/book-select/index",
+    "pages/book-detail/index",
+    "pages/book-checkins/index",
+    "pages/my-books/index",
+    "pages/book-recommend/index",
+    "pages/group-bookshelf/index",
+    "pages/group-leaderboard/index",
+    "pages/completion-leaderboard/index",
+    "pages/completion-stats/index",
+    "pages/reading-stats/index",
+    "pages/global-leaderboard/index",
+    "pages/activity-books/index",
+    "pages/member-checkins/index",
+    "pages/member-checkin-detail/index"
+  ],
+  "permission": {
+    "scope.record": {
+      "desc": "用于朗读/录音打卡，仅在你主动点击录音时使用"
+    }
+  },
+  "window": {
+    "navigationBarTitleText": "易合打卡",
+    "navigationBarBackgroundColor": "#FCFAF6",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#FCFAF6",
+    "backgroundTextStyle": "light"
+  },
+  "tabBar": {
+    "color": "#B07A8C",
+    "selectedColor": "#FF2D78",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/circles/index",
+        "text": "圈子",
+        "iconPath": "assets/tab/group-b07a8c.png",
+        "selectedIconPath": "assets/tab/group-ff2d78.png"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "我的",
+        "iconPath": "assets/tab/user-b07a8c.png",
+        "selectedIconPath": "assets/tab/user-ff2d78.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents",
+  "sitemapLocation": "sitemap.json",
+  "subPackages": [
+    {
+      "root": "feature-pages",
+      "pages": [
+        "activity-create/index",
+        "activity-detail/index",
+        "checkin-detail/index",
+        "checkin-submit/index",
+        "checkin-edit/index",
+        "group-manage/index",
+        "book-reader/index",
+        "summary/index",
+        "export/index",
+        "history/index"
+      ]
+    }
+  ]
+}

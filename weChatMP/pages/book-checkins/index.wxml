@@ -1,0 +1,45 @@
+<view class="page safe-bottom book-checkins-page">
+  <view class="page-heading">
+    <text class="page-title">{{bookTitle || '打卡记录'}}</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="card state-card">
+    <text class="state-title">正在加载打卡记录…</text>
+  </view>
+  <view wx:elif="{{error}}" class="card state-card">
+    <text class="state-title">暂时无法加载</text>
+    <text class="state-desc state-desc--error">{{error}}</text>
+    <button class="secondary-button state-action pressable" bindtap="reload">重试</button>
+  </view>
+  <view wx:elif="{{items.length === 0}}" class="card state-card">
+    <text class="state-title">这本书您暂时还没有阅读打卡</text>
+    <text class="state-desc">完成阅读打卡后，打卡记录会显示在这里。</text>
+  </view>
+  <view wx:else class="section-block">
+    <view
+      wx:for="{{items}}"
+      wx:key="id"
+      class="card checkin-row pressable"
+      data-id="{{item.id}}"
+      bindtap="openDetail"
+    >
+      <view class="row-main">
+        <text class="row-date">{{item.targetDate}}</text>
+        <text class="row-status">{{item.statusLabel}}</text>
+      </view>
+      <text class="row-meta">{{item.timeLabel}} · {{item.activityTitle}}</text>
+      <text wx:if="{{item.summaryText}}" class="row-summary">{{item.summaryText}}</text>
+      <view class="row-flags">
+        <text wx:if="{{item.audioBadge}}" class="flag">{{item.audioBadge}}</text>
+        <text wx:if="{{item.fileCount}}" class="flag">附件 {{item.fileCount}}</text>
+      </view>
+    </view>
+    <button
+      wx:if="{{hasMore}}"
+      class="secondary-button more-action pressable"
+      disabled="{{listLoading}}"
+      loading="{{listLoading}}"
+      bindtap="more"
+    >{{listLoading ? '加载中…' : '加载更多'}}</button>
+  </view>
+</view>

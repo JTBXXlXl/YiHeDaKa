@@ -1,0 +1,138 @@
+{
+  "generatedAt": "2026-11-23T03:11:10.604Z",
+  "mainPackagePages": 80,
+  "subpackagesConfigured": false,
+  "lazyCodeLoading": "requiredComponents",
+  "workspaceFileBytes": 12141200,
+  "workspaceFileMb": "11.58 MB",
+  "topExtensions": [
+    {
+      "ext": ".ttf",
+      "size": 7971552,
+      "mb": "7.60 MB"
+    },
+    {
+      "ext": ".ts",
+      "size": 1158827,
+      "mb": "1.11 MB"
+    },
+    {
+      "ext": ".png",
+      "size": 961692,
+      "mb": "0.92 MB"
+    },
+    {
+      "ext": ".cjs",
+      "size": 701403,
+      "mb": "0.67 MB"
+    },
+    {
+      "ext": ".wxss",
+      "size": 476804,
+      "mb": "0.45 MB"
+    },
+    {
+      "ext": ".wxml",
+      "size": 440829,
+      "mb": "0.42 MB"
+    },
+    {
+      "ext": ".md",
+      "size": 173974,
+      "mb": "0.17 MB"
+    },
+    {
+      "ext": ".json",
+      "size": 85838,
+      "mb": "0.08 MB"
+    },
+    {
+      "ext": ".txt",
+      "size": 63120,
+      "mb": "0.06 MB"
+    },
+    {
+      "ext": ".jpg",
+      "size": 47338,
+      "mb": "0.05 MB"
+    }
+  ],
+  "topFiles": [
+    {
+      "file": "assets/fonts/yusheng-wenrou.ttf",
+      "size": 7971552,
+      "mb": "7.60 MB"
+    },
+    {
+      "file": "assets/brand-logo.png",
+      "size": 505543,
+      "mb": "0.48 MB"
+    },
+    {
+      "file": "docs/device-uat-20261118/screenshot-sim.png",
+      "size": 168737,
+      "mb": "0.16 MB"
+    },
+    {
+      "file": "docs/device-uat-20261119/screenshot-sim.png",
+      "size": 168737,
+      "mb": "0.16 MB"
+    },
+    {
+      "file": "docs/device-uat-20261118/remote-debug-qr.txt",
+      "size": 63120,
+      "mb": "0.06 MB"
+    },
+    {
+      "file": "docs/device-uat-20261118/preview-qr.png",
+      "size": 47517,
+      "mb": "0.05 MB"
+    },
+    {
+      "file": "docs/device-uat-20261118/remote-debug-qr.jpg",
+      "size": 47338,
+      "mb": "0.05 MB"
+    },
+    {
+      "file": "docs/device-uat-20261119/preview-qr.png",
+      "size": 46817,
+      "mb": "0.04 MB"
+    },
+    {
+      "file": "pages/activity-create/index.ts",
+      "size": 39342,
+      "mb": "0.04 MB"
+    },
+    {
+      "file": "pages/checkin-detail/index.ts",
+      "size": 38186,
+      "mb": "0.04 MB"
+    },
+    {
+      "file": "package-lock.json",
+      "size": 36140,
+      "mb": "0.03 MB"
+    },
+    {
+      "file": "pages/activity-detail/index.ts",
+      "size": 35802,
+      "mb": "0.03 MB"
+    },
+    {
+      "file": "docs/_qa-run-check-20261118.log",
+      "size": 30696,
+      "mb": "0.03 MB"
+    },
+    {
+      "file": "services/books.ts",
+      "size": 29919,
+      "mb": "0.03 MB"
+    },
+    {
+      "file": "components/audio-recorder/index.ts",
+      "size": 28182,
+      "mb": "0.03 MB"
+    }
+  ],
+  "note": "微信主包上限以开发者工具「代码质量」为准；本脚本含 docs/tests，仅作仓库基线，非上传包精确值。"
+}

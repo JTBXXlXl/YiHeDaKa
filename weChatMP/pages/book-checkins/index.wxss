@@ -1,0 +1,33 @@
+.book-checkins-page { padding-top: 12rpx; }
+.page-heading { margin-bottom: 28rpx; }
+.eyebrow { display: block; color: var(--color-primary); font-size: 22rpx; font-weight: 500; }
+.page-title { display: block; margin-top: 8rpx; color: var(--color-text); font-size: 36rpx; font-weight: 600; line-height: 1.3; word-break: break-word; }
+.page-subtitle { display: block; margin-top: 8rpx; color: var(--color-text-secondary); font-size: 24rpx; }
+.state-card { padding: 44rpx 32rpx; }
+.state-title { display: block; color: var(--color-text); font-size: 30rpx; font-weight: 600; }
+.state-desc { display: block; margin-top: 10rpx; color: var(--color-text-secondary); font-size: 24rpx; line-height: 1.5; }
+.state-desc--error { color: var(--color-danger); }
+.state-action { margin-top: 28rpx; }
+.checkin-row { margin-bottom: 16rpx; padding: 24rpx; }
+.row-main { display: flex; align-items: center; justify-content: space-between; gap: 12rpx; }
+.row-date { color: var(--color-text); font-size: 30rpx; font-weight: 600; }
+.row-status { color: var(--color-text-tertiary); font-size: 22rpx; }
+.row-meta { display: block; margin-top: 8rpx; color: var(--color-text-secondary); font-size: 24rpx; }
+.row-summary {
+  display: block;
+  margin-top: 8rpx;
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: 26rpx;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.row-flags { display: flex; flex-wrap: wrap; gap: 8rpx; margin-top: 16rpx; }
+.flag {
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: 22rpx;
+}
+.more-action { width: 100%; margin-top: 8rpx; }

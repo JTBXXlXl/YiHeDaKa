@@ -1,0 +1,166 @@
+<view class="page safe-bottom help-page">
+  <view class="hero">
+    <text class="hero-mark">HELP</text>
+    <text class="hero-title">有问可依</text>
+    <text class="hero-sub">安静翻页，答案就在这里。</text>
+  </view>
+
+  <view class="mood-card mood-card--lamp mood-card--featured">
+    <text class="mood-glyph mood-glyph--warm" aria-hidden="true">问</text>
+    <image class="mood-art" src="/assets/icons/mood-lamp.svg" mode="aspectFit" aria-hidden="true"></image>
+    <view class="mood-copy">
+      <text class="mood-title">灯下解惑</text>
+      <text class="mood-line">一盏灯亮着，疑问便有了归处。</text>
+      <text class="mood-aside">分类浏览，或用关键词轻轻一搜。</text>
+    </view>
+  </view>
+
+  <view class="search-box">
+    <image class="search-icon" src="/assets/icons/search.svg" mode="aspectFit" aria-hidden="true"></image>
+    <input
+      class="search-input"
+      value="{{keyword}}"
+      placeholder="{{searchPlaceholder}}"
+      confirm-type="search"
+      bindinput="onKeyword"
+      bindconfirm="onSearch"
+    />
+    <view
+      class="search-action pressable {{searching ? 'search-action--busy' : ''}}"
+      bindtap="onSearch"
+      aria-role="button"
+      aria-label="搜索"
+    >
+      <text class="search-action-text">{{searching ? '…' : '搜索'}}</text>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="state-module card">
+    <text class="state-text">正在读取帮助…</text>
+  </view>
+  <view wx:elif="{{error}}" class="state-module card state-module--error">
+    <text class="state-text state-text--error">{{error}}</text>
+  </view>
+
+  <block wx:else>
+    <block wx:if="{{mode === 'search'}}">
+      <view class="content-module card">
+        <view class="module-header">
+          <view class="module-heading">
+            <text class="module-title">搜索结果</text>
+            <text class="module-sub">与「{{keyword}}」相关的问答</text>
+          </view>
+          <view class="module-more pressable" bindtap="clearSearch" aria-role="button" aria-label="返回分类">
+            <text class="module-more-text">返回</text>
+            <text class="module-more-arrow">›</text>
+          </view>
+        </view>
+
+        <view wx:if="{{searching && !articles.length}}" class="module-state">
+          <text class="module-state-text">正在搜索…</text>
+        </view>
+        <view wx:elif="{{!articles.length}}" class="module-state">
+          <text class="module-state-text">{{emptySearch}}</text>
+        </view>
+        <view wx:else class="article-list">
+          <view
+            wx:for="{{articles}}"
+            wx:key="id"
+            class="article-row pressable"
+            data-id="{{item.id}}"
+            bindtap="openArticle"
+          >
+            <text class="article-title">{{item.title}}</text>
+            <image class="chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <block wx:else>
+      <view class="content-module card">
+        <view class="module-header">
+          <view class="module-heading">
+            <text class="module-title">问题分类</text>
+            <text class="module-sub">按主题慢慢找</text>
+          </view>
+        </view>
+
+        <view wx:if="{{!categories.length}}" class="module-state">
+          <text class="module-state-text">{{emptyCategory}}</text>
+        </view>
+        <view wx:else class="category-bar">
+          <view
+            wx:for="{{categories}}"
+            wx:key="id"
+            class="category-chip pressable {{activeCategory === item.code ? 'category-chip--on' : ''}}"
+            data-code="{{item.code}}"
+            data-name="{{item.name}}"
+            bindtap="openCategory"
+          >
+            <text class="category-chip-label">{{item.name}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{activeCategory}}" class="content-module card articles-module">
+        <view class="module-header">
+          <view class="module-heading">
+            <text class="module-title">{{activeCategoryName}}</text>
+            <text class="module-sub">相关问答</text>
+          </view>
+        </view>
+
+        <view wx:if="{{searching && !articles.length}}" class="module-state">
+          <text class="module-state-text">正在加载…</text>
+        </view>
+        <view wx:elif="{{!articles.length}}" class="module-state">
+          <text class="module-state-text">{{emptyCategory}}</text>
+        </view>
+        <view wx:else class="article-list">
+          <view
+            wx:for="{{articles}}"
+            wx:key="id"
+            class="article-row pressable"
+            data-id="{{item.id}}"
+            bindtap="openArticle"
+          >
+            <text class="article-title">{{item.title}}</text>
+            <image class="chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
+          </view>
+        </view>
+      </view>
+    </block>
+
+  </block>
+
+  <view class="gate-card">
+    <text class="gate-glyph" aria-hidden="true">助</text>
+    <view class="gate-copy">
+      <text class="gate-kicker">STILL NEED HELP</text>
+      <text class="gate-title">还需要帮助？</text>
+      <text class="gate-line">有问题或建议，可以通过微信客服告诉我们。</text>
+      <text class="gate-aside">客服会话由微信提供，请勿发送密码或完整手机号。</text>
+    </view>
+    <view class="support-actions">
+      <button class="support-contact support-chip pressable" open-type="contact" show-message-card="{{false}}">联系小程序客服</button>
+    </view>
+  </view>
+
+  <view class="mood-stack">
+    <view class="mood-card mood-card--verse">
+      <text class="mood-glyph" aria-hidden="true">页</text>
+      <image class="mood-art" src="/assets/icons/mood-page.svg" mode="aspectFit" aria-hidden="true"></image>
+      <view class="mood-copy">
+        <text class="mood-title">纸上的答案</text>
+        <text class="mood-line">一页未读完的说明，把疑惑吹得很轻。</text>
+        <text class="mood-aside">帮助中心，是把使用折成柔软的折痕。</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="page-end">
+    <view class="end-rule"></view>
+    <text class="end-text">易合打卡</text>
+  </view>
+</view>

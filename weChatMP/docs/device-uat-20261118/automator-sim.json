@@ -1,0 +1,150 @@
+{
+  "startedAt": "2026-11-26T04:41:00.574Z",
+  "mode": "simulator",
+  "apiHint": "development uses config/local-api.override.ts",
+  "results": [
+    {
+      "checklistId": 1,
+      "name": "登录页",
+      "path": "/pages/login/index",
+      "ok": true,
+      "status": "PASS",
+      "route": "pages/login/index",
+      "ms": 6218
+    },
+    {
+      "checklistId": 2,
+      "name": "圈子 Tab",
+      "path": "/pages/circles/index",
+      "ok": true,
+      "status": "PASS",
+      "route": "pages/circles/index",
+      "ms": 5762
+    },
+    {
+      "checklistId": 2,
+      "name": "搜索圈",
+      "path": "/pages/group-search/index",
+      "ok": true,
+      "status": "PASS",
+      "route": "pages/group-search/index",
+      "ms": 4980
+    },
+    {
+      "checklistId": 3,
+      "name": "创建圈",
+      "path": "/pages/group-create/index",
+      "ok": true,
+      "status": "PASS",
+      "route": "pages/group-create/index",
+      "ms": 5423
+    },
+    {
+      "checklistId": 4,
+      "name": "活动入口",
+      "path": "/pages/activity-entry/index",
+      "ok": true,
+      "status": "PASS",
+      "route": "pages/activity-entry/index",
+      "ms": 5003
+    },
+    {
+      "checklistId": 4,
+      "name": "我的页",
+      "path": "/pages/profile/index",
+      "ok": false,
+      "status": "REDIRECTED",
+      "route": "pages/login/index",
+      "error": "expected pages/profile/index, got pages/login/index",
+      "ms": 5736
+    },
+    {
+      "checklistId": 5,
+      "name": "计划列表",
+      "path": "/pages/plan-list/index",
+      "ok": false,
+      "status": "FAIL",
+      "error": "Uncaught [object Object]",
+      "ms": 10017
+    },
+    {
+      "checklistId": 7,
+      "name": "打卡提交",
+      "path": "/feature-pages/checkin-submit/index",
+      "ok": false,
+      "status": "BLOCKED",
+      "error": "missing EASYHE_UAT_ACTIVITY_ID",
+      "ms": 0
+    },
+    {
+      "checklistId": 8,
+      "name": "动态历史",
+      "path": "/pages/activity-history/index",
+      "ok": false,
+      "status": "REDIRECTED",
+      "route": "pages/login/index",
+      "error": "expected pages/activity-history/index, got pages/login/index",
+      "ms": 4790
+    },
+    {
+      "checklistId": 11,
+      "name": "圈子管理",
+      "path": "/feature-pages/group-manage/index",
+      "ok": false,
+      "status": "BLOCKED",
+      "error": "missing EASYHE_UAT_GROUP_ID",
+      "ms": 0
+    },
+    {
+      "checklistId": 12,
+      "name": "完成榜",
+      "path": "/pages/completion-leaderboard/index",
+      "ok": false,
+      "status": "BLOCKED",
+      "error": "missing EASYHE_UAT_GROUP_ID",
+      "ms": 0
+    },
+    {
+      "checklistId": 13,
+      "name": "圈主统计",
+      "path": "/pages/completion-stats/index",
+      "ok": false,
+      "status": "REDIRECTED",
+      "route": "pages/circles/index",
+      "error": "expected pages/completion-stats/index, got pages/circles/index",
+      "ms": 4713
+    },
+    {
+      "checklistId": 13,
+      "name": "导出页",
+      "path": "/feature-pages/export/index",
+      "ok": false,
+      "status": "BLOCKED",
+      "error": "missing EASYHE_UAT_ACTIVITY_ID",
+      "ms": 0
+    },
+    {
+      "checklistId": 14,
+      "name": "提醒/通知",
+      "path": "/pages/notifications/index",
+      "ok": true,
+      "status": "PASS",
+      "route": "pages/notifications/index",
+      "ms": 4676
+    }
+  ],
+  "systemInfo": {
+    "platform": "devtools",
+    "system": "iOS 10.0.1",
+    "version": "8.0.5",
+    "SDKVersion": "3.17.6",
+    "brand": "devtools",
+    "model": "iPhone 12/13 (Pro)"
+  },
+  "screenshot": "D:\\project\\EasyHe\\wechat-miniprogram\\docs\\device-uat-20261118\\screenshot-sim.png",
+  "finishedAt": "2026-11-26T04:41:58.058Z",
+  "passed": 6,
+  "failed": 8,
+  "blocked": 4,
+  "redirected": 3
+}

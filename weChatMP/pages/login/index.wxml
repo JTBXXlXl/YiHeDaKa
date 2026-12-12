@@ -1,0 +1,44 @@
+<view class="login-page">
+  <view class="login-brand">
+    <image class="brand-logo" src="/assets/brand-logo.png" mode="widthFix" aria-label="易合打卡标志"></image>
+    <text class="login-title">易合打卡</text>
+    <text class="login-subtitle">记录美好生活</text>
+  </view>
+
+  <view class="login-actions">
+    <view
+      id="login-action"
+      class="login-action {{loginDisabled ? 'login-action--disabled' : ''}} {{loginPressed ? 'login-action--pressed' : ''}} {{loginSpring ? 'login-action--spring' : ''}}"
+      hover-class="none"
+      bindtouchstart="onLoginTouchStart"
+      bindtouchend="onLoginTouchEnd"
+      bindtouchcancel="onLoginTouchEnd"
+      bindtap="handleLogin"
+    >
+      <view
+        wx:if="{{rippleActive}}"
+        class="login-action-ripple {{rippleExpanding ? 'login-action-ripple--expand' : ''}}"
+        style="left: {{rippleX}}px; top: {{rippleY}}px;"
+      ></view>
+      <text class="login-action-label">{{isSubmitting ? '正在登录…' : '微信快捷登录'}}</text>
+    </view>
+
+    <button class="login-cancel" hover-class="none" disabled="{{isSubmitting}}" bindtap="handleCancel">暂不登录</button>
+
+    <view class="login-legal">
+      <checkbox-group class="legal-agree" bindchange="onAgreeChange">
+        <label class="legal-agree-label">
+          <checkbox class="legal-checkbox" value="agree" checked="{{agreed}}" color="#C91860" />
+          <view class="legal-copy">
+            <text>已阅读并同意</text>
+            <text class="legal-link" catchtap="openServiceAgreement">《服务协议》</text>
+            <text>、</text>
+            <text class="legal-link" catchtap="openPrivacyPolicy">《隐私政策》</text>
+          </view>
+        </label>
+      </checkbox-group>
+    </view>
+
+    <text wx:if="{{errorText}}" class="login-error">{{errorText}}</text>
+  </view>
+</view>

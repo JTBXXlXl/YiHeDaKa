@@ -1,0 +1,89 @@
+<view class="page safe-bottom fb-list">
+  <view class="hero">
+    <text class="hero-mark">TICKETS</text>
+    <text class="hero-title">我的工单</text>
+    <text class="hero-sub">每一条反馈，都有回响。</text>
+  </view>
+
+  <view class="mood-card mood-card--bloom mood-card--featured">
+    <text class="mood-glyph mood-glyph--soft" aria-hidden="true">单</text>
+    <image class="mood-art" src="/assets/icons/mood-bloom.svg" mode="aspectFit" aria-hidden="true"></image>
+    <view class="mood-copy">
+      <text class="mood-title">同页回响</text>
+      <text class="mood-line">不必焦急，进度会轻轻亮起。</text>
+      <text class="mood-aside">也可随时再写一条新的留言。</text>
+    </view>
+  </view>
+
+  <view class="action-bar">
+    <view class="action-chip action-chip--accent pressable" bindtap="openCreate">
+      <text class="action-chip-label">新建反馈</text>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="state-module card">
+    <text class="state-text">正在加载工单…</text>
+  </view>
+  <view wx:elif="{{error}}" class="state-module card state-module--error">
+    <text class="state-text state-text--error">{{error}}</text>
+    <button class="secondary-button retry-btn pressable" bindtap="reload">重新加载</button>
+  </view>
+
+  <block wx:else>
+    <view class="content-module card">
+      <view class="module-header">
+        <view class="module-heading">
+          <text class="module-title">全部工单</text>
+        </view>
+      </view>
+
+      <view wx:if="{{!items.length}}" class="module-state">
+        <text class="module-state-text">{{emptyLabel}}</text>
+        <text class="module-state-hint">可以新建一条反馈，我们会认真接住。</text>
+      </view>
+      <view wx:else class="ticket-list">
+        <view
+          wx:for="{{items}}"
+          wx:key="id"
+          class="ticket-row pressable"
+          data-id="{{item.id}}"
+          bindtap="openDetail"
+        >
+          <view class="ticket-body">
+            <text class="ticket-subject">{{item.subject}}</text>
+            <view class="ticket-meta">
+              <text class="ticket-category">{{item.categoryLabel}}</text>
+              <text class="ticket-time">{{item.timeLabel}}</text>
+            </view>
+          </view>
+          <text class="ticket-status">{{item.statusLabel}}</text>
+          <image class="chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
+        </view>
+      </view>
+
+      <button
+        wx:if="{{hasMore}}"
+        class="secondary-button more-btn pressable"
+        loading="{{loadingMore}}"
+        bindtap="loadMore"
+      >加载更多</button>
+    </view>
+  </block>
+
+  <view class="mood-stack">
+    <view class="mood-card mood-card--verse">
+      <text class="mood-glyph" aria-hidden="true">页</text>
+      <image class="mood-art" src="/assets/icons/mood-page.svg" mode="aspectFit" aria-hidden="true"></image>
+      <view class="mood-copy">
+        <text class="mood-title">纸上的进度</text>
+        <text class="mood-line">一页未读完的回复，把等待吹得很轻。</text>
+        <text class="mood-aside">工单里，安静也是一种被听见。</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="page-end">
+    <view class="end-rule"></view>
+    <text class="end-text">易合打卡</text>
+  </view>
+</view>

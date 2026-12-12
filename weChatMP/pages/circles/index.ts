@@ -1,0 +1,300 @@
+import { ROUTES } from '../../constants/routes';
+import { authStore } from '../../stores/auth';
+import {
+  groupService,
+  roleOrPendingLabel,
+  type Group,
+} from '../../services/groups';
+import { AppError } from '../../services/http';
+import { inboxService } from '../../services/inbox';
+import { COVER_PLACEHOLDER, isCoverPlaceholder, resolvePreviewUrl } from '../../services/profile-media';
+import { maybeOpenOnboardingGuide } from '../../utils/onboarding';
+
+interface MineRow extends Group {
+  coverUrl: string;
+  roleLabel: string;
+  isOwner: boolean;
+  isPlaceholder: boolean;
+  nameInitial: string;
+}
+
+interface RecommendRow extends Group {
+  coverUrl: string;
+  isPlaceholder: boolean;
+  nameInitial: string;
+  tagList: string[];
+  descText: string;
+  ownerLabel: string;
+  ownerInitial: string;
+  ownerAvatarUrl: string;
+}
+
+/** 首页预览一屏约 4 个；超出后横向滑动查看 */
+const PREVIEW_VISIBLE = 4;
+const RECOMMEND_LIMIT = 5;
+const RECOMMEND_PAGE_SIZE = 30;
+
+function errorText(error: unknown): string {
+  if (error instanceof AppError) {
+    if (error.code === 'UNAUTHORIZED' || error.code === 'SESSION_INVALID') return '请先登录';
+    return error.message;
+  }
+  return '圈子列表暂时无法加载';
+}
+
+function nameInitial(name: string): string {
+  const text = (name || '').trim();
+  return text ? text.slice(0, 1) : '圈';
+}
+
+function readWindowMetrics() {
+  try {
+    if (typeof wx.getWindowInfo === 'function') return wx.getWindowInfo();
+  } catch {
+    // fall through
+  }
+  return wx.getSystemInfoSync();
+}
+
+Page({
+  mineVersion: 0,
+  recommendVersion: 0,
+  inboxVersion: 0,
+
+  onHide() {
+    this.mineVersion++;
+    this.recommendVersion++;
+    this.inboxVersion++;
+  },
+
+  onUnload() {
+    this.mineVersion++;
+    this.recommendVersion++;
+    this.inboxVersion++;
+  },
+
+  data: {
+    isAuthenticated: false,
+    hasUnreadInbox: false,
+    loading: false,
+    error: '',
+    items: [] as MineRow[],
+    previewItems: [] as MineRow[],
+    mineScrollable: false,
+    statusBarHeight: 20,
+    navBarHeight: 44,
+    navHeight: 64,
+    searchTop: 6,
+    searchRight: 96,
+    searchSize: 32,
+    recommendLoading: false,
+    recommendError: '',
+    recommendItems: [] as RecommendRow[],
+  },
+
+  onLoad() {
+    this.setupNavLayout();
+  },
+
+  onShow() {
+    const isAuthenticated = authStore.getState().isAuthenticated;
+    this.setData({
+      isAuthenticated,
+      error: '',
+    });
+    if (isAuthenticated) {
+      void this.loadInboxUnread();
+      void this.loadMine();
+      void maybeOpenOnboardingGuide();
+    } else {
+      this.inboxVersion++;
+      this.mineVersion++;
+      this.setData({ items: [], previewItems: [], mineScrollable: false, hasUnreadInbox: false });
+    }
+    void this.loadRecommend();
+  },
+
+  async loadInboxUnread() {
+    const version = ++this.inboxVersion;
+    const userId = authStore.getState().user?.id;
+    try {
+      const result = await inboxService.list(1, 1);
+      if (version !== this.inboxVersion || userId !== authStore.getState().user?.id) return;
+      this.setData({ hasUnreadInbox: result.unreadCount > 0 });
+    } catch {
+      // 保留当前状态，下一次进入页面时重试。
+    }
+  },
+
+  setupNavLayout() {
+    const windowInfo = readWindowMetrics();
+    const statusBarHeight = Number(windowInfo.statusBarHeight || 20);
+    const menu = wx.getMenuButtonBoundingClientRect();
+    const gap = Math.max(0, menu.top - statusBarHeight);
+    const navBarHeight = menu.height + gap * 2;
+    const navHeight = statusBarHeight + navBarHeight;
+    const searchSize = Math.max(28, Math.min(menu.height, 36));
+    const searchTop = menu.top - statusBarHeight + (menu.height - searchSize) / 2;
+    const searchRight = Math.max(12, (windowInfo.windowWidth || 375) - menu.left + 10);
+
+    this.setData({
+      statusBarHeight,
+      navBarHeight,
+      navHeight,
+      searchTop,
+      searchRight,
+      searchSize,
+    });
+  },
+
+  async loadMine() {
+    const version = ++this.mineVersion;
+    const userId = authStore.getState().user?.id;
+    const current = () => version === this.mineVersion && userId === authStore.getState().user?.id;
+    this.setData({ loading: true, error: '' });
+    try {
+      const result = await groupService.mine(1, 20);
+      if (!current()) return;
+      const rows = result.items.map((item) => ({
+        ...item,
+        coverUrl: COVER_PLACEHOLDER,
+        roleLabel: roleOrPendingLabel(item),
+        isOwner: item.myRole === 'OWNER',
+        isPlaceholder: true,
+        nameInitial: nameInitial(item.name),
+      }));
+      this.setData({
+        items: rows,
+        previewItems: rows,
+        mineScrollable: rows.length > PREVIEW_VISIBLE,
+      });
+      rows.forEach((item, index) => {
+        void resolvePreviewUrl(item.coverFileId).then((coverUrl) => {
+          if (!current()) return;
+          this.setData({
+            [`items[${index}].coverUrl`]: coverUrl,
+            [`items[${index}].isPlaceholder`]: isCoverPlaceholder(coverUrl),
+            [`previewItems[${index}].coverUrl`]: coverUrl,
+            [`previewItems[${index}].isPlaceholder`]: isCoverPlaceholder(coverUrl),
+          });
+        });
+      });
+    } catch (error) {
+      if (current()) this.setData({ error: errorText(error) });
+    } finally {
+      if (current()) this.setData({ loading: false });
+    }
+  },
+
+  reloadMine() {
+    void this.loadMine();
+  },
+
+  async loadRecommend() {
+    const version = ++this.recommendVersion;
+    const userId = authStore.getState().user?.id;
+    const current = () => version === this.recommendVersion && userId === authStore.getState().user?.id;
+    this.setData({ recommendLoading: true, recommendError: '' });
+    try {
+      const all: Group[] = [];
+      let page = 1;
+      while (current()) {
+        const result = await (userId
+          ? groupService.search('', page, RECOMMEND_PAGE_SIZE)
+          : groupService.discover('', page, RECOMMEND_PAGE_SIZE));
+        if (!current()) return;
+        all.push(...result.items.filter((item) => !item.myRole));
+        if (
+          all.length >= RECOMMEND_LIMIT ||
+          result.items.length < RECOMMEND_PAGE_SIZE ||
+          !Number.isFinite(result.total) ||
+          page * RECOMMEND_PAGE_SIZE >= result.total
+        ) break;
+        page++;
+      }
+      if (!current()) return;
+      const rows = all.slice(0, RECOMMEND_LIMIT).map((item) => {
+        const ownerLabel = (item.ownerNickname || '').trim() || '圈主';
+        return {
+          ...item,
+          coverUrl: item.coverUrl || COVER_PLACEHOLDER,
+          isPlaceholder: isCoverPlaceholder(item.coverUrl || COVER_PLACEHOLDER),
+          nameInitial: nameInitial(item.name),
+          tagList: (item.tags || []).slice(0, 3),
+          descText: (item.description || '').trim(),
+          ownerLabel,
+          ownerInitial: nameInitial(ownerLabel),
+          ownerAvatarUrl: (item.ownerAvatarUrl || '').trim(),
+        };
+      });
+      this.setData({ recommendItems: rows });
+      rows.forEach((item, index) => {
+        if (!userId) return;
+        void resolvePreviewUrl(item.coverFileId).then((coverUrl) => {
+          if (!current()) return;
+          this.setData({
+            [`recommendItems[${index}].coverUrl`]: coverUrl,
+            [`recommendItems[${index}].isPlaceholder`]: isCoverPlaceholder(coverUrl),
+          });
+        });
+      });
+    } catch (error) {
+      if (current()) {
+        const guestUnauthorized = !userId && error instanceof AppError &&
+          (error.code === 'UNAUTHORIZED' || error.code === 'SESSION_INVALID');
+        this.setData({
+          recommendError: guestUnauthorized
+            ? '圈子浏览服务暂未开放，请稍后重试'
+            : errorText(error),
+        });
+      }
+    } finally {
+      if (current()) this.setData({ recommendLoading: false });
+    }
+  },
+
+  reloadRecommend() {
+    void this.loadRecommend();
+  },
+
+  openAllMine() {
+    if (!this.ensureAuth()) return;
+    wx.navigateTo({ url: ROUTES.myCircles });
+  },
+
+  goLogin() {
+    wx.navigateTo({ url: ROUTES.login });
+  },
+
+  ensureAuth(): boolean {
+    if (this.data.isAuthenticated) return true;
+    this.goLogin();
+    return false;
+  },
+
+  createGroup() {
+    if (!this.ensureAuth()) return;
+    wx.navigateTo({ url: ROUTES.groupCreate });
+  },
+
+  openSearch() {
+    wx.navigateTo({ url: ROUTES.groupSearch });
+  },
+
+  openInbox() {
+    if (!this.ensureAuth()) return;
+    wx.navigateTo({ url: ROUTES.inbox });
+  },
+
+  openGroup(event: WechatMiniprogram.TouchEvent) {
+    const id = event.currentTarget.dataset.id as string;
+    if (id) wx.navigateTo({ url: `${ROUTES.groupDetail}?id=${encodeURIComponent(id)}` });
+  },
+
+  joinRecommended(event: WechatMiniprogram.TouchEvent) {
+    if (!this.ensureAuth()) return;
+    const id = event.currentTarget.dataset.id as string;
+    if (id) wx.navigateTo({ url: `${ROUTES.groupDetail}?id=${encodeURIComponent(id)}` });
+  },
+
+});

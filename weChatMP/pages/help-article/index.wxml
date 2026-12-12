@@ -1,0 +1,13 @@
+<view class="page safe-bottom article-page">
+  <view wx:if="{{loading}}" class="state-card">正在加载…</view>
+  <view wx:elif="{{error}}" class="error-banner">{{error}}</view>
+  <block wx:else>
+    <view class="hero">
+      <text class="hero-mark">ARTICLE</text>
+      <text class="hero-title">{{title}}</text>
+    </view>
+    <view class="content-card">
+      <text class="content">{{content}}</text>
+    </view>
+  </block>
+</view>

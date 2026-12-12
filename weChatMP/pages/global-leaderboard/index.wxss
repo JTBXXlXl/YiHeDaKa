@@ -1,0 +1,344 @@
+.global-board-page {
+  padding-top: 28rpx;
+}
+
+.global-board-page .board-hero {
+  margin-bottom: 24rpx;
+  padding: 4rpx 0;
+}
+
+.global-board-page .board-hero-top {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.global-board-page .board-hero-icon {
+  width: 36rpx;
+  height: 36rpx;
+  flex: 0 0 auto;
+}
+
+.global-board-page .board-hero .page-title {
+  margin-top: 0;
+  font-size: 40rpx;
+  font-weight: 600;
+  letter-spacing: 0.5rpx;
+}
+
+.global-board-page .my-rank-num {
+  margin-left: auto;
+  font-size: 56rpx;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-primary);
+  letter-spacing: -1rpx;
+}
+
+.global-board-page .board-card {
+  margin-bottom: 20rpx;
+  padding: 16rpx 0 16rpx;
+  overflow: hidden;
+}
+
+.global-board-page .period-tabs {
+  display: flex;
+  gap: 0;
+  margin: 0 16rpx;
+  padding: 6rpx;
+  border-radius: var(--radius-sm);
+  background: var(--color-background);
+}
+
+.global-board-page .period-tab {
+  flex: 1;
+  min-height: 68rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12rpx;
+  font-size: 27rpx;
+  color: var(--color-text-secondary);
+}
+
+.global-board-page .period-tab.active {
+  color: var(--color-primary);
+  background: var(--color-surface);
+  font-weight: 600;
+  box-shadow: 0 2rpx 10rpx rgba(23, 105, 204, 0.08);
+}
+
+.global-board-page .metric-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 8rpx 16rpx 4rpx;
+  padding: 12rpx 8rpx 16rpx;
+  border-bottom: 2rpx solid var(--color-border);
+}
+
+.global-board-page .metric-tab {
+  flex: 1;
+  min-height: 56rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  color: var(--color-text-secondary);
+  background: transparent;
+}
+
+.global-board-page .metric-tab.active {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.global-board-page .metric-tab-divider {
+  width: 2rpx;
+  height: 28rpx;
+  flex: 0 0 auto;
+  background: var(--color-border);
+}
+
+.global-board-page .rank-list {
+  padding-top: 4rpx;
+}
+
+.global-board-page .rank-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  min-height: 112rpx;
+  padding: 22rpx 28rpx;
+  box-sizing: border-box;
+  border-bottom: 2rpx solid var(--color-border);
+  transition: background-color 0.2s ease;
+}
+
+.global-board-page .rank-row:last-of-type {
+  border-bottom: 0;
+}
+
+.global-board-page .rank-row--me {
+  background: var(--color-primary-soft);
+  position: relative;
+}
+
+.global-board-page .rank-row--me::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 16rpx;
+  bottom: 16rpx;
+  width: 6rpx;
+  border-radius: 0 6rpx 6rpx 0;
+  background: var(--color-primary);
+}
+
+.global-board-page .rank-row--flash {
+  background: rgba(23, 105, 204, 0.22) !important;
+}
+
+.global-board-page .rank-badge {
+  position: relative;
+  flex: 0 0 56rpx;
+  width: 56rpx;
+  height: 56rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16rpx;
+  background: var(--color-background);
+}
+
+.global-board-page .rank-badge.rank-tier-1,
+.global-board-page .rank-badge.rank-tier-2,
+.global-board-page .rank-badge.rank-tier-3 {
+  flex: 0 0 50rpx;
+  width: 50rpx;
+  height: 50rpx;
+  border-radius: 0;
+  background: transparent;
+}
+
+.global-board-page .rank-medal {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.global-board-page .rank-num {
+  position: relative;
+  z-index: 1;
+  font-size: 26rpx;
+  font-weight: 700;
+  color: var(--color-text-secondary);
+  line-height: 1;
+}
+
+.global-board-page .rank-badge.rank-tier-1 .rank-num {
+  color: #a67c00;
+  font-size: 22rpx;
+}
+
+.global-board-page .rank-badge.rank-tier-2 .rank-num {
+  color: #5b636e;
+  font-size: 22rpx;
+}
+
+.global-board-page .rank-badge.rank-tier-3 .rank-num {
+  color: #8b4513;
+  font-size: 22rpx;
+}
+
+.global-board-page .rank-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.global-board-page .rank-name-row {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  min-width: 0;
+}
+
+.global-board-page .rank-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 29rpx;
+  font-weight: 600;
+  color: var(--color-text);
+  line-height: 1.3;
+}
+
+.global-board-page .rank-me-tag,
+.global-board-page .rank-tied {
+  flex: 0 0 auto;
+  padding: 2rpx 10rpx;
+  border-radius: 8rpx;
+  font-size: 20rpx;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.global-board-page .rank-me-tag {
+  color: var(--color-primary);
+  background: rgba(23, 105, 204, 0.12);
+}
+
+.global-board-page .rank-tied {
+  color: var(--color-text-secondary);
+  background: var(--color-background);
+}
+
+.global-board-page .rank-value-wrap {
+  flex: 0 0 auto;
+  max-width: 180rpx;
+  text-align: right;
+}
+
+.global-board-page .rank-value {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--color-primary);
+  line-height: 1.2;
+}
+
+.global-board-page .rank-row.rank-tier-1 .rank-value {
+  font-size: 30rpx;
+}
+
+.global-board-page .inline-state {
+  padding: 64rpx 32rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.global-board-page .empty-icon {
+  width: 56rpx;
+  height: 56rpx;
+  margin-bottom: 18rpx;
+  opacity: 0.55;
+}
+
+.global-board-page .inline-state-title {
+  font-size: 26rpx;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+.global-board-page .inline-error {
+  display: block;
+  margin-bottom: 20rpx;
+  font-size: 26rpx;
+  color: var(--color-danger);
+  line-height: 1.5;
+}
+
+.global-board-page .inline-retry {
+  width: 240rpx;
+  min-height: 80rpx;
+  margin: 0;
+  font-size: 26rpx;
+}
+
+.global-board-page .pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  margin: 8rpx 20rpx 4rpx;
+}
+
+.global-board-page .pager-btn {
+  flex: 0 0 180rpx;
+  min-height: 72rpx;
+  margin: 0;
+  font-size: 24rpx;
+}
+
+.global-board-page .pager-meta {
+  flex: 1;
+  text-align: center;
+  font-size: 24rpx;
+  color: var(--color-text-secondary);
+}
+
+.global-board-page .participate-bar {
+  margin-top: 28rpx;
+  padding: 8rpx 8rpx 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.global-board-page .participate-main {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  min-width: 0;
+}
+
+.global-board-page .participate-label {
+  font-size: 26rpx;
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+}
+
+.global-board-page .locate-btn {
+  flex: 0 0 auto;
+  min-width: 180rpx;
+  min-height: 72rpx;
+  margin: 0;
+  font-size: 24rpx;
+}

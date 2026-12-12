@@ -1,0 +1,117 @@
+<view class="page safe-bottom book-create-page">
+  <view class="page-heading">
+    <text class="eyebrow">{{scopeHint}}</text>
+    <view class="page-title">新建书本</view>
+    <view class="page-subtitle">封面可直接上传；内容可选文本或文件，二者勿同时提交。</view>
+  </view>
+
+  <view class="hero-card card">
+    <view class="cover-stage {{coverPath ? 'cover-stage--filled' : ''}}" bindtap="chooseCover">
+      <image wx:if="{{coverPath}}" class="cover-image" src="{{coverPath}}" mode="aspectFill" />
+      <view wx:else class="cover-empty">
+        <view class="cover-plus">+</view>
+        <text class="cover-empty-title">添加封面</text>
+        <text class="cover-empty-hint">PNG · JPEG · WebP</text>
+      </view>
+      <view wx:if="{{coverPath}}" class="cover-badge">已选封面</view>
+    </view>
+    <view class="cover-side">
+      <text class="section-label">封面</text>
+      <text class="section-help">创建时一并上传，最大 10 MB。也可稍后不设封面，仅填书名。</text>
+      <view class="cover-actions">
+        <button class="secondary-button cover-btn pressable" disabled="{{submitting}}" bindtap="chooseCover">
+          {{coverPath ? '更换封面' : '选择图片'}}
+        </button>
+        <button
+          wx:if="{{coverPath}}"
+          class="secondary-button cover-btn pressable"
+          disabled="{{submitting}}"
+          bindtap="clearCover"
+        >移除</button>
+      </view>
+      <text wx:if="{{coverSizeLabel}}" class="cover-meta">{{coverSizeLabel}}</text>
+    </view>
+  </view>
+
+  <view class="form-card card">
+    <view class="section-heading">
+      <text class="section-step">01</text>
+      <view>
+        <text class="section-label">基本信息</text>
+        <text class="section-help">书名必填；作者与 ISBN 可选。</text>
+      </view>
+    </view>
+    <view class="field">
+      <text class="field-label">书名</text>
+      <input class="field-control" value="{{title}}" maxlength="100" placeholder="例如：深入理解计算机系统" bindinput="onTitle" />
+    </view>
+    <view class="field-grid">
+      <view class="field field-grid__item">
+        <text class="field-label">作者</text>
+        <input class="field-control" value="{{author}}" maxlength="100" placeholder="可选" bindinput="onAuthor" />
+      </view>
+      <view class="field field-grid__item">
+        <text class="field-label">ISBN</text>
+        <input class="field-control" value="{{isbn}}" maxlength="20" placeholder="10 或 13 位" bindinput="onIsbn" />
+      </view>
+    </view>
+  </view>
+
+  <view class="form-card card">
+    <view class="section-heading">
+      <text class="section-step">02</text>
+      <view>
+        <text class="section-label">书本内容</text>
+        <text class="section-help">可选；文件与文本二选一。</text>
+      </view>
+    </view>
+
+    <view class="mode-row">
+      <view class="mode-chip {{contentMode === 'none' ? 'mode-chip--active' : ''}}" data-mode="none" bindtap="onContentMode">暂不填写</view>
+      <view class="mode-chip {{contentMode === 'text' ? 'mode-chip--active' : ''}}" data-mode="text" bindtap="onContentMode">输入文本</view>
+      <view class="mode-chip {{contentMode === 'file' ? 'mode-chip--active' : ''}}" data-mode="file" bindtap="onContentMode">上传文件</view>
+    </view>
+
+    <block wx:if="{{contentMode === 'text'}}">
+      <textarea
+        class="field-control content-textarea"
+        value="{{contentText}}"
+        maxlength="{{contentTextMax}}"
+        placeholder="粘贴或输入书本正文"
+        bindinput="onContentText"
+      />
+      <text class="text-count">{{contentText.length}} / {{contentTextMax}}</text>
+    </block>
+
+    <block wx:elif="{{contentMode === 'file'}}">
+      <text class="field-help">支持 PDF / TXT / DOC / DOCX / 图片；书本文件上传无需活动 ID。</text>
+      <view class="content-actions">
+        <button class="secondary-button content-action pressable" disabled="{{submitting || contentUploadStatus === 'uploading'}}" bindtap="chooseContentImage">选图片</button>
+        <button class="secondary-button content-action pressable" disabled="{{submitting || contentUploadStatus === 'uploading'}}" bindtap="chooseContentDocument">选 PDF/TXT/DOC</button>
+      </view>
+      <view wx:if="{{contentFileName}}" class="content-file">
+        <view class="content-file-copy">
+          <text class="content-file-name">{{contentFileName}}</text>
+          <text class="content-file-meta">
+            {{contentFileSizeLabel}}
+            <block wx:if="{{contentUploadStatus === 'uploading'}}"> · 上传中 {{contentUploadProgress}}%</block>
+            <block wx:elif="{{contentUploadStatus === 'uploaded'}}"> · 已上传</block>
+            <block wx:elif="{{contentUploadStatus === 'failed'}}"> · 失败</block>
+          </text>
+          <text wx:if="{{contentUploadError}}" class="content-file-error">{{contentUploadError}}</text>
+        </view>
+        <button class="secondary-button content-clear pressable" disabled="{{submitting}}" bindtap="clearContentFile">移除</button>
+      </view>
+    </block>
+  </view>
+
+  <view class="submit-section">
+    <text wx:if="{{error}}" class="error">{{error}}</text>
+    <button
+      class="primary-button action pressable"
+      loading="{{submitting}}"
+      disabled="{{submitting || !canSubmit}}"
+      bindtap="submit"
+    >{{submitting ? '正在创建…' : '创建书本'}}</button>
+  </view>
+</view>

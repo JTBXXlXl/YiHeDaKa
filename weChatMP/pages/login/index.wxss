@@ -1,0 +1,227 @@
+.login-page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 0 56rpx 10%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* 暖黄象牙底，与全站瓷器象牙主题一致 */
+  background:
+    radial-gradient(ellipse 120% 55% at 50% -18%, rgba(255, 248, 230, 0.95) 0%, rgba(255, 248, 230, 0) 70%),
+    radial-gradient(ellipse 70% 42% at 0% 100%, rgba(247, 243, 236, 0.9) 0%, rgba(247, 243, 236, 0) 60%),
+    radial-gradient(ellipse 60% 38% at 100% 90%, rgba(255, 240, 220, 0.55) 0%, rgba(255, 240, 220, 0) 62%),
+    linear-gradient(180deg, #fff8e8 0%, #fcfaf6 38%, #f7f3ec 100%);
+}
+
+.login-brand {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 16vh;
+}
+
+.brand-logo {
+  width: 211rpx;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  align-self: center;
+}
+
+.login-title {
+  margin-top: 0;
+  color: #3b1f2b;
+  font-size: 56rpx;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 2rpx;
+  text-align: center;
+}
+
+.login-subtitle {
+  margin-top: 14rpx;
+  color: #8b5a6b;
+  font-size: 28rpx;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.login-actions {
+  width: 100%;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.login-action {
+  position: relative;
+  overflow: hidden;
+  width: 80vw;
+  min-height: 96rpx;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  /* 镂空描边：透出暖黄底，柔和融入页面 */
+  background: transparent;
+  border: 2rpx solid #ff2d78;
+  box-shadow: none;
+  box-sizing: border-box;
+  transform: scale(1);
+  transition:
+    transform 120ms cubic-bezier(0.4, 0, 0.2, 1),
+    background 160ms ease,
+    border-color 160ms ease;
+  will-change: transform;
+}
+
+.login-action--pressed {
+  transform: scale(0.96);
+  background: rgba(255, 45, 120, 0.08);
+  transition: transform 110ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.login-action--spring {
+  animation: login-spring-overshoot 420ms cubic-bezier(0.22, 1.4, 0.36, 1) both;
+}
+
+.login-action--disabled {
+  background: transparent;
+  border-color: #e0cfc0;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.login-action--disabled .login-action-label {
+  color: #b5a48f;
+}
+
+.login-action-label {
+  position: relative;
+  z-index: 1;
+  color: #ff2d78;
+  font-size: 30rpx;
+  font-weight: 560;
+  letter-spacing: 2rpx;
+  line-height: 1.2;
+}
+
+.login-cancel {
+  align-self: center;
+  margin: 16rpx 0 0;
+  padding: 12rpx 24rpx;
+  border: 0;
+  background-color: transparent;
+  color: #6f5360;
+  font-size: 26rpx;
+  line-height: 1.6;
+}
+
+.login-cancel:active,
+.login-cancel[disabled] {
+  background-color: transparent;
+}
+
+.login-cancel::after {
+  border: 0;
+}
+
+.login-action-ripple {
+  position: absolute;
+  z-index: 0;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  margin-top: -12px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 45, 120, 0.18) 0%,
+    rgba(255, 45, 120, 0.08) 50%,
+    rgba(255, 45, 120, 0) 100%
+  );
+  transform: scale(0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.login-action-ripple--expand {
+  animation: login-liquid-fill 560ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+
+@keyframes login-spring-overshoot {
+  0% {
+    transform: scale(0.96);
+  }
+  58% {
+    transform: scale(1.035);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes login-liquid-fill {
+  0% {
+    transform: scale(0);
+    opacity: 0.55;
+  }
+  45% {
+    opacity: 0.38;
+  }
+  100% {
+    transform: scale(42);
+    opacity: 0;
+  }
+}
+
+.login-error {
+  margin-top: 16rpx;
+  color: #e11d48;
+  font-size: 24rpx;
+  text-align: center;
+}
+
+.login-legal {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 28rpx;
+}
+
+.legal-agree {
+  width: 100%;
+}
+
+.legal-agree-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+}
+
+.legal-checkbox {
+  transform: scale(0.86);
+  transform-origin: center;
+}
+
+.legal-copy {
+  color: #8b7355;
+  font-size: 22rpx;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.legal-link {
+  color: #c91860;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: rgba(201, 24, 96, 0.28);
+  text-underline-offset: 4rpx;
+}

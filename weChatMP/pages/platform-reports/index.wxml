@@ -1,0 +1,71 @@
+<view class="page safe-bottom ops-list">
+  <view class="hero">
+    <text class="hero-mark">REPORTS</text>
+    <text class="hero-title">内容举报</text>
+    <text class="hero-sub">平台级审核队列，轻轻护住内容秩序。</text>
+  </view>
+
+  <view class="mood-card mood-card--verse mood-card--featured">
+    <text class="mood-glyph" aria-hidden="true">审</text>
+    <image class="mood-art" src="/assets/icons/mood-page.svg" mode="aspectFit" aria-hidden="true"></image>
+    <view class="mood-copy">
+      <text class="mood-title">纸上的护持</text>
+      <text class="mood-line">屏蔽或驳回，都把社区折得更安稳。</text>
+      <text class="mood-aside">仅审核与超管可见本入口。</text>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="state-module card">
+    <text class="state-text">正在加载举报…</text>
+  </view>
+  <view wx:elif="{{error}}" class="state-module card state-module--error">
+    <text class="state-text state-text--error">{{error}}</text>
+  </view>
+
+  <block wx:else>
+    <view class="content-module card">
+      <view class="module-header">
+        <view class="module-heading">
+          <text class="module-title">审核队列</text>
+          <text class="module-sub">待处理的举报</text>
+        </view>
+      </view>
+
+      <view wx:if="{{!items.length}}" class="module-state">
+        <text class="module-state-text">{{emptyLabel}}</text>
+      </view>
+      <view wx:else class="item-list">
+        <view wx:for="{{items}}" wx:key="id" class="item-row">
+          <view class="item-head">
+            <text class="item-title">{{item.targetLabel}} · {{item.reasonLabel}}</text>
+            <text class="item-status">{{item.statusLabel}}</text>
+          </view>
+          <text wx:if="{{item.description}}" class="item-desc">{{item.description}}</text>
+          <view wx:if="{{item.canReview}}" class="action-row">
+            <view
+              class="action-chip action-chip--accent pressable"
+              data-id="{{item.id}}"
+              data-action="HIDE"
+              bindtap="onResolve"
+            >
+              <text class="action-chip-label">{{busyId === item.id ? '…' : '屏蔽'}}</text>
+            </view>
+            <view
+              class="action-chip pressable"
+              data-id="{{item.id}}"
+              data-action="NO_ACTION"
+              bindtap="onResolve"
+            >
+              <text class="action-chip-label">{{busyId === item.id ? '…' : '驳回'}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <view class="page-end">
+    <view class="end-rule"></view>
+    <text class="end-text">易合打卡</text>
+  </view>
+</view>

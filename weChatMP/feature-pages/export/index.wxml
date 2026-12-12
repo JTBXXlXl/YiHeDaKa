@@ -1,0 +1,107 @@
+<view class="page safe-bottom">
+  <view class="page-title">数据导出</view>
+  <view class="page-subtitle">异步生成 Excel；脱敏手机号需二次确认；过期文件不可下载。</view>
+
+  <view class="card panel">
+    <view class="field-label">导出类型</view>
+    <picker mode="selector" range="{{typeLabels}}" value="{{typeIndex}}" bindchange="onType">
+      <view class="picker">{{typeLabels[typeIndex]}}</view>
+    </picker>
+
+    <view class="field-label">日期区间</view>
+    <view class="range-row">
+      <picker mode="date" value="{{from}}" bindchange="onFrom">
+        <view class="picker">起 {{from}}</view>
+      </picker>
+      <picker mode="date" value="{{to}}" bindchange="onTo">
+        <view class="picker">止 {{to}}</view>
+      </picker>
+    </view>
+
+    <view wx:if="{{showFilters}}" class="filters">
+      <view class="row">
+        <text>仅未完成</text>
+        <switch checked="{{incompleteOnly}}" bindchange="onIncomplete" />
+      </view>
+      <view wx:if="{{showSort}}" class="field-label">排序</view>
+      <picker wx:if="{{showSort}}" mode="selector" range="{{sortLabels}}" value="{{sortIndex}}" bindchange="onSort">
+        <view class="picker">{{sortLabels[sortIndex]}}</view>
+      </picker>
+    </view>
+
+    <view wx:if="{{showCompletionFilters}}" class="filters">
+      <view class="field-label">完成统计范围</view>
+      <picker mode="selector" range="{{completionScopeLabels}}" value="{{completionScopeIndex}}" bindchange="onCompletionScope">
+        <view class="picker">{{completionScopeLabels[completionScopeIndex]}}</view>
+      </picker>
+      <view wx:if="{{completionScopeType !== 'GROUP'}}" class="field-label">任务/计划 ID</view>
+      <input
+        wx:if="{{completionScopeType !== 'GROUP'}}"
+        class="picker"
+        value="{{completionScopeId}}"
+        placeholder="粘贴任务或计划 ID"
+        bindinput="onCompletionScopeId"
+      />
+      <view class="field-label">统计周期</view>
+      <picker mode="selector" range="{{completionPeriodLabels}}" value="{{completionPeriodIndex}}" bindchange="onCompletionPeriod">
+        <view class="picker">{{completionPeriodLabels[completionPeriodIndex]}}</view>
+      </picker>
+      <view class="hint">字段仅含聚合指标，不含昵称/手机号/正文。建议从「完成统计」页带筛选跳转。</view>
+    </view>
+
+    <view class="field-label">导出字段（顺序即列顺序）</view>
+    <view class="field-list">
+      <view wx:for="{{fieldOptions}}" wx:key="key" class="field-row">
+        <view>
+          <text>{{item.label}}</text>
+          <text wx:if="{{item.sensitive}}" class="field-meta">敏感</text>
+        </view>
+        <switch checked="{{item.checked}}" data-key="{{item.key}}" bindchange="onFieldToggle" />
+      </view>
+    </view>
+
+    <button class="primary-button action" loading="{{creating}}" disabled="{{creating}}" bindtap="submitExport">
+      创建导出任务
+    </button>
+  </view>
+
+  <view class="section-title">我的导出任务</view>
+  <view wx:if="{{loading}}" class="card panel">正在加载任务…</view>
+  <view wx:elif="{{error}}" class="card panel">
+    <text class="error">{{error}}</text>
+    <button class="secondary-button action" bindtap="reloadJobs">重试</button>
+  </view>
+  <view wx:elif="{{!jobs.length}}" class="card panel empty">暂无导出任务</view>
+  <view wx:for="{{jobs}}" wx:key="id" class="card panel">
+    <view class="item-title">{{item.statusLabel}}</view>
+    <view class="hint">{{item.progressLabel}}</view>
+    <view class="hint">创建于 {{item.createdLabel}}</view>
+    <view wx:if="{{item.expiresLabel}}" class="hint">到期 {{item.expiresLabel}}</view>
+    <view wx:if="{{item.status === 'PENDING' || item.status === 'PROCESSING'}}" class="progress-bar">
+      <view class="progress-fill" style="width: {{item.progressPct}}%;"></view>
+    </view>
+    <view class="job-actions">
+      <button
+        wx:if="{{item.canCancel}}"
+        class="secondary-button"
+        loading="{{busyId === item.id}}"
+        data-id="{{item.id}}"
+        bindtap="cancelJob"
+      >取消</button>
+      <button
+        wx:if="{{item.canDownload}}"
+        class="primary-button"
+        loading="{{busyId === item.id}}"
+        data-id="{{item.id}}"
+        bindtap="downloadJob"
+      >下载</button>
+      <button wx:if="{{item.status === 'EXPIRED'}}" class="secondary-button" disabled>已过期</button>
+    </view>
+  </view>
+  <button
+    wx:if="{{hasMore}}"
+    class="secondary-button action"
+    loading="{{loadingMore}}"
+    bindtap="loadMore"
+  >加载更多</button>
+</view>

@@ -1,0 +1,51 @@
+<view class="page safe-bottom reading-stats-page">
+  <view class="page-heading">
+    <text class="eyebrow">{{scopeLabel}}</text>
+    <view class="page-title">{{title}}</view>
+    <view class="page-subtitle">{{subtitle}}</view>
+    <!-- <text wx:if="{{metricVersion}}" class="version-hint">口径 v{{metricVersion}}</text> -->
+  </view>
+
+  <view class="period-tabs card">
+    <view
+      class="period-tab {{periodType === 'WEEK' ? 'active' : ''}} pressable"
+      data-type="WEEK"
+      bindtap="switchPeriodType"
+    >本周</view>
+    <view
+      class="period-tab {{periodType === 'MONTH' ? 'active' : ''}} pressable"
+      data-type="MONTH"
+      bindtap="switchPeriodType"
+    >本月</view>
+  </view>
+
+  <view class="period-bar card">
+    <button class="period-nav pressable" bindtap="prevPeriod">上一{{periodType === 'WEEK' ? '周' : '月'}}</button>
+    <view class="period-label">{{periodLabel}}</view>
+    <button class="period-nav pressable" bindtap="nextPeriod">下一{{periodType === 'WEEK' ? '周' : '月'}}</button>
+  </view>
+
+  <view wx:if="{{loading}}" class="card state-card">
+    <text class="state-title">正在加载阅读统计…</text>
+  </view>
+  <view wx:elif="{{error}}" class="card state-card">
+    <text class="state-title">统计暂时无法加载</text>
+    <text class="state-desc state-desc--error">{{error}}</text>
+    <button class="secondary-button state-action pressable" bindtap="reload">重新加载</button>
+  </view>
+  <block wx:else>
+    <view class="metrics-card card">
+      <view wx:for="{{metrics}}" wx:key="key" class="metric">
+        <text class="metric-value">{{item.value}}</text>
+        <text class="metric-label">{{item.label}}</text>
+        <text wx:if="{{item.hint}}" class="metric-hint">{{item.hint}}</text>
+      </view>
+    </view>
+    <view class="card link-card pressable" bindtap="openGlobal">
+      <view class="link-copy">
+        <text class="link-title">查看排行榜</text>
+      </view>
+      <image class="link-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
+    </view>
+  </block>
+</view>

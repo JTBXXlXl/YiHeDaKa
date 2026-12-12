@@ -1,0 +1,149 @@
+<view class="page safe-bottom template-edit-page">
+  <view class="page-heading">
+    <text class="page-title">{{editingId ? '编辑模板' : '新建模板'}}</text>
+    <text class="page-subtitle">用模板快速复用活动规则，保存后可直接创建活动。</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="card state-card">正在加载模板…</view>
+  <view wx:elif="{{editingId && !editReady}}" class="card state-card">
+    <text class="error">{{error || '模板暂不可编辑'}}</text>
+    <button class="secondary-button submit pressable" bindtap="retryLoad">重试</button>
+  </view>
+
+  <view wx:else class="form">
+    <view class="form-section card">
+      <view class="section-heading">
+        <text class="section-step">01</text>
+        <view>
+          <text class="section-label">基本信息</text>
+          <text class="section-help">设定模板归属、分类与名称。</text>
+        </view>
+      </view>
+
+      <text class="field">可见范围</text>
+      <picker range="{{scopeLabels}}" disabled="{{editingId !== ''}}" value="{{scopeIndex}}" bindchange="scopeChange">
+        <view class="control {{editingId ? 'control--disabled' : ''}}">{{scopeLabels[scopeIndex]}}</view>
+      </picker>
+
+      <view wx:if="{{scopeIndex === 1}}">
+        <text class="field">圈子 ID</text>
+        <input class="control {{editingId ? 'control--disabled' : ''}}" disabled="{{editingId !== ''}}" value="{{groupId}}" bindinput="groupInput" placeholder="圈子 UUID" />
+      </view>
+
+      <text class="field">分类</text>
+      <picker range="{{categoryLabels}}" value="{{categoryIndex}}" bindchange="categoryChange">
+        <view class="control">{{categoryLabels[categoryIndex] || '请选择'}}</view>
+      </picker>
+
+      <text class="field">活动类型</text>
+      <picker range="{{typeLabels}}" disabled="{{editingId !== ''}}" value="{{typeIndex}}" bindchange="typeChange">
+        <view class="control {{editingId ? 'control--disabled' : ''}}">{{typeLabels[typeIndex]}}</view>
+      </picker>
+
+      <text class="field">模板名称</text>
+      <input class="control" maxlength="100" value="{{name}}" bindinput="nameInput" placeholder="例如：每日朗读模板" />
+
+      <text class="field">说明</text>
+      <textarea class="control description" maxlength="500" value="{{description}}" bindinput="descriptionInput" placeholder="补充模板用途（选填）" />
+
+      <text class="field">默认活动标题</text>
+      <input class="control" maxlength="100" value="{{titleTemplate}}" bindinput="titleTemplateInput" placeholder="创建活动时预填的标题" />
+    </view>
+
+    <view class="form-section card">
+      <view class="section-heading">
+        <text class="section-step">02</text>
+        <view>
+          <text class="section-label">时间与频率</text>
+          <text class="section-help">决定默认打卡节奏与可选时段。</text>
+        </view>
+      </view>
+
+      <text class="field">频率</text>
+      <picker range="{{frequencyLabels}}" value="{{frequencyIndex}}" bindchange="frequencyChange">
+        <view class="control">{{frequencyLabels[frequencyIndex]}}</view>
+      </picker>
+
+      <view wx:if="{{frequencyIndex === 1}}">
+        <text class="field">星期（1=周一，逗号分隔）</text>
+        <input class="control" value="{{weekdaysText}}" bindinput="weekdaysInput" placeholder="1,3,5" />
+      </view>
+
+      <view wx:if="{{frequencyIndex === 2}}">
+        <text class="field">日期（YYYY-MM-DD，逗号分隔）</text>
+        <input class="control" value="{{customDatesText}}" bindinput="customDatesInput" placeholder="2026-11-18,2026-11-20" />
+      </view>
+
+      <view class="field-row">
+        <view class="field-col">
+          <text class="field">每日开始时段</text>
+          <input class="control" value="{{dailyStartTime}}" bindinput="dailyStartInput" placeholder="08:00" />
+        </view>
+        <view class="field-col">
+          <text class="field">每日结束时段</text>
+          <input class="control" value="{{dailyEndTime}}" bindinput="dailyEndInput" placeholder="22:00" />
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{typeIndex === 0}}" class="form-section card">
+      <view class="section-heading">
+        <text class="section-step">03</text>
+        <view>
+          <text class="section-label">打卡内容</text>
+          <text class="section-help">勾选允许提交的内容类型。</text>
+        </view>
+      </view>
+
+      <text class="field">每日最多提交次数</text>
+      <input class="control" type="number" value="{{limitText}}" bindinput="limitInput" />
+
+      <text class="field">内容类型</text>
+      <checkbox-group class="check-row" bindchange="onContentTypesChange">
+        <label class="check-item">
+          <checkbox value="text" checked="{{textEnabled}}" color="#FF2D78" />
+          <text>允许文字</text>
+        </label>
+        <label class="check-item">
+          <checkbox value="image" checked="{{imageEnabled}}" color="#FF2D78" />
+          <text>允许图片</text>
+        </label>
+        <label class="check-item">
+          <checkbox value="file" checked="{{fileEnabled}}" color="#FF2D78" />
+          <text>允许文件</text>
+        </label>
+      </checkbox-group>
+
+      <checkbox-group class="check-row check-row--single" bindchange="onPrivacyChange">
+        <label class="check-item">
+          <checkbox value="allowViewOthers" checked="{{allowViewOthers}}" color="#FF2D78" />
+          <text>允许成员互看记录</text>
+        </label>
+      </checkbox-group>
+
+      <text class="field">最少上传类型数量</text>
+      <input class="control" type="number" value="{{minimumText}}" bindinput="minimumInput" />
+    </view>
+
+    <view wx:else class="form-section card">
+      <view class="section-heading">
+        <text class="section-step">03</text>
+        <view>
+          <text class="section-label">成员可见</text>
+          <text class="section-help">签到活动也可控制是否互看。</text>
+        </view>
+      </view>
+      <checkbox-group class="check-row check-row--single" bindchange="onPrivacyChange">
+        <label class="check-item">
+          <checkbox value="allowViewOthers" checked="{{allowViewOthers}}" color="#FF2D78" />
+          <text>允许成员互看记录</text>
+        </label>
+      </checkbox-group>
+    </view>
+
+    <text wx:if="{{error}}" class="error">{{error}}</text>
+    <button class="primary-button submit pressable" loading="{{submitting}}" disabled="{{submitting || loading}}" bindtap="submit">
+      {{editingId ? '保存修改' : '创建模板'}}
+    </button>
+  </view>
+</view>

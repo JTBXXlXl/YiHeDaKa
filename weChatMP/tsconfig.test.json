@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "CommonJS",
+    "moduleResolution": "Node",
+    "noEmit": false,
+    "outDir": ".test-build",
+    "rootDir": "."
+  },
+  "include": ["app.ts", "components/**/*.ts", "config/**/*.ts", "constants/**/*.ts", "pages/**/*.ts", "feature-pages/**/*.ts", "services/**/*.ts", "stores/**/*.ts", "typings/**/*.d.ts", "utils/**/*.ts", "utils/qr-min.js"]
+}

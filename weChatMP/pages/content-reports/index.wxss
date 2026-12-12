@@ -1,0 +1,85 @@
+.reports-page {
+  padding-top: 24rpx;
+}
+
+.hero {
+  margin-bottom: 28rpx;
+}
+
+.hero-mark {
+  display: block;
+  color: var(--color-text-tertiary);
+  font-size: 20rpx;
+  letter-spacing: 4rpx;
+}
+
+.hero-title {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 44rpx;
+  font-weight: 600;
+}
+
+.hero-sub {
+  display: block;
+  margin-top: 8rpx;
+  color: var(--color-text-secondary);
+  font-size: 26rpx;
+}
+
+.state-card,
+.error-banner,
+.report-card {
+  margin-bottom: 20rpx;
+  padding: 24rpx;
+  border-radius: 20rpx;
+  background: var(--color-surface);
+  border: 2rpx solid var(--color-border);
+}
+
+.error-banner {
+  color: var(--color-danger, #c62828);
+  font-size: 24rpx;
+}
+
+.state-card.empty {
+  color: var(--color-text-secondary);
+  font-size: 26rpx;
+}
+
+.report-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.report-target {
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.report-status {
+  font-size: 22rpx;
+  color: var(--color-text-secondary);
+}
+
+.report-reason,
+.report-desc {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: var(--color-text-secondary);
+  line-height: 1.45;
+}
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 16rpx;
+}
+
+.soft-btn {
+  margin: 0;
+}

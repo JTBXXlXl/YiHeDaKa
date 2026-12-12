@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "活动详情",
+  "usingComponents": {
+    "audio-player": "/components/audio-player/index"
+  }
+}

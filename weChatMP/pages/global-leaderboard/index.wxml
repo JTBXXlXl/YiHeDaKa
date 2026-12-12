@@ -1,0 +1,106 @@
+<view class="page safe-bottom global-board-page">
+  <view class="board-hero">
+    <view class="board-hero-top">
+      <image class="board-hero-icon" src="/assets/icons/leaderboard.svg" mode="aspectFit" aria-hidden="true"></image>
+      <view class="page-title">{{title}}</view>
+      <text class="my-rank-num" aria-label="我的排名">{{myRankLabel}}</text>
+    </view>
+  </view>
+
+  <view class="card board-card">
+    <view class="period-tabs">
+      <view
+        class="period-tab {{periodType === 'WEEK' ? 'active' : ''}} pressable"
+        data-type="WEEK"
+        bindtap="switchPeriodType"
+      >周榜</view>
+      <view
+        class="period-tab {{periodType === 'MONTH' ? 'active' : ''}} pressable"
+        data-type="MONTH"
+        bindtap="switchPeriodType"
+      >月榜</view>
+    </view>
+
+    <view class="metric-tabs">
+      <block wx:for="{{metricTabs}}" wx:key="key">
+        <view
+          class="metric-tab {{metricTab === item.key ? 'active' : ''}} pressable"
+          data-key="{{item.key}}"
+          bindtap="switchMetricTab"
+        >{{item.label}}</view>
+        <view wx:if="{{item.showDivider}}" class="metric-tab-divider" aria-hidden="true"></view>
+      </block>
+    </view>
+
+    <view wx:if="{{listLoading && rows.length === 0}}" class="inline-state">
+      <text class="inline-state-title">正在加载…</text>
+    </view>
+    <view wx:elif="{{error}}" class="inline-state">
+      <text class="inline-error">{{error}}</text>
+      <button class="secondary-button inline-retry pressable" bindtap="reload">重试</button>
+    </view>
+    <view wx:elif="{{rows.length === 0}}" class="inline-state empty">
+      <image class="empty-icon" src="/assets/icons/leaderboard.svg" mode="aspectFit" aria-hidden="true"></image>
+      <text class="inline-state-title">{{emptyText}}</text>
+    </view>
+    <view wx:else class="rank-list">
+      <view
+        wx:for="{{rows}}"
+        wx:key="userId"
+        id="rank-row-{{item.userId}}"
+        class="rank-row {{item.rankTierClass}} {{item.isMe ? 'rank-row--me' : ''}} {{item.flashing ? 'rank-row--flash' : ''}}"
+      >
+        <view class="rank-badge {{item.rankTierClass}}">
+          <image
+            wx:if="{{item.rankMedalSrc}}"
+            class="rank-medal"
+            src="{{item.rankMedalSrc}}"
+            mode="aspectFit"
+            aria-hidden="true"
+          />
+          <text class="rank-num">{{item.rankLabel}}</text>
+        </view>
+        <view class="rank-copy">
+          <view class="rank-name-row">
+            <text class="rank-name">{{item.displayName}}</text>
+            <text wx:if="{{item.isMe}}" class="rank-me-tag">我</text>
+            <text wx:if="{{item.tied}}" class="rank-tied">并列</text>
+          </view>
+        </view>
+        <view class="rank-value-wrap">
+          <text class="rank-value">{{item.valueLabel}}</text>
+        </view>
+      </view>
+      <view wx:if="{{page > 1 || hasMore}}" class="pager">
+        <button
+          class="secondary-button pager-btn pressable"
+          disabled="{{listLoading || page <= 1}}"
+          bindtap="prevPage"
+        >上一页</button>
+        <text class="pager-meta">第 {{page}} 页</text>
+        <button
+          class="secondary-button pager-btn pressable"
+          disabled="{{listLoading || !hasMore}}"
+          bindtap="nextPage"
+        >下一页</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="participate-bar">
+    <view class="participate-main">
+      <text class="participate-label">参与全站榜</text>
+      <switch
+        checked="{{participating}}"
+        disabled="{{participateBusy || loading}}"
+        bindchange="onParticipateChange"
+        color="#FF2D78"
+      />
+    </view>
+    <button
+      class="secondary-button locate-btn pressable"
+      disabled="{{listLoading || locateBusy}}"
+      bindtap="locateMe"
+    >定位到我</button>
+  </view>
+</view>

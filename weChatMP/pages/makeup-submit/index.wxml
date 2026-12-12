@@ -1,0 +1,91 @@
+<view class="page safe-bottom">
+  <view wx:if="{{loading}}" class="card panel">正在加载补卡申请…</view>
+  <view wx:elif="{{error}}" class="card panel">
+    <text class="error">{{error}}</text>
+    <button class="secondary-button action" bindtap="reload">重试</button>
+  </view>
+  <view wx:else>
+    <view class="page-title">补卡提交</view>
+    <view class="page-subtitle">
+      目标业务日 {{targetDate}}；实际提交时间由服务端记录，不改写原 submitted_at。网络重试复用同一幂等键。
+    </view>
+
+    <view class="card panel">
+      <view class="section">规则摘要</view>
+      <view wx:for="{{ruleLines}}" wx:key="*this" class="rule-line">{{item}}</view>
+    </view>
+
+    <view class="card panel">
+      <view class="section">打卡标题（必填）</view>
+      <input class="control" maxlength="40" value="{{diaryTitle}}" placeholder="例如：补卡 · 昨日阅读" bindinput="onTitleInput" disabled="{{busy || submitted}}" />
+      <view class="hint">{{diaryTitle.length}} / 40</view>
+    </view>
+
+    <view wx:if="{{textEnabled}}" class="card panel">
+      <view class="section">文字{{textRequired ? '（必填）' : ''}}</view>
+      <textarea
+        class="text-input"
+        maxlength="{{textMaxLength}}"
+        value="{{text}}"
+        placeholder="写下补卡内容"
+        bindinput="onTextInput"
+        disabled="{{busy || submitted}}"
+      />
+      <view class="hint">{{text.length}} / {{textMaxLength}}</view>
+    </view>
+
+    <view wx:if="{{imageEnabled || fileEnabled}}" class="card panel">
+      <view class="section">图片 / 文件</view>
+      <attachment-uploader
+        activity-id="{{activityId}}"
+        batch-id="{{batchId}}"
+        enable-image="{{imageEnabled}}"
+        enable-file="{{fileEnabled}}"
+        max-image-count="{{imageMaxCount}}"
+        max-file-count="{{fileMaxCount}}"
+        disabled="{{busy || submitted}}"
+        bind:change="onAttachmentChange"
+      />
+    </view>
+
+    <view wx:if="{{videoEnabled}}" class="card panel">
+      <view class="section">视频{{videoRequired ? '（必填）' : ''}}</view>
+      <video-uploader
+        activity-id="{{activityId}}"
+        batch-id="{{batchId}}"
+        disabled="{{busy || submitted}}"
+        bind:change="onVideoChange"
+      />
+    </view>
+
+    <!-- TEMP 2026-11-19：暂时关闭定位打卡，保留代码便于恢复
+    <view wx:if="{{locationEnabled}}" class="card panel">
+      <view class="section">位置{{locationRequired ? '（必填）' : ''}}</view>
+      <location-picker
+        enabled="{{locationEnabled}}"
+        required="{{locationRequired}}"
+        viewer-role="owner"
+        disabled="{{busy || submitted}}"
+        bind:change="onLocationChange"
+      />
+    </view>
+    -->
+
+    <view class="card panel">
+      <view class="section">提交</view>
+      <view class="hint">{{readyHint}}</view>
+      <view wx:if="{{resultId}}" class="result">
+        补卡成功 · 业务日 {{resultDate}} · 实际提交 {{resultSubmittedAt}}
+      </view>
+      <text wx:if="{{notice}}" class="error">{{notice}}</text>
+      <button
+        class="primary-button submit"
+        loading="{{busy}}"
+        disabled="{{busy || submitted || !canSubmit}}"
+        bindtap="onSubmit"
+      >
+        {{submitted ? '已补交' : '提交补卡'}}
+      </button>
+    </view>
+  </view>
+</view>

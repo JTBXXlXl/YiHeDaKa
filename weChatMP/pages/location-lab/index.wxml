@@ -1,0 +1,47 @@
+<view class="page safe-bottom">
+  <view class="page-title">位置快照联调</view>
+  <view class="page-subtitle">状态：待联调。无写/读 API（等 M4-BE-01）；规则文案待 M3-PM-02。</view>
+
+  <view class="card panel">
+    <view class="section">活动规则模拟</view>
+    <view class="row">
+      <text>启用位置</text>
+      <switch checked="{{enabled}}" bindchange="onEnabled" />
+    </view>
+    <view class="row">
+      <text>强制要求</text>
+      <switch checked="{{required}}" disabled="{{!enabled}}" bindchange="onRequired" />
+    </view>
+    <view class="row">
+      <text>查看角色</text>
+      <picker mode="selector" range="{{roleLabels}}" value="{{roleIndex}}" bindchange="onRole">
+        <view class="picker-value">{{roleLabels[roleIndex]}}</view>
+      </picker>
+    </view>
+  </view>
+
+  <!-- TEMP 2026-11-19：暂时关闭定位采集，保留代码便于恢复
+  <view class="card panel">
+    <view class="section">位置采集</view>
+    <location-picker
+      enabled="{{enabled}}"
+      required="{{required}}"
+      viewer-role="{{viewerRole}}"
+      bind:change="onLocationChange"
+    />
+  </view>
+  -->
+  <view class="card panel">
+    <view class="section">位置采集</view>
+    <view class="item">已暂时关闭（恢复时取消上方注释）</view>
+  </view>
+
+  <view class="card panel">
+    <view class="section">就绪态</view>
+    <view>ready：{{ready ? '是' : '否'}}（强制且无快照时应为否）</view>
+    <view class="item">rejected：{{rejected ? '是' : '否'}}</view>
+    <view class="item">precise：{{precise ? '是（可开地图）' : '否（脱敏）'}}</view>
+    <view class="item">pendingApi：{{pendingApi ? '是（本地草稿，未落库）' : '否'}}</view>
+    <view wx:if="{{payload}}" class="payload">{{payload}}</view>
+  </view>
+</view>

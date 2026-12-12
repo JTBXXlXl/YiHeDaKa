@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "阅读",
+  "usingComponents": {
+    "document-reader": "/components/document-reader/index"
+  }
+}

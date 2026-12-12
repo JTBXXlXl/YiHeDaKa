@@ -1,0 +1,131 @@
+{
+  "startedAt": "2026-11-19T06:06:19.463Z",
+  "mode": "simulator",
+  "apiHint": "development uses config/local-api.override.ts",
+  "results": [
+    {
+      "checklistId": 1,
+      "name": "登录页",
+      "path": "/pages/login/index",
+      "ok": true,
+      "route": "pages/login/index",
+      "ms": 5766
+    },
+    {
+      "checklistId": 2,
+      "name": "圈子 Tab",
+      "path": "/pages/circles/index",
+      "ok": true,
+      "route": "pages/circles/index",
+      "ms": 5165
+    },
+    {
+      "checklistId": 2,
+      "name": "搜索圈",
+      "path": "/pages/group-search/index",
+      "ok": true,
+      "route": "pages/group-search/index",
+      "ms": 5488
+    },
+    {
+      "checklistId": 3,
+      "name": "创建圈",
+      "path": "/pages/group-create/index",
+      "ok": true,
+      "route": "pages/group-create/index",
+      "ms": 4935
+    },
+    {
+      "checklistId": 4,
+      "name": "活动入口",
+      "path": "/pages/activity-entry/index",
+      "ok": true,
+      "route": "pages/activity-entry/index",
+      "ms": 4900
+    },
+    {
+      "checklistId": 4,
+      "name": "我的页",
+      "path": "/pages/profile/index",
+      "ok": true,
+      "route": "pages/profile/index",
+      "ms": 4668
+    },
+    {
+      "checklistId": 5,
+      "name": "计划列表",
+      "path": "/pages/plan-list/index",
+      "ok": true,
+      "route": "pages/plan-list/index",
+      "ms": 4666
+    },
+    {
+      "checklistId": 7,
+      "name": "打卡提交",
+      "path": "/pages/checkin-submit/index",
+      "ok": true,
+      "route": "pages/checkin-submit/index",
+      "ms": 4920
+    },
+    {
+      "checklistId": 8,
+      "name": "动态历史",
+      "path": "/pages/activity-history/index",
+      "ok": true,
+      "route": "pages/activity-history/index",
+      "ms": 4728
+    },
+    {
+      "checklistId": 11,
+      "name": "圈子管理",
+      "path": "/pages/group-manage/index",
+      "ok": true,
+      "route": "pages/group-manage/index",
+      "ms": 4624
+    },
+    {
+      "checklistId": 12,
+      "name": "完成榜",
+      "path": "/pages/completion-leaderboard/index",
+      "ok": true,
+      "route": "pages/completion-leaderboard/index",
+      "ms": 4599
+    },
+    {
+      "checklistId": 13,
+      "name": "圈主统计",
+      "path": "/pages/completion-stats/index",
+      "ok": true,
+      "route": "pages/completion-stats/index",
+      "ms": 4573
+    },
+    {
+      "checklistId": 13,
+      "name": "导出页",
+      "path": "/pages/export/index",
+      "ok": true,
+      "route": "pages/export/index",
+      "ms": 5568
+    },
+    {
+      "checklistId": 14,
+      "name": "提醒/通知",
+      "path": "/pages/notifications/index",
+      "ok": true,
+      "route": "pages/notifications/index",
+      "ms": 4805
+    }
+  ],
+  "systemInfo": {
+    "platform": "devtools",
+    "system": "iOS 10.0.1",
+    "version": "8.0.5",
+    "SDKVersion": "3.17.6",
+    "brand": "devtools",
+    "model": "iPhone 12/13 (Pro)"
+  },
+  "screenshot": "D:\\project\\EasyHe\\wechat-miniprogram\\docs\\device-uat-20261118\\screenshot-sim.png",
+  "finishedAt": "2026-11-19T06:07:47.650Z",
+  "passed": 14,
+  "failed": 0
+}

@@ -1,0 +1,118 @@
+<view class="page safe-bottom group-create-page">
+  <view class="hero">
+    <text class="hero-mark">CREATE</text>
+    <view class="hero-title-row">
+      <text class="hero-title">开一扇门</text>
+      <view class="hero-glyph" aria-hidden="true">
+        <text class="hero-glyph-char hero-glyph-char--top">圈</text>
+        <text class="hero-glyph-char hero-glyph-char--bottom">子</text>
+      </view>
+    </view>
+    <text class="hero-sub">为我们共同的喜好，留下温暖的记忆。</text>
+  </view>
+
+  <view class="form-card form-card--identity">
+    <view class="field field--first">
+      <text class="field-label">圈子名称</text>
+      <input
+        class="field-control"
+        value="{{name}}"
+        maxlength="60"
+        placeholder="例如：午后共读会"
+        bindinput="nameInput"
+      />
+    </view>
+
+    <view class="field">
+      <text class="field-label">圈子简介</text>
+      <textarea
+        class="field-control description-control"
+        value="{{description}}"
+        maxlength="500"
+        placeholder="写下方向、节奏，或一句欢迎的话"
+        bindinput="descriptionInput"
+      />
+      <text class="field-help">最多 500 字</text>
+    </view>
+
+    <view class="field">
+      <text class="field-label">标签（可选）</text>
+      <input
+        class="field-control"
+        value="{{tagsText}}"
+        placeholder="空格分隔，最多 5 个"
+        bindinput="tagsInput"
+      />
+    </view>
+
+    <view class="field">
+      <text class="field-label">封面（可选）</text>
+      <view class="cover-panel">
+        <view class="cover-preview-wrap">
+          <image
+            wx:if="{{coverLocalPath}}"
+            class="cover-preview"
+            src="{{coverPreview}}"
+            mode="aspectFill"
+          ></image>
+          <view wx:else class="cover-preview cover-preview--he">
+            <text class="cover-he">合</text>
+          </view>
+        </view>
+        <view class="cover-side">
+          <view class="cover-actions">
+            <button
+              class="cover-btn pressable"
+              disabled="{{submitting || uploading}}"
+              bindtap="chooseCover"
+            >{{coverLocalPath ? '更换封面' : '选择图片'}}</button>
+            <button
+              wx:if="{{coverLocalPath}}"
+              class="cover-btn cover-btn--muted pressable"
+              disabled="{{submitting || uploading}}"
+              bindtap="clearCover"
+            >清除</button>
+          </view>
+          <text wx:if="{{coverSizeLabel}}" class="field-help cover-size">{{coverSizeLabel}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="setting-block">
+      <view class="setting-inline setting-inline--policy">
+        <view class="setting-copy">
+          <text class="field-label">加入方式</text>
+          <text class="field-help">{{policyIndex === 0 ? '申请通过后成为成员' : '符合条件的用户可直接加入'}}</text>
+        </view>
+        <view class="option-row">
+          <view
+            wx:for="{{policyOptions}}"
+            wx:key="value"
+            class="option-chip pressable {{policyIndex === index ? 'option-chip--on' : ''}}"
+            data-index="{{index}}"
+            bindtap="policyTap"
+          >{{item.label}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="setting-row switch-row">
+      <view class="setting-copy">
+        <text class="field-label">开放成员列表</text>
+        <text class="field-help">成员可查看同组伙伴</text>
+      </view>
+      <switch color="#FF2D78" checked="{{showMemberList}}" bindchange="memberListChange" />
+    </view>
+  </view>
+
+  <view class="submit-section">
+    <text wx:if="{{error}}" class="error">{{error}}</text>
+    <button
+      class="create-submit pressable"
+      loading="{{submitting || uploading}}"
+      disabled="{{submitting || uploading}}"
+      bindtap="submit"
+    >{{uploading ? '上传封面中…' : submitting ? '正在创建…' : '创建圈子'}}</button>
+    <text class="submit-aside">创建之后，你便是这个圈子的主人。</text>
+  </view>
+</view>

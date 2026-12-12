@@ -1,0 +1,108 @@
+<view class="page safe-bottom nudge-page">
+  <view class="hero">
+    <text class="hero-mark">NUDGE</text>
+    <text class="hero-title">{{pageTitle}}</text>
+    <text class="hero-sub">{{activityTitle || '打卡任务'}}</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="state-card">正在读取未完成名单…</view>
+
+  <block wx:elif="{{view === 'result' && result}}">
+    <view class="result-card">
+      <text class="result-kicker">催办结果</text>
+      <text class="result-summary">{{resultSummary}}</text>
+      <view class="stat-grid">
+        <view class="stat-cell">
+          <text class="stat-num">{{result.requestedCount}}</text>
+          <text class="stat-label">请求</text>
+        </view>
+        <view class="stat-cell">
+          <text class="stat-num">{{result.eligibleCount}}</text>
+          <text class="stat-label">可发</text>
+        </view>
+        <view class="stat-cell">
+          <text class="stat-num ok">{{result.sentCount}}</text>
+          <text class="stat-label">成功</text>
+        </view>
+        <view class="stat-cell">
+          <text class="stat-num warn">{{result.skippedCount}}</text>
+          <text class="stat-label">跳过</text>
+        </view>
+        <view class="stat-cell">
+          <text class="stat-num danger">{{result.failedCount}}</text>
+          <text class="stat-label">失败</text>
+        </view>
+      </view>
+      <view wx:if="{{resultDetails.length}}" class="detail-list">
+        <view wx:for="{{resultDetails}}" wx:key="recipientId" class="detail-row">
+          <text class="detail-name">{{item.name}}</text>
+          <text class="detail-status">{{item.statusLabel}}</text>
+          <text wx:if="{{item.reasonLabel}}" class="detail-reason">{{item.reasonLabel}}</text>
+        </view>
+      </view>
+      <button class="primary-button pressable" bindtap="backToList">{{backToListLabel}}</button>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view wx:if="{{error}}" class="error-banner">{{error}}</view>
+
+    <view class="summary-card">
+      <view class="summary-row">
+        <text class="summary-label">业务日</text>
+        <text class="summary-value">{{businessDate || '—'}}</text>
+      </view>
+      <view class="summary-row">
+        <text class="summary-label">未完成</text>
+        <text class="summary-value">{{total}}</text>
+      </view>
+      <view class="summary-row">
+        <text class="summary-label">可发</text>
+        <text class="summary-value {{sendableCount ? 'ok' : ''}}">{{sendableCount}}</text>
+      </view>
+      <text class="field-help">{{help}}</text>
+    </view>
+
+    <view wx:if="{{total === 0 && !error}}" class="state-card empty">{{emptyLabel}}</view>
+    <view wx:elif="{{sendableCount === 0 && total > 0}}" class="state-card warn">{{sendableZero}}</view>
+
+    <button
+      class="primary-button batch-btn pressable"
+      bindtap="onBatchNudge"
+      loading="{{busy}}"
+      disabled="{{busy || sendableCount === 0}}"
+    >{{batchCta}}</button>
+
+    <view wx:if="{{items.length}}" class="list-card">
+      <view wx:for="{{items}}" wx:key="userId" class="member-row">
+        <image
+          class="avatar"
+          src="{{item.avatarUrl || '/assets/icons/user.svg'}}"
+          mode="aspectFill"
+        ></image>
+        <view class="member-copy">
+          <text class="member-name">{{item.displayName}}</text>
+          <text class="member-meta">今日已催 {{item.sentToday}} 次</text>
+          <text wx:if="{{item.reasonLabel}}" class="member-reason">{{item.reasonLabel}}</text>
+          <text wx:elif="{{item.nextHint}}" class="member-reason">{{item.nextHint}}</text>
+        </view>
+        <button
+          class="soft-btn member-cta pressable"
+          size="mini"
+          data-id="{{item.userId}}"
+          data-name="{{item.displayName}}"
+          data-cansend="{{item.canSend}}"
+          bindtap="onSingleNudge"
+          disabled="{{busy || !item.canSend}}"
+        >{{singleCta}}</button>
+      </view>
+    </view>
+
+    <view wx:if="{{history.length}}" class="history-card">
+      <text class="history-title">{{historyTitle}}</text>
+      <view wx:for="{{history}}" wx:key="id" class="history-row">
+        <text class="history-line">{{item.line}}</text>
+      </view>
+    </view>
+  </block>
+</view>

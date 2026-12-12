@@ -1,0 +1,127 @@
+﻿[
+    {
+        "script":  "integrate:m4-fe-01",
+        "exit":  0,
+        "summary":  "10/10 passed"
+    },
+    {
+        "script":  "integrate:m4-fe-05",
+        "exit":  1,
+        "summary":  "FAIL  approve-submit  submit before approve: {\"requestId\":\"req_0e8983ff-ef03-4eff-a8c0-8c88cb74f8d9\",\"code\":\"VALIDATION_FAILED\",\"message\":\"请求参数校验失败\",\"data\":null,\"details\":{\"errors\":[{\"field\":\"title\",\"constraints\":[\"isString\",\"matches\"]}]}} | FAIL  reject-path  submit after reject: {\"requestId\":\"req_a824ab23-de6e-4319-807d-d4c9fa8c76fa\",\"code\":\"VALIDATION_FAILED\",\"message\":\"请求参数校验失败\",\"data\":null,\"details\":{\"errors\":[{\"field\":\"title\",\"constraints\":[\"isString\",\"matches\"]}]}} | 7/9 passed"
+    },
+    {
+        "script":  "integrate:m5-fe-01",
+        "exit":  0,
+        "summary":  "13/13 passed"
+    },
+    {
+        "script":  "integrate:m5-fe-02",
+        "exit":  0,
+        "summary":  "15/15 passed"
+    },
+    {
+        "script":  "integrate:m5-fe-03",
+        "exit":  0,
+        "summary":  "28/28 passed"
+    },
+    {
+        "script":  "integrate:m5-fe-04",
+        "exit":  1,
+        "summary":  "FAIL  poll-download  job dd33f2a7-1f55-4665-a76b-065938e22138 timeout status=PENDING progress=0 | 21/23 passed (1 soft/deferred)"
+    },
+    {
+        "script":  "integrate:m5-fe-05",
+        "exit":  0,
+        "summary":  "11/11 passed"
+    },
+    {
+        "script":  "integrate:m9-fe-02",
+        "exit":  0,
+        "summary":  "9/9 passed"
+    },
+    {
+        "script":  "integrate:m9-fe-03",
+        "exit":  1,
+        "summary":  "FAIL  member-audio-hidden  member day audio must be null: {\"fileId\":\"1511cdb8-e450-4b9a-93e5-a5338269f587\",\"durationMs\":3200,\"canPlay\":true} | 9/10 passed"
+    },
+    {
+        "script":  "integrate:m9-read-fe-02",
+        "exit":  0,
+        "summary":  "11/11 passed"
+    },
+    {
+        "script":  "integrate:m9-read-fe-03",
+        "exit":  0,
+        "summary":  "8/8 passed"
+    },
+    {
+        "script":  "integrate:reading-checkin",
+        "exit":  0,
+        "summary":  "14/14 passed"
+    },
+    {
+        "script":  "integrate:m10-slice-01",
+        "exit":  0,
+        "summary":  "9/9 passed"
+    },
+    {
+        "script":  "integrate:m10-fe-01",
+        "exit":  0,
+        "summary":  "7/7 passed"
+    },
+    {
+        "script":  "integrate:m10-fe-02",
+        "exit":  0,
+        "summary":  "14/14 passed"
+    },
+    {
+        "script":  "integrate:m11-slice-01",
+        "exit":  0,
+        "summary":  "7/7 passed"
+    },
+    {
+        "script":  "integrate:m11-fe-01",
+        "exit":  0,
+        "summary":  "9/9 passed"
+    },
+    {
+        "script":  "integrate:m12-fe-04",
+        "exit":  0,
+        "summary":  "9/9 passed"
+    },
+    {
+        "script":  "integrate:m13-fe-01",
+        "exit":  0,
+        "summary":  "9/9 passed"
+    },
+    {
+        "script":  "integrate:m13-fe-02",
+        "exit":  0,
+        "summary":  "10/10 passed"
+    },
+    {
+        "script":  "integrate:m13-fe-03",
+        "exit":  0,
+        "summary":  "10/10 passed"
+    },
+    {
+        "script":  "integrate:m14-fe-01",
+        "exit":  0,
+        "summary":  "8/8 passed"
+    },
+    {
+        "script":  "integrate:m14-fe-02",
+        "exit":  0,
+        "summary":  "9/9 passed"
+    },
+    {
+        "script":  "integrate:m14-fe-03",
+        "exit":  0,
+        "summary":  "8/8 passed"
+    },
+    {
+        "script":  "integrate:m14-fe-04",
+        "exit":  0,
+        "summary":  "8/8 passed"
+    }
+]

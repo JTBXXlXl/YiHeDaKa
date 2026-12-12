@@ -1,0 +1,191 @@
+<view class="page safe-bottom invite-create-page">
+  <view class="page-heading">
+    <!-- <text class="eyebrow">{{targetTypeLabel}} · 易合打卡</text> -->
+    <view class="page-title">{{invite.id ? '邀请已就绪' : '邀请伙伴'}}</view>
+    <view class="page-subtitle">{{invite.id ? '选择一种方式分享给伙伴。' : '先设定有效期，再选择分享方式。'}}</view>
+  </view>
+
+  <block wx:if="{{!invite.id}}">
+    <view wx:if="{{inviteOnlyHint}}" class="invite-only-banner">
+      <text class="invite-only-banner-text">{{inviteOnlyHint}}</text>
+    </view>
+    <view class="setup-section">
+      <view class="section-heading">
+        <text class="section-label">邀请设置</text>
+      </view>
+      <view class="card form-card">
+        <view class="target-pill">
+          <image
+            class="target-pill-icon"
+            src="{{targetType === 'GROUP' ? '/assets/icons/group.svg' : '/assets/icons/activity.svg'}}"
+            mode="aspectFit"
+            aria-hidden="true"
+          ></image>
+          <text class="target-pill-text">{{targetTypeLabel}}</text>
+        </view>
+
+        <view class="field">
+          <text class="field-label">有效天数</text>
+          <view class="day-chips">
+            <view
+              wx:for="{{dayOptions}}"
+              wx:key="*this"
+              class="day-chip pressable {{daysText == item ? 'day-chip--on' : ''}}"
+              data-days="{{item}}"
+              bindtap="selectDays"
+            >{{item}} 天</view>
+          </view>
+          <input
+            class="field-control"
+            type="number"
+            value="{{daysText}}"
+            bindinput="daysInput"
+            placeholder="1–30"
+          />
+          <text class="field-help">默认 7 天，最多 30 天</text>
+        </view>
+
+        <view class="field">
+          <text class="field-label">最多使用次数</text>
+          <input
+            class="field-control"
+            type="number"
+            value="{{maxUsesText}}"
+            bindinput="maxUsesInput"
+            placeholder="不限制"
+          />
+          <text class="field-help">可选，留空表示不限制次数</text>
+        </view>
+      </view>
+
+      <view class="submit-block">
+        <text wx:if="{{error}}" class="error-banner">{{error}}</text>
+        <button
+          class="primary-button create-action pressable"
+          disabled="{{busy}}"
+          loading="{{busy}}"
+          bindtap="create"
+        >创建邀请</button>
+      </view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="status-section">
+      <view class="section-heading">
+        <text class="section-label">邀请信息</text>
+      </view>
+      <view class="card status-card">
+        <view class="status-row">
+          <text class="status-label">类型</text>
+          <text class="status-value">{{targetTypeLabel}}</text>
+        </view>
+        <view class="status-divider" aria-hidden="true"></view>
+        <view class="status-row">
+          <text class="status-label">到期</text>
+          <text class="status-value">{{expiresLabel}}</text>
+        </view>
+        <view wx:if="{{maxUsesLabel}}" class="status-divider" aria-hidden="true"></view>
+        <view wx:if="{{maxUsesLabel}}" class="status-row">
+          <text class="status-label">次数</text>
+          <text class="status-value">{{maxUsesLabel}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="share-section">
+      <view class="section-heading">
+        <text class="section-label">分享方式</text>
+      </view>
+      <view class="card share-list">
+        <view class="share-row">
+          <image class="share-icon" src="/assets/icons/invite.svg" mode="aspectFit" aria-hidden="true"></image>
+          <view class="share-copy">
+            <text class="share-title">微信卡片</text>
+            <text class="share-desc">{{cardReady ? '已准备好，可直接发送' : '生成后通过微信会话分享'}}</text>
+          </view>
+          <button
+            wx:if="{{!cardReady}}"
+            class="share-action pressable"
+            disabled="{{busy}}"
+            bindtap="prepareCard"
+          >准备</button>
+          <button
+            wx:else
+            open-type="share"
+            class="share-action share-action--primary pressable"
+          >发送</button>
+        </view>
+
+        <view class="share-row">
+          <image class="share-icon" src="/assets/icons/edit-circle.svg" mode="aspectFit" aria-hidden="true"></image>
+          <view class="share-copy">
+            <text class="share-title">邀请链接</text>
+            <text class="share-desc">生成 URL Link 并复制到剪贴板</text>
+          </view>
+          <button class="share-action pressable" disabled="{{busy}}" bindtap="copyLink">复制</button>
+        </view>
+
+        <view class="share-row">
+          <image class="share-icon" src="/assets/icons/zoom-in.svg" mode="aspectFit" aria-hidden="true"></image>
+          <view class="share-copy">
+            <text class="share-title">小程序码</text>
+            <text class="share-desc">{{miniCodePath ? '已生成，可长按保存' : '生成可扫码加入的小程序码'}}</text>
+          </view>
+          <button class="share-action pressable" disabled="{{busy}}" bindtap="showMiniCode">
+            {{miniCodePath ? '重新生成' : '生成'}}
+          </button>
+        </view>
+
+        <view class="share-row">
+          <image class="share-icon" src="/assets/icons/mood-page.svg" mode="aspectFit" aria-hidden="true"></image>
+          <view class="share-copy">
+            <text class="share-title">邀请海报</text>
+            <text class="share-desc">{{posterPath ? '已生成，可保存到相册' : '合成带二维码的分享海报'}}</text>
+          </view>
+          <button class="share-action pressable" disabled="{{busy}}" bindtap="generatePoster">
+            {{posterPath ? '重新生成' : '生成'}}
+          </button>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{miniCodePath}}" class="preview-section">
+      <view class="section-heading">
+        <text class="section-label">小程序码预览</text>
+      </view>
+      <view class="card preview-card">
+        <image class="code-image" src="{{miniCodePath}}" mode="aspectFit"></image>
+      </view>
+    </view>
+
+    <view wx:if="{{posterPath}}" class="preview-section">
+      <view class="section-heading">
+        <text class="section-label">海报预览</text>
+      </view>
+      <view class="card preview-card">
+        <image class="poster-preview" src="{{posterPath}}" mode="widthFix"></image>
+        <button
+          class="primary-button poster-save pressable"
+          disabled="{{busy}}"
+          loading="{{busy}}"
+          bindtap="savePoster"
+        >保存海报到相册</button>
+        <button
+          wx:if="{{canOpenSetting}}"
+          class="secondary-button poster-setting pressable"
+          bindtap="openAlbumSetting"
+        >前往系统设置</button>
+      </view>
+    </view>
+
+    <text wx:if="{{error}}" class="error-banner error-banner--after">{{error}}</text>
+  </block>
+
+  <canvas
+    type="2d"
+    id="posterCanvas"
+    class="poster-canvas"
+    style="width: {{posterWidth}}px; height: {{posterHeight}}px;"
+  ></canvas>
+</view>

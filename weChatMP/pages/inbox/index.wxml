@@ -1,0 +1,50 @@
+<view class="page safe-bottom inbox-page">
+  <view wx:if="{{!loading && !error && total > 0}}" class="inbox-actions">
+    <view class="inbox-text-action pressable {{deleting ? 'inbox-text-action--disabled' : ''}}" aria-role="button" aria-label="{{selecting ? '取消多选' : '多选站内信'}}" bindtap="toggleSelectionMode">{{selecting ? '取消' : '多选'}}</view>
+    <view class="inbox-actions-right">
+      <text class="inbox-stats">未读 {{unreadCount}} · 已读 {{readCount}}</text>
+      <view class="inbox-text-action pressable {{actionBusy || unreadCount === 0 ? 'inbox-text-action--disabled' : ''}}" aria-role="button" aria-label="全部已读" bindtap="markAllRead">全部已读</view>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="state-card">正在读取消息…</view>
+  <view wx:elif="{{error}}" class="error-banner">
+    <text>{{error}}</text>
+    <button class="secondary-button retry-btn pressable" bindtap="reload">重新加载</button>
+  </view>
+
+  <block wx:else>
+    <view wx:if="{{!items.length}}" class="state-card empty">{{emptyLabel}}</view>
+    <view wx:else class="list-card">
+      <view
+        wx:for="{{items}}"
+        wx:key="id"
+        class="inbox-row pressable {{item.unread ? 'inbox-row--unread' : ''}}"
+        data-id="{{item.id}}"
+        data-kind="{{item.kind}}"
+        data-submission="{{item.submissionId}}"
+        data-canopen="{{item.canOpen}}"
+        bindtap="onOpen"
+      >
+        <view wx:if="{{selecting}}" class="inbox-checkbox {{item.selected ? 'inbox-checkbox--checked' : ''}}" aria-hidden="true">{{item.selected ? '✓' : ''}}</view>
+        <view class="inbox-copy">
+          <text class="inbox-kind">{{item.kindLabel}}</text>
+          <text wx:if="{{item.summary}}" class="inbox-summary">{{item.summary}}</text>
+          <text class="inbox-meta">{{item.timeLabel}}{{item.unread ? ' · 未读' : ''}}{{!item.canOpen ? ' · 无详情入口' : ''}}</text>
+        </view>
+        <image wx:if="{{item.canOpen && !selecting}}" class="inbox-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
+      </view>
+    </view>
+    <text wx:if="{{loadMoreError}}" class="load-more-error">{{loadMoreError}}</text>
+    <button
+      wx:if="{{hasMore}}"
+      class="secondary-button more-btn pressable"
+      loading="{{loadingMore}}"
+      disabled="{{loadingMore}}"
+      bindtap="loadMore"
+    >{{loadMoreError ? '重试加载更多' : '加载更多'}}</button>
+    <view wx:if="{{selecting}}" class="bulk-actions">
+      <button class="bulk-delete-btn pressable" loading="{{deleting}}" disabled="{{deleting || selectedIds.length === 0}}" bindtap="deleteSelected">删除选中（{{selectedIds.length}}）</button>
+    </view>
+  </block>
+</view>

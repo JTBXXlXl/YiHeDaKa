@@ -1,0 +1,95 @@
+<view class="reader">
+  <view class="reader-heading">
+    <view class="heading-copy">
+      <text class="reader-title">{{title || '正在打开书籍'}}</text>
+    </view>
+    <view class="zoom-tools">
+      <text class="zoom-label">{{zoomLabel}}</text>
+      <view class="zoom-btn pressable" bindtap="zoomIn" aria-role="button" aria-label="调整字号，当前{{zoomLabel}}">
+        <image class="zoom-icon" src="/assets/icons/zoom-in.svg" mode="aspectFit" aria-hidden="true" />
+      </view>
+    </view>
+  </view>
+  <view class="reader-stage">
+    <scroll-view class="reader-content" scroll-y scroll-x enhanced show-scrollbar="{{true}}" scroll-enabled="{{!pinching}}" bindtouchstart="onContentTouchStart" bindtouchmove="onContentTouchMove" bindtouchend="onContentTouchEnd" bindtouchcancel="onContentTouchEnd">
+      <view class="reading-paper">
+        <view wx:if="{{loading}}" class="reader-state"><text class="state-title">正在打开正文</text><text class="state-detail">请稍候，正在准备阅读内容。</text></view>
+        <view wx:elif="{{error}}" class="reader-state"><text class="state-title">正文暂时无法显示</text><text class="state-detail state-error">{{error}}</text><button class="secondary-button retry-button pressable" bindtap="load">重新加载</button></view>
+        <text wx:elif="{{text}}" class="reader-text" style="font-size: {{textFontSize}}rpx;" user-select="{{true}}">{{text}}</text>
+        <image wx:elif="{{imageUrl}}" class="reader-image" style="width: {{imageWidthPercent}}%;" src="{{imageUrl}}" mode="widthFix" binderror="onImageError" />
+        <document-reader wx:elif="{{document}}" book-id="{{bookId}}" full-height="{{true}}" zoom="{{zoom}}" bind:opensystem="openSystemDocument" bind:zoomchange="onDocZoomChange" bind:pinching="onDocPinching" />
+        <view wx:else class="reader-state"><text class="state-title">本书暂无正文</text><text class="state-detail">仍可记录阅读感想，或录音完成个人读书打卡。</text></view>
+      </view>
+    </scroll-view>
+  </view>
+  <view class="recorder-dock">
+    <view class="recorder-status">
+      <view class="status-copy">
+        <view class="status-line"><view class="status-dot status-dot--{{phase === 'stopping' ? 'recorded' : phase}}"></view><text>{{phase === 'recording' ? '正在录音' : phase === 'paused' ? '录音已暂停' : phase === 'recorded' || phase === 'stopping' ? '录音已完成' : '朗读练习'}}</text></view>
+        <text class="status-detail">{{phase === 'recorded' || phase === 'stopping' ? '点波形图标试听，可在本页提交打卡' : phase === 'idle' ? '轻点圆形按钮开始' : phase === 'paused' ? '可继续录音或结束练习' : '可随时暂停或结束'}}</text>
+      </view>
+      <text class="timer">{{elapsedLabel}}</text>
+    </view>
+    <view class="recorder-controls">
+      <view class="side-control {{phase === 'idle' || phase === 'stopping' || phase === 'recorded' ? 'side-control--disabled' : ''}} pressable" bindtap="togglePause" aria-role="button" aria-label="{{phase === 'paused' ? '继续录音' : '暂停录音'}}">
+        <view class="side-icon"><view wx:if="{{phase === 'paused'}}" class="play-symbol"></view><view wx:else class="pause-symbol"><view></view><view></view></view></view>
+        <text>{{phase === 'paused' ? '继续' : '暂停'}}</text>
+      </view>
+      <view class="record-control pressable" bindtap="toggleRecord" aria-role="button" aria-label="{{phase === 'idle' || phase === 'recorded' ? '开始录音' : '结束录音'}}">
+        <view class="record-ring record-ring--{{symbolPhase}}">
+          <view class="record-symbol record-symbol--{{symbolPhase}}"></view>
+        </view>
+        <text>{{phase === 'idle' || phase === 'recorded' ? '开始录音' : '结束录音'}}</text>
+      </view>
+      <view class="side-control preview-control {{recordPath ? '' : 'side-control--disabled'}}">
+        <view
+          class="audio-preview {{playing ? 'audio-preview--playing' : ''}} pressable"
+          bindtap="togglePreview"
+          aria-role="button"
+          aria-label="{{playing ? '暂停试听' : '播放录音'}}"
+        >
+          <view class="audio-preview-track">
+            <image class="audio-preview-icon" src="/assets/icons/audio-wave.svg" mode="scaleToFill" aria-hidden="true" />
+            <image class="audio-preview-icon" src="/assets/icons/audio-wave.svg" mode="scaleToFill" aria-hidden="true" />
+          </view>
+        </view>
+        <text class="preview-label">{{playing ? '播放中' : '试听'}}</text>
+      </view>
+    </view>
+    <view class="checkin-actions">
+      <view class="activity-checkin-link pressable" bindtap="goCheckin" aria-role="button">提交到活动</view>
+      <button class="checkin-button pressable" bindtap="openPersonalCheckin">提交打卡</button>
+    </view>
+    <text wx:if="{{recordHint}}" class="record-hint">{{recordHint}}</text>
+  </view>
+  <view wx:if="{{showPersonalCheckin}}" class="personal-mask" bindtap="closePersonalCheckin">
+    <view class="personal-sheet" catchtap="noop">
+      <view class="personal-sheet-heading"><view><text class="personal-kicker">个人读书打卡</text><text class="section-label">记录《{{title}}》</text></view><text class="activity-close pressable" bindtap="closePersonalCheckin">关闭</text></view>
+      <scroll-view scroll-y class="personal-form">
+        <view wx:if="{{recordPath}}" class="personal-audio card">
+          <text class="personal-field-title">本次朗读 · {{elapsedLabel}}</text>
+          <text class="personal-field-help">{{audioFileId ? '音频已上传，提交后才会成为打卡记录。' : audioUploading ? '正在上传录音 ' + audioProgress + '%' : '录音已保留，请先上传。'}}</text>
+          <button wx:if="{{!audioFileId}}" class="secondary-button personal-upload pressable" disabled="{{audioUploading}}" bindtap="uploadPersonalAudio">{{audioUploading ? '上传中…' : '上传录音'}}</button>
+        </view>
+        <view class="personal-note">
+          <text class="personal-field-title">阅读感想{{recordPath ? ' · 选填' : ' · 必填'}}</text>
+          <textarea class="personal-textarea" maxlength="5000" value="{{noteText}}" placeholder="写下今天读到的内容或收获" bindinput="onNoteInput" disabled="{{submitBusy}}" />
+          <text class="personal-count">{{noteText.length}} / 5000</text>
+        </view>
+        <text wx:if="{{personalError}}" class="personal-error">{{personalError}}</text>
+        <text class="personal-submit-help">音频上传成功或填写感想后，即可提交个人读书打卡。</text>
+      </scroll-view>
+      <button class="primary-button personal-submit pressable" disabled="{{submitBusy || audioUploading || (recordPath && !audioFileId) || (!audioFileId && !noteText)}}" loading="{{submitBusy}}" bindtap="submitPersonalCheckin">{{submitBusy ? '正在提交…' : '提交个人打卡'}}</button>
+    </view>
+  </view>
+  <view wx:if="{{showActivityPicker}}" class="activity-mask" bindtap="closeActivityPicker">
+    <view class="activity-sheet" catchtap="noop">
+      <view class="activity-sheet-heading"><text class="section-label">选择朗读活动</text><text class="activity-close pressable" bindtap="closeActivityPicker">关闭</text></view>
+      <scroll-view scroll-y class="activity-list">
+        <view wx:for="{{availableActivities}}" wx:key="id" class="activity-option pressable" data-id="{{item.id}}" bindtap="selectActivity">
+          <text>{{item.title}}</text><image src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true" />
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

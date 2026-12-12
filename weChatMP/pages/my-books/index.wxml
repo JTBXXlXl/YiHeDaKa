@@ -1,0 +1,80 @@
+<view class="page safe-bottom my-books-page">
+  <view class="toolbar">
+    <view class="search-box card">
+      <input
+        class="search-input"
+        value="{{titleQuery}}"
+        placeholder="搜索书名"
+        bindinput="onTitle"
+        confirm-type="search"
+        bindconfirm="search"
+      />
+      <view class="search-action pressable" bindtap="search" aria-role="button" aria-label="搜索">
+        <text class="search-action-text">搜索</text>
+      </view>
+    </view>
+    <view
+      class="create-entry pressable"
+      bindtap="openCreate"
+      aria-role="button"
+      aria-label="添加书籍"
+    >
+      <image class="create-entry-icon" src="/assets/icons/add.svg" mode="aspectFit" aria-hidden="true"></image>
+    </view>
+  </view>
+
+  <view class="card list-card">
+    <view wx:if="{{loading}}" class="inline-state">
+      <text class="inline-state-text">正在加载…</text>
+    </view>
+    <view wx:elif="{{error}}" class="inline-state">
+      <text class="inline-error">{{error}}</text>
+      <button class="secondary-button inline-retry pressable" bindtap="search">重试</button>
+    </view>
+    <view wx:elif="{{books.length === 0}}" class="inline-state">
+      <text class="inline-state-text">{{emptyText}}</text>
+      <button class="primary-button inline-create pressable" bindtap="openCreate">添加书籍</button>
+    </view>
+    <view wx:else class="book-list">
+      <view
+        wx:for="{{books}}"
+        wx:key="id"
+        class="book-row pressable"
+        data-id="{{item.id}}"
+        bindtap="openDetail"
+      >
+        <view class="book-cover {{item.coverLocalPath ? '' : 'book-cover--empty'}}">
+          <image
+            wx:if="{{item.coverLocalPath}}"
+            class="book-cover-image"
+            src="{{item.coverLocalPath}}"
+            mode="aspectFill"
+          />
+          <text wx:else class="book-cover-placeholder">书</text>
+        </view>
+
+        <view class="book-body">
+          <view class="book-top">
+            <view class="book-main">
+              <view class="book-title-row">
+                <text class="book-title">{{item.title}}</text>
+                <text wx:if="{{item.statusLabel}}" class="status-chip {{item.statusTone}}">{{item.statusLabel}}</text>
+              </view>
+              <text wx:if="{{item.author}}" class="book-author">{{item.author}}</text>
+            </view>
+          </view>
+          <text wx:if="{{item.readLabel}}" class="book-read">{{item.readLabel}}</text>
+        </view>
+      </view>
+
+      <button
+        wx:if="{{hasMore}}"
+        class="secondary-button more-action pressable"
+        disabled="{{listLoading}}"
+        bindtap="more"
+      >加载更多</button>
+    </view>
+  </view>
+
+  <text wx:if="{{notice}}" class="notice notice--error">{{notice}}</text>
+</view>

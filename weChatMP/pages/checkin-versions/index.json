@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "打卡记录",
+  "usingComponents": {
+    "empty-state": "/components/empty-state/index",
+    "audio-player": "/components/audio-player/index"
+  }
+}

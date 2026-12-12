@@ -1,0 +1,28 @@
+<view class="uploader">
+  <button class="tool-btn" disabled="{{disabled || !activityId || !!item.localId}}" bindtap="chooseVideo">
+    {{item.localId ? '已选择视频（每批 1 个）' : '选择并压缩视频'}}
+  </button>
+  <view wx:if="{{!activityId}}" class="hint">缺少活动 ID，无法上传。</view>
+  <view wx:else class="hint">仅支持 mp4/mov；最大 {{maxVideoMb}} MB、{{maxDurationSec}} 秒；本地分片 5 MB。</view>
+
+  <view wx:if="{{item.localId}}" class="item">
+    <image wx:if="{{item.thumbPath}}" class="thumb" src="{{item.thumbPath}}" mode="aspectFill" bindtap="previewCover" />
+    <view wx:else class="thumb placeholder">视频</view>
+    <view class="meta">
+      <text class="name">{{item.originalName}}</text>
+      <text class="sub">{{item.sizeLabel}} · {{item.durationLabel}} · {{item.statusLabel}}</text>
+      <view class="progress-track"><view class="progress-bar" style="width: {{item.progress}}%;"></view></view>
+      <text wx:if="{{item.error}}" class="error">{{item.error}}</text>
+      <text wx:if="{{item.coverHint}}" class="sub">{{item.coverHint}}</text>
+    </view>
+    <view class="actions">
+      <button wx:if="{{item.status === 'uploaded'}}" class="mini-btn" bindtap="previewVideo">预览</button>
+      <button wx:if="{{item.status === 'failed'}}" class="mini-btn" bindtap="retry">重试</button>
+      <button wx:if="{{item.status !== 'uploaded' && item.status !== 'canceled' && item.status !== 'idle'}}" class="mini-btn" bindtap="cancel">取消</button>
+      <button class="mini-btn danger" bindtap="remove">删除</button>
+    </view>
+  </view>
+
+  <video wx:if="{{previewSrc}}" class="preview" src="{{previewSrc}}" controls show-center-play-btn object-fit="contain" />
+  <image wx:if="{{coverUrl}}" class="cover" src="{{coverUrl}}" mode="widthFix" />
+</view>

@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "附件上传联调",
+  "usingComponents": {
+    "attachment-uploader": "/components/attachment-uploader/index",
+    "video-uploader": "/components/video-uploader/index"
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "startedAt": "2026-11-26T04:32:31.808Z",
+  "steps": [
+    {
+      "step": "create-group",
+      "groupId": "68664ccc-87a8-4753-96d0-3a33d69f884d"
+    },
+    {
+      "step": "join-group",
+      "data": {
+        "status": "ACTIVE",
+        "groupId": "68664ccc-87a8-4753-96d0-3a33d69f884d",
+        "userId": "6121c8b3-2343-483e-b304-55c7670a7182"
+      }
+    },
+    {
+      "step": "create-plan",
+      "planId": "480282f9-a3e7-4012-a50d-df9e2df0ccb3"
+    },
+    {
+      "step": "configure-rules",
+      "activityId": "2bee9fb4-9036-4312-a7b2-e9bec0f81248",
+      "targetCheckinDays": 14,
+      "ruleVersion": 1
+    },
+    {
+      "step": "create-planned-task",
+      "activityId": "2bee9fb4-9036-4312-a7b2-e9bec0f81248"
+    },
+    {
+      "step": "create-independent-task",
+      "activityId": "26a937e9-a8e8-4c41-9c13-1ae0a496ad74"
+    },
+    {
+      "step": "checkin-planned",
+      "submissionId": "4588f456-617c-4855-a54a-463319852a23"
+    },
+    {
+      "step": "checkin-independent",
+      "submissionId": "20394883-6ee5-4cb5-9f89-1a19acfb0feb"
+    },
+    {
+      "step": "comment",
+      "commentId": "9637d9e3-c883-4229-8ba4-625f9eb675e1"
+    }
+  ],
+  "finishedAt": "2026-11-26T04:32:33.237Z",
+  "results": [
+    {
+      "name": "health",
+      "ok": true,
+      "soft": false,
+      "detail": "{\"requestId\":\"req_e1492cbe-0fa8-4959-bc78-db432b8a1bfe\",\"code\":\"OK\",\"message\":\"success\",\"data\":{\"status\":\"ok\",\"timestamp\":\"2026-11-26T04:32:31.851Z\"}}"
+    },
+    {
+      "name": "login-owner-member",
+      "ok": true,
+      "soft": false,
+      "detail": "9cf8163e-6ea6-4563-af5a-4045d415b380 / 6121c8b3-2343-483e-b304-55c7670a7182"
+    },
+    {
+      "name": "create-group",
+      "ok": true,
+      "soft": false,
+      "detail": "68664ccc-87a8-4753-96d0-3a33d69f884d"
+    },
+    {
+      "name": "join-group",
+      "ok": true,
+      "soft": false,
+      "detail": "{\"status\":\"ACTIVE\",\"groupId\":\"68664ccc-87a8-4753-96d0-3a33d69f884d\",\"userId\":\"6121c8b3-2343-483e-b304-55c7670a7182\"}"
+    },
+    {
+      "name": "create-plan",
+      "ok": true,
+      "soft": false,
+      "detail": "480282f9-a3e7-4012-a50d-df9e2df0ccb3"
+    },
+    {
+      "name": "publish-plan",
+      "ok": true,
+      "soft": false,
+      "detail": "480282f9-a3e7-4012-a50d-df9e2df0ccb3"
+    },
+    {
+      "name": "configure-rules",
+      "ok": true,
+      "soft": false,
+      "detail": "id=2bee9fb4-9036-4312-a7b2-e9bec0f81248 target=14 v=1"
+    },
+    {
+      "name": "create-planned-task",
+      "ok": true,
+      "soft": false,
+      "detail": "2bee9fb4-9036-4312-a7b2-e9bec0f81248"
+    },
+    {
+      "name": "create-independent-task",
+      "ok": true,
+      "soft": false,
+      "detail": "26a937e9-a8e8-4c41-9c13-1ae0a496ad74"
+    },
+    {
+      "name": "checkin-planned-task",
+      "ok": true,
+      "soft": false,
+      "detail": "4588f456-617c-4855-a54a-463319852a23"
+    },
+    {
+      "name": "checkin-independent-task",
+      "ok": true,
+      "soft": false,
+      "detail": "20394883-6ee5-4cb5-9f89-1a19acfb0feb"
+    },
+    {
+      "name": "comment",
+      "ok": true,
+      "soft": false,
+      "detail": "9637d9e3-c883-4229-8ba4-625f9eb675e1"
+    },
+    {
+      "name": "comment-visible",
+      "ok": true,
+      "soft": false,
+      "detail": "commentCount=1"
+    }
+  ],
+  "passed": 13,
+  "failed": 0
+}

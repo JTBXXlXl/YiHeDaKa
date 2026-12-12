@@ -1,0 +1,119 @@
+<view class="page safe-bottom fb-page">
+  <view class="hero">
+    <text class="hero-mark">FEEDBACK</text>
+    <text class="hero-sub">{{slaHint}}</text>
+  </view>
+
+  <view class="mood-card mood-card--lamp mood-card--featured">
+    <text class="mood-glyph mood-glyph--warm" aria-hidden="true">言</text>
+    <image class="mood-art" src="/assets/icons/mood-lamp.svg" mode="aspectFit" aria-hidden="true"></image>
+    <view class="mood-copy">
+      <text class="mood-title">灯下留言</text>
+      <text class="mood-line">一盏灯亮着，困扰便有了归处。</text>
+      <text class="mood-aside">选好类型，说清现象，我们会认真接住。</text>
+    </view>
+  </view>
+
+  <view class="action-bar">
+    <view
+      wx:for="{{categories}}"
+      wx:key="value"
+      class="action-chip pressable {{category === item.value ? 'action-chip--on' : ''}}"
+      data-value="{{item.value}}"
+      bindtap="onCategory"
+    >
+      <text class="action-chip-label">{{item.label}}</text>
+    </view>
+  </view>
+
+  <view class="content-module card">
+    <view class="module-header">
+      <view class="module-heading">
+        <text class="module-title">问题描述</text>
+        <text class="module-sub">标题、说明、联系方式与截图</text>
+      </view>
+    </view>
+
+    <view class="field-stack">
+      <view class="field-block">
+        <text class="field-label">标题</text>
+        <input
+          class="field-input"
+          maxlength="40"
+          value="{{subject}}"
+          placeholder="一句话概括问题"
+          bindinput="onSubject"
+        />
+      </view>
+
+      <view class="field-block">
+        <text class="field-label">详细说明</text>
+        <textarea
+          class="field-area"
+          maxlength="2000"
+          value="{{description}}"
+          placeholder="请描述现象、复现步骤或期望"
+          bindinput="onDescription"
+        />
+      </view>
+
+      <view class="field-block">
+        <text class="field-label">联系电话（选填）</text>
+        <input
+          class="field-input"
+          type="number"
+          maxlength="20"
+          value="{{contactPhone}}"
+          placeholder="{{phoneHint}}"
+          bindinput="onPhone"
+        />
+      </view>
+
+      <view class="field-block">
+        <text class="field-label">截图（选填）</text>
+        <text class="field-hint">{{attachHint}}</text>
+        <view class="shot-grid">
+          <view wx:for="{{shots}}" wx:key="localId" class="shot-item">
+            <image class="shot-img" src="{{item.path}}" mode="aspectFill"></image>
+            <view wx:if="{{item.uploading}}" class="shot-mask">上传中</view>
+            <view wx:elif="{{item.error}}" class="shot-mask shot-mask--err">失败</view>
+            <view class="shot-remove pressable" data-id="{{item.localId}}" bindtap="onRemoveShot">×</view>
+          </view>
+          <view wx:if="{{shots.length < 3}}" class="shot-add pressable" bindtap="onPickShot">
+            <text class="shot-add-mark">+</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{notice}}" class="notice-banner">{{notice}}</view>
+    <text class="report-hint">{{reportSeparate}}</text>
+
+    <view class="gate-actions">
+      <button
+        class="gate-action pressable"
+        loading="{{busy}}"
+        disabled="{{busy}}"
+        bindtap="onSubmit"
+      >提交反馈</button>
+      <button class="gate-secondary pressable" bindtap="openList">我的工单</button>
+    </view>
+  </view>
+
+  <view class="mood-stack mood-stack--after">
+    <view class="mood-card mood-card--verse">
+      <text class="mood-glyph" aria-hidden="true">页</text>
+      <image class="mood-art" src="/assets/icons/mood-page.svg" mode="aspectFit" aria-hidden="true"></image>
+      <view class="mood-copy">
+        <text class="mood-title">纸上的回响</text>
+        <text class="mood-line">提交后可在「我的工单」查看进度。</text>
+        <text class="mood-aside">把问题放下，把时间折得很轻。</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="page-end">
+    <view class="end-rule"></view>
+    <text class="end-text">易合打卡</text>
+  </view>
+</view>

@@ -1,0 +1,19 @@
+.section { font-weight: 600; margin-bottom: 12rpx; }
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 72rpx;
+  font-size: 26rpx;
+}
+.picker-value { color: var(--color-primary); }
+.item { margin-top: 8rpx; color: var(--color-text-secondary); font-size: 24rpx; }
+.payload {
+  margin-top: 16rpx;
+  padding: 16rpx;
+  background: var(--color-background);
+  border-radius: 12rpx;
+  font-size: 20rpx;
+  word-break: break-all;
+  color: var(--color-text-secondary);
+}

@@ -1,0 +1,82 @@
+<view class="page safe-bottom">
+  <view class="tabs card panel">
+    <view
+      wx:for="{{filters}}"
+      wx:key="value"
+      class="tab {{statusFilter === item.value ? 'tab--active' : ''}}"
+      data-value="{{item.value}}"
+      bindtap="onFilter"
+    >
+      {{item.label}}
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="card panel">正在加载…</view>
+  <view wx:elif="{{error}}" class="card panel">
+    <text class="error">{{error}}</text>
+    <button class="secondary-button action" bindtap="reload">重试</button>
+  </view>
+  <view wx:elif="{{items.length === 0}}" class="card panel empty">暂无补卡申请</view>
+  <block wx:else>
+    <view wx:for="{{items}}" wx:key="id" class="card panel item">
+      <view class="item-title">目标日 {{item.targetDate}} · {{item.statusLabel}}</view>
+      <view class="hint">申请 ID：{{item.id}}</view>
+      <view wx:if="{{item.reason}}" class="hint">原因：{{item.reason}}</view>
+      <view wx:if="{{item.reviewCommentLabel}}" class="hint">{{item.reviewCommentLabel}}</view>
+      <view class="hint">截止：{{item.expiresAtLabel}}</view>
+
+      <block wx:if="{{mode === 'activity' && item.canReview}}">
+        <view class="field-label">审批意见（驳回必填）</view>
+        <textarea
+          class="text-input"
+          maxlength="500"
+          value="{{item.draftComment}}"
+          data-id="{{item.id}}"
+          bindinput="onComment"
+          disabled="{{busyId === item.id}}"
+        />
+        <view class="actions">
+          <button
+            class="primary-button mini"
+            loading="{{busyId === item.id}}"
+            disabled="{{busyId}}"
+            data-id="{{item.id}}"
+            bindtap="onApprove"
+          >
+            通过
+          </button>
+          <button
+            class="secondary-button mini"
+            loading="{{busyId === item.id}}"
+            disabled="{{busyId}}"
+            data-id="{{item.id}}"
+            bindtap="onReject"
+          >
+            驳回
+          </button>
+        </view>
+      </block>
+
+      <button
+        wx:if="{{mode === 'mine' && item.canSubmit}}"
+        class="primary-button action"
+        data-id="{{item.id}}"
+        data-activity="{{item.activityId}}"
+        bindtap="openSubmit"
+      >
+        去补交
+      </button>
+    </view>
+  </block>
+
+  <button
+    wx:if="{{hasMore && !loading}}"
+    class="secondary-button action"
+    loading="{{loadingMore}}"
+    disabled="{{loadingMore}}"
+    bindtap="loadMore"
+  >
+    加载更多
+  </button>
+  <text wx:if="{{notice}}" class="error">{{notice}}</text>
+</view>

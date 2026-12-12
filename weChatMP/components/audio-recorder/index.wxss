@@ -1,0 +1,447 @@
+.audio-recorder {
+  display: block;
+}
+
+.audio-recorder .purpose,
+.audio-recorder .tip {
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: 22rpx;
+  line-height: 1.5;
+}
+
+.audio-recorder .purpose {
+  margin-bottom: 8rpx;
+}
+
+.audio-recorder .tip {
+  margin-bottom: 16rpx;
+}
+
+.recorder-dock {
+  padding: 22rpx 8rpx 8rpx;
+  background: var(--color-surface);
+  border: 2rpx solid var(--color-border);
+  border-radius: 28rpx;
+  box-sizing: border-box;
+}
+
+.recorder-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding: 0 12rpx;
+}
+
+.status-copy {
+  min-width: 0;
+}
+
+.status-line {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  color: var(--color-text);
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.status-dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: var(--color-border);
+}
+
+.status-dot--recording {
+  background: #cf352b;
+}
+
+.status-dot--paused {
+  background: #3b1f2b;
+}
+
+.status-dot--recorded,
+.status-dot--uploaded {
+  background: var(--color-success);
+}
+
+.status-dot--uploading {
+  background: var(--color-primary);
+}
+
+.status-dot--error {
+  background: var(--color-danger);
+}
+
+.status-detail {
+  display: block;
+  margin-top: 4rpx;
+  color: var(--color-text-secondary);
+  font-size: 22rpx;
+  line-height: 1.4;
+}
+
+.timer {
+  color: var(--color-text);
+  font-size: 32rpx;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.recorder-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 72%;
+  max-width: 520rpx;
+  min-width: 452rpx;
+  margin: 18rpx auto 8rpx;
+  min-height: 164rpx;
+  box-sizing: border-box;
+}
+
+.side-control,
+.record-control {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  color: var(--color-text-secondary);
+  font-size: 22rpx;
+}
+
+.side-control {
+  width: 128rpx;
+  min-height: 112rpx;
+  flex: none;
+}
+
+.side-control--disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.side-icon {
+  width: 72rpx;
+  height: 72rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #eef2f6;
+}
+
+.pause-symbol {
+  display: flex;
+  gap: 6rpx;
+}
+
+.pause-symbol view {
+  width: 6rpx;
+  height: 24rpx;
+  border-radius: 3rpx;
+  background: #3b1f2b;
+}
+
+.play-symbol {
+  width: 0;
+  height: 0;
+  margin-left: 5rpx;
+  border-top: 13rpx solid transparent;
+  border-bottom: 13rpx solid transparent;
+  border-left: 19rpx solid #3b1f2b;
+}
+
+.preview-control {
+  gap: 6rpx;
+}
+
+.preview-label {
+  color: var(--color-text-secondary);
+  font-size: 22rpx;
+}
+
+.audio-preview {
+  width: 72rpx;
+  height: 48rpx;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  background: transparent;
+}
+
+.audio-preview-track {
+  display: flex;
+  flex-direction: row;
+  width: 144rpx;
+  height: 48rpx;
+  transform: translateX(0);
+}
+
+.audio-preview-icon {
+  width: 72rpx;
+  height: 48rpx;
+  flex: none;
+  display: block;
+}
+
+.audio-preview--playing .audio-preview-track {
+  animation: audio-slide-x 1.4s linear infinite;
+}
+
+@keyframes audio-slide-x {
+  0% {
+    transform: translateX(-72rpx);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.record-control {
+  width: 156rpx;
+  min-height: 144rpx;
+  flex: none;
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.record-control--disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.record-ring {
+  width: 104rpx;
+  height: 104rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 4rpx solid #cf352b;
+  border-radius: 50%;
+  background: var(--color-surface);
+  box-sizing: border-box;
+}
+
+.record-symbol {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  background: #cf352b;
+  transition:
+    width 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.record-symbol--idle {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+}
+
+.record-symbol--recording,
+.record-symbol--paused {
+  width: 32rpx;
+  height: 32rpx;
+  border-radius: 8rpx;
+}
+
+.record-ring--idle,
+.record-ring--recording,
+.record-ring--paused {
+  border-color: #cf352b;
+}
+
+.record-ring--idle .record-symbol,
+.record-ring--recording .record-symbol,
+.record-ring--paused .record-symbol {
+  background: #cf352b;
+}
+
+.dock-actions {
+  margin-top: 8rpx;
+  padding: 0 12rpx 8rpx;
+}
+
+.upload-btn {
+  width: 100%;
+  min-height: 72rpx;
+  margin: 0;
+  padding: 0 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary);
+  background: transparent;
+  border: 2rpx solid var(--color-primary);
+  border-radius: var(--radius-pill);
+  font-size: 26rpx;
+  font-weight: 500;
+  box-sizing: border-box;
+}
+
+.upload-btn::after {
+  border: 0;
+}
+
+.upload-btn[disabled] {
+  color: var(--color-text-tertiary);
+  border-color: var(--color-border);
+}
+
+.record-hint {
+  display: block;
+  margin-top: 8rpx;
+  padding: 0 12rpx 8rpx;
+  color: var(--color-text-secondary);
+  font-size: 22rpx;
+  line-height: 1.45;
+}
+
+.record-hint--error {
+  color: var(--color-danger);
+}
+
+.upload-list {
+  margin-top: 16rpx;
+  padding: 8rpx 4rpx 0;
+}
+
+.upload-list-title {
+  display: block;
+  margin: 0 8rpx 10rpx;
+  color: var(--color-text-secondary);
+  font-size: 22rpx;
+}
+
+.upload-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 16rpx 12rpx;
+  margin-bottom: 8rpx;
+  background: var(--color-surface);
+  border: 2rpx solid var(--color-border);
+  border-radius: 20rpx;
+  box-sizing: border-box;
+}
+
+.upload-row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.upload-row-title {
+  display: block;
+  color: var(--color-text);
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.upload-row-sub {
+  display: block;
+  margin-top: 4rpx;
+  color: var(--color-text-secondary);
+  font-size: 22rpx;
+}
+
+.upload-row-remove {
+  margin: 0;
+  padding: 0 8rpx;
+  background: transparent;
+  border: 0;
+  color: var(--color-danger);
+  font-size: 24rpx;
+  line-height: 1.4;
+}
+
+.upload-row-remove::after {
+  border: 0;
+}
+
+.pressable {
+  transition: opacity 160ms ease;
+}
+
+.pressable:active {
+  opacity: 0.7;
+}
+
+.audio-recorder--compose {
+  margin-top: 0;
+}
+
+.compose-dock {
+  padding: 20rpx 18rpx 16rpx;
+  background: var(--color-surface);
+  border: 2rpx solid var(--color-border);
+  border-radius: 24rpx;
+  box-sizing: border-box;
+}
+
+.compose-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.compose-progress-track {
+  flex: 1;
+  min-width: 0;
+  height: 6rpx;
+  overflow: hidden;
+  background: var(--color-border);
+  border-radius: 999rpx;
+}
+
+.compose-progress-bar {
+  height: 100%;
+  background: var(--color-primary);
+  border-radius: 999rpx;
+  transition: width 120ms linear;
+}
+
+.compose-timer {
+  flex: 0 0 auto;
+  min-width: 72rpx;
+  color: var(--color-text);
+  font-size: 24rpx;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.compose-controls {
+  margin-top: 18rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 520rpx;
+  min-width: 0;
+  margin-left: auto;
+  margin-right: auto;
+  min-height: 164rpx;
+  box-sizing: border-box;
+}
+
+.audio-recorder--compose .record-hint {
+  padding: 12rpx 4rpx 0;
+}
+
+.audio-recorder--compose .side-control,
+.audio-recorder--compose .record-control {
+  flex: none;
+}
+
+.audio-recorder--compose .side-control {
+  width: 120rpx;
+}
+
+.audio-recorder--compose .record-control {
+  width: 148rpx;
+}

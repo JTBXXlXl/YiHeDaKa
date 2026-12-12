@@ -1,0 +1,7 @@
+.panel { margin-top: 24rpx; padding: 28rpx; }
+.section { font-weight: 600; margin-bottom: 12rpx; }
+.hint { margin-top: 12rpx; color: var(--color-text-secondary); font-size: 23rpx; line-height: 1.45; }
+.error { display: block; margin-top: 12rpx; color: var(--color-danger); }
+.notice { display: block; margin-top: 20rpx; }
+.action { margin-top: 20rpx; }
+.result { color: var(--color-primary); }

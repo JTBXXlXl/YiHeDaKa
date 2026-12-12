@@ -1,0 +1,278 @@
+<view class="page safe-bottom history-page">
+  <view class="hero">
+    <text class="hero-mark">RECORD</text>
+    <text class="hero-sub">把每一次翻页，都轻轻留住。</text>
+  </view>
+
+  <view class="mood-card mood-card--lamp mood-card--featured">
+    <text class="mood-glyph mood-glyph--warm" aria-hidden="true">迹</text>
+    <image class="mood-art" src="/assets/icons/mood-lamp.svg" mode="aspectFit" aria-hidden="true"></image>
+    <view class="mood-copy">
+      <text class="mood-title">灯下足迹</text>
+      <text class="mood-line">日子一页页叠起，学习便有了回声。</text>
+      <text class="mood-aside">月历、日列表与全年，都在这里安静存放。</text>
+    </view>
+  </view>
+
+  <view class="action-bar">
+    <view
+      class="action-chip pressable {{viewMode === 'month' ? 'action-chip--on' : ''}}"
+      data-mode="month"
+      bindtap="switchView"
+      aria-role="button"
+      aria-label="月历视图"
+    >
+      <text class="action-chip-label">月历</text>
+    </view>
+    <view
+      class="action-chip pressable {{viewMode === 'day' ? 'action-chip--on' : ''}}"
+      data-mode="day"
+      bindtap="switchView"
+      aria-role="button"
+      aria-label="日列表视图"
+    >
+      <text class="action-chip-label">日列表</text>
+    </view>
+    <view
+      class="action-chip pressable {{viewMode === 'year' ? 'action-chip--on' : ''}}"
+      data-mode="year"
+      bindtap="switchView"
+      aria-role="button"
+      aria-label="全年视图"
+    >
+      <text class="action-chip-label">全年</text>
+    </view>
+  </view>
+
+  <view class="filter-module card">
+    <picker class="filter-picker" mode="selector" range="{{activityLabels}}" value="{{activityIndex}}" bindchange="onActivityChange">
+      <view class="filter-row pressable">
+        <text class="filter-label">活动</text>
+        <text class="filter-value">{{activityLabels[activityIndex]}}</text>
+        <text class="filter-arrow">›</text>
+      </view>
+    </picker>
+    <picker wx:if="{{viewMode === 'day'}}" class="filter-picker" mode="selector" range="{{scopeLabels}}" value="{{scopeIndex}}" bindchange="onScopeChange">
+      <view class="filter-row pressable">
+        <text class="filter-label">范围</text>
+        <text class="filter-value">{{scopeLabels[scopeIndex]}}</text>
+        <text class="filter-arrow">›</text>
+      </view>
+    </picker>
+  </view>
+
+  <view wx:if="{{loading}}" class="state-module card">
+    <text class="state-title">正在翻开足迹…</text>
+    <text class="state-desc">请稍候，马上为你呈现历史记录。</text>
+  </view>
+  <view wx:elif="{{error}}" class="state-module card">
+    <text class="state-title">足迹暂时无法加载</text>
+    <text class="state-desc state-desc--error">{{error}}</text>
+    <button class="secondary-button state-action pressable" bindtap="reload">重新加载</button>
+  </view>
+  <block wx:else>
+    <block wx:if="{{viewMode === 'month'}}">
+      <view class="period-module card">
+        <button class="period-nav pressable" bindtap="prevMonth">上月</button>
+        <picker class="period-picker" mode="date" fields="month" value="{{monthLabel}}" bindchange="onMonthPick">
+          <view class="period-label pressable">{{monthLabel}}</view>
+        </picker>
+        <button class="period-nav pressable" bindtap="nextMonth">下月</button>
+      </view>
+
+      <view class="calendar-module card">
+        <view class="module-header">
+          <view class="module-heading">
+            <text class="module-title">本月月历</text>
+            <text class="module-sub">点选日期查看当日记录</text>
+          </view>
+        </view>
+        <view class="weekdays">
+          <text wx:for="{{weekdayLabels}}" wx:key="*this" class="weekday">{{item}}</text>
+        </view>
+        <view class="calendar-grid">
+          <view
+            wx:for="{{calendarCells}}"
+            wx:key="key"
+            class="day-cell {{item.statusClass}} {{selectedDate === item.date ? 'selected' : ''}}"
+            data-date="{{item.date}}"
+            data-selectable="{{item.selectable}}"
+            bindtap="selectCalendarDay"
+          >
+            <text class="day-num">{{item.day}}</text>
+            <text wx:if="{{item.submissionCount}}" class="day-sub">{{item.submissionCount}}</text>
+          </view>
+        </view>
+        <view class="legend">
+          <text class="legend-item completed">已完成</text>
+          <text class="legend-item incomplete">未完成</text>
+          <text class="legend-item none">无需完成</text>
+        </view>
+      </view>
+
+      <view class="metrics-module card">
+        <view class="module-header">
+          <view class="module-heading">
+            <text class="module-title">本月概览</text>
+            <text class="module-sub">完成与提交的轻声小结</text>
+          </view>
+        </view>
+        <view class="metrics-grid">
+          <view wx:for="{{metrics}}" wx:key="key" class="metric">
+            <text class="metric-value">{{item.value}}</text>
+            <text class="metric-label">{{item.label}}</text>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <block wx:elif="{{viewMode === 'year'}}">
+      <empty-state
+        wx:if="{{yearEmpty}}"
+        icon="calendar"
+        title="暂无年份数据"
+        description="加入打卡活动后，才会出现可回顾的年份。"
+      ></empty-state>
+      <block wx:else>
+        <view class="period-module card">
+          <button class="period-nav pressable" bindtap="prevYear">更早</button>
+          <picker class="period-picker" mode="selector" range="{{yearLabels}}" value="{{yearIndex}}" bindchange="onYearPick">
+            <view class="period-label pressable">{{year}}年</view>
+          </picker>
+          <button class="period-nav pressable" bindtap="nextYear">更新</button>
+        </view>
+        <view wx:if="{{yearQuiet}}" class="quiet-note">这一年暂无完成或提交记录，仍可查看各月概览。</view>
+        <view class="year-module card">
+          <view class="module-header">
+            <view class="module-heading">
+              <text class="module-title">十二个月</text>
+              <text class="module-sub">点选月份进入月历</text>
+            </view>
+          </view>
+          <view class="year-grid">
+            <view
+              wx:for="{{yearMonthCards}}"
+              wx:key="month"
+              class="year-month {{item.toneClass}} pressable"
+              data-month="{{item.month}}"
+              bindtap="openMonthFromYear"
+            >
+              <text class="year-month-label">{{item.label}}</text>
+              <text class="year-month-main">完成 {{item.completedDays}} 天</text>
+              <text class="year-month-sub">提交 {{item.submissionCount}} · {{item.completionRateLabel}}</text>
+            </view>
+          </view>
+        </view>
+        <view class="metrics-module card">
+          <view class="module-header">
+            <view class="module-heading">
+              <text class="module-title">全年概览</text>
+              <text class="module-sub">一年里轻轻走过的进度</text>
+            </view>
+          </view>
+          <view class="metrics-grid">
+            <view wx:for="{{metrics}}" wx:key="key" class="metric">
+              <text class="metric-value">{{item.value}}</text>
+              <text class="metric-label">{{item.label}}</text>
+            </view>
+          </view>
+        </view>
+      </block>
+    </block>
+
+    <block wx:else>
+      <view class="days-module card">
+        <view class="module-header">
+          <view class="module-heading">
+            <text class="module-title">有记录的日期</text>
+            <text class="module-sub">左右滑动，挑选一天回看</text>
+          </view>
+        </view>
+        <empty-state
+          wx:if="{{!days.length}}"
+          icon="calendar"
+          title="暂无历史记录"
+          description="完成第一次打卡后，这里会留下你的学习足迹。"
+        ></empty-state>
+        <scroll-view wx:else scroll-x class="day-scroll" enable-flex>
+          <view
+            wx:for="{{days}}"
+            wx:key="date"
+            class="day-chip {{selectedDate === item.date ? 'active' : ''}} pressable"
+            data-date="{{item.date}}"
+            bindtap="selectDay"
+          >
+            <text class="day-date">{{item.date}}</text>
+            <text class="day-count">{{item.recordCount}} 条</text>
+          </view>
+          <view wx:if="{{hasMoreDays}}" class="day-chip day-chip--more pressable" bindtap="loadMoreDays">
+            {{loadingMore ? '加载中…' : '更多日期'}}
+          </view>
+        </scroll-view>
+      </view>
+    </block>
+
+    <view wx:if="{{viewMode !== 'year' && selectedDate}}" class="records-module card">
+      <view class="module-header">
+        <view class="module-heading">
+          <text class="module-title">{{selectedDate}}</text>
+          <text class="module-sub">当日打卡记录</text>
+        </view>
+        <text class="section-count">{{recordTotal}} 条</text>
+      </view>
+      <empty-state
+        wx:if="{{!records.length && !loading}}"
+        icon="calendar"
+        title="当日暂无记录"
+        description="该日可能无需完成，或尚未提交有效打卡。"
+      ></empty-state>
+      <view wx:else class="record-list">
+        <view
+          wx:for="{{records}}"
+          wx:key="id"
+          class="record-row pressable"
+          data-id="{{item.id}}"
+          bindtap="openRecord"
+        >
+          <image wx:if="{{item.thumbUrl}}" class="thumb" src="{{item.thumbUrl}}" mode="aspectFill" />
+          <view wx:else class="thumb thumb--placeholder">{{item.placeholderLabel}}</view>
+          <view class="record-copy">
+            <text class="record-title">{{item.diaryTitle}}</text>
+            <text class="record-activity">{{item.activityTitle}}</text>
+            <text wx:if="{{item.bookLabel}}" class="record-book">{{item.bookLabel}}</text>
+            <text class="record-summary">{{item.summaryText || '（无文字摘要）'}}</text>
+            <!-- TEMP: 列表暂不展示定位名；原：{{item.locationName ? ' · ' + item.locationName : ''}} -->
+            <text class="record-meta">{{item.timeLabel}} · {{item.statusLabel}} · 附件 {{item.fileCount}}{{item.audioBadge ? ' · ' + item.audioBadge : ''}}</text>
+          </view>
+          <text class="row-chevron">›</text>
+        </view>
+      </view>
+      <view
+        wx:if="{{hasMoreRecords}}"
+        class="more-chip pressable {{loadingMore ? 'more-chip--busy' : ''}}"
+        bindtap="loadMoreRecords"
+        aria-role="button"
+        aria-label="加载更多记录"
+      >
+        <text class="more-chip-label">{{loadingMore ? '正在加载…' : '加载更多记录'}}</text>
+      </view>
+    </view>
+  </block>
+
+  <view class="mood-stack">
+    <view class="mood-card mood-card--verse">
+      <text class="mood-glyph" aria-hidden="true">忆</text>
+      <image class="mood-art" src="/assets/icons/mood-page.svg" mode="aspectFit" aria-hidden="true"></image>
+      <view class="mood-copy">
+        <text class="mood-title">纸上的回声</text>
+        <text class="mood-line">翻到旧日的一页，仍能听见当时的安静。</text>
+        <text class="mood-aside">记录不是催促，只是温柔的见证。</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="page-end">
+    <view class="end-rule"></view>
+    <text class="end-text">易合打卡</text>
+  </view>
+</view>

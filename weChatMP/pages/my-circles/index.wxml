@@ -1,0 +1,73 @@
+<view class="page safe-bottom my-circles-page">
+  <view class="toolbar">
+    <view
+      class="create-entry pressable"
+      bindtap="createGroup"
+      aria-role="button"
+      aria-label="新建圈子"
+    >
+      <image class="create-entry-icon" src="/assets/icons/group-create.svg" mode="aspectFit" aria-hidden="true"></image>
+      <text class="create-entry-label">新建</text>
+    </view>
+    <view class="search-box">
+      <input
+        class="search-input"
+        value="{{query}}"
+        placeholder="搜索我的圈子"
+        confirm-type="search"
+        bindinput="onQuery"
+        bindconfirm="onSearch"
+      />
+      <view class="search-action pressable" bindtap="onSearch" aria-role="button" aria-label="搜索">
+        <text class="search-action-text">搜索</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{loading && items.length === 0}}" class="state-block">
+    <text class="state-title">正在加载…</text>
+  </view>
+  <view wx:elif="{{error && items.length === 0}}" class="state-block">
+    <text class="state-title">暂时无法加载</text>
+    <text class="state-desc state-desc--error">{{error}}</text>
+    <button class="secondary-button state-action pressable" bindtap="reload">重新加载</button>
+  </view>
+  <view wx:elif="{{filteredItems.length === 0}}" class="state-block">
+    <text class="state-title">{{query ? '没有匹配的圈子' : '还没有加入圈子'}}</text>
+    <text class="state-desc">{{query ? '换个关键词试试' : '可以从圈子页新建，或用邀请码加入'}}</text>
+  </view>
+  <view wx:else class="circle-list">
+    <view
+      wx:for="{{filteredItems}}"
+      wx:key="id"
+      class="circle-row pressable"
+      data-id="{{item.id}}"
+      bindtap="openGroup"
+    >
+      <view class="circle-cover-wrap">
+        <image
+          wx:if="{{!item.isPlaceholder}}"
+          class="circle-cover"
+          src="{{item.coverUrl}}"
+          mode="aspectFill"
+        />
+        <view wx:else class="circle-cover circle-cover--empty">
+          <text class="circle-initial">{{item.nameInitial}}</text>
+        </view>
+        <text wx:if="{{item.isOwner}}" class="owner-badge">圈主</text>
+      </view>
+      <view class="circle-body">
+        <text class="circle-name">{{item.name}}</text>
+        <text class="circle-meta">{{item.memberCount}} 位成员 · {{item.roleLabel}}</text>
+      </view>
+      <image class="chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
+    </view>
+  </view>
+
+  <button
+    wx:if="{{hasMore && !query}}"
+    class="secondary-button more-action pressable"
+    disabled="{{loading}}"
+    bindtap="more"
+  >加载更多</button>
+</view>

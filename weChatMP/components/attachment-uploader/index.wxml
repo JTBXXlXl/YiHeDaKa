@@ -1,0 +1,30 @@
+<view class="uploader">
+  <view wx:if="{{!hideToolbar}}" class="toolbar">
+    <button wx:if="{{enableImage}}" class="tool-btn" disabled="{{disabled || !activityId}}" bindtap="chooseImages">添加图片</button>
+    <button wx:if="{{enableFile}}" class="tool-btn" disabled="{{disabled || !activityId}}" bindtap="chooseFiles">添加文件</button>
+  </view>
+  <view wx:if="{{!activityId}}" class="hint">缺少活动 ID，无法上传。</view>
+  <view wx:elif="{{items.length === 0 && !hideToolbar}}" class="hint">尚未添加附件。图片最多 {{limits.maxImageCount}} 张，文件最多 {{limits.maxFileCount}} 个，合计不超过 {{totalMb}} MB。</view>
+  <view wx:elif="{{items.length}}" class="hint">{{ready ? '全部附件已上传完成' : '存在未完成附件时不能提交'}} · 已用 {{usedLabel}} / {{totalMb}} MB</view>
+
+  <view wx:for="{{items}}" wx:key="localId" class="item">
+    <image wx:if="{{item.category === 'IMAGE'}}" class="thumb" src="{{item.tempPath}}" mode="aspectFill" data-url="{{item.tempPath}}" bindtap="previewImage" />
+    <view wx:else class="file-icon">文件</view>
+    <view class="meta">
+      <text class="name">{{item.originalName}}</text>
+      <text class="sub">{{item.sizeLabel}} · {{item.statusLabel}}</text>
+      <view class="progress-track"><view class="progress-bar" style="width: {{item.progress}}%;"></view></view>
+      <text wx:if="{{item.error}}" class="error">{{item.error}}</text>
+    </view>
+    <view class="actions">
+      <button wx:if="{{item.status === 'failed'}}" class="mini-btn" data-id="{{item.localId}}" bindtap="retryItem">重试</button>
+      <button
+        wx:if="{{item.status !== 'uploaded' && item.status !== 'canceled'}}"
+        class="mini-btn"
+        data-id="{{item.localId}}"
+        bindtap="cancelItem"
+      >取消</button>
+      <button class="mini-btn danger" data-id="{{item.localId}}" bindtap="removeItem">删除</button>
+    </view>
+  </view>
+</view>

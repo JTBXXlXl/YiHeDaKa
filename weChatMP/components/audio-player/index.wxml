@@ -1,0 +1,43 @@
+<block wx:if="{{visible}}">
+  <view wx:if="{{variant === 'voice'}}" class="voice-player">
+    <view
+      class="voice-bubble pressable {{phase === 'playing' ? 'voice-bubble--playing' : ''}} {{phase === 'loading_url' ? 'voice-bubble--loading' : ''}}"
+      style="width: {{bubbleWidth}};"
+      bindtap="onBubbleTap"
+      aria-role="button"
+      aria-label="{{phase === 'playing' ? '停止播放' : '播放录音'}}"
+    >
+      <view class="voice-bubble-tail" aria-hidden="true"></view>
+      <image
+        class="voice-icon {{phase === 'playing' ? 'voice-icon--playing' : ''}}"
+        src="/assets/icons/voice-wave.svg"
+        mode="aspectFit"
+        aria-hidden="true"
+      ></image>
+      <text class="voice-duration">{{voiceDurationLabel}}</text>
+    </view>
+    <text
+      wx:if="{{phase === 'paused'}}"
+      class="voice-resume pressable"
+      bindtap="onContinue"
+      aria-role="button"
+      aria-label="继续播放"
+    >继续播放</text>
+    <text wx:if="{{error}}" class="player-error">{{error}}</text>
+  </view>
+
+  <view wx:else class="audio-player {{hideTitle ? 'audio-player--compact' : ''}}">
+    <view class="player-row">
+      <view class="player-copy">
+        <text wx:if="{{!hideTitle}}" class="player-title">录音</text>
+        <text class="player-meta">{{progressLabel}} / {{durationLabel}}</text>
+      </view>
+      <button
+        class="secondary-button play-btn pressable"
+        disabled="{{disabled || phase === 'unavailable' || phase === 'loading_url'}}"
+        bindtap="onPrimary"
+      >{{primaryLabel}}</button>
+    </view>
+    <text wx:if="{{error}}" class="player-error">{{error}}</text>
+  </view>
+</block>

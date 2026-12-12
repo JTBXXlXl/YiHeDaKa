@@ -1,0 +1,62 @@
+<view class="page safe-bottom book-select-page">
+  <view class="page-heading">
+    <text class="eyebrow">选择书本</text>
+    <view class="page-title">可选书本</view>
+    <view class="page-subtitle">区分我的书、系统书与已审核公开书；私有与已撤回不会出现在公开目录。</view>
+  </view>
+
+  <view wx:if="{{showSourceTabs}}" class="source-tabs card">
+    <view
+      class="source-tab {{sourceTab === 'MINE' ? 'active' : ''}} pressable"
+      data-tab="MINE"
+      bindtap="switchSourceTab"
+    >{{tabMine}}</view>
+    <view
+      class="source-tab {{sourceTab === 'CATALOG' ? 'active' : ''}} pressable"
+      data-tab="CATALOG"
+      bindtap="switchSourceTab"
+    >{{tabCatalog}}</view>
+    <view
+      class="source-tab {{sourceTab === 'PUBLIC' ? 'active' : ''}} pressable"
+      data-tab="PUBLIC"
+      bindtap="switchSourceTab"
+    >{{tabPublic}}</view>
+  </view>
+
+  <view class="search-row card">
+    <input
+      class="search-input"
+      value="{{titleQuery}}"
+      placeholder="{{sourceTab === 'MINE' ? '按书名筛选（我的书）' : '按书名搜索公开目录'}}"
+      bindinput="onTitle"
+      confirm-type="search"
+      bindconfirm="search"
+    />
+    <button class="secondary-button search-btn pressable" bindtap="search">搜索</button>
+  </view>
+
+  <button wx:if="{{allowCreate}}" class="primary-button create-btn pressable" bindtap="openCreate">新建书本</button>
+
+  <view class="card list-card">
+    <view wx:if="{{loading}}" class="inline-state">正在加载…</view>
+    <view wx:elif="{{error}}" class="inline-state">
+      <text class="inline-error">{{error}}</text>
+      <button class="inline-retry pressable" bindtap="search">重试</button>
+    </view>
+    <view wx:elif="{{books.length === 0}}" class="inline-state">{{emptyText}}</view>
+    <view wx:else>
+      <view wx:for="{{books}}" wx:key="id" class="book-row pressable" data-id="{{item.id}}" bindtap="onPick">
+        <view class="book-copy">
+          <view class="book-badges">
+            <text class="source-pill">{{item.sourceLabel}}</text>
+            <text wx:if="{{item.statusLabel && item.statusLabel !== '私有'}}" class="status-pill">{{item.statusLabel}}</text>
+          </view>
+          <text class="book-title">《{{item.title}}》</text>
+          <text wx:if="{{item.meta}}" class="book-meta">{{item.meta}}</text>
+        </view>
+        <text class="pick-hint">选择</text>
+      </view>
+      <button wx:if="{{hasMore}}" class="secondary-button more-action pressable" disabled="{{listLoading}}" bindtap="more">加载更多</button>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,27 @@
+page {
+  /* 女性向鲜艳玫瑰主色系 */
+  --color-primary: #ff2d78;
+  --color-primary-strong: #e0105c;
+  --color-primary-soft: #ffe0ec;
+  --color-primary-border: #ffbfd4;
+  --color-accent: #ff8a3d;
+  --color-accent-soft: #fff0e6;
+  --color-cyan: #c084fc;
+  --color-cyan-soft: #f5ebff;
+  --color-success: #2f9e7a;
+  --color-danger: #e11d48;
+  --color-text: #3b1f2b;
+  --color-text-secondary: #8b5a6b;
+  --color-text-tertiary: #b07a8c;
+  --color-background: #fcfaf6;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f7f3ec;
+  --color-border: #f9c2d0;
+  --color-disabled: #f0a8bd;
+  --shadow-card: 0 10rpx 28rpx rgba(255, 45, 120, 0.08);
+  --radius-sm: 20rpx;
+  --radius-md: 28rpx;
+  --radius-lg: 36rpx;
+  --radius-pill: 999rpx;
+  --space-page: 32rpx;
+}

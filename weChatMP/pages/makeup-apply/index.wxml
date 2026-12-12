@@ -1,0 +1,147 @@
+<view class="page safe-bottom makeup-apply-page">
+  <view class="hero">
+    <text class="hero-mark">MAKEUP</text>
+    <text class="hero-sub">漏掉的一天，仍可轻轻补上。</text>
+  </view>
+
+  <view class="mood-card mood-card--lamp mood-card--featured">
+    <text class="mood-glyph mood-glyph--warm" aria-hidden="true">补</text>
+    <image class="mood-art" src="/assets/icons/mood-lamp.svg" mode="aspectFit" aria-hidden="true"></image>
+    <view class="mood-copy">
+      <text class="mood-title">灯下补记</text>
+      <text class="mood-line">一盏灯亮着，漏掉的日子便有了归处。</text>
+      <text class="mood-aside">目标日按活动时区计算，请先确认规则。</text>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="content-module card">
+    <view class="module-state">
+      <text class="module-state-text">正在加载补卡规则…</text>
+    </view>
+  </view>
+
+  <view wx:elif="{{error}}" class="content-module card">
+    <view class="module-state">
+      <text class="module-state-text module-state-text--error">{{error}}</text>
+    </view>
+    <button class="secondary-button module-retry pressable" bindtap="reload">重新加载</button>
+  </view>
+
+  <block wx:else>
+    <view class="content-module card">
+      <view class="module-header">
+        <view class="module-heading">
+          <text class="module-title">当前规则</text>
+          <text class="module-sub">申请前请先确认额度与可补窗口</text>
+        </view>
+      </view>
+
+      <view wx:if="{{summary.length}}" class="rule-list">
+        <view wx:for="{{summary}}" wx:key="*this" class="rule-row">
+          <text class="rule-text">{{item}}</text>
+        </view>
+      </view>
+      <view wx:else class="module-state">
+        <text class="module-state-text">暂无规则摘要</text>
+      </view>
+
+      <view wx:if="{{!ruleEnabled}}" class="rule-banner rule-banner--off">
+        <text class="rule-banner-text">本活动未开启补卡</text>
+      </view>
+      <view wx:elif="{{!canApply}}" class="rule-banner">
+        <text class="rule-banner-text">当前暂不可申请，请对照上方规则</text>
+      </view>
+    </view>
+
+    <view class="mood-stack">
+      <view class="mood-card mood-card--bloom mood-card--flip">
+        <text class="mood-glyph mood-glyph--soft" aria-hidden="true">日</text>
+        <image class="mood-art" src="/assets/icons/mood-bloom.svg" mode="aspectFit" aria-hidden="true"></image>
+        <view class="mood-copy">
+          <text class="mood-title">同页补记</text>
+          <text class="mood-line">选好目标日，把漏掉的一页轻轻接上。</text>
+          <text class="mood-aside">超窗口、超额度或已有有效打卡，将被拒绝。</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="content-module card">
+      <view class="module-header">
+        <view class="module-heading">
+          <text class="module-title">申请内容</text>
+          <text class="module-sub">选择目标业务日，并可选填写漏打原因</text>
+        </view>
+      </view>
+
+      <view class="field-block">
+        <text class="field-label">目标业务日</text>
+        <picker mode="date" value="{{targetDate}}" disabled="{{!canApply || busy || submitted}}" bindchange="onDate">
+          <view class="picker-control {{!targetDate ? 'picker-control--placeholder' : ''}} {{(!canApply || busy || submitted) ? 'picker-control--disabled' : ''}}">
+            <text class="picker-value">{{targetDate || '请选择日期'}}</text>
+            <text class="picker-chevron" aria-hidden="true">›</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="field-block">
+        <text class="field-label">申请原因（可选）</text>
+        <textarea
+          class="field-area"
+          maxlength="500"
+          value="{{reason}}"
+          placeholder="说明漏打原因，便于圈主或创建者审批"
+          disabled="{{!canApply || busy || submitted}}"
+          bindinput="onReason"
+          show-confirm-bar="{{false}}"
+        />
+        <text class="field-help">{{reason.length}} / 500</text>
+      </view>
+    </view>
+
+    <view wx:if="{{resultId}}" class="result-module card">
+      <view class="module-header">
+        <view class="module-heading">
+          <text class="module-title">申请已送出</text>
+          <text class="module-sub">{{resultStatusLabel}} · 目标日 {{resultDate}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="gate-card">
+      <text class="gate-glyph" aria-hidden="true">补</text>
+      <view class="gate-copy">
+        <text class="gate-kicker">SEND REQUEST</text>
+        <text class="gate-title">准备好提交了吗</text>
+        <text class="gate-line">把漏掉的一天，轻轻交到审批手中。</text>
+        <text class="gate-aside">提交后可在「我的申请」查看进度。</text>
+      </view>
+      <view wx:if="{{notice}}" class="notice-banner">{{notice}}</view>
+      <view class="gate-actions">
+        <button class="gate-secondary pressable" bindtap="openMine">查看我的申请</button>
+        <button
+          class="gate-action pressable"
+          loading="{{busy}}"
+          disabled="{{busy || submitted || !canApply}}"
+          bindtap="onSubmit"
+        >{{submitted ? '已申请' : busy ? '提交中…' : '提交申请'}}</button>
+      </view>
+    </view>
+
+    <view class="mood-stack mood-stack--after">
+      <view class="mood-card mood-card--verse">
+        <text class="mood-glyph" aria-hidden="true">页</text>
+        <image class="mood-art" src="/assets/icons/mood-page.svg" mode="aspectFit" aria-hidden="true"></image>
+        <view class="mood-copy">
+          <text class="mood-title">纸上的回响</text>
+          <text class="mood-line">一页未写完的日子，仍可被温柔接住。</text>
+          <text class="mood-aside">补卡，是把时间折回柔软的折痕。</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="page-end">
+      <view class="end-rule"></view>
+      <text class="end-text">易合打卡</text>
+    </view>
+  </block>
+</view>

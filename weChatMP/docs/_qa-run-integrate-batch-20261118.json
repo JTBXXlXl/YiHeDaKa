@@ -1,0 +1,172 @@
+﻿[
+    {
+        "script":  "integrate:m2-fe-02-to-06",
+        "exit":  0,
+        "summary":  "6/7 passed (1 soft/deferred) | 16/16 passed | Suite done: 5/5 scripts passed"
+    },
+    {
+        "script":  "integrate:m2-fe-01",
+        "exit":  0,
+        "summary":  "16/16 passed"
+    },
+    {
+        "script":  "integrate:m3-fe-01",
+        "exit":  0,
+        "summary":  "9/9 passed"
+    },
+    {
+        "script":  "integrate:m4-fe-01",
+        "exit":  1,
+        "summary":  "FAIL  optional-location  optional skip: {\"requestId\":\"req_9c5f108e-37ad-46d1-87a2-779665c270ee\",\"code\":\"VALIDATION_FAILED\",\"message\":\"请求参数校验失败\",\"data\":null,\"details\":{\"errors\":[{\"field\":\"title\",\"constraints\":[\"isString\",\"matches\"]}]}} | FAIL  required-location  required location ok: {\"requestId\":\"req_93ae9678-3558-451a-aef1-77cb71135f59\",\"code\":\"VALIDATION_FAILED\",\"message\":\"请求参数校验失败\",\"data\":null,\"details\":{\"errors\":[{\"field\":\"title\",\"constraints\":[\"isString\",\"matches\"]}]}} | 5/10 passed"
+    },
+    {
+        "script":  "integrate:m4-fe-04",
+        "exit":  0,
+        "summary":  "9/10 passed (1 soft/deferred)"
+    },
+    {
+        "script":  "integrate:m4-fe-05",
+        "exit":  1,
+        "summary":  "FAIL  activity-ready  invite: {\"requestId\":\"req_b251b103-4960-4df8-8dbd-6c6845205a19\",\"code\":\"RATE_LIMITED\",\"message\":\"ThrottlerException: Too Many Requests\",\"data\":null} | 2/3 passed"
+    },
+    {
+        "script":  "integrate:m5-fe-01",
+        "exit":  1,
+        "summary":  "FAIL  seed-activity-checkin  checkin 400 {\"requestId\":\"req_392062dc-3a6c-4805-ac0b-3e0d1477c6f4\",\"code\":\"VALIDATION_FAILED\",\"message\":\"请求参数校验失败\",\"data\":null,\"details\":{\"errors\":[{\"field\":\"title\",\"constraints\":[\"isString\",\"matches\"]}]}} | 3/4 passed"
+    },
+    {
+        "script":  "integrate:m5-fe-02",
+        "exit":  1,
+        "summary":  "FAIL  seed-activity-checkin  checkin 400 {\"requestId\":\"req_78dc08ee-da7d-423d-91e5-c7ee78939882\",\"code\":\"VALIDATION_FAILED\",\"message\":\"请求参数校验失败\",\"data\":null,\"details\":{\"errors\":[{\"field\":\"title\",\"constraints\":[\"isString\",\"matches\"]}]}} | 3/4 passed"
+    },
+    {
+        "script":  "integrate:m5-fe-03",
+        "exit":  1,
+        "summary":  "FAIL  setup  invite 429 | 5/6 passed"
+    },
+    {
+        "script":  "integrate:m5-fe-04",
+        "exit":  1,
+        "summary":  "FAIL  setup  invite 429 | 4/5 passed"
+    },
+    {
+        "script":  "integrate:m5-fe-05",
+        "exit":  1,
+        "summary":  "FAIL  dashboard-after-checkin  B should leave pending | FAIL  activity-day-completed  B today status=INCOMPLETE | 8/11 passed"
+    },
+    {
+        "script":  "integrate:m9-fe-01",
+        "exit":  0,
+        "summary":  "8/8 passed"
+    },
+    {
+        "script":  "integrate:m9-fe-02",
+        "exit":  1,
+        "summary":  "FAIL  zero-bind-submit  zero-bind submit: {\"requestId\":\"req_538a8d58-0edc-4ef0-a379-c91a6d3b1d2f\",\"code\":\"VALIDATION_FAILED\",\"message\":\"请求参数校验失败\",\"data\":null,\"details\":{\"errors\":[{\"field\":\"title\",\"constraints\":[\"isString\",\"matches\"]}]}} | FAIL  bound-book-submit  BOOK_REQUIRED: {\"requestId\":\"req_8d71997b-c2ea-4f28-aa84-0f24711bb4ce\",\"code\":\"VALIDATION_FAILED\",\"message\":\"请求参数校验失败\",\"data\":null,\"details\":{\"errors\":[{\"field\":\"title\",\"constraints\":[\"isString\",\"matches\"]}]}} | 5/9 passed"
+    },
+    {
+        "script":  "integrate:m9-fe-03",
+        "exit":  1,
+        "summary":  "FAIL  activity-ready  invite: {\"requestId\":\"req_30f43dfb-7b43-4cc0-a55b-20968510bef3\",\"code\":\"RATE_LIMITED\",\"message\":\"ThrottlerException: Too Many Requests\",\"data\":null} | 2/3 passed"
+    },
+    {
+        "script":  "integrate:m9-fe-04",
+        "exit":  0,
+        "summary":  "9/9 passed"
+    },
+    {
+        "script":  "integrate:m9-read-fe-02",
+        "exit":  1,
+        "summary":  "FAIL  empty-content-still-checkin  empty-book submit: {\"requestId\":\"req_56bfffc2-e0ff-4f4d-9a30-f0e1afa39cd8\",\"code\":\"VALIDATION_FAILED\",\"message\":\"请求参数校验失败\",\"data\":null,\"details\":{\"errors\":[{\"field\":\"title\",\"constraints\":[\"isString\",\"matches\"]}]}} | FAIL  prefill-book-gate  BOOK_NOT_IN_ACTIVITY: {\"requestId\":\"req_4ecf699f-1cdd-4c84-b241-ff57a7f6b756\",\"code\":\"VALIDATION_FAILED\",\"message\":\"请求参数校验失败\",\"data\":null,\"details\":{\"errors\":[{\"field\":\"title\",\"constraints\":[\"isString\",\"matches\"]}]}} | 8/11 passed"
+    },
+    {
+        "script":  "integrate:m9-read-fe-03",
+        "exit":  1,
+        "summary":  "FAIL  checkin-with-pdf-book  checkin: {\"requestId\":\"req_06b96903-7c11-4f32-9074-31cd2f5f33ae\",\"code\":\"VALIDATION_FAILED\",\"message\":\"请求参数校验失败\",\"data\":null,\"details\":{\"errors\":[{\"field\":\"title\",\"constraints\":[\"isString\",\"matches\"]}]}} | 7/8 passed"
+    },
+    {
+        "script":  "integrate:reading-checkin",
+        "exit":  1,
+        "summary":  "FAIL  personal-checkin-text-only  text checkin: {\"requestId\":\"req_612d8181-cbc4-4c0e-bba6-050fbea933d2\",\"code\":\"VALIDATION_FAILED\",\"message\":\"请求参数校验失败\",\"data\":null,\"details\":{\"errors\":[{\"field\":\"title\",\"constraints\":[\"isString\",\"matches\"]}]}} | FAIL  recent-read-after-checkin  lastReadAt should be set after checkin, got null | 10/14 passed"
+    },
+    {
+        "script":  "integrate:m10-slice-01",
+        "exit":  1,
+        "summary":  "FAIL  seed-group-checkin  checkin: {\"requestId\":\"req_c995eba8-0216-468f-a2fd-2e3536022963\",\"code\":\"VALIDATION_FAILED\",\"message\":\"请求参数校验失败\",\"data\":null,\"details\":{\"errors\":[{\"field\":\"title\",\"constraints\":[\"isString\",\"matches\"]}]}} | 2/3 passed"
+    },
+    {
+        "script":  "integrate:m10-fe-01",
+        "exit":  1,
+        "summary":  "FAIL  completed-days  checkin: {\"requestId\":\"req_e7d29ce3-02da-44c2-b6b0-c8e806d2e3a7\",\"code\":\"VALIDATION_FAILED\",\"message\":\"请求参数校验失败\",\"data\":null,\"details\":{\"errors\":[{\"field\":\"title\",\"constraints\":[\"isString\",\"matches\"]}]}} | 6/7 passed"
+    },
+    {
+        "script":  "integrate:m10-fe-02",
+        "exit":  1,
+        "summary":  "FAIL  seed-cross-activity  ck1: {\"requestId\":\"req_2e2c7756-f645-436a-8f07-f54fb644574c\",\"code\":\"VALIDATION_FAILED\",\"message\":\"请求参数校验失败\",\"data\":null,\"details\":{\"errors\":[{\"field\":\"title\",\"constraints\":[\"isString\",\"matches\"]}]}} | 2/3 passed"
+    },
+    {
+        "script":  "integrate:m11-slice-01",
+        "exit":  1,
+        "summary":  "FAIL  seed-member-checkin  invite: {\"requestId\":\"req_675ba2f8-ddc5-4525-8a16-b9fec118f980\",\"code\":\"RATE_LIMITED\",\"message\":\"ThrottlerException: Too Many Requests\",\"data\":null} | 2/3 passed"
+    },
+    {
+        "script":  "integrate:m11-fe-01",
+        "exit":  1,
+        "summary":  "FAIL  seed-group-activities  invite: {\"requestId\":\"req_403b3574-9a29-4e2a-a831-be9f1260ef19\",\"code\":\"RATE_LIMITED\",\"message\":\"ThrottlerException: Too Many Requests\",\"data\":null} | 2/3 passed"
+    },
+    {
+        "script":  "integrate:m12-fe-01",
+        "exit":  0,
+        "summary":  "10/10 passed"
+    },
+    {
+        "script":  "integrate:m12-fe-02",
+        "exit":  0,
+        "summary":  "9/9 passed"
+    },
+    {
+        "script":  "integrate:m12-fe-03",
+        "exit":  0,
+        "summary":  "9/9 passed"
+    },
+    {
+        "script":  "integrate:m12-fe-04",
+        "exit":  -1073740791,
+        "summary":  "FAIL  local-login  login m12fe04-owner-1a1eeaecc07dbd4 failed: 429 {\"requestId\":\"req_1860db04-d410-4b15-82e0-110093ba22dc\",\"code\":\"RATE_LIMITED\",\"message\":\"ThrottlerException: Too Many Requests\",\"data\":null} | 1/2 passed"
+    },
+    {
+        "script":  "integrate:m13-fe-01",
+        "exit":  -1073740791,
+        "summary":  "FAIL  local-login  login m13fe01-owner-1a1eeaed0b20bd8 failed: 429 {\"requestId\":\"req_66e17c55-710b-4eaf-a363-e9676ff28f54\",\"code\":\"RATE_LIMITED\",\"message\":\"ThrottlerException: Too Many Requests\",\"data\":null} | 1/2 passed"
+    },
+    {
+        "script":  "integrate:m13-fe-02",
+        "exit":  -1073740791,
+        "summary":  "FAIL  local-login  login m13fe02-owner-1a1eeaed4d806d0 failed: 429 {\"requestId\":\"req_34bf5e60-7550-4913-badd-d6f23405c09b\",\"code\":\"RATE_LIMITED\",\"message\":\"ThrottlerException: Too Many Requests\",\"data\":null} | 1/2 passed"
+    },
+    {
+        "script":  "integrate:m13-fe-03",
+        "exit":  -1073740791,
+        "summary":  "FAIL  local-login  login m13fe03-owner-1a1eeaed8f439d0 failed: 429 {\"requestId\":\"req_2b4466a8-b5da-4eeb-aba8-0d514342ebc9\",\"code\":\"RATE_LIMITED\",\"message\":\"ThrottlerException: Too Many Requests\",\"data\":null} | 1/2 passed"
+    },
+    {
+        "script":  "integrate:m14-fe-01",
+        "exit":  -1073740791,
+        "summary":  "FAIL  local-login  login m14fe01-owner-1a1eeaedd181841 failed: 429 {\"requestId\":\"req_c139ddac-0b37-488c-b72c-3a5d6edaf22e\",\"code\":\"RATE_LIMITED\",\"message\":\"ThrottlerException: Too Many Requests\",\"data\":null} | 1/2 passed"
+    },
+    {
+        "script":  "integrate:m14-fe-02",
+        "exit":  -1073740791,
+        "summary":  "FAIL  local-login  login m14fe02-owner-1a1eeaee1257fa9 failed: 429 {\"requestId\":\"req_864b9621-2439-4c34-a706-93cb11041a67\",\"code\":\"RATE_LIMITED\",\"message\":\"ThrottlerException: Too Many Requests\",\"data\":null} | 1/2 passed"
+    },
+    {
+        "script":  "integrate:m14-fe-03",
+        "exit":  -1073740791,
+        "summary":  "FAIL  local-login  login m14fe03-owner-1a1eeaee534cb29 failed: 429 {\"requestId\":\"req_8d6fa006-1dda-4d79-9d80-73a061c477f4\",\"code\":\"RATE_LIMITED\",\"message\":\"ThrottlerException: Too Many Requests\",\"data\":null} | 1/2 passed"
+    },
+    {
+        "script":  "integrate:m14-fe-04",
+        "exit":  -1073740791,
+        "summary":  "FAIL  local-login  login m14fe04-owner-1a1eeaee95e6979 failed: 429 {\"requestId\":\"req_8b425d0a-5c25-41c3-b85a-a45a9f2849ed\",\"code\":\"RATE_LIMITED\",\"message\":\"ThrottlerException: Too Many Requests\",\"data\":null} | 1/2 passed"
+    }
+]

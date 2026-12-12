@@ -1,0 +1,82 @@
+<view class="page safe-bottom ops-list">
+  <view class="hero">
+    <text class="hero-mark">TICKETS</text>
+    <text class="hero-title">反馈工单</text>
+    <text class="hero-sub">接单、回复，把等待轻轻接住。</text>
+  </view>
+
+  <view class="mood-card mood-card--bloom mood-card--featured">
+    <text class="mood-glyph mood-glyph--soft" aria-hidden="true">单</text>
+    <image class="mood-art" src="/assets/icons/mood-bloom.svg" mode="aspectFit" aria-hidden="true"></image>
+    <view class="mood-copy">
+      <text class="mood-title">同页值守</text>
+      <text class="mood-line">筛选状态，先看未分配的轻声。</text>
+      <text class="mood-aside">点开即可接单与回复。</text>
+    </view>
+  </view>
+
+  <view class="filter-bar">
+    <view
+      wx:for="{{statusFilters}}"
+      wx:key="value"
+      class="filter-chip pressable {{status === item.value ? 'filter-chip--on' : ''}}"
+      data-value="{{item.value}}"
+      bindtap="onStatus"
+    >
+      <text class="filter-chip-label">{{item.label}}</text>
+    </view>
+    <view class="filter-chip pressable {{unassignedOnly ? 'filter-chip--on' : ''}}" bindtap="onToggleUnassigned">
+      <text class="filter-chip-label">仅未分配</text>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="state-module card">
+    <text class="state-text">正在加载工单…</text>
+  </view>
+  <view wx:elif="{{error}}" class="state-module card state-module--error">
+    <text class="state-text state-text--error">{{error}}</text>
+  </view>
+
+  <block wx:else>
+    <view class="content-module card">
+      <view class="module-header">
+        <view class="module-heading">
+          <text class="module-title">工单队列</text>
+          <text class="module-sub">点开处理会话与优先级</text>
+        </view>
+      </view>
+
+      <view wx:if="{{!items.length}}" class="module-state">
+        <text class="module-state-text">{{emptyLabel}}</text>
+      </view>
+      <view wx:else class="ticket-list">
+        <view
+          wx:for="{{items}}"
+          wx:key="id"
+          class="ticket-row pressable"
+          data-id="{{item.id}}"
+          bindtap="openDetail"
+        >
+          <view class="ticket-body">
+            <text class="ticket-subject">{{item.subject}}</text>
+            <text class="ticket-meta">{{item.categoryLabel}}{{item.priorityLabel ? ' · ' + item.priorityLabel : ''}}</text>
+          </view>
+          <text class="ticket-status">{{item.statusLabel}}</text>
+          <image class="chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
+        </view>
+      </view>
+
+      <button
+        wx:if="{{hasMore}}"
+        class="secondary-button more-btn pressable"
+        loading="{{loadingMore}}"
+        bindtap="loadMore"
+      >加载更多</button>
+    </view>
+  </block>
+
+  <view class="page-end">
+    <view class="end-rule"></view>
+    <text class="end-text">易合打卡</text>
+  </view>
+</view>

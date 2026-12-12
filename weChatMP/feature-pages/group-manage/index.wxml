@@ -1,0 +1,206 @@
+<view class="page safe-bottom manage-page">
+  <view class="hero">
+    <text class="hero-mark">MANAGE</text>
+    <view class="hero-title-row">
+      <text class="hero-title">守住节奏</text>
+      <view class="hero-glyph" aria-hidden="true">
+        <text class="hero-glyph-char hero-glyph-char--top">管</text>
+        <text class="hero-glyph-char hero-glyph-char--bottom">理</text>
+      </view>
+    </view>
+    <text class="hero-sub">资料、成员与申请，都在这里轻轻打理。</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="card state-card">
+    <text class="state-title">正在读取圈子权限…</text>
+    <text class="state-desc">请稍候，马上为你呈现可执行操作。</text>
+  </view>
+  <view wx:elif="{{error}}" class="card state-card">
+    <text class="state-title">暂时无法管理圈子</text>
+    <text class="state-desc state-desc--error">{{error}}</text>
+    <button class="secondary-button state-action pressable" bindtap="load">重新加载</button>
+  </view>
+  <view wx:else>
+    <view class="identity-card">
+      <text class="identity-kicker">CIRCLE</text>
+      <text class="identity-name">{{group.name}}</text>
+      <text class="identity-role">当前角色 · {{roleText}}</text>
+    </view>
+    <text wx:if="{{notice}}" class="notice {{noticeIsError ? 'notice--error' : ''}}">{{notice}}</text>
+
+    <view class="hub-section">
+      <view class="card hub-card">
+        <view class="hub-tile {{canManage ? 'pressable' : 'hub-tile--disabled'}}" bindtap="openEditProfile" aria-role="button" aria-disabled="{{!canManage}}">
+          <image class="hub-icon" src="/assets/icons/edit-circle.svg" mode="aspectFit" aria-hidden="true"></image>
+          <text class="hub-title">编辑</text>
+        </view>
+        <view class="hub-tile {{canManage ? 'pressable' : 'hub-tile--disabled'}}" bindtap="openApplications" aria-role="button" aria-disabled="{{!canManage}}">
+          <image class="hub-icon" src="/assets/icons/application-review.svg" mode="aspectFit" aria-hidden="true"></image>
+          <text class="hub-title">申请</text>
+        </view>
+        <view class="hub-tile {{canManage ? 'pressable' : 'hub-tile--disabled'}}" bindtap="openInvite" aria-role="button" aria-disabled="{{!canManage}}">
+          <image class="hub-icon" src="/assets/icons/invite.svg" mode="aspectFit" aria-hidden="true"></image>
+          <text class="hub-title">邀请</text>
+        </view>
+        <view class="hub-tile {{canManage ? 'pressable' : 'hub-tile--disabled'}}" bindtap="openPlans" aria-role="button" aria-disabled="{{!canManage}}">
+          <image class="hub-icon" src="/assets/icons/calendar.svg" mode="aspectFit" aria-hidden="true"></image>
+          <text class="hub-title">计划与任务</text>
+        </view>
+        <view class="hub-tile pressable" data-key="{{isOwner ? 'dissolve' : 'leave'}}" bindtap="onOwnAction" aria-role="button">
+          <text class="hub-exit-icon" aria-hidden="true">↗</text>
+          <text class="hub-title">{{isOwner ? '解散圈子' : '退出圈子'}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- TEMP：暂时隐藏成员分组模块
+    <view wx:if="{{canManageCategories}}" class="categories-section">
+      <view class="section-heading">
+        <text class="section-label">成员分组</text>
+      </view>
+      <text class="section-help">分组仅作筛选标签，不改变角色，也不自动授予权限。改名请删除后重建。</text>
+      <view class="card categories-card">
+        <view wx:if="{{categoriesLoading}}" class="inline-state">正在加载分组…</view>
+        <view wx:else>
+          <view class="category-create">
+            <input class="category-input" maxlength="40" value="{{categoryName}}" placeholder="新分组名称（1–40 字）" bindinput="onCategoryNameInput" />
+            <button class="category-create-btn pressable" disabled="{{busy}}" bindtap="createCategory">创建</button>
+          </view>
+          <text wx:if="{{categoryError}}" class="reason-error category-error">{{categoryError}}</text>
+          <view wx:if="{{categories.length === 0}}" class="inline-state">暂无分组。</view>
+          <view wx:for="{{categories}}" wx:key="id" class="category-row">
+            <text class="category-name">{{item.name}}</text>
+            <button class="member-action member-action--danger pressable" data-id="{{item.id}}" disabled="{{busy}}" bindtap="removeCategory">删除</button>
+          </view>
+        </view>
+      </view>
+    </view>
+    -->
+
+    <view wx:if="{{showMemberPanel}}" class="members-section">
+      <view class="section-heading">
+        <text class="section-label">成员管理</text>
+        <text wx:if="{{members.length}}" class="section-count">{{members.length}} 位已加载</text>
+      </view>
+      <text wx:if="{{disabledHint}}" class="section-help">已禁用成员会尽量从近期管理日志补全，便于恢复。</text>
+      <text wx:if="{{canViewDiary}}" class="section-help">查看打卡后可在详情页点评（仅圈主）。</text>
+
+      <view class="card members-card">
+        <view class="member-search">
+          <view class="search-row">
+            <input class="search-input" maxlength="60" value="{{searchQ}}" placeholder="按昵称搜索" confirm-type="search" bindinput="onSearchInput" bindconfirm="submitSearch" />
+            <button class="search-submit member-action pressable" disabled="{{busy || membersLoading}}" bindtap="submitSearch">搜索</button>
+          </view>
+          <view wx:if="{{searchQ}}" class="search-clear-row">
+            <button class="member-action pressable" disabled="{{busy || membersLoading}}" bindtap="clearSearch">清空</button>
+          </view>
+        </view>
+        <!-- TEMP：暂时隐藏成员分组筛选
+        <view wx:if="{{categoryChips.length > 1}}" class="chip-row">
+          <view
+            wx:for="{{categoryChips}}"
+            wx:key="id"
+            class="chip {{item.active ? 'chip--active' : ''}} pressable"
+            data-id="{{item.id}}"
+            bindtap="onCategoryFilter"
+          >{{item.name}}</view>
+        </view>
+        -->
+        <view wx:if="{{membersLoading}}" class="inline-state">正在加载成员…</view>
+        <view wx:elif="{{membersError}}" class="inline-state">
+          <text class="inline-error">{{membersError}}</text>
+          <button class="inline-retry pressable" bindtap="loadMembers">重试</button>
+        </view>
+        <view wx:else>
+          <view wx:if="{{members.length === 0}}" class="inline-state">暂无可管理成员。</view>
+          <view
+            wx:for="{{members}}"
+            wx:key="userId"
+            class="member-row pressable"
+            data-userid="{{item.userId}}"
+            bindtap="openMemberSheet"
+            aria-role="button"
+          >
+            <view class="member-copy">
+              <text class="member-name">{{item.displayName}}</text>
+              <text class="member-meta">{{item.roleText}} · {{item.statusText}}</text>
+            </view>
+            <image class="member-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
+          </view>
+          <button wx:if="{{hasMore}}" class="secondary-button more-action pressable" disabled="{{busy || membersLoading}}" bindtap="moreMembers">加载更多成员</button>
+        </view>
+      </view>
+    </view>
+
+    <view class="page-end">
+      <view class="end-rule"></view>
+      <text class="end-text">易合打卡</text>
+    </view>
+  </view>
+
+  <view wx:if="{{showApplicationsSheet}}" class="sheet-mask" catchtouchmove="preventMove" bindtap="closeApplications">
+    <view class="manage-sheet" catchtap="noop">
+      <view class="manage-sheet-header">
+        <text class="section-label">待审核申请</text>
+        <text class="manage-sheet-close pressable" bindtap="closeApplications">关闭</text>
+      </view>
+      <view wx:if="{{applicationsLoading}}" class="inline-state">正在加载申请…</view>
+      <view wx:elif="{{applicationsError}}" class="inline-state">
+        <text class="inline-error">{{applicationsError}}</text>
+        <button class="inline-retry pressable" bindtap="loadApplications">重试</button>
+      </view>
+      <view wx:else>
+        <view wx:if="{{applications.length === 0}}" class="inline-state">目前没有待审核申请。</view>
+        <view wx:for="{{applications}}" wx:key="id" class="request-row">
+          <view class="request-copy">
+            <text class="request-name">{{item.displayName}}</text>
+            <text class="request-hint">申请加入圈子</text>
+          </view>
+          <button class="review-button pressable" data-id="{{item.id}}" data-decision="approve" disabled="{{busy}}" bindtap="review">通过</button>
+          <button class="review-button review-button--plain pressable" data-id="{{item.id}}" data-decision="reject" disabled="{{busy}}" bindtap="review">拒绝</button>
+        </view>
+        <button wx:if="{{applicationsHasMore}}" class="secondary-button more-action pressable" disabled="{{busy || applicationsLoading}}" bindtap="moreApplications">加载更多申请</button>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{showMemberSheet}}" class="sheet-mask" catchtouchmove="preventMove" bindtap="closeMemberSheet">
+    <view class="manage-sheet" catchtap="noop">
+      <view class="manage-sheet-header">
+        <view class="sheet-heading">
+          <text class="section-label">成员操作</text>
+          <text class="sheet-member-name">{{sheetMemberName}}</text>
+        </view>
+        <text class="manage-sheet-close pressable" bindtap="closeMemberSheet">关闭</text>
+      </view>
+      <text class="sheet-help">{{sheetMemberMeta}}</text>
+      <view wx:if="{{!sheetActions.length}}" class="inline-state">当前对该成员暂无可执行操作。</view>
+      <view wx:else class="sheet-action-list">
+        <button
+          wx:for="{{sheetActions}}"
+          wx:key="id"
+          class="sheet-action-btn {{item.danger ? 'sheet-action-btn--danger' : ''}} pressable"
+          data-id="{{item.id}}"
+          disabled="{{busy}}"
+          bindtap="onSheetAction"
+        >{{item.title}}</button>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{showReasonPanel}}" class="sheet-mask" catchtouchmove="preventMove" bindtap="cancelReason">
+    <view class="manage-sheet" catchtap="noop">
+      <view class="manage-sheet-header">
+        <text class="section-label">{{pendingTitle}}</text>
+        <text class="manage-sheet-close pressable" bindtap="cancelReason">关闭</text>
+      </view>
+      <text class="sheet-help">{{pendingAction === 'disable' ? '禁用原因必填，1–500 字。' : '可选填写移除原因，最多 500 字。'}}</text>
+      <textarea class="reason-input" maxlength="500" value="{{reason}}" placeholder="请输入原因" bindinput="onReasonInput" show-confirm-bar="{{false}}"></textarea>
+      <text wx:if="{{reasonError}}" class="reason-error">{{reasonError}}</text>
+      <view class="sheet-actions">
+        <button class="secondary-button sheet-btn pressable" disabled="{{busy}}" bindtap="cancelReason">取消</button>
+        <button class="primary-button sheet-btn pressable" disabled="{{busy}}" loading="{{busy}}" bindtap="confirmReason">确认</button>
+      </view>
+    </view>
+  </view>
+</view>

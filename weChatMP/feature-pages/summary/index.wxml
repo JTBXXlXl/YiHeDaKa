@@ -1,0 +1,309 @@
+<view class="page safe-bottom summary-page">
+  <view class="hero">
+    <text class="hero-mark">SUMMARY</text>
+    <text class="hero-sub">{{scopeType === 'GROUP' ? '安静地看清圈子里的节奏。' : '发起人只读汇总；脱敏手机号默认不请求。'}}</text>
+  </view>
+
+  <view class="mood-card mood-card--lamp mood-card--featured">
+    <text class="mood-glyph mood-glyph--warm" aria-hidden="true">汇</text>
+    <image class="mood-art" src="/assets/icons/mood-lamp.svg" mode="aspectFit" aria-hidden="true"></image>
+    <view class="mood-copy">
+      <text class="mood-title">灯下汇总</text>
+      <text class="mood-line">一盏灯亮着，数字便有了归处。</text>
+      <text class="mood-aside">{{scopeType === 'GROUP' ? '圈子活动汇总' : '活动汇总'}}</text>
+    </view>
+  </view>
+
+  <view class="content-module card">
+    <view class="module-header">
+      <view class="module-heading">
+        <text class="module-title">统计区间</text>
+        <text class="module-sub">选择起止日期后应用</text>
+      </view>
+    </view>
+    <view class="range-row">
+      <picker mode="date" value="{{from}}" bindchange="onFrom">
+        <view class="picker-control">
+          <text class="picker-label">起</text>
+          <text class="picker-value">{{from}}</text>
+        </view>
+      </picker>
+      <picker mode="date" value="{{to}}" bindchange="onTo">
+        <view class="picker-control">
+          <text class="picker-label">止</text>
+          <text class="picker-value">{{to}}</text>
+        </view>
+      </picker>
+    </view>
+    <view class="range-actions">
+      <button class="outline-btn pressable" loading="{{loading}}" disabled="{{loading}}" bindtap="reload">应用区间</button>
+      <button class="outline-btn pressable" bindtap="openExport">导出 Excel</button>
+    </view>
+  </view>
+
+  <view class="action-bar">
+    <view
+      wx:for="{{tabs}}"
+      wx:key="key"
+      class="action-chip pressable {{tab === item.key ? 'action-chip--on' : ''}}"
+      data-key="{{item.key}}"
+      bindtap="switchTab"
+    >
+      <text class="action-chip-label">{{item.label}}</text>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="content-module card">
+    <view class="module-state">
+      <text class="module-state-text">正在加载汇总…</text>
+    </view>
+  </view>
+
+  <view wx:elif="{{error}}" class="content-module card">
+    <view class="module-state">
+      <text class="module-state-text module-state-text--error">{{error}}</text>
+    </view>
+    <button class="secondary-button module-retry pressable" bindtap="reload">重新加载</button>
+  </view>
+
+  <block wx:elif="{{tab === 'overview'}}">
+    <view class="content-module card">
+      <view class="module-header">
+        <view class="module-heading">
+          <text class="module-title">概览指标</text>
+          <text class="module-sub">当前区间内的关键数字</text>
+        </view>
+      </view>
+      <view class="metrics-grid">
+        <view wx:for="{{metrics}}" wx:key="key" class="metric-cell">
+          <text class="metric-value">{{item.value}}</text>
+          <text class="metric-label">{{item.label}}</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <block wx:elif="{{tab === 'members'}}">
+    <view class="content-module card">
+      <view class="module-header">
+        <view class="module-heading">
+          <text class="module-title">成员筛选</text>
+          <text class="module-sub">过滤与排序</text>
+        </view>
+      </view>
+      <view class="switch-row">
+        <view class="switch-copy">
+          <text class="switch-title">仅未完成</text>
+        </view>
+        <switch checked="{{incompleteOnly}}" bindchange="onIncomplete" color="#FF2D78" />
+      </view>
+      <view class="switch-row">
+        <view class="switch-copy">
+          <text class="switch-title">显示脱敏手机号</text>
+        </view>
+        <switch checked="{{includeMaskedPhone}}" bindchange="onPhoneToggle" color="#FF2D78" />
+      </view>
+      <picker mode="selector" range="{{memberSortLabels}}" value="{{memberSortIndex}}" bindchange="onMemberSort">
+        <view class="picker-control picker-control--full">
+          <text class="picker-label">排序</text>
+          <text class="picker-value">{{memberSortLabels[memberSortIndex]}}</text>
+          <text class="picker-chevron" aria-hidden="true">›</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="content-module card list-module">
+      <view class="module-header">
+        <view class="module-heading">
+          <text class="module-title">成员汇总</text>
+          <text class="module-sub">按成员查看完成情况</text>
+        </view>
+      </view>
+      <view wx:if="{{!memberItems.length}}" class="module-state">
+        <text class="module-state-text">暂无成员汇总</text>
+      </view>
+      <view wx:else class="data-list">
+        <view wx:for="{{memberItems}}" wx:key="userId" class="data-row">
+          <text class="data-title">{{item.nickname || '未设置昵称'}}</text>
+          <text wx:if="{{includeMaskedPhone && item.phoneMasked}}" class="data-meta">手机：{{item.phoneMasked}}</text>
+          <text class="data-meta">完成 {{item.completedDays}}/{{item.requiredDays}} · {{item.rateLabel}}</text>
+          <text class="data-meta">提交 {{item.submissionCount}} · 连续 {{item.maxStreak}} · 附件 {{item.attachmentCount}}</text>
+          <text class="data-meta">首次 {{item.firstLabel}} · 最近 {{item.lastLabel}}</text>
+        </view>
+      </view>
+      <button
+        wx:if="{{memberHasMore}}"
+        class="outline-btn more-btn pressable"
+        loading="{{loadingMore}}"
+        bindtap="loadMoreMembers"
+      >加载更多</button>
+    </view>
+  </block>
+
+  <block wx:elif="{{tab === 'dates'}}">
+    <view class="content-module card">
+      <view class="module-header">
+        <view class="module-heading">
+          <text class="module-title">日期筛选</text>
+          <text class="module-sub">只看有未完成的日期</text>
+        </view>
+      </view>
+      <view class="switch-row switch-row--last">
+        <view class="switch-copy">
+          <text class="switch-title">仅有未完成</text>
+        </view>
+        <switch checked="{{incompleteOnly}}" bindchange="onIncomplete" color="#FF2D78" />
+      </view>
+    </view>
+
+    <view class="content-module card list-module">
+      <view class="module-header">
+        <view class="module-heading">
+          <text class="module-title">日期汇总</text>
+          <text class="module-sub">按天查看完成节奏</text>
+        </view>
+      </view>
+      <view wx:if="{{!dateItems.length}}" class="module-state">
+        <text class="module-state-text">暂无日期汇总</text>
+      </view>
+      <view wx:else class="data-list">
+        <view wx:for="{{dateItems}}" wx:key="date" class="data-row">
+          <text class="data-title">{{item.date}}</text>
+          <text class="data-meta">应完成 {{item.requiredMembers}} · 已完成 {{item.completedMembers}} · 未完成 {{item.incompleteMembers}}</text>
+          <text class="data-meta">提交 {{item.submissionCount}} · 附件 {{item.attachmentCount}} · {{item.rateLabel}}</text>
+        </view>
+      </view>
+      <button
+        wx:if="{{dateHasMore}}"
+        class="outline-btn more-btn pressable"
+        loading="{{loadingMore}}"
+        bindtap="loadMoreDates"
+      >加载更多</button>
+    </view>
+  </block>
+
+  <block wx:elif="{{tab === 'activities'}}">
+    <view class="content-module card list-module">
+      <view class="module-header">
+        <view class="module-heading">
+          <text class="module-title">活动汇总</text>
+          <text class="module-sub">遇见同频的阅读节奏</text>
+        </view>
+      </view>
+      <view wx:if="{{!activityItems.length}}" class="module-state">
+        <text class="module-state-text">暂无活动汇总</text>
+      </view>
+      <view wx:else class="data-list">
+        <view
+          wx:for="{{activityItems}}"
+          wx:key="activityId"
+          class="data-row pressable"
+          data-id="{{item.activityId}}"
+          bindtap="openActivity"
+        >
+          <view class="data-row-head">
+            <text class="data-title">{{item.title}}</text>
+            <text class="data-arrow" aria-hidden="true">›</text>
+          </view>
+          <text class="data-meta">完成 {{item.completedDays}}/{{item.requiredDays}} · {{item.rateLabel}}</text>
+          <text class="data-meta">参与 {{item.participantCount}} · 提交 {{item.submissionCount}} · 连续 {{item.maxStreak}}</text>
+        </view>
+      </view>
+      <button
+        wx:if="{{activityHasMore}}"
+        class="outline-btn more-btn pressable"
+        loading="{{loadingMore}}"
+        bindtap="loadMoreActivities"
+      >加载更多</button>
+    </view>
+  </block>
+
+  <block wx:elif="{{tab === 'text'}}">
+    <view class="content-module card">
+      <view class="module-header">
+        <view class="module-heading">
+          <text class="module-title">未完成名单</text>
+          <text class="module-sub">生成后可一键复制</text>
+        </view>
+      </view>
+      <view class="field-block">
+        <text class="field-label">名单日期</text>
+        <picker mode="date" value="{{textDate}}" bindchange="onTextDate">
+          <view class="picker-control picker-control--full">
+            <text class="picker-value">{{textDate}}</text>
+            <text class="picker-chevron" aria-hidden="true">›</text>
+          </view>
+        </picker>
+      </view>
+      <view class="field-block">
+        <text class="field-label">最多显示人数（1–30）</text>
+        <input class="field-input" type="number" value="{{maxNames}}" bindinput="onMaxNames" />
+      </view>
+      <view class="range-actions">
+        <button class="primary-fill pressable" loading="{{busy}}" disabled="{{busy}}" bindtap="generateText">生成名单</button>
+        <button
+          wx:if="{{textResult}}"
+          class="outline-btn pressable"
+          loading="{{busy}}"
+          bindtap="copyText"
+        >复制</button>
+      </view>
+      <view wx:if="{{textResult}}" class="text-box">{{textResult}}</view>
+      <text wx:if="{{textMeta}}" class="text-meta">{{textMeta}}</text>
+    </view>
+  </block>
+
+  <block wx:elif="{{tab === 'presets'}}">
+    <view class="content-module card">
+      <view class="module-header">
+        <view class="module-heading">
+          <text class="module-title">保存预设</text>
+          <text class="module-sub">把当前筛选收成常用方案</text>
+        </view>
+      </view>
+      <view class="field-block">
+        <text class="field-label">预设名称</text>
+        <input class="field-input" value="{{presetName}}" maxlength="80" bindinput="onPresetName" />
+      </view>
+      <button class="primary-fill pressable" loading="{{busy}}" disabled="{{busy}}" bindtap="savePreset">保存当前筛选</button>
+    </view>
+
+    <view class="content-module card list-module">
+      <view class="module-header">
+        <view class="module-heading">
+          <text class="module-title">已有预设</text>
+          <text class="module-sub">点一下即可应用</text>
+        </view>
+      </view>
+      <view wx:if="{{!presets.length}}" class="module-state">
+        <text class="module-state-text">暂无预设</text>
+      </view>
+      <view wx:else class="data-list">
+        <view wx:for="{{presets}}" wx:key="id" class="data-row data-row--preset">
+          <view class="data-row-main">
+            <text class="data-title">{{item.name}}</text>
+            <text class="data-meta">{{item.dimension}} · 字段 {{item.fields.length}} 个</text>
+          </view>
+          <button class="chip-btn pressable" data-id="{{item.id}}" bindtap="applyPreset">应用</button>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <view class="mood-stack">
+    <view class="mood-card mood-card--verse">
+      <text class="mood-glyph" aria-hidden="true">数</text>
+      <image class="mood-art" src="/assets/icons/mood-page.svg" mode="aspectFit" aria-hidden="true"></image>
+      <view class="mood-copy">
+        <text class="mood-title">纸上的回响</text>
+        <text class="mood-line">一行未读完的数字，把节奏写得很轻。</text>
+        <text class="mood-aside">汇总，是把坚持折成可见的折痕。</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="page-end">
+    <view class="end-rule"></view>
+    <text class="end-text">易合打卡</text>
+  </view>
+</view>
