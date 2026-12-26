@@ -1,5 +1,7 @@
 # M9-BE-01 书本与绑定契约
 
+> 2026-12-21：书籍 HTTP 模块已从产品 API 卸载，书籍阅读、上传、书架、活动绑书及平台书籍管理入口关闭；下文仅为历史契约。数据不在本次物理删除。见 [关闭契约](retired-features-contract.md)。
+
 ## 个人读书直接打卡补充（2026-11-17）
 
 `POST /books/:id/personal-reading/context`：先按 `GET /books/:id/read` 校验当前用户的实时阅读权限，再幂等返回 `{activityId,minDurationMs:3000,maxDurationMs:600000}`。`activityId` 是现有上传与打卡存储所需的内部私密上下文，每个用户仅一个，从活动列表隐藏，其他用户不可读取或加入。用户不需要参加任何可见活动。

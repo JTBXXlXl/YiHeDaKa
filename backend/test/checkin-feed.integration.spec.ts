@@ -1,3 +1,4 @@
+import { retainedPlan, removeRetainedPlans } from './helpers/retained-activity-fixture';
 import 'dotenv/config';
 import { allowContentSafety } from './content-safety.stub';
 import { randomUUID } from 'node:crypto';
@@ -53,6 +54,8 @@ describe('M13-BE-02 group task feed and direct submission', () => {
       data: {
         id: activityId,
         groupId,
+        planId: await retainedPlan(db, groupId, ownerId),
+        requiredInPlan: false,
         ownerId,
         type: 'CHECKIN',
         title: '动态测试任务',
@@ -75,6 +78,7 @@ describe('M13-BE-02 group task feed and direct submission', () => {
   });
 
   afterAll(async () => {
+    await removeRetainedPlans(db, [groupId]);
     const versions = await db.checkinSubmissionVersion.findMany({
       where: { submissionId: { in: entries } },
       select: { id: true },

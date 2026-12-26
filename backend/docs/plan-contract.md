@@ -1,5 +1,9 @@
 # M12-BE-03 打卡计划 API/数据契约（2026-11-18）
 
+> 2026-12-21：关闭圈内独立任务；新建圈内任务必须关联计划。旧解绑 POST /plans/:id/tasks/:activityId/unbind 返回 404，避免产生独立任务；仍可将历史独立任务绑定计划。见 [关闭契约](retired-features-contract.md)。
+
+2026-12-16 用户决策增量（优先于下文旧必做口径）：所有任务自愿参与，取消计划及圈子的必做配置。计划任务创建、绑定及旧 `/required` 接口仍兼容 `requiredInPlan` 字段，但传 true/false/省略均按 false 写入，独立任务为 null；活动/计划读取也不再暴露历史任务为必做。新规则快照均写 false；旧快照与历史打卡保留。从业务日 `2026-12-16` 起计划完成返回 NOT_REQUIRED、必做/完成任务数为 0，原有任务打卡和有效次数统计仍保留。此前业务日按原快照重算。见 [验收记录](m12-optional-tasks-20261216.md)。
+
 M8-SAFE-01 增量（开发中）：计划创建会先核对目标圈子及 OWNER/ADMIN 权限，再审核名称与目标。审核拒绝、待修改或不可用时不创建计划，返回原审核错误及私有 `draftId`/`draftSaved`；只有本人可在内容安全草稿箱查看失败请求，站内信不含正文。计划创建稿可用 `POST /api/v1/groups/:groupId/plans/drafts/:draftId/update|retry` 编辑与显式重试；重试重新审核并在同一事务内消费草稿与创建计划，真实数据库并发/HTTP 联调仍待验收，见 [修改稿契约](content-safety-draft-contract.md)。
 
 计划更新也先核对当前管理权与 `DRAFT`/`PUBLISHED` 状态，再审核新名称/目标；审核未通过时原计划与规则版本不变，本人私有修改稿可在草稿箱查看或删除。已有计划修改稿可用 `POST /api/v1/plans/:id/drafts/:draftId/update|retry` 编辑与显式重试；重试重新校验权限、状态和文字审核，审核通过后原子消费草稿并更新计划。

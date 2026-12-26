@@ -1,3 +1,4 @@
+import { retainedPlan, removeRetainedPlans } from './helpers/retained-activity-fixture';
 import 'dotenv/config';
 import { allowContentSafety } from './content-safety.stub';
 import { randomUUID } from 'node:crypto';
@@ -56,6 +57,7 @@ describe('M2-BE-07 templates against PostgreSQL', () => {
   }
   beforeAll(() => db.$connect());
   afterAll(async () => {
+    await removeRetainedPlans(db, groupIds);
     const ids = [...groupIds, ...templateIds, ...activityIds];
     const eventIds = (
       await db.outboxEvent.findMany({ where: { aggregateId: { in: ids } }, select: { id: true } })
@@ -160,7 +162,7 @@ describe('M2-BE-07 templates against PostgreSQL', () => {
       failingTemplates.createActivity(
         owner,
         row.id,
-        {},
+        { targetCheckinDays: 14 },
         'req_template_rollback',
         'template-use-fail',
       ),
@@ -172,7 +174,7 @@ describe('M2-BE-07 templates against PostgreSQL', () => {
     const draft = await templates.createActivity(
       owner,
       row.id,
-      {},
+      { targetCheckinDays: 14 },
       'req_from_template',
       'template-use-1',
     );
@@ -180,7 +182,7 @@ describe('M2-BE-07 templates against PostgreSQL', () => {
     const retry = await templates.createActivity(
       owner,
       row.id,
-      {},
+      { targetCheckinDays: 14 },
       'req_from_template_retry',
       'template-use-1',
     );
@@ -205,7 +207,13 @@ describe('M2-BE-07 templates against PostgreSQL', () => {
     );
     expect((await templates.update(owner, row.id, {}, 'req_noop_update')).version).toBe(2);
     await expect(
-      templates.createActivity(outsider, row.id, {}, 'req_outsider_use', 'template-use-2'),
+      templates.createActivity(
+        outsider,
+        row.id,
+        { targetCheckinDays: 14 },
+        'req_outsider_use',
+        'template-use-2',
+      ),
     ).rejects.toMatchObject({ code: 'RESOURCE_NOT_FOUND' });
     await expect(
       templates.update(outsider, row.id, { name: '越权' }, 'req_outsider_update'),
@@ -215,7 +223,13 @@ describe('M2-BE-07 templates against PostgreSQL', () => {
       (await templates.list(owner, { page: 1, pageSize: 20 })).items.some((x) => x.id === row.id),
     ).toBe(false);
     await expect(
-      templates.createActivity(owner, row.id, {}, 'req_archived_use', 'template-use-3'),
+      templates.createActivity(
+        owner,
+        row.id,
+        { targetCheckinDays: 14 },
+        'req_archived_use',
+        'template-use-3',
+      ),
     ).rejects.toMatchObject({ code: 'RESOURCE_NOT_FOUND' });
   });
 
@@ -230,6 +244,7 @@ describe('M2-BE-07 templates against PostgreSQL', () => {
       `template-group-${randomUUID()}`,
     );
     groupIds.push(group.id);
+    const planId = await retainedPlan(db, group.id, owner);
     await groups.joinViaInvite(db, member, group.id, 'req_template_member');
     const row = await templates.create(
       owner,
@@ -237,7 +252,7 @@ describe('M2-BE-07 templates against PostgreSQL', () => {
         scope: TemplateScope.GROUP,
         groupId: group.id,
         categoryId,
-        activityType: ActivityType.SIGNIN,
+        activityType: ActivityType.CHECKIN,
         name: '签到模板',
         titleTemplate: '每日签到',
       },
@@ -255,7 +270,7 @@ describe('M2-BE-07 templates against PostgreSQL', () => {
     const personalDraft = await templates.createActivity(
       member,
       row.id,
-      {},
+      { targetCheckinDays: 7 },
       'req_member_use',
       'group-template-use-1',
     );
@@ -265,7 +280,7 @@ describe('M2-BE-07 templates against PostgreSQL', () => {
       templates.createActivity(
         member,
         row.id,
-        { groupId: group.id },
+        { groupId: group.id, planId, targetCheckinDays: 7 },
         'req_member_group_use',
         'group-template-use-2',
       ),
@@ -273,12 +288,34 @@ describe('M2-BE-07 templates against PostgreSQL', () => {
     const groupDraft = await templates.createActivity(
       owner,
       row.id,
-      { groupId: group.id },
+      { groupId: group.id, planId, targetCheckinDays: 7 },
       'req_owner_use',
       'group-template-use-3',
     );
     activityIds.push(groupDraft.id);
     expect(groupDraft.groupId).toBe(group.id);
+    expect(groupDraft.planId).toBe(planId);
+    expect(
+      (
+        await templates.createActivity(
+          owner,
+          row.id,
+          { groupId: group.id, planId, targetCheckinDays: 7 },
+          'req_owner_replay',
+          'group-template-use-3',
+        )
+      ).id,
+    ).toBe(groupDraft.id);
+    await expect(
+      templates.createActivity(
+        owner,
+        row.id,
+        { groupId: group.id, planId: randomUUID(), targetCheckinDays: 7 },
+        'req_other_plan_same_key',
+        'group-template-use-3',
+      ),
+    ).rejects.toMatchObject({ code: 'CONFLICT' });
+
     await db.groupMember.update({
       where: { groupId_userId: { groupId: group.id, userId: member } },
       data: { status: 'DISABLED' },
@@ -287,7 +324,13 @@ describe('M2-BE-07 templates against PostgreSQL', () => {
       code: 'RESOURCE_NOT_FOUND',
     });
     await expect(
-      templates.createActivity(member, row.id, {}, 'req_disabled_use', 'group-template-use-4'),
+      templates.createActivity(
+        member,
+        row.id,
+        { targetCheckinDays: 7 },
+        'req_disabled_use',
+        'group-template-use-4',
+      ),
     ).rejects.toMatchObject({ code: 'RESOURCE_NOT_FOUND' });
   });
 });

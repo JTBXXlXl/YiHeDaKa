@@ -180,7 +180,7 @@ export class PlanService {
               id: task.id,
               title: task.title,
               status: task.status,
-              requiredInPlan: task.requiredInPlan ?? true,
+              requiredInPlan: false,
               openToMembers: task.openToMembers,
             })),
           }
@@ -315,12 +315,49 @@ export class PlanService {
 
   async get(userId: string, id: string) {
     const { plan, manager } = await this.planAccess(this.db, id, userId);
-    const tasks = await this.db.activity.findMany({
-      where: { planId: id, ...(manager ? {} : { status: { not: 'DRAFT' } }) },
-      select: { id: true, title: true, status: true, requiredInPlan: true, openToMembers: true },
-      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-    });
-    return this.format(plan, tasks.length, tasks);
+    const taskWhere = { planId: id, ...(manager ? {} : { status: { not: 'DRAFT' as const } }) };
+    const [taskCount, tasks] = await this.db.$transaction([
+      this.db.activity.count({ where: taskWhere }),
+      this.db.activity.findMany({
+        where: taskWhere,
+        select: { id: true, title: true, status: true, requiredInPlan: true, openToMembers: true },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      }),
+    ]);
+    return this.format(plan, taskCount, tasks);
+  }
+
+  async listTasks(
+    userId: string,
+    id: string,
+    page: { page: number; pageSize: number },
+  ) {
+    const { manager } = await this.planAccess(this.db, id, userId);
+    const where = { planId: id, ...(manager ? {} : { status: { not: 'DRAFT' as const } }) };
+    const pageSize = Math.min(Math.max(page.pageSize || 5, 1), 50);
+    const pageNo = Math.max(page.page || 1, 1);
+    const [total, rows] = await this.db.$transaction([
+      this.db.activity.count({ where }),
+      this.db.activity.findMany({
+        where,
+        select: { id: true, title: true, status: true, requiredInPlan: true, openToMembers: true },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+        skip: (pageNo - 1) * pageSize,
+        take: pageSize,
+      }),
+    ]);
+    return {
+      items: rows.map((task) => ({
+        id: task.id,
+        title: task.title,
+        status: task.status,
+        requiredInPlan: false,
+        openToMembers: task.openToMembers,
+      })),
+      total,
+      page: pageNo,
+      pageSize,
+    };
   }
 
   async assertCanEdit(userId: string, id: string): Promise<void> {
@@ -459,10 +496,11 @@ export class PlanService {
     userId: string,
     id: string,
     activityId: string,
-    requiredInPlan: boolean,
+    _legacyRequiredInPlan: boolean,
     requestId: string,
     mustAlreadyBound = false,
   ) {
+    const requiredInPlan = false;
     await this.db.$transaction(async (tx) => {
       await this.lockPlanGroup(tx, id);
       await tx.$queryRaw`SELECT id FROM activities WHERE id = ${activityId}::uuid FOR UPDATE`;

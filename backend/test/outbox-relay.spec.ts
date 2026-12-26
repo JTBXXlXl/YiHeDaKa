@@ -19,7 +19,11 @@ describe('OutboxRelayService', () => {
       void args;
       return Promise.resolve();
     });
-    const prisma = { outboxEvent: { update } };
+    const updateMany = jest.fn().mockImplementation((args: unknown) => {
+      void update(args);
+      return Promise.resolve({ count: 1 });
+    });
+    const prisma = { outboxEvent: { updateMany } };
     const config = { get: jest.fn().mockReturnValue(3) };
     const queue = {
       getJob: jest.fn().mockResolvedValue(null),
@@ -48,7 +52,11 @@ describe('OutboxRelayService', () => {
       void _args;
       return Promise.resolve();
     });
-    const prisma = { outboxEvent: { update } };
+    const updateMany = jest.fn().mockImplementation((args: unknown) => {
+      void update(args);
+      return Promise.resolve({ count: 1 });
+    });
+    const prisma = { outboxEvent: { updateMany } };
     const config = { get: jest.fn().mockReturnValue(3) };
     const queue = {
       getJob: jest

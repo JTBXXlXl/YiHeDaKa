@@ -9,7 +9,7 @@
 | --- | --- | --- |
 | 接口 | `POST /api/v1/activities` | `POST /api/v1/checkins` |
 | 在做什么 | 新建活动**草稿**（规则/时间/归属） | 向某活动提交一条**打卡记录**（正文/附件/位置） |
-| 核心必填 | `type` + `title` | `activityId`（+ 规则要求的内容） |
+| 核心必填 | `type` + `title` + `targetCheckinDays` | `activityId`（+ 规则要求的内容） |
 | 头 | `Authorization`、`Idempotency-Key`（8–80） | 同左 |
 | 典型后续 | 再 `publish` 才能被成员打卡 | 无；提交即产生记录与版本 |
 
@@ -29,22 +29,20 @@
 | --- | --- | --- |
 | `type` | **是** | `CHECKIN`（需内容打卡）或 `SIGNIN`（签到类活动）；创建后不可改 |
 | `title` | **是** | 2–100 字，不能全空白 |
+| `targetCheckinDays` | **是** | 1–366；服务端据此推导 `startAt`/`endAt` 并固定每日打卡 |
 | `description` | 否 | 最多 2000 字 |
 | `groupId` | 否 | 有则为群组活动（创建者须为该群 ACTIVE OWNER/ADMIN）；无则为个人活动 |
-| `startAt` | 否 | ISO8601，须带 `Z` 或时区偏移；不传则服务端默认 |
-| `endAt` | 否 | 同上；若有须晚于 `startAt` |
 | `visibility` | 否 | 如 `PRIVATE` / `DISCOVERABLE` |
 | `joinPolicy` | 否 | 如 `DIRECT` / `APPROVAL` |
 | `rules` | 否 | 见下表；不传则按类型规范化默认规则 |
 | `timezone` | 否 | 可选 IANA 时区；省略时服务端默认 `Asia/Shanghai` |
 
+不再接受请求体 `startAt`/`endAt` 或 `rules.frequencyType`/`weekdays`/`customDates`（白名单校验失败）。
+
 `rules`（`ActivityRuleInputDto`，均可选，服务端规范化）：
 
 | 字段 | 说明 |
 | --- | --- |
-| `frequencyType` | `DAILY` / `WEEKLY` / `CUSTOM` |
-| `weekdays` | `WEEKLY` 用，ISO 1–7，互异 |
-| `customDates` | `CUSTOM` 用，`YYYY-MM-DD`，互异 |
 | `dailyStartTime` / `dailyEndTime` | `HH:mm`，须成对且结束晚于开始 |
 | `dailySubmissionLimit` | 1–10；`SIGNIN` 固定按 1 处理 |
 | `contentRule` | 文字/图片/文件等启用与必填、上限、`minimumContentTypes` |
@@ -86,9 +84,8 @@ Content-Type: application/json
 {
   "type": "CHECKIN",
   "title": "每日阅读",
-  "startAt": "2026-11-17T00:00:00+08:00",
+  "targetCheckinDays": 30,
   "rules": {
-    "frequencyType": "DAILY",
     "dailySubmissionLimit": 1,
     "contentRule": {
       "text": { "enabled": true, "required": false, "maxLength": 5000 },

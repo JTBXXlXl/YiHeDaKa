@@ -87,7 +87,10 @@ export class PlanPageDto {
 }
 
 export class PlanBindDto {
-  @ApiPropertyOptional({ default: true }) @IsOptional() @IsBoolean() requiredInPlan?: boolean;
+  @ApiPropertyOptional({ deprecated: true, default: false })
+  @IsOptional()
+  @IsBoolean()
+  requiredInPlan?: boolean;
 }
 
 export class PlanRequiredDto {
@@ -120,6 +123,13 @@ export class PlanDto {
 
 export class PlanListDto {
   @ApiProperty({ type: [PlanDto] }) items!: PlanDto[];
+  @ApiProperty() page!: number;
+  @ApiProperty() pageSize!: number;
+  @ApiProperty() total!: number;
+}
+
+export class PlanTaskListDto {
+  @ApiProperty({ type: [PlanTaskDto] }) items!: PlanTaskDto[];
   @ApiProperty() page!: number;
   @ApiProperty() pageSize!: number;
   @ApiProperty() total!: number;

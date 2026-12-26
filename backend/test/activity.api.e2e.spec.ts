@@ -130,25 +130,144 @@ describe('M2-BE-03 activity API', () => {
     const invalid = await fetch(url, {
       method: 'POST',
       headers,
-      body: JSON.stringify({ type: 'CHECKIN', title: 'x', timezone: 'Invalid/Timezone' }),
+      body: JSON.stringify({
+        type: 'CHECKIN',
+        title: 'x',
+        targetCheckinDays: 7,
+        timezone: 'Invalid/Timezone',
+      }),
     });
     expect(invalid.status).toBe(400);
+    expect(
+      (
+        await fetch(url, {
+          method: 'POST',
+          headers: { ...headers, 'idempotency-key': 'activity-api-missing-days' },
+          body: JSON.stringify({ type: 'CHECKIN', title: '缺天数活动' }),
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await fetch(url, {
+          method: 'POST',
+          headers: { ...headers, 'idempotency-key': 'activity-api-reject-start' },
+          body: JSON.stringify({
+            type: 'CHECKIN',
+            title: '拒收起止',
+            targetCheckinDays: 7,
+            startAt: '2026-12-01T00:00:00Z',
+            endAt: '2026-12-31T00:00:00Z',
+          }),
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await fetch(url, {
+          method: 'POST',
+          headers: { ...headers, 'idempotency-key': 'activity-api-reject-freq' },
+          body: JSON.stringify({
+            type: 'CHECKIN',
+            title: '拒收频率',
+            targetCheckinDays: 7,
+            rules: { frequencyType: 'WEEKLY', weekdays: [1, 3] },
+          }),
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await fetch(url, {
+          method: 'POST',
+          headers: { ...headers, 'idempotency-key': 'activity-api-days-0' },
+          body: JSON.stringify({ type: 'CHECKIN', title: '天数下界', targetCheckinDays: 0 }),
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await fetch(url, {
+          method: 'POST',
+          headers: { ...headers, 'idempotency-key': 'activity-api-days-367' },
+          body: JSON.stringify({ type: 'CHECKIN', title: '天数上界', targetCheckinDays: 367 }),
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await fetch(url, {
+          method: 'POST',
+          headers: { ...headers, 'idempotency-key': 'activity-api-days-null' },
+          body: JSON.stringify({ type: 'CHECKIN', title: '天数空值', targetCheckinDays: null }),
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await fetch(url, {
+          method: 'POST',
+          headers: { ...headers, 'idempotency-key': 'activity-api-blank-title' },
+          body: JSON.stringify({ type: 'CHECKIN', title: '  ', targetCheckinDays: 7 }),
+        })
+      ).status,
+    ).toBe(400);
+    for (const days of [1, 366] as const) {
+      const edge = await fetch(url, {
+        method: 'POST',
+        headers: { ...headers, 'idempotency-key': `activity-api-days-${days}` },
+        body: JSON.stringify({ type: 'CHECKIN', title: `天数边界${days}`, targetCheckinDays: days }),
+      });
+      expect(edge.status).toBe(201);
+      const edgeData = (await edge.json()) as {
+        data: { id: string; targetCheckinDays: number; startAt: string; endAt: string };
+      };
+      expect(edgeData.data.targetCheckinDays).toBe(days);
+      expect(new Date(edgeData.data.endAt).getTime()).toBeGreaterThan(
+        new Date(edgeData.data.startAt).getTime(),
+      );
+      activities.push(edgeData.data.id);
+    }
     const suppliedTimezone = await fetch(url, {
       method: 'POST',
       headers: { ...headers, 'idempotency-key': 'activity-api-key-tz' },
-      body: JSON.stringify({ type: 'CHECKIN', title: '阅读活动时区', timezone: 'Asia/Shanghai' }),
+      body: JSON.stringify({
+        type: 'CHECKIN',
+        title: '阅读活动时区',
+        targetCheckinDays: 14,
+        timezone: 'Asia/Shanghai',
+      }),
     });
     expect(suppliedTimezone.status).toBe(201);
     const suppliedData = (await suppliedTimezone.json()) as {
-      data: { id: string; timezone: string };
+      data: {
+        id: string;
+        timezone: string;
+        targetCheckinDays: number;
+        startAt: string;
+        endAt: string;
+        rules: { frequencyType: string };
+      };
     };
     expect(suppliedData.data.timezone).toBe('Asia/Shanghai');
+    expect(suppliedData.data.targetCheckinDays).toBe(14);
+    expect(suppliedData.data.rules.frequencyType).toBe('DAILY');
+    expect(new Date(suppliedData.data.endAt).getTime()).toBeGreaterThan(
+      new Date(suppliedData.data.startAt).getTime(),
+    );
     activities.push(suppliedData.data.id);
-    const payload = JSON.stringify({ type: 'CHECKIN', title: '阅读活动' });
+    const payload = JSON.stringify({
+      type: 'CHECKIN',
+      title: '阅读活动',
+      targetCheckinDays: 21,
+    });
     const created = await fetch(url, { method: 'POST', headers, body: payload });
     expect(created.status).toBe(201);
-    const createdData = (await created.json()) as { data: { id: string; timezone: string } };
+    const createdData = (await created.json()) as {
+      data: { id: string; timezone: string; targetCheckinDays: number };
+    };
     expect(createdData.data.timezone).toBe('Asia/Shanghai');
+    expect(createdData.data.targetCheckinDays).toBe(21);
     const id = createdData.data.id;
     activities.push(id);
     const retry = await fetch(url, { method: 'POST', headers, body: payload });
@@ -158,7 +277,7 @@ describe('M2-BE-03 activity API', () => {
         await fetch(url, {
           method: 'POST',
           headers,
-          body: JSON.stringify({ type: 'CHECKIN', title: '另一活动' }),
+          body: JSON.stringify({ type: 'CHECKIN', title: '另一活动', targetCheckinDays: 7 }),
         })
       ).status,
     ).toBe(409);
@@ -215,5 +334,37 @@ describe('M2-BE-03 activity API', () => {
         .status,
     ).toBe(200);
     expect((await fetch(`${url}?page=0`, { headers: { 'x-test-user': owner } })).status).toBe(400);
+    expect(
+      (await fetch(`${url}?pageSize=101`, { headers: { 'x-test-user': owner } })).status,
+    ).toBe(400);
+    const draftForUpdateReject = await fetch(url, {
+      method: 'POST',
+      headers: { ...headers, 'idempotency-key': 'activity-api-update-reject' },
+      body: JSON.stringify({ type: 'CHECKIN', title: '更新拒收字段', targetCheckinDays: 7 }),
+    });
+    expect(draftForUpdateReject.status).toBe(201);
+    const draftId = ((await draftForUpdateReject.json()) as { data: { id: string } }).data.id;
+    activities.push(draftId);
+    expect(
+      (
+        await fetch(`${url}/${draftId}/update`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            startAt: '2026-12-01T00:00:00Z',
+            endAt: '2026-12-31T00:00:00Z',
+          }),
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await fetch(`${url}/${draftId}/update`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ rules: { frequencyType: 'WEEKLY', weekdays: [1] } }),
+        })
+      ).status,
+    ).toBe(400);
   });
 });

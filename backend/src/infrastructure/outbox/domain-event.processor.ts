@@ -115,12 +115,13 @@ export class DomainEventProcessor extends WorkerHost {
     // updateMany avoids throwing P2025 and crashing the whole worker process.
     if (!exhausted) {
       const updated = await this.prisma.outboxEvent.updateMany({
-        where: { id: job.data.eventId },
+        where: { id: job.data.eventId, status: { not: OutboxStatus.PUBLISHED } },
         data: {
           retryCount: job.attemptsMade,
           lastErrorCode: error.name.slice(0, 100),
         },
       });
+      if (!updated.count) return;
       this.logger.warn({
         event: 'domain_event_retry_scheduled',
         eventId: job.data.eventId,
@@ -133,7 +134,7 @@ export class DomainEventProcessor extends WorkerHost {
       return;
     }
     const updated = await this.prisma.outboxEvent.updateMany({
-      where: { id: job.data.eventId },
+      where: { id: job.data.eventId, status: { not: OutboxStatus.PUBLISHED } },
       data: {
         status: OutboxStatus.DEAD_LETTER,
         retryCount: job.attemptsMade,
@@ -142,6 +143,7 @@ export class DomainEventProcessor extends WorkerHost {
         lastErrorCode: error.name.slice(0, 100),
       },
     });
+    if (!updated.count) return;
     this.logger.error({
       event: 'domain_event_dead_lettered',
       eventId: job.data.eventId,

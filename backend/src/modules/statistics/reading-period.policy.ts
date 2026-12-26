@@ -10,12 +10,16 @@ export type ReadingBucket = {
   first: Date | null;
 };
 export const dateKey = (date: Date) => date.toISOString().slice(0, 10);
-const monthStart = (date: Date) => `${dateKey(date).slice(0, 7)}-01`;
-const weekStart = (date: Date) => {
+/** Month bucket key from the UTC calendar date of the stored DATE (YYYY-MM-01). */
+export const readingMonthStart = (date: Date) => `${dateKey(date).slice(0, 7)}-01`;
+/** ISO-week Monday (UTC date) for the stored DATE; used by weekly reading projections. */
+export const readingWeekStart = (date: Date) => {
   const monday = new Date(`${dateKey(date)}T00:00:00.000Z`);
   monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
   return dateKey(monday);
 };
+const monthStart = readingMonthStart;
+const weekStart = readingWeekStart;
 const bucket = (): ReadingBucket => ({
   completed: new Set(),
   eligible: new Set(),

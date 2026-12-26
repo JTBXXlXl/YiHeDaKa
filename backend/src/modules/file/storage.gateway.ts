@@ -107,6 +107,7 @@ export class StorageGateway {
       !/^covers\/[0-9a-f-]{36}\.png$/.test(objectKey) &&
       !/^book-covers\/[0-9a-f-]{36}\.(png|jpg|webp)$/.test(objectKey) &&
       !/^exports\/[0-9a-f-]{36}\.xlsx$/.test(objectKey) &&
+      !/^exports\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.xlsx$/.test(objectKey) &&
       !/^book-previews\/[0-9a-f-]{36}\/[0-9a-f-]{36}\/[a-f0-9]{8,64}\/page-\d{1,3}\.png$/.test(
         objectKey,
       )
@@ -687,9 +688,16 @@ export class StorageGateway {
     }
   }
 
-  async putExport(exportId: string, sourcePath: string): Promise<string> {
-    if (!/^[0-9a-f-]{36}$/.test(exportId)) throw unavailable();
-    const objectKey = `exports/${exportId}.xlsx`;
+  async putExport(
+    exportId: string,
+    sourcePath: string,
+    attemptId: string = randomUUID(),
+  ): Promise<string> {
+    if (!/^[0-9a-f-]{36}$/.test(exportId) || !/^[0-9a-f-]{36}$/.test(attemptId))
+      throw unavailable();
+    // Each execution owns its upload. A losing/failed execution must never
+    // overwrite or compensate-delete the object published by another attempt.
+    const objectKey = `exports/${exportId}/${attemptId}.xlsx`;
     const info = await stat(sourcePath);
     if (!info.isFile() || info.size < 1 || info.size > 500 * 1024 * 1024) throw unavailable();
     if (this.oss) {

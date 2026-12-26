@@ -17,6 +17,7 @@ import { PrismaService } from '../../database/prisma.service';
 import { AuditService } from '../../infrastructure/audit/audit.service';
 import { OutboxService } from '../../infrastructure/outbox/outbox.service';
 import { ActivityService } from '../activity/activity.service';
+import { effectiveActivity } from '../activity/activity-expiry.policy';
 import { GroupService } from '../group/group.service';
 import type { CreateInviteDto } from './invite.dto';
 
@@ -108,7 +109,14 @@ export class InviteService {
       } else {
         await tx.$queryRaw`SELECT id FROM activities WHERE id = ${body.targetId}::uuid FOR UPDATE`;
         const activity = await tx.activity.findUnique({ where: { id: body.targetId } });
-        if (!activity || activity.creationKey === 'personal-reading-v1' || activity.status !== ActivityStatus.PUBLISHED) throw hidden();
+        if (
+          !activity ||
+          activity.type !== 'CHECKIN' ||
+          (Boolean(activity.groupId) && !activity.planId) ||
+          activity.creationKey === 'personal-reading-v1' ||
+          effectiveActivity(activity, new Date()).status !== ActivityStatus.PUBLISHED
+        )
+          throw hidden();
         if (activity.ownerId !== actorId) throw forbidden();
         if (activity.groupId) {
           const group = await tx.group.findUnique({ where: { id: activity.groupId } });
@@ -191,13 +199,14 @@ export class InviteService {
         })
       : await this.db.activity.findUnique({
           where: { id: invite.activityId! },
-          select: { status: true, title: true },
+          select: { status: true, title: true, endAt: true },
         });
     if (
       !target ||
       (invite.groupId
         ? target.status !== GroupStatus.ACTIVE
-        : target.status !== ActivityStatus.PUBLISHED)
+        : !('endAt' in target) ||
+          effectiveActivity(target, new Date()).status !== ActivityStatus.PUBLISHED)
     )
       throw conflict();
     return { invite, title: 'name' in target ? target.name : target.title };
@@ -245,12 +254,13 @@ export class InviteService {
         })
       : await this.db.activity.findUnique({
           where: { id: targetId },
-          select: { title: true, status: true, joinPolicy: true, groupId: true },
+          select: { title: true, status: true, joinPolicy: true, groupId: true, endAt: true },
         });
     if (!target) throw hidden();
     const usable = invite.groupId
       ? target.status === GroupStatus.ACTIVE
-      : target.status === ActivityStatus.PUBLISHED;
+      : 'endAt' in target &&
+        effectiveActivity(target, new Date()).status === ActivityStatus.PUBLISHED;
     const status = usable ? this.state(invite) : 'UNAVAILABLE';
     return {
       id: invite.id,
@@ -327,6 +337,28 @@ export class InviteService {
                 application.expiresAt <= new Date())
             )
               status = 'EXPIRED';
+          } else if (
+            group?.status === GroupStatus.ACTIVE &&
+            existing.status === InviteJoinStatus.ACTIVE &&
+            (member?.status === GroupMemberStatus.LEFT ||
+              member?.status === GroupMemberStatus.REMOVED)
+          ) {
+            if (this.state(invite) !== 'ACTIVE') throw conflict();
+            const rejoined = await this.groups.joinViaInvite(tx, actorId, targetId, requestId);
+            if (rejoined.status === 'ACTIVE') {
+              await tx.inviteClaim.update({
+                where: { id: existing.id },
+                data: { status: InviteJoinStatus.ACTIVE },
+              });
+              return {
+                inviteId: invite.id,
+                targetType: invite.targetType,
+                targetId,
+                status: InviteJoinStatus.ACTIVE,
+                claimId: existing.id,
+              };
+            }
+            status = rejoined.status;
           } else if (
             group?.status === GroupStatus.ACTIVE &&
             existing.status === InviteJoinStatus.ACTIVE

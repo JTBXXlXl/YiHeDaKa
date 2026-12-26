@@ -1,3 +1,4 @@
+import { isSubmissionWindowOpen } from '../activity/submission-window';
 import { createHash } from 'node:crypto';
 import { HttpStatus, Injectable, Optional } from '@nestjs/common';
 import {
@@ -20,7 +21,6 @@ import { CreateCheckinDto } from './checkin.dto';
 import { assertCheckinContent, type CheckinContentRule } from './checkin-content.policy';
 import { assertMakeupTarget, isoWeekday } from '../makeup/makeup-date.policy';
 import { DailyFactService } from '../statistics/daily-fact.service';
-import { assertCheckinBook } from './checkin-book.policy';
 import { ContentSafetyService } from '../content-safety/content-safety.service';
 import { ContentSafetyDraftService } from '../content-safety/content-safety-draft.service';
 import { plainToInstance } from 'class-transformer';
@@ -106,6 +106,8 @@ export class CheckinService {
     if (
       !activity ||
       activity.type !== ActivityType.CHECKIN ||
+      (Boolean(activity.groupId) && !activity.planId) ||
+      activity.creationKey === 'personal-reading-v1' ||
       (makeupRequestId
         ? activity.status !== ActivityStatus.PUBLISHED && activity.status !== ActivityStatus.ENDED
         : activity.status !== ActivityStatus.PUBLISHED) ||
@@ -122,9 +124,10 @@ export class CheckinService {
         HttpStatus.FORBIDDEN,
       );
     const now = new Date();
-    if (!makeupRequestId && activity.endAt && now > activity.endAt)
+    if (!makeupRequestId && activity.endAt && now >= activity.endAt)
       throw new AppException(ErrorCode.CONFLICT, '打卡时间超出结束时间', HttpStatus.CONFLICT);
-    if (!activity.rule || (!makeupRequestId && now < activity.startAt)) throw conflict();
+    if (!activity.rule || (!makeupRequestId && !isSubmissionWindowOpen(activity, now)))
+      throw conflict();
     if (makeupRequestId) {
       const makeup = await this.db.makeupRequest.findUnique({ where: { id: makeupRequestId } });
       if (!makeup || makeup.userId !== userId || makeup.activityId !== activityId) throw hidden();
@@ -282,6 +285,8 @@ export class CheckinService {
     makeupRequestId?: string,
     retryDraft?: { id: string; updatedAt: Date; expiresAt: Date },
   ) {
+    if (makeupRequestId) throw hidden();
+    if (body.bookId) throw invalid('书籍阅读打卡已关闭');
     if (!/^[A-Za-z0-9_-]{8,80}$/.test(key)) throw invalid('Idempotency-Key 无效');
     const fileIds = body.fileIds ?? [];
     if (fileIds.length && !body.batchId) throw invalid('附件须指定 batchId');
@@ -365,6 +370,8 @@ export class CheckinService {
             });
             if (
               activity.type !== ActivityType.CHECKIN ||
+              (Boolean(activity.groupId) && !activity.planId) ||
+              activity.creationKey === 'personal-reading-v1' ||
               (makeupRequestId
                 ? activity.status !== ActivityStatus.PUBLISHED &&
                   activity.status !== ActivityStatus.ENDED
@@ -386,13 +393,14 @@ export class CheckinService {
                 HttpStatus.FORBIDDEN,
               );
             const now = new Date();
-            if (!makeupRequestId && activity.endAt && now > activity.endAt)
+            if (!makeupRequestId && activity.endAt && now >= activity.endAt)
               throw new AppException(
                 ErrorCode.CONFLICT,
                 '打卡时间超出结束时间',
                 HttpStatus.CONFLICT,
               );
-            if ((!makeupRequestId && now < activity.startAt) || !activity.rule) throw conflict();
+            if ((!makeupRequestId && !isSubmissionWindowOpen(activity, now)) || !activity.rule)
+              throw conflict();
             let makeup: Awaited<ReturnType<typeof tx.makeupRequest.findUnique>> = null;
             if (makeupRequestId) {
               await tx.$queryRaw`SELECT id FROM makeup_requests WHERE id = ${makeupRequestId}::uuid FOR UPDATE`;
@@ -429,21 +437,12 @@ export class CheckinService {
             )
               throw conflict();
             const content = rule.contentRule as unknown as CheckinContentRule;
-            const book = await assertCheckinBook(
-              tx,
-              activity.id,
-              activity.groupId,
-              userId,
-              body.bookId,
-              Boolean(activity.groupId && !activity.planId),
-            );
-            if (activity.creationKey === 'personal-reading-v1' && !book) {
+            if (body.bookId)
               throw new AppException(
-                ErrorCode.BOOK_REQUIRED,
-                '个人阅读打卡必须选择书籍',
+                ErrorCode.VALIDATION_FAILED,
+                '书籍阅读打卡已关闭',
                 HttpStatus.BAD_REQUEST,
               );
-            }
             if (fileIds.length)
               await this.files.assertBindable(tx, fileIds, activity.id, userId, body.batchId!);
             const fileRows = fileIds.length
@@ -531,8 +530,8 @@ export class CheckinService {
                 versionNo: 1,
                 contentText: text,
                 title,
-                bookId: book?.id ?? null,
-                bookTitle: book?.title ?? null,
+                bookId: null,
+                bookTitle: null,
                 changeType: SubmissionChangeType.CREATE,
                 createdBy: userId,
               },
@@ -590,7 +589,6 @@ export class CheckinService {
                   userId,
                   targetDate: business.date,
                   versionId: version.id,
-                  ...(book ? { bookId: book.id } : {}),
                   ...(fileRows.some((file) => file.category === 'AUDIO')
                     ? {
                         audioFileIds: fileIds.filter((id) =>

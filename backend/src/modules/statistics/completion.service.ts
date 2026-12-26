@@ -106,9 +106,11 @@ export class CompletionService {
   async configureGroup(
     groupId: string,
     userId: string,
-    body: GroupCompletionRuleDto,
+    legacyBody: GroupCompletionRuleDto,
     requestId: string,
   ) {
+    // Retain the authenticated legacy endpoint without allowing required tasks to return.
+    const body = { ...legacyBody, enabled: false, taskIds: [] as string[] };
     const timezone = validTimezone(body.timezone);
     if (body.taskIds.length > 100 || (body.enabled && body.taskIds.length === 0)) throw invalid();
     return withDeadlockRetry(() =>

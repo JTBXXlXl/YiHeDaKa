@@ -44,6 +44,7 @@ describe('M12-BE-03 plan HTTP API', () => {
   const outsider = randomUUID();
   const groupId = randomUUID();
   const planIds: string[] = [];
+  const activityIds: string[] = [];
 
   beforeAll(async () => {
     await db.$connect();
@@ -82,13 +83,25 @@ describe('M12-BE-03 plan HTTP API', () => {
   });
 
   afterAll(async () => {
-    const ids = [...planIds, groupId];
+    const ids = [...planIds, ...activityIds, groupId];
     const events = (
       await db.outboxEvent.findMany({ where: { aggregateId: { in: ids } }, select: { id: true } })
     ).map((row) => row.id);
     await db.processedEvent.deleteMany({ where: { eventId: { in: events } } });
     await db.outboxEvent.deleteMany({ where: { aggregateId: { in: ids } } });
-    await db.auditLog.deleteMany({ where: { targetType: 'Plan', targetId: { in: planIds } } });
+    await db.auditLog.deleteMany({
+      where: {
+        OR: [
+          { targetType: 'Plan', targetId: { in: planIds } },
+          { targetType: 'Activity', targetId: { in: activityIds } },
+        ],
+      },
+    });
+    await db.planTaskChange.deleteMany({ where: { activityId: { in: activityIds } } });
+    await db.planRuleVersion.deleteMany({ where: { planId: { in: planIds } } });
+    await db.activityMember.deleteMany({ where: { activityId: { in: activityIds } } });
+    await db.activityRule.deleteMany({ where: { activityId: { in: activityIds } } });
+    await db.activity.deleteMany({ where: { id: { in: activityIds } } });
     await db.plan.deleteMany({ where: { id: { in: planIds } } });
     await db.groupMember.deleteMany({ where: { groupId } });
     await db.group.delete({ where: { id: groupId } });
@@ -96,6 +109,36 @@ describe('M12-BE-03 plan HTTP API', () => {
     await close();
     await db.$disconnect();
   });
+
+  async function seedCheckinActivity(title: string) {
+    const id = randomUUID();
+    await db.activity.create({
+      data: {
+        id,
+        ownerId: owner,
+        groupId,
+        type: 'CHECKIN',
+        title,
+        timezone: 'Asia/Shanghai',
+        startAt: new Date(Date.now() - 86_400_000),
+        endAt: new Date(Date.now() + 30 * 86_400_000),
+        targetCheckinDays: 30,
+        status: 'PUBLISHED',
+        publishedAt: new Date(),
+        rule: { create: { frequencyType: 'DAILY', contentRule: {} } },
+        members: {
+          create: {
+            userId: owner,
+            role: 'OWNER',
+            status: 'ACTIVE',
+            joinedAt: new Date(),
+          },
+        },
+      },
+    });
+    activityIds.push(id);
+    return id;
+  }
 
   it('validates requests and exposes published plans only to active group members', async () => {
     const invalid = await fetch(`${baseUrl}/api/v1/groups/${groupId}/plans`, {
@@ -148,5 +191,301 @@ describe('M12-BE-03 plan HTTP API', () => {
       headers: { 'x-test-user': outsider },
     });
     expect(hidden.status).toBe(404);
+  });
+
+  it('paginates plan lists with default pageSize 20 and rejects pageSize over 100 (B3-29)', async () => {
+    const startDate = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+    for (let i = 0; i < 3; i += 1) {
+      const created = await fetch(`${baseUrl}/api/v1/groups/${groupId}/plans`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-test-user': owner,
+          'idempotency-key': `plan-page-${randomUUID()}`,
+        },
+        body: JSON.stringify({ name: `分页计划${i}`, startDate }),
+      });
+      expect(created.status).toBe(201);
+      const planId = ((await created.json()) as { data: { id: string } }).data.id;
+      planIds.push(planId);
+      expect(
+        (
+          await fetch(`${baseUrl}/api/v1/plans/${planId}/publish`, {
+            method: 'POST',
+            headers: { 'x-test-user': owner },
+          })
+        ).status,
+      ).toBe(200);
+    }
+    const page1 = await fetch(`${baseUrl}/api/v1/groups/${groupId}/plans?page=1&pageSize=2`, {
+      headers: { 'x-test-user': member },
+    });
+    expect(page1.status).toBe(200);
+    const page1Body = (await page1.json()) as {
+      data: { items: { id: string }[]; total: number; page: number; pageSize: number };
+    };
+    expect(page1Body.data.page).toBe(1);
+    expect(page1Body.data.pageSize).toBe(2);
+    expect(page1Body.data.items).toHaveLength(2);
+    expect(page1Body.data.total).toBeGreaterThanOrEqual(3);
+    const page2 = await fetch(`${baseUrl}/api/v1/groups/${groupId}/plans?page=2&pageSize=2`, {
+      headers: { 'x-test-user': member },
+    });
+    expect(page2.status).toBe(200);
+    const page2Body = (await page2.json()) as {
+      data: { items: { id: string }[]; total: number };
+    };
+    expect(page2Body.data.items.length).toBeGreaterThanOrEqual(1);
+    expect(page2Body.data.total).toBe(page1Body.data.total);
+    const page1Ids = new Set(page1Body.data.items.map((row) => row.id));
+    for (const row of page2Body.data.items) expect(page1Ids.has(row.id)).toBe(false);
+    const oversized = await fetch(`${baseUrl}/api/v1/groups/${groupId}/plans?page=1&pageSize=101`, {
+      headers: { 'x-test-user': member },
+    });
+    expect(oversized.status).toBe(400);
+    const defaults = await fetch(`${baseUrl}/api/v1/groups/${groupId}/plans`, {
+      headers: { 'x-test-user': member },
+    });
+    expect(defaults.status).toBe(200);
+    expect(
+      ((await defaults.json()) as { data: { page: number; pageSize: number } }).data,
+    ).toMatchObject({ page: 1, pageSize: 20 });
+  });
+
+  it('binds tasks, rejects closed unbind and rejects bind after plan ends', async () => {
+    const createRes = await fetch(`${baseUrl}/api/v1/groups/${groupId}/plans`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-test-user': owner,
+        'idempotency-key': `plan-bind-${randomUUID()}`,
+      },
+      body: JSON.stringify({
+        name: '绑定联调计划',
+        startDate: new Date(Date.now() - 86_400_000).toISOString().slice(0, 10),
+      }),
+    });
+    expect(createRes.status).toBe(201);
+    const planId = ((await createRes.json()) as { data: { id: string } }).data.id;
+    planIds.push(planId);
+    expect(
+      (
+        await fetch(`${baseUrl}/api/v1/plans/${planId}/publish`, {
+          method: 'POST',
+          headers: { 'x-test-user': owner },
+        })
+      ).status,
+    ).toBe(200);
+
+    const activityId = await seedCheckinActivity('HTTP 绑定任务');
+    const bindUrl = `${baseUrl}/api/v1/plans/${planId}/tasks/${activityId}/bind`;
+    const unbindUrl = `${baseUrl}/api/v1/plans/${planId}/tasks/${activityId}/unbind`;
+    const headers = {
+      'content-type': 'application/json',
+      'x-test-user': owner,
+    };
+
+    expect(
+      (await fetch(bindUrl, { method: 'POST', headers, body: JSON.stringify({}) })).status,
+    ).toBe(200);
+    expect((await db.activity.findUniqueOrThrow({ where: { id: activityId } })).planId).toBe(
+      planId,
+    );
+    expect(
+      (
+        await fetch(bindUrl, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ requiredInPlan: true }),
+        })
+      ).status,
+    ).toBe(200);
+    expect(
+      (await db.activity.findUniqueOrThrow({ where: { id: activityId } })).requiredInPlan,
+    ).toBe(false);
+
+    const requiredUrl = `${baseUrl}/api/v1/plans/${planId}/tasks/${activityId}/required`;
+    expect(
+      (
+        await fetch(requiredUrl, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ requiredInPlan: true }),
+        })
+      ).status,
+    ).toBe(200);
+    expect(
+      (await db.activity.findUniqueOrThrow({ where: { id: activityId } })).requiredInPlan,
+    ).toBe(false);
+    expect(
+      (
+        await fetch(requiredUrl, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ requiredInPlan: false }),
+        })
+      ).status,
+    ).toBe(200);
+    expect(
+      (await db.activity.findUniqueOrThrow({ where: { id: activityId } })).requiredInPlan,
+    ).toBe(false);
+
+    expect(
+      (
+        await fetch(bindUrl, {
+          method: 'POST',
+          headers: { ...headers, 'x-test-user': member },
+          body: '{}',
+        })
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await fetch(bindUrl, {
+          method: 'POST',
+          headers: { ...headers, 'x-test-user': outsider },
+          body: '{}',
+        })
+      ).status,
+    ).toBe(404);
+
+    expect(
+      (await fetch(unbindUrl, { method: 'POST', headers: { 'x-test-user': owner } })).status,
+    ).toBe(404);
+    expect((await db.activity.findUniqueOrThrow({ where: { id: activityId } })).planId).toBe(
+      planId,
+    );
+    expect(
+      (await fetch(unbindUrl, { method: 'POST', headers: { 'x-test-user': owner } })).status,
+    ).toBe(404);
+
+    expect(
+      (await fetch(bindUrl, { method: 'POST', headers, body: JSON.stringify({}) })).status,
+    ).toBe(200);
+    expect(
+      (
+        await fetch(`${baseUrl}/api/v1/plans/${planId}/end`, {
+          method: 'POST',
+          headers: { 'x-test-user': owner },
+        })
+      ).status,
+    ).toBe(200);
+    expect(
+      (await fetch(bindUrl, { method: 'POST', headers, body: JSON.stringify({}) })).status,
+    ).toBe(409);
+    expect(
+      (await fetch(unbindUrl, { method: 'POST', headers: { 'x-test-user': owner } })).status,
+    ).toBe(404);
+
+    const otherActivityId = await seedCheckinActivity('结束态再绑');
+    expect(
+      (
+        await fetch(`${baseUrl}/api/v1/plans/${planId}/tasks/${otherActivityId}/bind`, {
+          method: 'POST',
+          headers,
+          body: '{}',
+        })
+      ).status,
+    ).toBe(409);
+
+    const draftPlanRes = await fetch(`${baseUrl}/api/v1/groups/${groupId}/plans`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-test-user': owner,
+        'idempotency-key': `plan-reject-${randomUUID()}`,
+      },
+      body: JSON.stringify({
+        name: '拒绝绑定矩阵',
+        startDate: new Date(Date.now() - 86_400_000).toISOString().slice(0, 10),
+      }),
+    });
+    expect(draftPlanRes.status).toBe(201);
+    const draftPlanId = ((await draftPlanRes.json()) as { data: { id: string } }).data.id;
+    planIds.push(draftPlanId);
+
+    const signinId = randomUUID();
+    await db.activity.create({
+      data: {
+        id: signinId,
+        ownerId: owner,
+        groupId,
+        type: 'SIGNIN',
+        title: '签到不可入计划',
+        timezone: 'Asia/Shanghai',
+        startAt: new Date(Date.now() - 86_400_000),
+        endAt: new Date(Date.now() + 30 * 86_400_000),
+        targetCheckinDays: 7,
+        status: 'PUBLISHED',
+        publishedAt: new Date(),
+        rule: { create: { frequencyType: 'DAILY', contentRule: {} } },
+        members: {
+          create: { userId: owner, role: 'OWNER', status: 'ACTIVE', joinedAt: new Date() },
+        },
+      },
+    });
+    activityIds.push(signinId);
+    expect(
+      (
+        await fetch(`${baseUrl}/api/v1/plans/${draftPlanId}/tasks/${signinId}/bind`, {
+          method: 'POST',
+          headers,
+          body: '{}',
+        })
+      ).status,
+    ).toBe(400);
+
+    const foreignGroupId = randomUUID();
+    const foreignOwner = randomUUID();
+    await db.user.create({ data: { id: foreignOwner, openid: `plan-api-fg-${foreignOwner}` } });
+    await db.group.create({
+      data: { id: foreignGroupId, ownerId: foreignOwner, name: '外圈' },
+    });
+    await db.groupMember.create({
+      data: { groupId: foreignGroupId, userId: foreignOwner, role: 'OWNER' },
+    });
+    const foreignActivityId = randomUUID();
+    await db.activity.create({
+      data: {
+        id: foreignActivityId,
+        ownerId: foreignOwner,
+        groupId: foreignGroupId,
+        type: 'CHECKIN',
+        title: '跨圈任务',
+        timezone: 'Asia/Shanghai',
+        startAt: new Date(Date.now() - 86_400_000),
+        endAt: new Date(Date.now() + 30 * 86_400_000),
+        targetCheckinDays: 7,
+        status: 'PUBLISHED',
+        publishedAt: new Date(),
+        rule: { create: { frequencyType: 'DAILY', contentRule: {} } },
+        members: {
+          create: {
+            userId: foreignOwner,
+            role: 'OWNER',
+            status: 'ACTIVE',
+            joinedAt: new Date(),
+          },
+        },
+      },
+    });
+    activityIds.push(foreignActivityId);
+    expect(
+      (
+        await fetch(`${baseUrl}/api/v1/plans/${draftPlanId}/tasks/${foreignActivityId}/bind`, {
+          method: 'POST',
+          headers,
+          body: '{}',
+        })
+      ).status,
+    ).toBe(400);
+
+    await db.activityMember.deleteMany({ where: { activityId: foreignActivityId } });
+    await db.activityRule.deleteMany({ where: { activityId: foreignActivityId } });
+    await db.activity.delete({ where: { id: foreignActivityId } });
+    activityIds.splice(activityIds.indexOf(foreignActivityId), 1);
+    await db.groupMember.deleteMany({ where: { groupId: foreignGroupId } });
+    await db.group.delete({ where: { id: foreignGroupId } });
+    await db.user.delete({ where: { id: foreignOwner } });
   });
 });

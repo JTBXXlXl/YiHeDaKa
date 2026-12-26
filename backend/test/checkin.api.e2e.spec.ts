@@ -1,8 +1,12 @@
 import { randomUUID } from 'node:crypto';
-import { Module } from '@nestjs/common';
+import { HttpStatus, Module } from '@nestjs/common';
+import { APP_FILTER } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import type { NextFunction, Response } from 'express';
+import { AppException } from '../src/common/errors/app.exception';
+import { ErrorCode } from '../src/common/errors/error-codes';
 import { API_GLOBAL_PREFIX } from '../src/common/http/api-paths';
+import { ApiExceptionFilter } from '../src/common/http/api-exception.filter';
 import { RequestIdMiddleware, type RequestWithId } from '../src/common/http/request-id.middleware';
 import { createValidationPipe } from '../src/common/http/validation.pipe';
 import { AccessGuard } from '../src/modules/auth/access.guard';
@@ -27,6 +31,7 @@ const changeStatus = jest.fn().mockResolvedValue({ operation: 'DELETE', status: 
   providers: [
     { provide: CheckinService, useValue: { create, location: jest.fn() } },
     { provide: CheckinLifecycleService, useValue: { edit, changeStatus } },
+    { provide: APP_FILTER, useClass: ApiExceptionFilter },
   ],
 })
 class TestModule {}
@@ -82,6 +87,34 @@ describe('M4-BE-01 checkin API protocol', () => {
       body: JSON.stringify({ activityId: 'bad-uuid', latitude: 23 }),
     });
     expect(response.status).toBe(400);
+    expect(create.mock.calls.length).toBe(before);
+  });
+
+  it('rejects overlong title and text before calling service (B9-05)', async () => {
+    const path = `${baseUrl}/api/v1/checkins`;
+    const actor = randomUUID();
+    const activityId = randomUUID();
+    const before = create.mock.calls.length;
+    const longTitle = await fetch(path, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-test-user': actor,
+        'idempotency-key': 'title-too-long-key',
+      },
+      body: JSON.stringify({ activityId, title: '标'.repeat(41), text: 'ok' }),
+    });
+    expect(longTitle.status).toBe(400);
+    const longText = await fetch(path, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-test-user': actor,
+        'idempotency-key': 'text-too-long-key',
+      },
+      body: JSON.stringify({ activityId, title: '正常标题', text: '文'.repeat(5001) }),
+    });
+    expect(longText.status).toBe(400);
     expect(create.mock.calls.length).toBe(before);
   });
 
@@ -187,5 +220,49 @@ describe('M4-BE-01 checkin API protocol', () => {
       {},
       expect.any(String),
     );
+  });
+
+  it('maps lifecycle edit conflict and daily-limit create to 409 envelopes', async () => {
+    const actor = randomUUID();
+    const id = randomUUID();
+    edit.mockRejectedValueOnce(
+      new AppException(ErrorCode.CONFLICT, '记录状态或操作冲突', HttpStatus.CONFLICT),
+    );
+    const editConflict = await fetch(`${baseUrl}/api/v1/checkins/${id}/versions`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-test-user': actor,
+        'idempotency-key': 'edit-conflict-key',
+      },
+      body: JSON.stringify({ text: '不可编辑' }),
+    });
+    expect(editConflict.status).toBe(409);
+    expect(await editConflict.json()).toMatchObject({
+      code: ErrorCode.CONFLICT,
+      message: '记录状态或操作冲突',
+    });
+
+    create.mockRejectedValueOnce(
+      new AppException(
+        ErrorCode.CHECKIN_DAILY_LIMIT_REACHED,
+        '今日提交已达上限',
+        HttpStatus.CONFLICT,
+      ),
+    );
+    const limit = await fetch(`${baseUrl}/api/v1/checkins`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-test-user': actor,
+        'idempotency-key': 'daily-limit-key',
+      },
+      body: JSON.stringify({ activityId: randomUUID(), title: '超限提交', text: '超限' }),
+    });
+    expect(limit.status).toBe(409);
+    expect(await limit.json()).toMatchObject({
+      code: ErrorCode.CHECKIN_DAILY_LIMIT_REACHED,
+      message: '今日提交已达上限',
+    });
   });
 });

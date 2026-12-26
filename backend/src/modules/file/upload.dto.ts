@@ -4,7 +4,10 @@ import { IsEnum, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from
 import { Type } from 'class-transformer';
 
 export class CreateUploadSessionDto {
-  @ApiPropertyOptional({ format: 'uuid', description: '活动附件必传；个人书本图片或文档不传' })
+  @ApiPropertyOptional({
+    format: 'uuid',
+    description: '活动附件必传；头像或封面图片可不传，书籍上传已关闭',
+  })
   @IsOptional()
   @IsUUID()
   activityId?: string;

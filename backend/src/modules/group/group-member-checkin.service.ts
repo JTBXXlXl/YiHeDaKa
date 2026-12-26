@@ -4,6 +4,7 @@ import { GroupMemberStatus, GroupRole, GroupStatus, Prisma } from '@prisma/clien
 import { AppException } from '../../common/errors/app.exception';
 import { ErrorCode } from '../../common/errors/error-codes';
 import { EnvironmentVariables } from '../../config/environment';
+import { isLiveMediaVisibleToOthers } from '../file/wechat-media-support.policy';
 import { PrismaService } from '../../database/prisma.service';
 import { displayFilename } from '../file/filename-display.policy';
 import type {
@@ -40,12 +41,11 @@ type AudioFile = {
   wechatReview: { state: string; objectKey: string; etag: string | null } | null;
 };
 function approvedMedia(file: AudioFile, live: boolean): boolean {
-  return file.status === 'BOUND' && !file.deletedAt && (!live || (
-    file.auditStatus === 'PASSED' &&
-    file.wechatReview?.state === 'PASSED' &&
-    file.wechatReview.objectKey === file.objectKey &&
-    file.wechatReview.etag === file.etag
-  ));
+  return (
+    file.status === 'BOUND' &&
+    !file.deletedAt &&
+    (!live || isLiveMediaVisibleToOthers(file))
+  );
 }
 function playableAudio(file: AudioFile, live: boolean): boolean {
   return (

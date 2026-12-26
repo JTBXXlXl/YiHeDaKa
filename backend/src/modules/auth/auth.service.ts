@@ -13,6 +13,8 @@ import { WechatIdentityService } from './wechat-identity.service';
 
 const ACCESS_LIFETIME_MS = 15 * 60_000;
 const REFRESH_LIFETIME_MS = 30 * 24 * 60 * 60_000;
+/** Max concurrent non-revoked sessions per user; excess oldest are revoked on login. */
+const MAX_ACTIVE_SESSIONS = 3;
 
 @Injectable()
 export class AuthService {
@@ -60,6 +62,7 @@ export class AuthService {
         }
         const issued = this.issue(user.id, now);
         await tx.authSession.create({ data: issued.session });
+        await this.enforceSessionCap(tx, user.id, issued.session.id, now);
         await this.audit.write(
           {
             actorId: user.id,
@@ -184,6 +187,7 @@ export class AuthService {
   }
 
   private toAuthUser(user: {
+    themeId?: string;
     id: string;
     status: string;
     nickname?: string | null;
@@ -196,6 +200,7 @@ export class AuthService {
       nickname: user.nickname ?? null,
       avatarUrl: user.avatarUrl ?? null,
       bio: user.bio ?? null,
+      themeId: user.themeId ?? 'lavender',
     };
   }
 
@@ -243,6 +248,35 @@ export class AuthService {
     this.assertActive(session.user.status);
     if (session.revokedAt || session.accessExpiresAt <= new Date()) throw this.invalidSession();
     return session;
+  }
+
+  /** Keep at most MAX_ACTIVE_SESSIONS; revoke oldest active rows excluding the just-issued one. */
+  private async enforceSessionCap(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    keepSessionId: string,
+    now: Date,
+  ): Promise<void> {
+    const active = await tx.authSession.findMany({
+      where: {
+        userId,
+        revokedAt: null,
+        refreshExpiresAt: { gt: now },
+      },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      select: { id: true },
+    });
+    if (active.length <= MAX_ACTIVE_SESSIONS) return;
+    const keep = new Set<string>([keepSessionId]);
+    for (let i = active.length - 1; i >= 0 && keep.size < MAX_ACTIVE_SESSIONS; i -= 1) {
+      keep.add(active[i].id);
+    }
+    const revokeIds = active.map((row) => row.id).filter((id) => !keep.has(id));
+    if (!revokeIds.length) return;
+    await tx.authSession.updateMany({
+      where: { id: { in: revokeIds } },
+      data: { revokedAt: now },
+    });
   }
 
   private issue(userId: string, now: Date, sessionId: string = randomUUID()) {

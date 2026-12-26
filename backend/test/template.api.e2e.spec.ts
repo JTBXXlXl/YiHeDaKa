@@ -166,21 +166,34 @@ describe('M2-BE-07 template API', () => {
         })
       ).status,
     ).toBe(404);
+    expect(
+      (
+        await fetch(`${url}/${template.id}/create-activity`, {
+          method: 'POST',
+          headers: { ...headers, 'idempotency-key': 'template-api-missing-days' },
+          body: '{}',
+        })
+      ).status,
+    ).toBe(400);
+    const useBody = JSON.stringify({ targetCheckinDays: 14 });
     const used = await fetch(`${url}/${template.id}/create-activity`, {
       method: 'POST',
       headers: { ...headers, 'idempotency-key': 'template-api-use' },
-      body: '{}',
+      body: useBody,
     });
     expect(used.status).toBe(200);
-    const draft = ((await used.json()) as { data: { id: string; status: string } }).data;
+    const draft = ((await used.json()) as {
+      data: { id: string; status: string; targetCheckinDays: number };
+    }).data;
     activities.push(draft.id);
     expect(draft.status).toBe('DRAFT');
+    expect(draft.targetCheckinDays).toBe(14);
     expect(
       (
         await fetch(`${url}/${template.id}/create-activity`, {
           method: 'POST',
           headers: { ...headers, 'idempotency-key': 'template-api-use' },
-          body: '{}',
+          body: useBody,
         })
       ).status,
     ).toBe(200);

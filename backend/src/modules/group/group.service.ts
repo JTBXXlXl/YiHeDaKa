@@ -12,6 +12,7 @@ import {
   UploadCategory,
   Prisma,
 } from '@prisma/client';
+import { lockUserIdentities, requireActiveIdentity } from '../../common/db/lock-user-identities';
 import { AppException } from '../../common/errors/app.exception';
 import { ErrorCode } from '../../common/errors/error-codes';
 import { EnvironmentVariables } from '../../config/environment';
@@ -105,7 +106,18 @@ export class GroupService {
           disabledUntil: { lte: new Date() },
         },
       });
+      if (!expired.length) return;
+      const users = await lockUserIdentities(tx, [
+        requesterId,
+        ...expired.map((member) => member.userId),
+      ]);
+      // A stale authenticated request must not reactivate a deleted user's membership.
+      const activeUserIds = new Set(
+        users.filter((user) => user.status === 'ACTIVE').map((user) => user.id.toLowerCase()),
+      );
+      if (!activeUserIds.has(requesterId.toLowerCase())) return;
       for (const member of expired) {
+        if (!activeUserIds.has(member.userId.toLowerCase())) continue;
         const updated = await tx.groupMember.updateMany({
           where: { id: member.id, status: GroupMemberStatus.DISABLED },
           data: { status: GroupMemberStatus.ACTIVE, disabledUntil: null },
@@ -224,6 +236,9 @@ export class GroupService {
     const creationHash = createHash('sha256').update(JSON.stringify(normalized)).digest('hex');
     return this.db.$transaction(async (tx) => {
       await this.lock(tx, userId, idempotencyKey);
+      const users = await lockUserIdentities(tx, [userId]);
+      requireActiveIdentity(users, userId);
+
       if (retryDraft) {
         const consumed = await tx.$executeRaw`
           DELETE FROM content_safety_drafts
@@ -294,7 +309,7 @@ export class GroupService {
             status: GroupApplicationStatus.PENDING,
             expiresAt: { gt: new Date() },
           },
-          select: { status: true },
+          select: { id: true, status: true },
         })
       : null;
     const memberCount = await client.groupMember.count({
@@ -314,6 +329,7 @@ export class GroupService {
         ownerNickname: group.owner.nickname,
         ownerAvatarUrl,
         applicationStatus: pending?.status ?? null,
+        applicationId: pending?.id ?? null,
         visibility: group.visibility,
         memberCount,
       };
@@ -361,7 +377,7 @@ export class GroupService {
               status: GroupApplicationStatus.PENDING,
               expiresAt: { gt: new Date() },
             },
-            select: { status: true },
+            select: { id: true, status: true },
           },
         },
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
@@ -386,6 +402,7 @@ export class GroupService {
         ownerAvatarUrl: ownerAvatars[index] ?? null,
         myRole: row.members[0]?.role ?? null,
         applicationStatus: row.applications[0]?.status ?? null,
+        applicationId: userId ? (row.applications[0]?.id ?? null) : null,
       })),
       page: page.page,
       pageSize: page.pageSize,
@@ -419,7 +436,7 @@ export class GroupService {
               status: GroupApplicationStatus.PENDING,
               expiresAt: { gt: new Date() },
             },
-            select: { status: true },
+            select: { id: true, status: true },
           },
         },
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
@@ -443,6 +460,7 @@ export class GroupService {
         ownerAvatarUrl: ownerAvatars[index] ?? null,
         myRole: row.members[0]?.role ?? null,
         applicationStatus: row.applications[0]?.status ?? null,
+        applicationId: row.applications[0]?.id ?? null,
       })),
       page: page.page,
       pageSize: page.pageSize,
@@ -636,7 +654,7 @@ export class GroupService {
       const pending = await tx.groupApplication.findFirst({
         where: { groupId: id, userId, status: GroupApplicationStatus.PENDING },
       });
-      if (pending && pending.expiresAt > new Date())
+      if (pending && pending.expiresAt > new Date() && group.joinPolicy !== GroupJoinPolicy.DIRECT)
         return {
           id: pending.id,
           groupId: id,
@@ -707,7 +725,7 @@ export class GroupService {
     const pending = await tx.groupApplication.findFirst({
       where: { groupId: id, userId, status: GroupApplicationStatus.PENDING },
     });
-    if (pending && pending.expiresAt > new Date())
+    if (pending && pending.expiresAt > new Date() && group.joinPolicy !== GroupJoinPolicy.DIRECT)
       return {
         status: 'PENDING' as const,
         targetId: id,

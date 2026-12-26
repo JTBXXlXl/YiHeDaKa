@@ -66,7 +66,7 @@ describe('file access after WeChat media review', () => {
     expect(query).toHaveBeenCalledTimes(1);
   });
 
-  it('rejects binding a legacy video in live mode before reading storage', async () => {
+  it('rejects binding an oversized image in live mode before reading storage', async () => {
     const storage = { head: jest.fn() };
     const service = new FileService(
       {} as PrismaService,
@@ -81,7 +81,8 @@ describe('file access after WeChat media review', () => {
           ...file,
           activityId: id,
           batchId: id,
-          category: 'VIDEO',
+          category: 'IMAGE',
+          sizeBytes: 10n * 1024n * 1024n + 1n,
           sessionStatus: 'UPLOADED',
           status: 'UPLOADED',
         },
@@ -107,6 +108,33 @@ describe('file access after WeChat media review', () => {
         {
           ...file,
           deletedAt: new Date(),
+          activityId: id,
+          batchId: id,
+          sessionStatus: 'UPLOADED',
+          status: 'UPLOADED',
+        },
+      ]),
+    } as unknown as Prisma.TransactionClient;
+    await expect(service.assertBindable(tx, [id], id, ownerId, id)).rejects.toMatchObject({
+      status: 404,
+    });
+    expect(storage.head).not.toHaveBeenCalled();
+  });
+
+  it('rejects binding a REJECTED image as not found before reading storage', async () => {
+    const storage = { head: jest.fn() };
+    const service = new FileService(
+      {} as PrismaService,
+      storage as unknown as StorageGateway,
+      {} as UploadPolicy,
+      {} as AuditService,
+      { get: () => 'off' } as unknown as ConfigService<EnvironmentVariables, true>,
+    );
+    const tx = {
+      $queryRaw: jest.fn().mockResolvedValue([
+        {
+          ...file,
+          auditStatus: 'REJECTED',
           activityId: id,
           batchId: id,
           sessionStatus: 'UPLOADED',

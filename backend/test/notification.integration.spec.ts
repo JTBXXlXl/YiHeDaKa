@@ -3,12 +3,17 @@ import { randomUUID } from 'node:crypto';
 import { PrismaClient } from '@prisma/client';
 import { PrismaService } from '../src/database/prisma.service';
 import { AuditService } from '../src/infrastructure/audit/audit.service';
+import { NotificationGateway } from '../src/modules/notification/notification.gateway';
 import { NotificationService } from '../src/modules/notification/notification.service';
 
 describe('M15 notification settings and grant accounting', () => {
   const db = new PrismaClient();
   const client = db as unknown as PrismaService;
-  const service = new NotificationService(client, new AuditService(client));
+  const gateway = {
+    send: jest.fn(),
+    sendProbe: jest.fn(),
+  } as unknown as NotificationGateway;
+  const service = new NotificationService(client, new AuditService(client), gateway);
   const ownerId = randomUUID();
   const outsiderId = randomUUID();
   const activityId = randomUUID();

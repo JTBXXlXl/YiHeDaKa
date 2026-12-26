@@ -66,14 +66,17 @@ describe('COS gateway contract', () => {
     const source = resolve(`export-contract-${id}.xlsx`);
     await writeFile(source, Buffer.from('test xlsx payload'));
     try {
-      expect(await gateway.putExport(id, source)).toBe(`exports/${id}.xlsx`);
+      const objectKey = await gateway.putExport(id, source);
+      expect(objectKey).toMatch(new RegExp(`^exports/${id}/[0-9a-f-]{36}\\.xlsx$`));
       expect(put).toHaveBeenCalledWith(
         expect.objectContaining({
-          Key: `exports/${id}.xlsx`,
+          Key: objectKey,
           ACL: 'private',
           ContentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         }),
       );
+      const retryKey = await gateway.putExport(id, source);
+      expect(retryKey).not.toBe(objectKey);
       await expect(gateway.putExport('../escape', source)).rejects.toMatchObject({ status: 503 });
     } finally {
       await rm(source, { force: true });

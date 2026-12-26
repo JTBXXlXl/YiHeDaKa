@@ -434,6 +434,7 @@ model User {
   nickname  String?    @db.VarChar(80)
   avatarUrl String?    @map("avatar_url") @db.VarChar(512)
   bio       String?    @db.VarChar(200)
+  themeId   String     @default("lavender") @map("theme_id") @db.VarChar(20)
   status    UserStatus @default(ACTIVE)
   deletedAt DateTime?  @map("deleted_at") @db.Timestamptz(3)
   createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -1914,10 +1915,31 @@ model ExportJob {
   updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
   creator        User         @relation(fields: [creatorId], references: [id], onDelete: Restrict)
 
+  objects ExportObject[]
+
   @@unique([creatorId, idempotencyKey])
   @@index([creatorId, createdAt(sort: Desc), id(sort: Desc)])
   @@index([status, expiresAt])
   @@map("export_jobs")
+}
+
+model ExportObject {
+  id            String    @id @default(uuid()) @db.Uuid
+  jobId         String    @map("job_id") @db.Uuid
+  objectKey     String    @unique @map("object_key") @db.VarChar(200)
+  state         String    @default("UPLOADING") @db.VarChar(20)
+  leaseUntil    DateTime  @map("lease_until") @db.Timestamptz(3)
+  nextCleanupAt DateTime  @default(now()) @map("next_cleanup_at") @db.Timestamptz(3)
+  lastDeletedAt DateTime? @map("last_deleted_at") @db.Timestamptz(3)
+  lastErrorCode String?   @map("last_error_code") @db.VarChar(80)
+  cleanupCount  Int       @default(0) @map("cleanup_count")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  job           ExportJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([state, nextCleanupAt, leaseUntil])
+  @@index([jobId])
+  @@map("export_objects")
 }
 
 model OutboxEvent {

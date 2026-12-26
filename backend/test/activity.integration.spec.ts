@@ -1,7 +1,9 @@
+import { createRetainedActivity, removeRetainedPlans } from './helpers/retained-activity-fixture';
 import 'dotenv/config';
 import { allowContentSafety } from './content-safety.stub';
 import { randomUUID } from 'node:crypto';
 import {
+  ActivityFrequencyType,
   ActivityStatus,
   ActivityType,
   GroupJoinPolicy,
@@ -22,6 +24,8 @@ import { ContentSafetyService } from '../src/modules/content-safety/content-safe
 import { ActivityGroupLifecycleService } from '../src/modules/activity/activity-group-lifecycle.service';
 import { ActivityRulePolicy } from '../src/modules/activity/activity-rule.policy';
 import { ActivityService } from '../src/modules/activity/activity.service';
+import { ActivityExpiryService } from '../src/modules/activity/activity-expiry.service';
+import { endAtFromTargetDays } from '../src/modules/activity/target-checkin-window';
 import type { AvatarUrlPresenter } from '../src/modules/file/avatar-url.presenter';
 
 describe('M2-BE-03 activities against PostgreSQL', () => {
@@ -60,8 +64,6 @@ describe('M2-BE-03 activities against PostgreSQL', () => {
   const fileIds: string[] = [];
   const uploadSessionIds: string[] = [];
   const submissionIds: string[] = [];
-  const future = new Date(Date.now() + 7 * 86_400_000).toISOString();
-
   async function user() {
     const id = randomUUID();
     users.push(id);
@@ -123,6 +125,7 @@ describe('M2-BE-03 activities against PostgreSQL', () => {
 
   beforeAll(() => db.$connect());
   afterAll(async () => {
+    await removeRetainedPlans(db, groupIds);
     const ids = [...activityIds, ...groupIds];
     const eventIds = (
       await db.outboxEvent.findMany({ where: { aggregateId: { in: ids } }, select: { id: true } })
@@ -152,23 +155,187 @@ describe('M2-BE-03 activities against PostgreSQL', () => {
     await db.$disconnect();
   });
 
+  async function expiryFixture(
+    owner: string,
+    status: ActivityStatus = ActivityStatus.PUBLISHED,
+    type: ActivityType = ActivityType.CHECKIN,
+  ) {
+    const created = await createRetainedActivity(
+      activities,
+      db,
+      owner,
+      {
+        type,
+        title: '自动结束回归',
+        targetCheckinDays: 7,
+      },
+      `expiry_${randomUUID()}`,
+      randomUUID(),
+    );
+    activityIds.push(created.id);
+    await db.activity.update({
+      where: { id: created.id },
+      data: {
+        status,
+        startAt: new Date('1999-12-01T00:00:00Z'),
+        endAt: new Date('2000-01-01T00:00:00Z'),
+      },
+    });
+    return created.id;
+  }
+
+  it('treats expired activities as ended in details and paginated filters before the worker runs', async () => {
+    const owner = await user();
+    const id = await expiryFixture(owner);
+    expect(await activities.get(owner, id)).toMatchObject({
+      status: 'ENDED',
+      expired: false,
+      endedAt: new Date('2000-01-01T00:00:00Z'),
+      capabilities: { canSubmit: false, canInvite: false },
+    });
+    expect(
+      await activities.list(owner, { page: 1, pageSize: 20, status: 'PUBLISHED' }),
+    ).toMatchObject({ total: 0, items: [] });
+    expect(await activities.list(owner, { page: 1, pageSize: 20, status: 'ENDED' })).toMatchObject({
+      total: 1,
+      items: [{ id, status: 'ENDED', expired: false }],
+    });
+    expect((await activities.list(owner, { page: 1, pageSize: 20 })).items[0].status).toBe('ENDED');
+    const outsider = await user();
+    await expect(activities.get(outsider, id)).rejects.toMatchObject({
+      code: 'RESOURCE_NOT_FOUND',
+    });
+  });
+
+  it('ends at the exact deadline once across concurrent workers and preserves non-due states', async () => {
+    // Anchor deadlines in the wall-clock future so a live ActivityExpiryWorker
+    // (processDue(Date.now())) cannot race these fixtures while injected clocks run.
+    const deadline = new Date(Date.now() + 60 * 60 * 1000);
+    const beforeDeadline = new Date(deadline.getTime() - 1);
+    const futureDeadline = new Date(deadline.getTime() + 24 * 60 * 60 * 1000);
+    const owner = await user();
+    const id = await expiryFixture(owner);
+    await db.activity.update({ where: { id }, data: { endAt: deadline } });
+    const draft = await expiryFixture(owner, ActivityStatus.DRAFT);
+    const future = await expiryFixture(owner);
+    await db.activity.update({ where: { id: future }, data: { endAt: futureDeadline } });
+    const unlimited = await expiryFixture(owner);
+    await db.activity.update({ where: { id: unlimited }, data: { endAt: null } });
+    const expiry = new ActivityExpiryService(client, audit, outbox);
+    await expiry.processDue(beforeDeadline);
+    expect((await db.activity.findUniqueOrThrow({ where: { id } })).status).toBe('PUBLISHED');
+    await Promise.all([expiry.processDue(deadline), expiry.processDue(deadline)]);
+    await expiry.processDue(deadline);
+    expect(await db.activity.findUniqueOrThrow({ where: { id } })).toMatchObject({
+      status: 'ENDED',
+      endedAt: deadline,
+    });
+    expect(
+      await db.outboxEvent.count({ where: { aggregateId: id, eventType: 'Activity.Ended' } }),
+    ).toBe(1);
+    expect(
+      await db.auditLog.count({
+        where: { targetId: id, action: 'ACTIVITY_END_EXPIRED', actorId: null },
+      }),
+    ).toBe(1);
+    expect((await db.activity.findUniqueOrThrow({ where: { id: draft } })).status).toBe('DRAFT');
+    expect((await db.activity.findUniqueOrThrow({ where: { id: future } })).status).toBe(
+      'PUBLISHED',
+    );
+    expect((await db.activity.findUniqueOrThrow({ where: { id: unlimited } })).status).toBe(
+      'PUBLISHED',
+    );
+    await activities.end(owner, id, 'expiry_owner_retry');
+    expect(
+      await db.outboxEvent.count({ where: { aggregateId: id, eventType: 'Activity.Ended' } }),
+    ).toBe(1);
+  });
+
+  it('handles SIGNIN expiry, owner-end races and already stopped activities', async () => {
+    const owner = await user();
+    const signin = await expiryFixture(owner);
+    await db.activity.update({ where: { id: signin }, data: { type: ActivityType.SIGNIN } });
+    const racing = await expiryFixture(owner);
+    const ended = await expiryFixture(owner, ActivityStatus.ENDED);
+    const archived = await expiryFixture(owner, ActivityStatus.ARCHIVED);
+    const expiry = new ActivityExpiryService(client, audit, outbox);
+    await Promise.all([
+      expiry.processDue(new Date('2000-01-01T00:00:00Z')),
+      activities.end(owner, racing, 'expiry_owner_race'),
+    ]);
+    expect((await db.activity.findUniqueOrThrow({ where: { id: signin } })).status).toBe('ENDED');
+    expect((await db.activity.findUniqueOrThrow({ where: { id: racing } })).status).toBe('ENDED');
+    expect(
+      await db.outboxEvent.count({ where: { aggregateId: racing, eventType: 'Activity.Ended' } }),
+    ).toBe(1);
+    expect(
+      await db.outboxEvent.findFirst({
+        where: { aggregateId: signin, eventType: 'Activity.Ended' },
+      }),
+    ).toMatchObject({ payload: { reason: 'EXPIRED' } });
+    expect((await db.activity.findUniqueOrThrow({ where: { id: archived } })).status).toBe(
+      'ARCHIVED',
+    );
+    expect(
+      await db.outboxEvent.count({
+        where: { aggregateId: { in: [ended, archived] }, eventType: 'Activity.Ended' },
+      }),
+    ).toBe(0);
+  });
+
+  it('rolls back status and audit when the expiry outbox write fails', async () => {
+    const owner = await user();
+    const id = await expiryFixture(owner);
+    const failingOutbox = {
+      enqueue: () => Promise.reject(new Error('expiry outbox unavailable')),
+    } as unknown as OutboxService;
+    const expiry = new ActivityExpiryService(client, audit, failingOutbox);
+    await expect(expiry.processDue(new Date('2000-01-01T00:00:00Z'))).rejects.toThrow(
+      'expiry outbox unavailable',
+    );
+    expect(await db.activity.findUniqueOrThrow({ where: { id } })).toMatchObject({
+      status: 'PUBLISHED',
+      endedAt: null,
+    });
+    expect(
+      await db.auditLog.count({ where: { targetId: id, action: 'ACTIVITY_END_EXPIRED' } }),
+    ).toBe(0);
+    await new ActivityExpiryService(client, audit, outbox).processDue(
+      new Date('2000-01-01T00:00:00Z'),
+    );
+    expect((await db.activity.findUniqueOrThrow({ where: { id } })).status).toBe('ENDED');
+  });
+
   it('creates a personal draft idempotently, freezes rules and follows the state machine', async () => {
     const owner = await user();
     const outsider = await user();
     const body = {
       type: ActivityType.CHECKIN,
       title: '每日阅读',
-      endAt: future,
+      targetCheckinDays: 30,
       rules: { dailySubmissionLimit: 3 },
     };
-    const created = await activities.create(
+    const created = await createRetainedActivity(
+      activities,
+      db,
       owner,
       body,
       'req_activity_create',
       'activity-create-key',
     );
     activityIds.push(created.id);
-    const retry = await activities.create(owner, body, 'req_activity_retry', 'activity-create-key');
+    expect(created.targetCheckinDays).toBe(30);
+    expect(created.endAt).toBeTruthy();
+    expect(created.endAt!.getTime()).toBeGreaterThan(created.startAt.getTime());
+    expect((created.rules as { frequencyType: string }).frequencyType).toBe('DAILY');
+    const retry = await createRetainedActivity(
+      activities,
+      db,
+      owner,
+      body,
+      'req_activity_retry',
+      'activity-create-key',
+    );
     expect(retry.id).toBe(created.id);
     expect(
       await db.activity.count({ where: { ownerId: owner, creationKey: 'activity-create-key' } }),
@@ -220,10 +387,17 @@ describe('M2-BE-03 activities against PostgreSQL', () => {
 
   it('serializes concurrent creates with the same key', async () => {
     const owner = await user();
-    const body = { type: ActivityType.SIGNIN, title: '并发签到' };
+    const body = { type: ActivityType.CHECKIN, title: '并发签到', targetCheckinDays: 7 };
     const results = await Promise.all(
       Array.from({ length: 5 }, (_, index) =>
-        activities.create(owner, body, `req_concurrent_${index}`, 'activity-concurrent-key'),
+        createRetainedActivity(
+          activities,
+          db,
+          owner,
+          body,
+          `req_concurrent_${index}`,
+          'activity-concurrent-key',
+        ),
       ),
     );
     activityIds.push(results[0].id);
@@ -250,24 +424,30 @@ describe('M2-BE-03 activities against PostgreSQL', () => {
     await groupService.apply(member, groupId, 'req_join_member');
     await management.setAdmin(owner, groupId, admin, true, 'req_grant_admin');
     await expect(
-      activities.create(
+      createRetainedActivity(
+        activities,
+        db,
         member,
-        { type: ActivityType.SIGNIN, title: '成员建活动', groupId },
+        { type: ActivityType.CHECKIN, title: '成员建活动', groupId, targetCheckinDays: 7 },
         'req_member_create',
         'member-create-key',
       ),
     ).rejects.toMatchObject({ code: 'FORBIDDEN' });
     await expect(
-      activities.create(
+      createRetainedActivity(
+        activities,
+        db,
         outsider,
-        { type: ActivityType.SIGNIN, title: '外部建活动', groupId },
+        { type: ActivityType.CHECKIN, title: '外部建活动', groupId, targetCheckinDays: 7 },
         'req_outsider_create',
         'outsider-create-key',
       ),
     ).rejects.toMatchObject({ code: 'RESOURCE_NOT_FOUND' });
-    const created = await activities.create(
+    const created = await createRetainedActivity(
+      activities,
+      db,
       admin,
-      { type: ActivityType.SIGNIN, title: '群组签到', groupId, endAt: future },
+      { type: ActivityType.CHECKIN, title: '群组签到', groupId, targetCheckinDays: 30 },
       'req_admin_activity',
       'admin-activity-key',
     );
@@ -301,27 +481,40 @@ describe('M2-BE-03 activities against PostgreSQL', () => {
     const groupId = await group(owner);
     const otherGroupId = await group(owner);
     await groupService.apply(member, groupId, 'req_m12_join');
-    const first = await activities.create(
+    const first = await createRetainedActivity(
+      activities,
+      db,
       owner,
-      { type: ActivityType.CHECKIN, title: '任务一', groupId },
+      { type: ActivityType.CHECKIN, title: '任务一', groupId, targetCheckinDays: 14 },
       'req_m12_first',
       `m12-first-${randomUUID()}`,
     );
-    const second = await activities.create(
+    const second = await createRetainedActivity(
+      activities,
+      db,
       owner,
-      { type: ActivityType.CHECKIN, title: '任务二', groupId },
+      { type: ActivityType.CHECKIN, title: '任务二', groupId, targetCheckinDays: 14 },
       'req_m12_second',
       `m12-second-${randomUUID()}`,
     );
-    const draft = await activities.create(
+    const draft = await createRetainedActivity(
+      activities,
+      db,
       owner,
-      { type: ActivityType.CHECKIN, title: '草稿', groupId },
+      { type: ActivityType.CHECKIN, title: '草稿', groupId, targetCheckinDays: 14 },
       'req_m12_draft',
       `m12-draft-${randomUUID()}`,
     );
-    const other = await activities.create(
+    const other = await createRetainedActivity(
+      activities,
+      db,
       owner,
-      { type: ActivityType.CHECKIN, title: '别圈任务', groupId: otherGroupId },
+      {
+        type: ActivityType.CHECKIN,
+        title: '别圈任务',
+        groupId: otherGroupId,
+        targetCheckinDays: 14,
+      },
       'req_m12_other',
       `m12-other-${randomUUID()}`,
     );
@@ -397,24 +590,30 @@ describe('M2-BE-03 activities against PostgreSQL', () => {
     const activityCover = await image(owner);
     const overviewImage = await image(owner);
     await expect(
-      activities.create(
+      createRetainedActivity(
+        activities,
+        db,
         owner,
         {
           type: ActivityType.CHECKIN,
           title: '媒体超限',
           groupId,
+          targetCheckinDays: 14,
           overviewMediaFileIds: Array.from({ length: 12 }, () => randomUUID()),
         },
         'req_m12_media_limit',
         `m12-limit-${randomUUID()}`,
       ),
     ).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
-    const created = await activities.create(
+    const created = await createRetainedActivity(
+      activities,
+      db,
       owner,
       {
         type: ActivityType.CHECKIN,
         title: '资料任务',
         groupId,
+        targetCheckinDays: 14,
         coverFileId: activityCover,
         overviewMediaFileIds: [overviewImage],
       },
@@ -468,15 +667,19 @@ describe('M2-BE-03 activities against PostgreSQL', () => {
   it('ends published group activities in the dissolve transaction and keeps draft blocked', async () => {
     const owner = await user();
     const groupId = await group(owner);
-    const published = await activities.create(
+    const published = await createRetainedActivity(
+      activities,
+      db,
       owner,
-      { type: ActivityType.CHECKIN, title: '运行活动', groupId, endAt: future },
+      { type: ActivityType.CHECKIN, title: '运行活动', groupId, targetCheckinDays: 30 },
       'req_running',
       'running-activity-key',
     );
-    const draft = await activities.create(
+    const draft = await createRetainedActivity(
+      activities,
+      db,
       owner,
-      { type: ActivityType.SIGNIN, title: '未发布活动', groupId },
+      { type: ActivityType.CHECKIN, title: '未发布活动', groupId, targetCheckinDays: 30 },
       'req_draft',
       'draft-activity-key',
     );
@@ -515,7 +718,7 @@ describe('M2-BE-03 activities against PostgreSQL', () => {
     await expect(
       failingActivity.create(
         owner,
-        { type: ActivityType.CHECKIN, title: '回滚活动' },
+        { type: ActivityType.CHECKIN, title: '回滚活动', targetCheckinDays: 7 },
         'req_fail_create',
         'failed-activity-key',
       ),
@@ -524,9 +727,11 @@ describe('M2-BE-03 activities against PostgreSQL', () => {
       await db.activity.count({ where: { ownerId: owner, creationKey: 'failed-activity-key' } }),
     ).toBe(0);
     const groupId = await group(owner);
-    const published = await activities.create(
+    const published = await createRetainedActivity(
+      activities,
+      db,
       owner,
-      { type: ActivityType.CHECKIN, title: '故障运行活动', groupId, endAt: future },
+      { type: ActivityType.CHECKIN, title: '故障运行活动', groupId, targetCheckinDays: 30 },
       'req_fault_activity',
       'fault-activity-key',
     );
@@ -548,5 +753,55 @@ describe('M2-BE-03 activities against PostgreSQL', () => {
     expect((await db.activity.findUniqueOrThrow({ where: { id: published.id } })).status).toBe(
       'PUBLISHED',
     );
+  });
+
+  it('derives endAt from targetCheckinDays and keeps historical WEEKLY readable', async () => {
+    const owner = await user();
+    const created = await createRetainedActivity(
+      activities,
+      db,
+      owner,
+      {
+        type: ActivityType.CHECKIN,
+        title: '天数推导',
+        targetCheckinDays: 10,
+        timezone: 'Asia/Shanghai',
+      },
+      `req_days_${randomUUID()}`,
+      `days-${randomUUID()}`,
+    );
+    activityIds.push(created.id);
+    expect(created.endAt).toBeTruthy();
+    expect(created.endAt!.getTime()).toBe(
+      endAtFromTargetDays(created.startAt, 'Asia/Shanghai', 10).getTime(),
+    );
+    expect((created.rules as { frequencyType: string }).frequencyType).toBe('DAILY');
+    await activities.publish(owner, created.id, `req_days_pub_${randomUUID()}`);
+
+    await db.activityRule.update({
+      where: { activityId: created.id },
+      data: {
+        frequencyType: ActivityFrequencyType.WEEKLY,
+        weekdays: [1, 3, 5],
+        customDates: [],
+      },
+    });
+    const detail = await activities.get(owner, created.id);
+    expect((detail.rules as { frequencyType: string; weekdays: number[] }).frequencyType).toBe(
+      'WEEKLY',
+    );
+    expect((detail.rules as { weekdays: number[] }).weekdays).toEqual([1, 3, 5]);
+
+    await activities.update(
+      owner,
+      created.id,
+      { title: '天数推导已改' },
+      `req_days_edit_${randomUUID()}`,
+    );
+    const afterEdit = await db.activityRule.findUniqueOrThrow({
+      where: { activityId: created.id },
+    });
+    expect(afterEdit.frequencyType).toBe(ActivityFrequencyType.WEEKLY);
+    expect(afterEdit.weekdays).toEqual([1, 3, 5]);
   });
 });

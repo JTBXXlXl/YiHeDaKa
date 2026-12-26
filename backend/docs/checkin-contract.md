@@ -1,5 +1,7 @@
 # M4-BE-01 打卡创建契约
 
+> 2026-12-21：关闭补卡、书籍阅读打卡和圈内独立任务的新提交；旧 bookId 请求不再接受，普通打卡不再校验历史绑书。个人普通打卡、计划内任务及历史记录保留。见 [关闭契约](retired-features-contract.md)。
+
 M8-SAFE-01 失败稿增量：新打卡的标题、正文或地点名微信审核未通过时，保存本人加密 `CHECKIN_SUBMISSION` 草稿，包含完整提交 DTO、原 `Idempotency-Key` 与可选补卡申请 ID；固定站内信不含正文，且不创建打卡。本人可用 `POST /api/v1/checkins/activity/:activityId/drafts/:draftId/update|retry` 编辑完整提交并显式重试；活动与补卡申请不可修改。重试复用原键，复核提交资格和微信结论，通过后在原提交事务内按草稿版本消费，继续执行附件、额度、审计与 Outbox 写入。审核失败保留草稿，编辑不延长首次创建起 7 天期限。真实数据库并发及 HTTP 鉴权联调待验收。
 
 M8-SAFE-01 幂等边界：若重试时原键同参的打卡已经存在，则仅在失败稿仍是读取时的本人版本且未过期时消费该稿，再返回原打卡结果；版本变化或到期返回 409。同键异参始终返回 409，保留失败稿。此分支不重新审核，也不重复创建打卡。
@@ -17,3 +19,6 @@ M9-BE-03 扩展：录音规则、`bookId`、版本快照、错误码与 Outbox �
 `Checkin.Submitted.v1` 的 aggregateType 为 `CheckinSubmission`、aggregateId 为记录 UUID；payload 只含 submissionId、activityId、userId、targetDate、versionId。通用信封包含 eventId、eventType、version、aggregateId、occurredAt、requestId，不含正文、坐标、文件 objectKey。当前 Worker 注册幂等空处理器，M5 统计消费者需按版本实现。
 
 每日统计行锁和每日上限的并发防穿透属 M4-BE-02；24 小时编辑、删除、恢复与作废属 M4-BE-03。REL-BE-05 将提交时活动锁改为 `FOR SHARE`，仍与活动规则/状态写入互斥；同用户额度由日统计行锁保证，提交事务获取等待上限为 10 秒。本机并发证据与剩余交错测试见 [rel-be-05-local-acceptance-20261123.md](rel-be-05-local-acceptance-20261123.md)。产品口径真源：[m4-pm-01-checkin-lifecycle-decisions.md](m4-pm-01-checkin-lifecycle-decisions.md)（有条件冻结）。真实 COS 已按用户决定延后联调；M3/M4 真机全量签收另卡。
+
+
+2026-12-15 打卡入口修复：活动详情及列表新增 `expired`（PUBLISHED 且服务端时间 >= endAt）；不新增持久化状态。`canSubmit` 与提交预检共用活动时区下的起止时间、每周/自定义日期、每日时段判断；结束瞬间不再允许正常打卡。详情新增 `capabilities.canApplyMakeup`，与正常打卡时段分离，实际申请仍校验补卡开关、额度和期限。圈内全员可参与的任务向有效圈成员返回完整规则，首次提交无需预先加入任务。过期后的补卡及历史访问规则待用户确认。

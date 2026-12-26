@@ -4,6 +4,7 @@ import { FileStatus, Prisma } from '@prisma/client';
 import { AppException } from '../../common/errors/app.exception';
 import { ErrorCode } from '../../common/errors/error-codes';
 import { EnvironmentVariables } from '../../config/environment';
+import { isLiveMediaVisibleToOthers } from '../file/wechat-media-support.policy';
 import { PrismaService } from '../../database/prisma.service';
 import { AuditService } from '../../infrastructure/audit/audit.service';
 import { FileService } from '../file/file.service';
@@ -387,7 +388,7 @@ export class CheckinInteractionService {
       if (
         live &&
         row.ownerId !== viewerId &&
-        (row.status !== 'BOUND' || row.auditStatus !== 'PASSED' || !row.wechatPassed)
+        (row.status !== 'BOUND' || !isLiveMediaVisibleToOthers(row))
       )
         continue;
       const list = map.get(row.itemId) ?? [];

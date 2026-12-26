@@ -4,6 +4,8 @@
 
 状态：**Integrated（本机有条件）**。联调证据见 `m7-be-03-integration-20261119.md`。不替代 `M6-QA-01` / `M7-QA-01`；禁止宣称 Vue/Web 后台交付。
 
+P0-06 增量（本机有条件）：平台 grant/revoke 事务按 UUID 排序锁定操作者和目标用户，锁内重查 ACTIVE 操作者及其 SUPER 权限；grant 还要求 ACTIVE 目标，缺失/注销/禁用统一 404。revoke 保留清理历史目标角色的能力。此锁与账号注销共享；见 [注销契约](account-deletion-contract.md) 和 [P0-06 验证](p0-06-account-deletion-race.md)。
+
 ## 实现
 
 - `PlatformRoleService` + `GET /api/v1/me/platform-roles`；SUPER `grant/revoke` under `/api/v1/staff/platform-roles/*`。

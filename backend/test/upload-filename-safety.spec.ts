@@ -67,6 +67,7 @@ describe('upload filename content safety', () => {
 
   it('does not review a filename for an inaccessible activity', async () => {
     const tx = {
+      $queryRaw: jest.fn().mockResolvedValue([]),
       activity: { findUnique: jest.fn().mockResolvedValue(null) },
       activityMember: { findUnique: jest.fn().mockResolvedValue(null) },
     };

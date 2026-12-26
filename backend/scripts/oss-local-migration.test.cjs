@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { mkdtemp, mkdir, writeFile, rm } = require('node:fs/promises');
 const { tmpdir } = require('node:os');
-const { join } = require('node:path');
+const { dirname, join } = require('node:path');
 const { Readable } = require('node:stream');
 const { createHash, randomUUID } = require('node:crypto');
 const { inventory, validateReferences, copyVerified } = require('./oss-local-migration.cjs');
@@ -50,6 +50,42 @@ test('reference validation includes live exports and permits physically deleted 
   validateReferences(snap, []);
   snap.files = [{ status: 'BOUND', objectKey: 'missing' }];
   assert.throws(() => validateReferences(snap, []), /DB_OBJECT_MISMATCH/);
+});
+
+test('inventory preserves both legacy and attempt-specific private export references', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'easyhe-oss-migration-'));
+  const id = randomUUID();
+  const keys = [`exports/${id}.xlsx`, `exports/${id}/${randomUUID()}.xlsx`];
+  const data = Buffer.from('private export fixture');
+  try {
+    for (const key of keys) {
+      await mkdir(dirname(join(root, key)), { recursive: true });
+      await writeFile(join(root, key), data);
+      await writeFile(
+        join(root, `${key}.meta.json`),
+        JSON.stringify({
+          sizeBytes: data.length,
+          mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          etag: createHash('sha256').update(data).digest('hex'),
+        }),
+      );
+    }
+    const objects = await inventory(root);
+    assert.deepEqual(objects.map((object) => object.key).sort(), [...keys].sort());
+    validateReferences(
+      {
+        files: [],
+        sessions: [],
+        books: [],
+        videos: [],
+        exports: keys.map((objectKey) => ({ status: 'SUCCEEDED', objectKey, expiresAt: null })),
+      },
+      objects,
+    );
+  } finally {
+    assert(root.startsWith(join(tmpdir(), 'easyhe-oss-migration-')));
+    await rm(root, { recursive: true, force: true });
+  }
 });
 
 test('copy reuses only byte-identical private objects and refuses cloud collisions', async () => {

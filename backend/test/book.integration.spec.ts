@@ -23,7 +23,7 @@ import { StorageGateway } from '../src/modules/file/storage.gateway';
 
 jest.setTimeout(30_000);
 
-describe('M9-BE-01 books against PostgreSQL', () => {
+describe('historical book data compatibility and current reading shutdown', () => {
   const db = new PrismaClient();
   const books = new BookService(
     db as unknown as PrismaService,
@@ -86,7 +86,7 @@ describe('M9-BE-01 books against PostgreSQL', () => {
     await db.$disconnect();
   });
 
-  it('creates an invisible personal reading context and submits directly from a book', async () => {
+  it('keeps an imported reading context but refuses new reading submissions', async () => {
     const book = await books.create(owner, { title: '个人阅读测试' }, `book-${randomUUID()}`);
     const context = await books.personalReadingContext(owner, book.id);
     try {
@@ -103,19 +103,18 @@ describe('M9-BE-01 books against PostgreSQL', () => {
           `personal-${randomUUID()}`,
           'personal-test',
         ),
+      ).rejects.toMatchObject({ status: 404 });
+      await expect(
+        createCheckin(
+          { activityId: context.activityId, bookId: book.id, text: '旧阅读请求' },
+          owner,
+          `personal-${randomUUID()}`,
+          'personal-test',
+        ),
       ).rejects.toMatchObject({ status: 400 });
-      const result = await createCheckin(
-        { activityId: context.activityId, bookId: book.id, text: '今日读书感想' },
-        owner,
-        `personal-${randomUUID()}`,
-        'personal-test',
+      expect(await db.checkinSubmission.count({ where: { activityId: context.activityId } })).toBe(
+        0,
       );
-      const submission = await db.checkinSubmission.findUniqueOrThrow({
-        where: { id: result.id },
-        include: { versions: true },
-      });
-      expect(submission.versions[0]?.bookId).toBe(book.id);
-      expect(submission.activityId).toBe(context.activityId);
     } finally {
       const submissions = await db.checkinSubmission.findMany({
         where: { activityId: context.activityId },

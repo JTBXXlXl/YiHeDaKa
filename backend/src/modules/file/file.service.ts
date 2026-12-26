@@ -10,6 +10,7 @@ import { FileAccessMode } from './file.dto';
 import { StorageGateway } from './storage.gateway';
 import { UploadPolicy } from './upload.policy';
 import { displayFilename } from './filename-display.policy';
+import { skipsWechatMediaReview } from './wechat-media-support.policy';
 
 interface FileRow {
   id: string;
@@ -61,7 +62,7 @@ export class FileService {
       this.config?.get('WECHAT_CONTENT_SAFETY_MODE', { infer: true }) === 'live' &&
       files.some(
         (file) =>
-          !['IMAGE', 'AUDIO'].includes(file.category) || file.sizeBytes > 10n * 1024n * 1024n,
+          ['IMAGE', 'AUDIO'].includes(file.category) && file.sizeBytes > 10n * 1024n * 1024n,
       )
     )
       throw conflict();
@@ -109,11 +110,12 @@ export class FileService {
       )
     )
       throw rows.some((f) => f.category === 'AUDIO') ? audioInvalid() : hidden();
+    // Match upload completion and read access: VIDEO/DOCUMENT/ARCHIVE skip WeChat
+    // media review. Keep the live review size limit for IMAGE/AUDIO only; all
+    // categories still pass ownership, batch, state, capacity and object checks.
     if (
       this.config?.get('WECHAT_CONTENT_SAFETY_MODE', { infer: true }) === 'live' &&
-      rows.some(
-        (f) => !['IMAGE', 'AUDIO'].includes(f.category) || f.sizeBytes > 10n * 1024n * 1024n,
-      )
+      rows.some((f) => ['IMAGE', 'AUDIO'].includes(f.category) && f.sizeBytes > 10n * 1024n * 1024n)
     )
       throw conflict();
     const imageCount = rows.filter((f) => f.category === 'IMAGE').length;
@@ -192,16 +194,6 @@ export class FileService {
                     AND pr.role IN ('PLATFORM_SUPPORT','PLATFORM_SUPER')
                 )
               )
-          ))
-          OR
-          (f.activity_id IS NULL AND f.status = 'BOUND'::"FileStatus" AND EXISTS (
-            SELECT 1 FROM books b
-            JOIN group_books gb ON gb.book_id = b.id
-            JOIN group_members bm ON bm.group_id = gb.group_id AND bm.user_id = ${userId}::uuid
-            JOIN groups bg ON bg.id = gb.group_id
-            WHERE (b.content_file_id = f.id OR b.cover_file_id = f.id)
-              AND bm.status = 'ACTIVE'::"GroupMemberStatus"
-              AND bg.status = 'ACTIVE'::"GroupStatus"
           ))
           OR
           (f.status = 'BOUND'::"FileStatus" AND EXISTS (
@@ -315,7 +307,8 @@ export class FileService {
     // Legacy manual PASSED decisions are not proof of a WeChat media pass.
     if (
       rows[0].ownerId !== userId &&
-      this.config?.get('WECHAT_CONTENT_SAFETY_MODE', { infer: true }) === 'live'
+      this.config?.get('WECHAT_CONTENT_SAFETY_MODE', { infer: true }) === 'live' &&
+      !skipsWechatMediaReview(rows[0].category)
     ) {
       const approved = await this.db.$queryRaw<Array<{ id: string }>>`
         SELECT r.file_id AS id FROM wechat_media_reviews r

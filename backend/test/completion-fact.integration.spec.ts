@@ -167,7 +167,7 @@ describe('M14-BE-01 completion facts', () => {
     await db.$disconnect();
   });
 
-  it('requires both tasks and recomputes after delete and restore', async () => {
+  it('keeps plans voluntary while task records and counts follow delete and restore', async () => {
     await db.checkinSubmission.update({
       where: { id: secondEntry },
       data: { status: 'DELETED', deletedAt: new Date(), deletedBy: memberId },
@@ -186,7 +186,7 @@ describe('M14-BE-01 completion facts', () => {
       WHERE scope_type='GROUP' AND scope_id=${groupId}::uuid AND user_id=${memberId}::uuid
         AND business_date=${today}::date`;
     expect(projectedAfterDelete[0].leaderboard_submission_count).toBe(1);
-    expect((await service.get('PLAN', planId, memberId, today)).state).toBe('INCOMPLETE');
+    expect((await service.get('PLAN', planId, memberId, today)).state).toBe('NOT_REQUIRED');
     expect((await service.get('TASK', firstTask, memberId, today)).state).toBe('COMPLETED');
     await db.checkinSubmission.update({
       where: { id: secondEntry },
@@ -194,9 +194,10 @@ describe('M14-BE-01 completion facts', () => {
     });
     const complete = await service.get('PLAN', planId, memberId, today);
     expect(complete).toMatchObject({
-      state: 'COMPLETED',
-      requiredTaskCount: 2,
-      completedTaskCount: 2,
+      state: 'NOT_REQUIRED',
+      requiredTaskCount: 0,
+      completedTaskCount: 0,
+      validSubmissionCount: 2,
     });
     const projectedAfterRestore = await db.$queryRaw<
       Array<{ leaderboard_submission_count: number }>
@@ -206,11 +207,11 @@ describe('M14-BE-01 completion facts', () => {
         AND business_date=${today}::date`;
     expect(projectedAfterRestore[0].leaderboard_submission_count).toBe(2);
     await db.checkinSubmission.update({ where: { id: secondEntry }, data: { status: 'VOIDED' } });
-    expect((await service.get('PLAN', planId, memberId, today)).state).toBe('INCOMPLETE');
+    expect((await service.get('PLAN', planId, memberId, today)).state).toBe('NOT_REQUIRED');
     await db.checkinSubmission.update({ where: { id: secondEntry }, data: { status: 'VALID' } });
   });
 
-  it('keeps group completion off until the owner enables a version for tomorrow', async () => {
+  it('does not let a legacy client re-enable group required tasks and keeps owner authorization', async () => {
     expect((await service.get('GROUP', groupId, memberId, today)).state).toBe('NOT_CONFIGURED');
     const configured = await service.configureGroup(
       groupId,
@@ -219,9 +220,14 @@ describe('M14-BE-01 completion facts', () => {
       'req-configure',
     );
     expect(configured.version).toBe(1);
+    expect(configured).toMatchObject({ enabled: false, taskIds: [] });
     expect(configured.effectiveBusinessDate.toISOString().slice(0, 10)).toBe(tomorrow);
     expect((await service.get('GROUP', groupId, memberId, today)).state).toBe('NOT_CONFIGURED');
-    expect((await service.get('GROUP', groupId, memberId, tomorrow)).state).toBe('INCOMPLETE');
+    expect((await service.get('GROUP', groupId, memberId, tomorrow)).state).toBe('NOT_CONFIGURED');
+    // Existing enabled configurations also cannot impose requirements after retirement.
+    await db.$executeRaw`UPDATE group_completion_rule_versions SET enabled=true,task_ids=ARRAY[${firstTask}::uuid]
+      WHERE group_id=${groupId}::uuid`;
+    expect((await service.get('GROUP', groupId, memberId, tomorrow)).state).toBe('NOT_CONFIGURED');
     await expect(
       service.configureGroup(
         groupId,
@@ -232,14 +238,85 @@ describe('M14-BE-01 completion facts', () => {
     ).rejects.toMatchObject({ status: 403 });
   });
 
-  it('keeps the old required set on the change day and applies the new set tomorrow', async () => {
+  it('ignores legacy required snapshots today and captures optional-only versions for tomorrow', async () => {
     await db.activity.update({ where: { id: secondTask }, data: { requiredInPlan: false } });
     await db.$transaction(async (tx) => capturePlanRuleVersion(tx, planId));
     const current = await service.get('PLAN', planId, memberId, today);
     const future = await service.get('PLAN', planId, memberId, tomorrow);
-    expect(current.requiredTaskCount).toBe(2);
-    expect(future.requiredTaskCount).toBe(1);
+    expect(current.requiredTaskCount).toBe(0);
+    expect(future.requiredTaskCount).toBe(0);
     expect(future.ruleVersion).toBe(2);
+  });
+
+  it('preserves pre-retirement plan/group requirements when rebuilding historical business days', async () => {
+    const day = '2026-12-15';
+    const started = new Date('2026-12-14T00:00:00Z');
+    await expect(
+      db.$transaction(
+        async (tx) => {
+          await tx.groupMember.updateMany({ where: { groupId }, data: { joinedAt: started } });
+          await tx.plan.update({
+            where: { id: planId },
+            data: { startDate: started, publishedAt: started },
+          });
+          await tx.activity.updateMany({
+            where: { id: { in: [firstTask, secondTask] } },
+            data: { startAt: started, publishedAt: started },
+          });
+          await tx.activityRuleVersion.updateMany({
+            where: { activityId: { in: [firstTask, secondTask] } },
+            data: {
+              snapshot: {
+                timezone: 'Asia/Shanghai',
+                startAt: started.toISOString(),
+                endAt: null,
+                frequencyType: 'DAILY',
+                weekdays: [],
+                customDates: [],
+                dailyStartTime: null,
+                dailyEndTime: null,
+              },
+            },
+          });
+          await tx.planRuleVersion.updateMany({
+            where: { planId },
+            data: {
+              snapshot: {
+                timezone: 'Asia/Shanghai',
+                startDate: '2026-12-14',
+                endDate: null,
+                tasks: [firstTask, secondTask].map((activityId) => ({
+                  activityId,
+                  requiredInPlan: true,
+                })),
+              },
+            },
+          });
+          await tx.$executeRaw`UPDATE activity_rule_versions SET effective_business_date=${day}::date WHERE activity_id IN (${firstTask}::uuid,${secondTask}::uuid)`;
+          await tx.$executeRaw`UPDATE plan_rule_versions SET effective_business_date=${day}::date WHERE plan_id=${planId}::uuid`;
+          await tx.$executeRaw`INSERT INTO group_completion_rule_versions
+        (id,group_id,version,enabled,timezone,task_ids,effective_business_date)
+        VALUES (gen_random_uuid(),${groupId}::uuid,99,true,'Asia/Shanghai',ARRAY[${firstTask}::uuid],${day}::date)`;
+          const facts = new CompletionFactService();
+          expect(await facts.plan(tx, planId, memberId, day)).toMatchObject({
+            required: true,
+            completed: false,
+            requiredTaskIds: [firstTask, secondTask],
+          });
+          expect(await facts.group(tx, groupId, memberId, day)).toMatchObject({
+            required: true,
+            requiredTaskIds: [firstTask],
+          });
+          expect(await facts.plan(tx, planId, memberId, '2026-12-16')).toMatchObject({
+            required: false,
+            requiredTaskIds: [],
+          });
+          expect(await facts.group(tx, groupId, memberId, '2026-12-16')).toBeNull();
+          throw new Error('rollback historical fixture');
+        },
+        { timeout: 30_000 },
+      ),
+    ).rejects.toThrow('rollback historical fixture');
   });
 
   it('rebuilds the same member-day facts idempotently', async () => {
@@ -369,7 +446,11 @@ describe('M14-BE-01 completion facts', () => {
       pageSize: 50,
     });
     expect(plan.items).toHaveLength(1);
-    expect(plan.totals).toMatchObject({ validSubmissionCount: 2, completedMemberDays: 1 });
+    expect(plan.totals).toMatchObject({
+      validSubmissionCount: 2,
+      requiredMemberDays: 0,
+      completedMemberDays: 0,
+    });
     const memberRow = await db.groupMember.findUniqueOrThrow({
       where: { groupId_userId: { groupId, userId: memberId } },
     });

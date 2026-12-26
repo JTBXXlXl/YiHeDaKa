@@ -121,6 +121,7 @@ describe('M8 activity edit draft retry', () => {
       id,
       ownerId: userId,
       status: 'PUBLISHED',
+      type: 'CHECKIN',
       groupId: null,
       planId: null,
       creationKey: 'normal.key',
@@ -162,6 +163,7 @@ describe('M8 activity edit draft retry', () => {
       planId: null,
       creationKey: 'normal.key',
       status: 'PUBLISHED',
+      type: 'CHECKIN',
     };
     const transaction = jest.fn();
     const db = {
@@ -194,7 +196,7 @@ describe('M8 activity creation draft recovery', () => {
   const userId = '11111111-1111-4111-8111-111111111111';
   const draftId = '33333333-3333-4333-8333-333333333333';
   const key = 'original.key';
-  const body = { type: ActivityType.CHECKIN, title: '待修改活动标题' };
+  const body = { type: ActivityType.CHECKIN, title: '待修改活动标题', targetCheckinDays: 14 };
   const request = { authUser: { id: userId }, requestId: 'req' } as RequestWithId;
 
   it('rejects an invalid idempotency key before text review', async () => {
@@ -230,7 +232,7 @@ describe('M8 activity creation draft recovery', () => {
       { assertTextAllowed } as unknown as ContentSafetyService,
     );
     await expect(
-      service.create(userId, { ...body, groupId: draftId }, 'req', key),
+      service.create(userId, { ...body, groupId: draftId, planId: draftId }, 'req', key),
     ).rejects.toMatchObject({ status: 403 });
     expect(assertTextAllowed).not.toHaveBeenCalled();
     expect((db as unknown as { $transaction: jest.Mock }).$transaction).not.toHaveBeenCalled();

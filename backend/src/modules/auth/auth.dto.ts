@@ -17,6 +17,9 @@ export class RefreshTokenDto {
 }
 
 export class AuthUserDto {
+  @ApiProperty({ description: '用户保存的主题 ID', default: 'lavender' })
+  themeId?: string;
+
   @ApiProperty({ format: 'uuid' })
   id!: string;
 

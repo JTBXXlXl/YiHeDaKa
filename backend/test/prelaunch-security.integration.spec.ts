@@ -66,6 +66,14 @@ const isolated = process.env.EASYHE_PRELAUNCH_ISOLATED === '1';
   beforeAll(async () => {
     if (!/^\/easyhe_prelaunch_[a-f0-9]{12}$/.test(new URL(process.env.DATABASE_URL!).pathname))
       throw new Error('Requires isolated database');
+    const redisPort = Number(process.env.REDIS_PORT);
+    if (
+      process.env.REDIS_HOST !== '127.0.0.1' ||
+      !Number.isInteger(redisPort) ||
+      redisPort < 1 ||
+      redisPort > 65535
+    )
+      throw new Error('Requires explicit isolated loopback Redis configuration');
     await db.$connect();
     await db.user.createMany({
       data: [owner, moderator, outsider].map((id) => ({ id, openid: id })),
@@ -148,10 +156,10 @@ const isolated = process.env.EASYHE_PRELAUNCH_ISOLATED === '1';
 
   it('shares atomic limits between API instances and expires the block', async () => {
     const redisValues: Record<string, string | number> = {
-      REDIS_HOST: '127.0.0.1',
-      REDIS_PORT: 56380,
+      REDIS_HOST: process.env.REDIS_HOST!,
+      REDIS_PORT: Number(process.env.REDIS_PORT),
       REDIS_PASSWORD: '',
-      REDIS_DB: 14,
+      REDIS_DB: Number(process.env.REDIS_DB ?? 0),
       QUEUE_PREFIX: `prelaunch-${randomUUID()}`,
     };
     const redisConfig = { get: (key: string) => redisValues[key] } as ConfigService<
@@ -181,7 +189,7 @@ const isolated = process.env.EASYHE_PRELAUNCH_ISOLATED === '1';
       REDIS_HOST: '127.0.0.1',
       REDIS_PORT: 1,
       REDIS_PASSWORD: '',
-      REDIS_DB: 14,
+      REDIS_DB: Number(process.env.REDIS_DB ?? 0),
       QUEUE_PREFIX: 'prelaunch-unavailable',
     };
     const unavailable = new RedisThrottlerStorage({

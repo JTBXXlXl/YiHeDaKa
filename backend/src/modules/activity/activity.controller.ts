@@ -29,6 +29,7 @@ import {
   ActivityListQueryDto,
   CreateActivityDto,
   UpdateActivityDto,
+  ReopenActivityDto,
 } from './activity.dto';
 import { ActivityService } from './activity.service';
 
@@ -106,12 +107,7 @@ export class ActivityController {
     const { draft, key } = await this.createDraft(userId, path.draftId);
     const values = { ...(draft.snapshot as Record<string, unknown>) };
     delete values.creationKey;
-    if (
-      Object.entries(values).some(
-        ([field, value]) =>
-          value === null && field !== 'coverFileId' && field !== 'targetCheckinDays',
-      )
-    )
+    if (Object.entries(values).some(([field, value]) => value === null && field !== 'coverFileId'))
       throw hiddenDraft();
     const body = plainToInstance(CreateActivityDto, values);
     if (validateSync(body, { whitelist: true, forbidNonWhitelisted: true }).length)
@@ -167,11 +163,7 @@ export class ActivityController {
     const snapshot = draft.snapshot;
     if (!snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot)) throw hiddenDraft();
     const values = snapshot as Record<string, unknown>;
-    if (
-      Object.entries(values).some(
-        ([key, value]) => value === null && key !== 'coverFileId' && key !== 'targetCheckinDays',
-      )
-    )
+    if (Object.entries(values).some(([key, value]) => value === null && key !== 'coverFileId'))
       throw hiddenDraft();
     const body = plainToInstance(UpdateActivityDto, snapshot);
     if (
@@ -208,5 +200,13 @@ export class ActivityController {
   @ApiEnvelopeResponse(200, ActivityDto, '归档结果')
   archive(@Param() path: ActivityIdDto, @Req() req: RequestWithId) {
     return this.activities.archive(req.authUser!.id, path.id, req.requestId);
+  }
+
+  @Post(':id/reopen')
+  @HttpCode(200)
+  @ApiOperation({ summary: '创建者显式重开已结束活动，重置本轮开始时间与目标，保留历史记录' })
+  @ApiEnvelopeResponse(200, ActivityDto, '重开结果')
+  reopen(@Param() path: ActivityIdDto, @Body() body: ReopenActivityDto, @Req() req: RequestWithId) {
+    return this.activities.reopen(req.authUser!.id, path.id, body, req.requestId);
   }
 }

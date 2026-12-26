@@ -1,3 +1,4 @@
+import { createRetainedActivity, removeRetainedPlans } from './helpers/retained-activity-fixture';
 import 'dotenv/config';
 import { allowContentSafety } from './content-safety.stub';
 import { randomUUID } from 'node:crypto';
@@ -57,18 +58,12 @@ describe('M16-BE-01 openToMembers participation gate', () => {
   let signinClosedId = '';
 
   const checkinRules = {
-    frequencyType: 'DAILY' as const,
     dailySubmissionLimit: 10,
     contentRule: {
       text: { enabled: true, required: false, maxLength: 500 },
       minimumContentTypes: 1,
     },
   };
-  const signinRules = {
-    frequencyType: 'DAILY' as const,
-    contentRule: { minimumContentTypes: 0 },
-  };
-  const startAt = new Date(Date.now() - 86_400_000).toISOString();
   const sessionBody = () => ({
     title: '签到场',
     startsAt: new Date(Date.now() - 60_000).toISOString(),
@@ -101,14 +96,16 @@ describe('M16-BE-01 openToMembers participation gate', () => {
       },
     });
 
-    const open = await activities.create(
+    const open = await createRetainedActivity(
+      activities,
+      db,
       ownerId,
       {
         type: ActivityType.CHECKIN,
         title: '全员可参与',
         groupId,
         openToMembers: true,
-        startAt,
+        targetCheckinDays: 30,
         rules: checkinRules,
       },
       `req-open-${randomUUID()}`,
@@ -117,14 +114,16 @@ describe('M16-BE-01 openToMembers participation gate', () => {
     openActivityId = open.id;
     await activities.publish(ownerId, openActivityId, 'req-pub-open');
 
-    const closed = await activities.create(
+    const closed = await createRetainedActivity(
+      activities,
+      db,
       ownerId,
       {
         type: ActivityType.CHECKIN,
         title: '仅邀请',
         groupId,
         openToMembers: false,
-        startAt,
+        targetCheckinDays: 30,
         rules: checkinRules,
       },
       `req-closed-${randomUUID()}`,
@@ -133,13 +132,15 @@ describe('M16-BE-01 openToMembers participation gate', () => {
     closedActivityId = closed.id;
     await activities.publish(ownerId, closedActivityId, 'req-pub-closed');
 
-    const personal = await activities.create(
+    const personal = await createRetainedActivity(
+      activities,
+      db,
       ownerId,
       {
         type: ActivityType.CHECKIN,
         title: '个人任务',
         openToMembers: true,
-        startAt,
+        targetCheckinDays: 30,
         rules: checkinRules,
       },
       `req-personal-${randomUUID()}`,
@@ -148,40 +149,39 @@ describe('M16-BE-01 openToMembers participation gate', () => {
     personalActivityId = personal.id;
     await activities.publish(ownerId, personalActivityId, 'req-pub-personal');
 
-    const signinOpen = await activities.create(
-      ownerId,
-      {
-        type: ActivityType.SIGNIN,
-        title: '开模式签到',
-        groupId,
-        openToMembers: true,
-        startAt,
-        rules: signinRules,
-      },
-      `req-signin-open-${randomUUID()}`,
-      `signin-open-${randomUUID()}`,
-    );
-    signinOpenId = signinOpen.id;
-    await activities.publish(ownerId, signinOpenId, 'req-pub-signin-open');
+    for (const openToMembers of [true, false]) {
+      const legacy = await db.activity.create({
+        data: {
+          ownerId,
+          groupId,
+          type: 'SIGNIN',
+          title: '历史签到',
+          status: 'PUBLISHED',
+          startAt: new Date(Date.now() - 86400000),
+          endAt: new Date(Date.now() + 30 * 86400000),
+          openToMembers,
+          rule: { create: { frequencyType: 'DAILY', contentRule: { minimumContentTypes: 0 } } },
+          members: { create: { userId: ownerId, role: 'OWNER' } },
+        },
+      });
+      if (openToMembers) signinOpenId = legacy.id;
+      else signinClosedId = legacy.id;
+    }
 
-    const signinClosed = await activities.create(
-      ownerId,
-      {
-        type: ActivityType.SIGNIN,
-        title: '关模式签到',
-        groupId,
-        openToMembers: false,
-        startAt,
-        rules: signinRules,
+    // Backdate start so later session windows (startsAt = now-60s) stay inside the activity.
+    const started = new Date(Date.now() - 86_400_000);
+    await db.activity.updateMany({
+      where: {
+        id: {
+          in: [openActivityId, closedActivityId, personalActivityId, signinOpenId, signinClosedId],
+        },
       },
-      `req-signin-closed-${randomUUID()}`,
-      `signin-closed-${randomUUID()}`,
-    );
-    signinClosedId = signinClosed.id;
-    await activities.publish(ownerId, signinClosedId, 'req-pub-signin-closed');
+      data: { startAt: started },
+    });
   });
 
   afterAll(async () => {
+    await removeRetainedPlans(db, [groupId]);
     const activityIds = [
       openActivityId,
       closedActivityId,
@@ -257,6 +257,8 @@ describe('M16-BE-01 openToMembers participation gate', () => {
     const detail = await activities.get(memberId, openActivityId);
     expect(detail.openToMembers).toBe(true);
     expect(detail.capabilities.canSubmit).toBe(true);
+    expect(detail.capabilities).toMatchObject({ canApplyMakeup: false });
+    expect(detail.rules).toBeDefined();
     const created = await checkins.create(
       { activityId: openActivityId, text: '直提', title: '直提' },
       memberId,
@@ -333,7 +335,7 @@ describe('M16-BE-01 openToMembers participation gate', () => {
     expect(allowed.id).toBeTruthy();
   });
 
-  it('applies the same gate to signin and makeup request', async () => {
+  it('preserves imported signin and makeup membership restrictions without mounting their APIs', async () => {
     await db.activityMember.deleteMany({
       where: { activityId: { in: [signinOpenId, signinClosedId] }, userId: memberId },
     });
@@ -422,5 +424,31 @@ describe('M16-BE-01 openToMembers participation gate', () => {
       orderBy: { createdAt: 'desc' },
     });
     expect(auditRow).toBeTruthy();
+  });
+
+  it('still rejects open-mode checkin after activity endAt (B4-27 window × openToMembers)', async () => {
+    const prior = await db.activity.findUniqueOrThrow({ where: { id: openActivityId } });
+    await db.activity.update({
+      where: { id: openActivityId },
+      data: { endAt: new Date(Date.now() - 60_000), status: 'PUBLISHED' },
+    });
+    try {
+      const detail = await activities.get(memberId, openActivityId);
+      expect(detail.openToMembers).toBe(true);
+      expect(detail.capabilities.canSubmit).toBe(false);
+      await expect(
+        checkins.create(
+          { activityId: openActivityId, text: '已过结束', title: '已过结束' },
+          memberId,
+          `ended-open-${randomUUID()}`,
+          'req-ended-open',
+        ),
+      ).rejects.toMatchObject({ code: 'CONFLICT' });
+    } finally {
+      await db.activity.update({
+        where: { id: openActivityId },
+        data: { endAt: prior.endAt, status: prior.status },
+      });
+    }
   });
 });

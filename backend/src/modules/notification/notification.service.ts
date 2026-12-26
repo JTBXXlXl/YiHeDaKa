@@ -11,7 +11,14 @@ import type {
   ReminderSettingsDto,
   SubscriptionReceiptDto,
 } from './notification.dto';
-import { NotificationGateway } from './notification.gateway';
+import { NotificationGateway, type NotificationDelivery } from './notification.gateway';
+
+type TestSendReceipt = {
+  template_id: string;
+  delivery_status: NotificationDelivery['kind'] | 'SENDING' | null;
+  delivery_code: string | null;
+  delivery_available_count: number | null;
+};
 
 const hidden = () =>
   new AppException(ErrorCode.RESOURCE_NOT_FOUND, '资源不存在', HttpStatus.NOT_FOUND);
@@ -350,37 +357,50 @@ export class NotificationService {
   async testSend(userId: string, key: string | undefined, requestId: string) {
     if (!key || key.length < 8 || key.length > 80) throw invalid();
     const templateId = String(process.env.WECHAT_REMINDER_TEMPLATE_ID || '').trim();
-    if (!templateId) {
-      throw new AppException(
-        ErrorCode.VALIDATION_FAILED,
-        '提醒模板未配置',
-        HttpStatus.BAD_REQUEST,
-      );
-    }
 
+    const operationKey = `test-send:${key}`;
     const reserved = await this.db.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${userId}),hashtext(${`test-send:${key}`}))::text`;
-      const prior = await tx.$queryRaw<
-        Array<{ request_key: string }>
-      >`SELECT request_key FROM wechat_subscription_receipts WHERE user_id=${userId}::uuid AND request_key=${`test-send:${key}`}`;
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${userId}),hashtext(${operationKey}))::text`;
+      const prior = await tx.$queryRaw<TestSendReceipt[]>`
+        SELECT template_id,delivery_status,delivery_code,delivery_available_count
+        FROM wechat_subscription_receipts WHERE user_id=${userId}::uuid AND request_key=${operationKey}`;
       if (prior.length) {
-        return { replay: true as const };
+        if (prior.length !== 1)
+          throw new AppException(ErrorCode.CONFLICT, '幂等键与原请求不一致', HttpStatus.CONFLICT);
+        const receipt = prior[0];
+        if (receipt.delivery_status === null) {
+          // Old receipts prove reservation, not successful delivery. Never resend them.
+          receipt.delivery_status = 'UNKNOWN';
+          receipt.delivery_code = 'LEGACY_RESULT_UNAVAILABLE';
+          receipt.delivery_available_count = await this.quota(userId, receipt.template_id, tx);
+          await tx.$executeRaw`UPDATE wechat_subscription_receipts
+            SET delivery_status='UNKNOWN',delivery_code=${receipt.delivery_code},delivery_available_count=${receipt.delivery_available_count}
+            WHERE user_id=${userId}::uuid AND request_key=${operationKey} AND template_id=${receipt.template_id}`;
+        }
+        return { replay: true as const, result: this.testSendResult(receipt) };
       }
-      const held = await tx.$queryRaw<
-        Array<{ user_id: string }>
-      >`UPDATE wechat_subscription_grants SET reserved_count=reserved_count+1
+      if (!templateId) {
+        throw new AppException(
+          ErrorCode.VALIDATION_FAILED,
+          '提醒模板未配置',
+          HttpStatus.BAD_REQUEST,
+        );
+      }
+
+      const held = await tx.$queryRaw<Array<{ available_count: number; reserved_count: number }>>`
+        UPDATE wechat_subscription_grants SET reserved_count=reserved_count+1
         WHERE user_id=${userId}::uuid AND template_id=${templateId}
           AND grant_status='ACCEPT' AND available_count>reserved_count
-        RETURNING user_id`;
-      if (!held.length) {
+        RETURNING available_count,reserved_count`;
+      if (!held.length)
         throw new AppException(
           ErrorCode.VALIDATION_FAILED,
           '暂无可用订阅次数，请先允许订阅授权',
           HttpStatus.BAD_REQUEST,
         );
-      }
-      await tx.$executeRaw`INSERT INTO wechat_subscription_receipts (id,user_id,template_id,request_key,grant_status)
-        VALUES (${randomUUID()}::uuid,${userId}::uuid,${templateId},${`test-send:${key}`},'ACCEPT')`;
+      await tx.$executeRaw`INSERT INTO wechat_subscription_receipts
+        (id,user_id,template_id,request_key,grant_status,delivery_status,delivery_code,delivery_available_count)
+        VALUES (${randomUUID()}::uuid,${userId}::uuid,${templateId},${operationKey},'ACCEPT','SENDING','DELIVERY_IN_PROGRESS',${held[0].available_count - held[0].reserved_count})`;
       await this.audit.write(
         {
           actorId: userId,
@@ -394,10 +414,7 @@ export class NotificationService {
       );
       return { replay: false as const };
     });
-
-    if (reserved.replay) {
-      return { status: 'SENT' as const, code: null as string | null, availableCount: await this.quota(userId, templateId) };
-    }
+    if (reserved.replay) return reserved.result;
 
     const user = await this.db.user.findUnique({
       where: { id: userId },
@@ -407,27 +424,51 @@ export class NotificationService {
       .sendProbe({ userId, templateId, nickname: user?.nickname })
       .catch(() => ({ kind: 'UNKNOWN' as const, code: 'GATEWAY_EXCEPTION' }));
 
-    await this.db.$transaction(async (tx) => {
+    return this.db.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${userId}),hashtext(${operationKey}))::text`;
+      const [receipt] = await tx.$queryRaw<TestSendReceipt[]>`
+        SELECT template_id,delivery_status,delivery_code,delivery_available_count
+        FROM wechat_subscription_receipts WHERE user_id=${userId}::uuid
+          AND request_key=${operationKey} AND template_id=${templateId} FOR UPDATE`;
+      if (!receipt)
+        throw new AppException(ErrorCode.CONFLICT, '发送记录已变化', HttpStatus.CONFLICT);
+      if (receipt.delivery_status !== 'SENDING') return this.testSendResult(receipt);
       if (result.kind === 'SENT') {
         await tx.$executeRaw`UPDATE wechat_subscription_grants
-          SET available_count=GREATEST(available_count-1,0), reserved_count=GREATEST(reserved_count-1,0)
-          WHERE user_id=${userId}::uuid AND template_id=${templateId}`;
+          SET available_count=available_count-1,reserved_count=reserved_count-1
+          WHERE user_id=${userId}::uuid AND template_id=${templateId} AND reserved_count>0`;
       } else if (result.kind !== 'UNKNOWN') {
-        await tx.$executeRaw`UPDATE wechat_subscription_grants
-          SET reserved_count=GREATEST(reserved_count-1,0)
-          WHERE user_id=${userId}::uuid AND template_id=${templateId}`;
+        await tx.$executeRaw`UPDATE wechat_subscription_grants SET reserved_count=reserved_count-1
+          WHERE user_id=${userId}::uuid AND template_id=${templateId} AND reserved_count>0`;
       }
+      const availableCount = await this.quota(userId, templateId, tx);
+      const code = result.kind === 'SENT' ? null : result.code;
+      // Result and quota accounting commit together; a replay never calls the gateway.
+      await tx.$executeRaw`UPDATE wechat_subscription_receipts
+        SET delivery_status=${result.kind},delivery_code=${code},delivery_available_count=${availableCount}
+        WHERE user_id=${userId}::uuid AND request_key=${operationKey} AND template_id=${templateId}`;
+      return { status: result.kind, code, availableCount };
     });
+  }
 
+  private testSendResult(receipt: TestSendReceipt) {
     return {
-      status: result.kind,
-      code: result.kind === 'SENT' ? null : result.code,
-      availableCount: await this.quota(userId, templateId),
+      status:
+        receipt.delivery_status === 'SENDING' || receipt.delivery_status === null
+          ? ('UNKNOWN' as const)
+          : receipt.delivery_status,
+      code:
+        receipt.delivery_status === 'SENT' ? null : receipt.delivery_code || 'RESULT_UNCONFIRMED',
+      availableCount: receipt.delivery_available_count ?? 0,
     };
   }
 
-  private async quota(userId: string, templateId: string): Promise<number> {
-    const rows = await this.db.$queryRaw<
+  private async quota(
+    userId: string,
+    templateId: string,
+    client: Prisma.TransactionClient | PrismaService = this.db,
+  ): Promise<number> {
+    const rows = await client.$queryRaw<
       Array<{ available_count: number; reserved_count: number }>
     >`SELECT available_count,reserved_count FROM wechat_subscription_grants
       WHERE user_id=${userId}::uuid AND template_id=${templateId}`;

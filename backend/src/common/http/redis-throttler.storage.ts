@@ -1,11 +1,12 @@
 import { Global, Injectable, Module, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { ThrottlerStorage } from '@nestjs/throttler';
-import Redis from 'ioredis';
+import type Redis from 'ioredis';
 import { createHash } from 'node:crypto';
 import { AppException } from '../errors/app.exception';
 import { ErrorCode } from '../errors/error-codes';
 import type { EnvironmentVariables } from '../../config/environment';
+import { TimeoutSafeRedis } from './timeout-safe-redis';
 
 // Atomic across API instances. Counter and block key share a Redis Cluster hash tag.
 export const RATE_SCRIPT = `
@@ -25,7 +26,7 @@ export class RedisThrottlerStorage implements ThrottlerStorage, OnModuleDestroy 
   private readonly prefix: string;
   constructor(config: ConfigService<EnvironmentVariables, true>) {
     this.prefix = `${config.get('QUEUE_PREFIX', { infer: true })}:http-rate`;
-    this.redis = new Redis({
+    this.redis = new TimeoutSafeRedis({
       host: config.get('REDIS_HOST', { infer: true }),
       port: config.get('REDIS_PORT', { infer: true }),
       password: config.get('REDIS_PASSWORD', { infer: true }) || undefined,
@@ -35,7 +36,9 @@ export class RedisThrottlerStorage implements ThrottlerStorage, OnModuleDestroy 
       maxRetriesPerRequest: 1,
       connectTimeout: 2000,
       commandTimeout: 2000,
-      retryStrategy: (attempt) => (attempt <= 2 ? 100 * attempt : null),
+      // Keep background recovery alive; per-request retries and command timeout
+      // remain bounded, so an outage fails closed without requiring an API restart.
+      retryStrategy: (attempt) => Math.min(100 * attempt, 2000),
     });
     this.redis.on('error', () => undefined);
   }

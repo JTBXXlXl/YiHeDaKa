@@ -8,6 +8,7 @@ import { FileCleanupWorkerModule } from './modules/file/file-cleanup.module';
 import { StatisticsCalibrationWorkerModule } from './modules/statistics/calibration.module';
 import { ExportWorkerModule } from './modules/export/export-worker.module';
 import { NotificationWorkerModule } from './modules/notification/notification-worker.module';
+import { ActivityExpiryWorkerModule } from './modules/activity/activity-expiry.worker';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { NotificationWorkerModule } from './modules/notification/notification-wo
     StatisticsCalibrationWorkerModule,
     ExportWorkerModule,
     NotificationWorkerModule,
+    ActivityExpiryWorkerModule,
   ],
 })
 export class WorkerModule {}

@@ -3,6 +3,7 @@ import { HttpStatus, Injectable, Optional } from '@nestjs/common';
 import { Prisma, SubmissionChangeType, SubmissionStatus } from '@prisma/client';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
+import { withDeadlockRetry } from '../../common/db/with-deadlock-retry';
 import { AppException } from '../../common/errors/app.exception';
 import { ErrorCode } from '../../common/errors/error-codes';
 import { PrismaService } from '../../database/prisma.service';
@@ -542,30 +543,31 @@ export class CheckinLifecycleService {
       }
     }
     try {
-      return await this.db.$transaction(async (tx) => {
-        const reference = await tx.checkinSubmission.findUnique({
-          where: { id },
-          select: { activityId: true },
-        });
-        if (!reference) throw hidden();
-        await tx.$queryRaw`SELECT id FROM activities WHERE id = ${reference.activityId}::uuid FOR UPDATE`;
-        const row = await this.locked(tx, id);
-        if (!row) throw hidden();
-        if (operation === 'VOID' ? row.activity.ownerId !== actorId : row.userId !== actorId)
-          throw hidden();
-        const previous = await tx.checkinOperation.findUnique({
-          where: { actorId_requestKey: { actorId, requestKey: key } },
-        });
-        if (previous) {
-          if (retryDraft) throw conflict();
-          if (
-            previous.submissionId !== id ||
-            previous.operation !== operation ||
-            previous.requestHash !== hash
-          )
-            throw conflict();
-          return this.response(id, operation, previous.versionId);
-        }
+      return await withDeadlockRetry(() =>
+        this.db.$transaction(async (tx) => {
+          const reference = await tx.checkinSubmission.findUnique({
+            where: { id },
+            select: { activityId: true },
+          });
+          if (!reference) throw hidden();
+          await tx.$queryRaw`SELECT id FROM activities WHERE id = ${reference.activityId}::uuid FOR UPDATE`;
+          const row = await this.locked(tx, id);
+          if (!row) throw hidden();
+          if (operation === 'VOID' ? row.activity.ownerId !== actorId : row.userId !== actorId)
+            throw hidden();
+          const previous = await tx.checkinOperation.findUnique({
+            where: { actorId_requestKey: { actorId, requestKey: key } },
+          });
+          if (previous) {
+            if (retryDraft) throw conflict();
+            if (
+              previous.submissionId !== id ||
+              previous.operation !== operation ||
+              previous.requestHash !== hash
+            )
+              throw conflict();
+            return this.response(id, operation, previous.versionId);
+          }
         if (retryDraft) {
           const consumed = await tx.$executeRaw`
             DELETE FROM content_safety_drafts WHERE id=${retryDraft.id}::uuid
@@ -685,7 +687,8 @@ export class CheckinLifecycleService {
         );
         await this.operation(tx, id, actorId, key, hash, operation, null);
         return this.response(id, operation, null);
-      });
+      }),
+      );
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
         if (retryDraft) throw conflict();

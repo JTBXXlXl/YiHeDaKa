@@ -1,5 +1,7 @@
 # M4-BE-07 签到进度契约
 
+> 2026-12-21：签到进度 HTTP 和 WebSocket gateway 已卸载，不再订阅签到进度；下文仅为历史契约。历史 Outbox 消费兼容保留。见 [关闭契约](retired-features-contract.md)。
+
 进度以 PostgreSQL 的 `activity_members`、`group_members`、`users` 和 `signin_records` 为唯一数据来源；Redis/WebSocket 只加速通知。应签名单定义为查询时仍为 ACTIVE 的活动成员，群活动还要求群及群成员 ACTIVE，用户账号也须 ACTIVE。已签是应签名单中存在该场次签到记录的成员；未签 = 应签 − 已签。成员退出/移除后不再计入当前应签名单，历史签到记录保留。完成率为已签/应签 ×100，四舍五入到两位小数，应签为 0 时为 0。关闭或结束场次仍可读最终进度。
 
 ## HTTP 轮询

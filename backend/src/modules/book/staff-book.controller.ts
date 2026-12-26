@@ -1,17 +1,20 @@
 import { Body, Controller, Headers, HttpCode, Param, Post, Req, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { staffApiPath } from '../../common/http/api-paths';
 import type { RequestWithId } from '../../common/http/request-id.middleware';
+import { ApiErrorEnvelopeDto } from '../../common/openapi/api-envelope.dto';
 import { ApiEnvelopeResponse } from '../../common/openapi/api-response.decorators';
 import { AccessGuard } from '../auth/access.guard';
 import { HELP_WRITE_ROLES, MODERATION_ROLES } from '../platform/platform-role.constants';
 import { PlatformRoleService } from '../platform/platform-role.service';
 import { BookDto, BookIdDto, CatalogBookDto, ReviewBookDto } from './book.dto';
+import { BookFeatureDisabledGuard } from './book-feature-disabled.guard';
 import { BookService } from './book.service';
 
 @ApiTags('staff-books')
 @ApiBearerAuth()
-@UseGuards(AccessGuard)
+@ApiResponse({ status: 404, type: ApiErrorEnvelopeDto, description: 'RESOURCE_NOT_FOUND' })
+@UseGuards(AccessGuard, BookFeatureDisabledGuard)
 @Controller(staffApiPath('books'))
 export class StaffBooksController {
   constructor(

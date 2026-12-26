@@ -1,5 +1,7 @@
 # M4-BE-08 补卡契约
 
+> 2026-12-21：补卡模块已从产品 API 卸载，包括规则配置、申请、审批、提交及私有稿重试。下文仅为历史契约。历史记录/统计兼容保留。见 [关闭契约](retired-features-contract.md)。
+
 M8-SAFE-01 审批评语失败恢复（开发中）：审批人先核对申请仍为 `PENDING` 且未过期，才审核非空评语；微信未明确通过时不改变审批状态，将审批动作与评语保存为本人加密 `MAKEUP_ACTION` 私有稿，并发 `CONTENT_ACTION_NEEDS_EDIT` 固定站内信。`POST /makeup-requests/:id/drafts/:draftId/update` 只编辑评语，保留原审批动作及 7 天期限；`POST /makeup-requests/:id/drafts/:draftId/retry` 重验当前审批权、状态与微信结论，通过后在审批事务内按草稿更新时间消费并写原有审计/Outbox。驳回评语不可清空；已处理、过期或并发变更拒绝重试。真实数据库草稿迁移与 HTTP 鉴权联调待验收。
 
 M8-SAFE-01 补卡申请理由失败恢复（开发中）：申请前先核对活动成员资格、活动状态、规则启用与目标日期窗口，再送微信文字审核；未通过时仅保存本人加密 `MAKEUP_ACTION` 私有申请稿和不含正文的 `CONTENT_SUBMISSION_NEEDS_EDIT` 站内信，不创建申请或占用额度。`POST /api/v1/activities/:id/makeup-requests/drafts/:draftId/update` 可编辑完整申请且保留原幂等键；`POST /api/v1/activities/:id/makeup-requests/drafts/:draftId/retry` 用原键重新校验权限、日期、额度与微信文字，成功后在申请事务内按草稿更新时间消费草稿，再写申请、审计和 Outbox。审核失败保留草稿，编辑不延长首次创建起 7 天期限。迁移和真实数据库并发/HTTP 鉴权联调未完成。

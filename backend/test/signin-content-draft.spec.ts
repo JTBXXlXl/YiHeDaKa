@@ -9,7 +9,7 @@ import { SigninService } from '../src/modules/checkin/signin.service';
 import { ContentSafetyDraftService } from '../src/modules/content-safety/content-safety-draft.service';
 import { ContentSafetyService } from '../src/modules/content-safety/content-safety.service';
 
-describe('M8 signin session failure recovery', () => {
+describe('historical unmounted compatibility: M8 signin session failure recovery', () => {
   const userId = '11111111-1111-4111-8111-111111111111';
   const activityId = '22222222-2222-4222-8222-222222222222';
   const draftId = '33333333-3333-4333-8333-333333333333';

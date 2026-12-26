@@ -1,3 +1,6 @@
+import { isActivityExpired, isSubmissionWindowOpen } from './submission-window';
+import { effectiveActivity, effectiveActivityStatusFilter } from './activity-expiry.policy';
+import { endActivityIfDue } from './activity-expiry-transition';
 import { createHash } from 'node:crypto';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -19,18 +22,23 @@ import { withDeadlockRetry } from '../../common/db/with-deadlock-retry';
 import { AppException } from '../../common/errors/app.exception';
 import { ErrorCode } from '../../common/errors/error-codes';
 import { EnvironmentVariables } from '../../config/environment';
+import { isLiveMediaVisibleToOthers } from '../file/wechat-media-support.policy';
 import { PrismaService } from '../../database/prisma.service';
 import { AuditService } from '../../infrastructure/audit/audit.service';
 import { OutboxService } from '../../infrastructure/outbox/outbox.service';
 import { GroupActivityAccessService } from '../group/group-activity-access.service';
-import type { ActivityListQueryDto, CreateActivityDto, UpdateActivityDto } from './activity.dto';
+import type {
+  ActivityListQueryDto,
+  CreateActivityDto,
+  UpdateActivityDto,
+  ReopenActivityDto,
+} from './activity.dto';
 import { captureActivityRuleVersion } from './activity-rule-version';
-import { businessDateAt, targetLastDate } from './target-checkin-window';
+import { businessDateAt, endAtFromTargetDays, targetLastDate } from './target-checkin-window';
 import { capturePlanRuleVersion } from '../plan/plan-rule-version';
 import { ContentSafetyService } from '../content-safety/content-safety.service';
 import {
   ActivityRulePolicy,
-  parseInstant,
   validTimezone,
   type NormalizedActivityRule,
   type NormalizedContentRule,
@@ -103,6 +111,7 @@ export class ActivityService {
       select: {
         id: true,
         ownerId: true,
+        category: true,
         auditStatus: true,
         objectKey: true,
         etag: true,
@@ -111,14 +120,7 @@ export class ActivityService {
     });
     return new Set(
       files
-        .filter(
-          (file) =>
-            file.ownerId === viewerId ||
-            (file.auditStatus === 'PASSED' &&
-              file.wechatReview?.state === 'PASSED' &&
-              file.wechatReview.objectKey === file.objectKey &&
-              file.wechatReview.etag === file.etag),
-        )
+        .filter((file) => file.ownerId === viewerId || isLiveMediaVisibleToOthers(file))
         .map((file) => file.id),
     );
   }
@@ -170,8 +172,12 @@ export class ActivityService {
     return text || null;
   }
 
-  private targetDays(value: number | null | undefined): number | null {
-    if (value === undefined || value === null) return null;
+  private targetDays(value: number | null | undefined, required = false): number | null {
+    if (value === undefined) {
+      if (required) throw invalid('活动天数必填');
+      return null;
+    }
+    if (value === null) throw invalid('活动天数不可清空');
     if (!Number.isInteger(value) || value < 1 || value > 366)
       throw invalid('目标打卡天数须为 1–366');
     return value;
@@ -190,10 +196,9 @@ export class ActivityService {
       throw invalid('打卡时间超出结束时间');
   }
 
-  private dates(start: string | undefined, end: string | undefined, fallback?: Date) {
-    const startAt = start ? parseInstant(start, 'startAt') : (fallback ?? new Date());
-    const endAt = end ? parseInstant(end, 'endAt') : null;
-    if (endAt && endAt <= startAt) throw invalid('endAt 必须晚于 startAt');
+  private windowFromDays(timezone: string, days: number, startAt = new Date()) {
+    const endAt = endAtFromTargetDays(startAt, timezone, days);
+    this.assertTargetWindow(startAt, endAt, timezone, days);
     return { startAt, endAt };
   }
 
@@ -225,12 +230,7 @@ export class ActivityService {
     };
   }
 
-  private full(
-    activity: ActivityWithRule,
-    canManage: boolean,
-    canSubmit: boolean,
-    canManageMakeup = canManage,
-  ) {
+  private full(activity: ActivityWithRule, canManage: boolean, canSubmit: boolean) {
     return {
       id: activity.id,
       ownerId: activity.ownerId,
@@ -238,7 +238,7 @@ export class ActivityService {
       openToMembers: activity.groupId ? activity.openToMembers : false,
       interactionEnabled: activity.interactionEnabled,
       planId: activity.planId,
-      requiredInPlan: activity.requiredInPlan,
+      requiredInPlan: activity.planId ? false : null,
       targetCheckinDays: activity.targetCheckinDays,
       ruleVersion: activity.rule?.version ?? 1,
       ruleEffectiveAt: activity.rule?.effectiveAt,
@@ -253,6 +253,7 @@ export class ActivityService {
       joinPolicy: activity.joinPolicy,
       visibility: activity.visibility,
       status: activity.status,
+      expired: isActivityExpired(activity),
       publishedAt: activity.publishedAt,
       endedAt: activity.endedAt,
       archivedAt: activity.archivedAt,
@@ -262,9 +263,10 @@ export class ActivityService {
       capabilities: {
         canManage,
         canSubmit,
+        canApplyMakeup: false,
         canInvite: canManage && activity.status === ActivityStatus.PUBLISHED,
         canViewProgress: canManage,
-        canManageMakeup,
+        canManageMakeup: false,
       },
     };
   }
@@ -276,7 +278,7 @@ export class ActivityService {
       openToMembers: activity.groupId ? activity.openToMembers : false,
       interactionEnabled: activity.interactionEnabled,
       planId: activity.planId,
-      requiredInPlan: activity.requiredInPlan,
+      requiredInPlan: activity.planId ? false : null,
       targetCheckinDays: activity.targetCheckinDays,
       ruleVersion: activity.rule?.version ?? 1,
       ruleEffectiveAt: activity.rule?.effectiveAt,
@@ -291,6 +293,7 @@ export class ActivityService {
       joinPolicy: activity.joinPolicy,
       visibility: activity.visibility,
       status: activity.status,
+      expired: isActivityExpired(activity),
       rules: this.storedRule(activity),
       capabilities: {
         canManage: false,
@@ -344,10 +347,25 @@ export class ActivityService {
     return counts;
   }
 
-  private async targetProgress(userId: string, activityId: string) {
+  private async targetProgress(userId: string, activity: ActivityWithRule) {
     const days = await this.db.checkinSubmission.groupBy({
       by: ['targetDate'],
-      where: { activityId, userId, status: 'VALID' },
+      where: {
+        activityId: activity.id,
+        userId,
+        status: 'VALID',
+        submittedAt: { gte: activity.startAt },
+        targetDate: {
+          gte: new Date(`${businessDateAt(activity.startAt, activity.timezone)}T00:00:00Z`),
+          ...(activity.endAt
+            ? {
+                lte: new Date(
+                  `${businessDateAt(new Date(activity.endAt.getTime() - 1), activity.timezone)}T00:00:00Z`,
+                ),
+              }
+            : {}),
+        },
+      },
     });
     return days.length;
   }
@@ -402,6 +420,8 @@ export class ActivityService {
   }
 
   async assertCanCreate(userId: string, body: CreateActivityInput): Promise<void> {
+    if (body.type !== ActivityType.CHECKIN) throw invalid('签到活动已关闭');
+    if (body.groupId && !body.planId) throw invalid('圈内独立任务已关闭，请关联计划');
     if (body.groupId) await this.groupAccess.restoreExpired(body.groupId, userId);
     if (body.groupId) {
       const group = await this.db.group.findUnique({
@@ -488,6 +508,8 @@ export class ActivityService {
     key: string | undefined,
     source?: { templateId: string; version: number; requestHash: string },
   ): Promise<{ id: string; created: boolean }> {
+    if (body.type !== ActivityType.CHECKIN) throw invalid('签到活动已关闭');
+    if (body.groupId && !body.planId) throw invalid('圈内独立任务已关闭，请关联计划');
     if (!key || !/^[A-Za-z0-9._-]{8,80}$/.test(key)) throw invalid('Idempotency-Key 无效');
     if (key === PERSONAL_READING_KEY) throw invalid('Idempotency-Key 不可用');
     const creationHash = createHash('sha256')
@@ -520,17 +542,13 @@ export class ActivityService {
       });
       if (member?.role !== GroupRole.OWNER && plan.creatorId !== userId) throw forbidden();
     }
-    if (!body.planId && body.requiredInPlan !== undefined)
-      throw invalid('独立任务不可设置计划必做');
     const timezone = validTimezone(body.timezone ?? 'Asia/Shanghai');
-    const { startAt, endAt } = this.dates(body.startAt, body.endAt);
-    const targetCheckinDays = this.targetDays(body.targetCheckinDays);
-    this.assertTargetWindow(startAt, endAt, timezone, targetCheckinDays);
+    const targetCheckinDays = this.targetDays(body.targetCheckinDays, true)!;
+    const { startAt, endAt } = this.windowFromDays(timezone, targetCheckinDays);
     if (body.planId) {
       const plan = await tx.plan.findUniqueOrThrow({ where: { id: body.planId } });
       if (
-        (endAt &&
-          planLocalDate(endAt, plan.timezone) < plan.startDate.toISOString().slice(0, 10)) ||
+        planLocalDate(endAt, plan.timezone) < plan.startDate.toISOString().slice(0, 10) ||
         (plan.endDate &&
           planLocalDate(startAt, plan.timezone) > plan.endDate.toISOString().slice(0, 10))
       )
@@ -544,7 +562,7 @@ export class ActivityService {
         openToMembers: body.groupId ? (body.openToMembers ?? true) : false,
         interactionEnabled: body.interactionEnabled ?? true,
         planId: body.planId ?? null,
-        requiredInPlan: body.planId ? (body.requiredInPlan ?? true) : null,
+        requiredInPlan: body.planId ? false : null,
         targetCheckinDays,
         creationKey: key,
         creationHash,
@@ -571,7 +589,7 @@ export class ActivityService {
           fromPlanId: null,
           toPlanId: body.planId,
           fromRequired: null,
-          toRequired: body.requiredInPlan ?? true,
+          toRequired: false,
           actorId: userId,
           requestId,
           effectiveAt,
@@ -584,7 +602,7 @@ export class ActivityService {
           targetType: 'Plan',
           targetId: body.planId,
           requestId,
-          metadata: { activityId: activity.id, requiredInPlan: body.requiredInPlan ?? true },
+          metadata: { activityId: activity.id, requiredInPlan: false },
         },
         tx,
       );
@@ -599,7 +617,7 @@ export class ActivityService {
             actorId: userId,
             planId: body.planId,
             activityId: activity.id,
-            requiredInPlan: body.requiredInPlan ?? true,
+            requiredInPlan: false,
           },
         },
         tx,
@@ -630,18 +648,15 @@ export class ActivityService {
   }
 
   async get(userId: string, id: string) {
-    const activity = await this.db.activity.findUnique({ where: { id }, include: { rule: true } });
-    if (!activity) throw hidden();
-    if (activity.creationKey === PERSONAL_READING_KEY) {
-      if (activity.ownerId !== userId) throw hidden();
-      return {
-        ...this.full(activity, false, true),
-        checkinUserCount: (await this.checkinUserCounts([id])).get(id) ?? 0,
-        targetCheckinCompletedDays: activity.targetCheckinDays
-          ? await this.targetProgress(userId, id)
-          : undefined,
-      };
-    }
+    const stored = await this.db.activity.findUnique({ where: { id }, include: { rule: true } });
+    if (
+      !stored ||
+      stored.type !== ActivityType.CHECKIN ||
+      (stored.groupId && !stored.planId) ||
+      stored.creationKey === PERSONAL_READING_KEY
+    )
+      throw hidden();
+    const activity = effectiveActivity(stored, new Date());
     const member = await this.db.activityMember.findUnique({
       where: { activityId_userId: { activityId: id, userId } },
     });
@@ -656,7 +671,7 @@ export class ActivityService {
         })
       : null;
     const canReadFull =
-      activityMember &&
+      (activityMember || Boolean(activity.groupId && activity.openToMembers && groupReadable)) &&
       (!activity.groupId || groupReadable || group?.status === GroupStatus.DISSOLVED);
     if (activity.status === ActivityStatus.DRAFT && (!canReadFull || activity.ownerId !== userId))
       throw hidden();
@@ -669,29 +684,14 @@ export class ActivityService {
         activity.ownerId === userId &&
         (!activity.groupId || groupReadable) &&
         activity.status !== ActivityStatus.ARCHIVED;
-      let canManageMakeup = false;
-      if (activity.type === ActivityType.CHECKIN && activity.status !== ActivityStatus.ARCHIVED) {
-        if (!activity.groupId) {
-          canManageMakeup = canManage;
-        } else {
-          const gm = await this.db.groupMember.findUnique({
-            where: { groupId_userId: { groupId: activity.groupId, userId } },
-          });
-          canManageMakeup =
-            group?.status === GroupStatus.ACTIVE &&
-            gm?.status === GroupMemberStatus.ACTIVE &&
-            gm?.role === GroupRole.OWNER;
-        }
-      }
       const now = new Date();
       const canSubmit =
         activity.status === ActivityStatus.PUBLISHED &&
         (activity.groupId ? group?.status === GroupStatus.ACTIVE && groupReadable : true) &&
         (activityMember || Boolean(activity.groupId && activity.openToMembers && groupReadable)) &&
-        now >= activity.startAt &&
-        (!activity.endAt || now <= activity.endAt);
+        isSubmissionWindowOpen(activity, now);
       return {
-        ...this.full(activity, canManage, canSubmit, canManageMakeup),
+        ...this.full(activity, canManage, canSubmit),
         coverFileId:
           activity.coverFileId && visibleMedia.has(activity.coverFileId)
             ? activity.coverFileId
@@ -701,7 +701,7 @@ export class ActivityService {
         ),
         checkinUserCount: (await this.checkinUserCounts([id])).get(id) ?? 0,
         targetCheckinCompletedDays: activity.targetCheckinDays
-          ? await this.targetProgress(userId, id)
+          ? await this.targetProgress(userId, activity)
           : undefined,
       };
     }
@@ -722,8 +722,7 @@ export class ActivityService {
             activity.groupId &&
               activity.openToMembers &&
               groupReadable &&
-              new Date() >= activity.startAt &&
-              (!activity.endAt || new Date() <= activity.endAt),
+              isSubmissionWindowOpen(activity),
           ),
         },
         coverFileId:
@@ -736,7 +735,7 @@ export class ActivityService {
         targetCheckinDays: activity.groupId ? activity.targetCheckinDays : null,
         targetCheckinCompletedDays:
           activity.groupId && activity.targetCheckinDays
-            ? await this.targetProgress(userId, id)
+            ? await this.targetProgress(userId, activity)
             : undefined,
         checkinUserCount: activity.groupId
           ? ((await this.checkinUserCounts([id])).get(id) ?? 0)
@@ -751,10 +750,15 @@ export class ActivityService {
     if (page.groupId && !(await this.groupAccess.canRead(page.groupId, userId))) throw hidden();
     const activeMember = { some: { userId, status: ActivityMemberStatus.ACTIVE } };
     const activeGroupMember = { some: { userId, status: 'ACTIVE' as const } };
+    const now = new Date();
     const where: Prisma.ActivityWhereInput = {
-      AND: [{ OR: [{ creationKey: null }, { creationKey: { not: 'personal-reading-v1' } }] }],
+      AND: [
+        { OR: [{ creationKey: null }, { creationKey: { not: 'personal-reading-v1' } }] },
+        effectiveActivityStatusFilter(page.status, now),
+        { type: ActivityType.CHECKIN },
+        { OR: [{ groupId: null }, { planId: { not: null } }] },
+      ],
       ...(page.groupId ? { groupId: page.groupId } : {}),
-      ...(page.status ? { status: page.status } : {}),
       OR: [
         { groupId: null, members: activeMember },
         {
@@ -787,13 +791,13 @@ export class ActivityService {
         take: page.pageSize,
       }),
     ]);
-    const now = new Date();
     const checkinCounts = await this.checkinUserCounts(rows.map((row) => row.id));
     const visibleMedia = await this.visibleMediaIds(
       rows.flatMap((row) => [row.coverFileId, ...row.overviewMediaFileIds]),
       userId,
     );
-    const items = rows.map((activity) => {
+    const items = rows.map((stored) => {
+      const activity = effectiveActivity(stored, now);
       const isMember = activity.members.some((item) => item.status === ActivityMemberStatus.ACTIVE);
       const manage =
         isMember &&
@@ -801,14 +805,6 @@ export class ActivityService {
         (!activity.groupId || activity.group?.status === GroupStatus.ACTIVE) &&
         activity.status !== ActivityStatus.ARCHIVED;
       const gm = activity.group?.members[0];
-      const canManageMakeup =
-        activity.type === ActivityType.CHECKIN &&
-        activity.status !== ActivityStatus.ARCHIVED &&
-        (activity.groupId
-          ? activity.group?.status === GroupStatus.ACTIVE &&
-            gm?.status === GroupMemberStatus.ACTIVE &&
-            gm?.role === GroupRole.OWNER
-          : manage);
       return {
         id: activity.id,
         type: activity.type,
@@ -825,11 +821,12 @@ export class ActivityService {
         openToMembers: activity.groupId ? activity.openToMembers : false,
         interactionEnabled: activity.interactionEnabled,
         planId: activity.planId,
-        requiredInPlan: activity.requiredInPlan,
+        requiredInPlan: activity.planId ? false : null,
         targetCheckinDays: activity.targetCheckinDays,
         ruleVersion: activity.rule?.version ?? 1,
         ruleEffectiveAt: activity.rule?.effectiveAt,
         status: activity.status,
+        expired: isActivityExpired(activity),
         startAt: activity.startAt,
         endAt: activity.endAt,
         capabilities: {
@@ -847,11 +844,10 @@ export class ActivityService {
                   gm?.status === GroupMemberStatus.ACTIVE,
               )) &&
             activity.status === ActivityStatus.PUBLISHED &&
-            now >= activity.startAt &&
-            (!activity.endAt || now <= activity.endAt),
+            isSubmissionWindowOpen(activity, now),
           canInvite: manage && activity.status === ActivityStatus.PUBLISHED,
           canViewProgress: manage,
-          canManageMakeup,
+          canManageMakeup: false,
         },
       };
     });
@@ -861,7 +857,13 @@ export class ActivityService {
   private async lockActivity(tx: Prisma.TransactionClient, id: string) {
     await tx.$queryRaw`SELECT id FROM activities WHERE id = ${id}::uuid FOR UPDATE`;
     const activity = await tx.activity.findUnique({ where: { id }, include: { rule: true } });
-    if (!activity) throw hidden();
+    if (
+      !activity ||
+      activity.type !== ActivityType.CHECKIN ||
+      (activity.groupId && !activity.planId) ||
+      activity.creationKey === PERSONAL_READING_KEY
+    )
+      throw hidden();
     return activity;
   }
 
@@ -870,7 +872,7 @@ export class ActivityService {
       where: { id },
       select: { ownerId: true, groupId: true, planId: true, creationKey: true },
     });
-    if (!activity) throw hidden();
+    if (!activity || (activity.groupId && !activity.planId)) throw hidden();
     if (activity.creationKey === PERSONAL_READING_KEY) throw hidden();
     if (activity.ownerId !== userId) {
       if (activity.groupId && (await this.groupAccess.canRead(activity.groupId, userId)))
@@ -895,8 +897,12 @@ export class ActivityService {
 
   async assertCanEdit(userId: string, id: string) {
     const before = await this.beforeManage(userId, id);
-    const current = await this.db.activity.findUnique({ where: { id }, select: { status: true } });
-    if (!current) throw hidden();
+    const stored = await this.db.activity.findUnique({
+      where: { id },
+      select: { status: true, endAt: true },
+    });
+    if (!stored) throw hidden();
+    const current = effectiveActivity(stored, new Date());
     if (current.status !== ActivityStatus.DRAFT && current.status !== ActivityStatus.PUBLISHED)
       throw conflict();
     if (before.groupId && !(await this.groupAccess.canRead(before.groupId, userId))) throw hidden();
@@ -931,21 +937,16 @@ export class ActivityService {
         if (before.groupId) await this.groupAccess.assertCanManage(tx, before.groupId, userId);
         if (before.planId)
           await tx.$queryRaw`SELECT id FROM plans WHERE id = ${before.planId}::uuid FOR UPDATE`;
-        const activity = await this.lockActivity(tx, id);
+        const activity = effectiveActivity(await this.lockActivity(tx, id), new Date());
         await this.assertOwner(tx, activity, userId);
         if (
           activity.status !== ActivityStatus.DRAFT &&
           activity.status !== ActivityStatus.PUBLISHED
         )
           throw conflict();
-        const coreTouched = [
-          'timezone',
-          'startAt',
-          'endAt',
-          'visibility',
-          'joinPolicy',
-          'rules',
-        ].some((field) => Object.prototype.hasOwnProperty.call(body, field));
+        const coreTouched = ['timezone', 'visibility', 'joinPolicy', 'rules'].some((field) =>
+          Object.prototype.hasOwnProperty.call(body, field),
+        );
         if (activity.status === ActivityStatus.PUBLISHED && coreTouched) throw conflict();
         if (retryDraft) {
           const consumed = await tx.$executeRaw`
@@ -955,14 +956,24 @@ export class ActivityService {
           if (consumed !== 1) throw conflict();
         }
         const timezone = body.timezone ? validTimezone(body.timezone) : activity.timezone;
-        const startAt = body.startAt ? parseInstant(body.startAt, 'startAt') : activity.startAt;
-        const endAt = body.endAt ? parseInstant(body.endAt, 'endAt') : activity.endAt;
-        if (endAt && endAt <= startAt) throw invalid('endAt 必须晚于 startAt');
-        if (activity.planId) {
+        const targetCheckinDays =
+          body.targetCheckinDays === undefined
+            ? activity.targetCheckinDays
+            : this.targetDays(body.targetCheckinDays);
+        const startAt = activity.startAt;
+        const windowDirty =
+          body.targetCheckinDays !== undefined ||
+          (body.timezone !== undefined && timezone !== activity.timezone);
+        const endAt =
+          targetCheckinDays === null
+            ? activity.endAt
+            : windowDirty || !activity.endAt
+              ? endAtFromTargetDays(startAt, timezone, targetCheckinDays)
+              : activity.endAt;
+        if (activity.planId && endAt) {
           const plan = await tx.plan.findUniqueOrThrow({ where: { id: activity.planId } });
           if (
-            (endAt &&
-              planLocalDate(endAt, plan.timezone) < plan.startDate.toISOString().slice(0, 10)) ||
+            planLocalDate(endAt, plan.timezone) < plan.startDate.toISOString().slice(0, 10) ||
             (plan.endDate &&
               planLocalDate(startAt, plan.timezone) > plan.endDate.toISOString().slice(0, 10))
           )
@@ -990,10 +1001,7 @@ export class ActivityService {
             body.overviewMediaFileIds === undefined
               ? activity.overviewMediaFileIds
               : body.overviewMediaFileIds,
-          targetCheckinDays:
-            body.targetCheckinDays === undefined
-              ? activity.targetCheckinDays
-              : this.targetDays(body.targetCheckinDays),
+          targetCheckinDays,
           timezone,
           startAt,
           endAt,
@@ -1116,7 +1124,7 @@ export class ActivityService {
     const before = await this.beforeManage(userId, id);
     await this.db.$transaction(async (tx) => {
       if (before.groupId) await this.groupAccess.assertCanManage(tx, before.groupId, userId);
-      const activity = await this.lockActivity(tx, id);
+      const activity = effectiveActivity(await this.lockActivity(tx, id), new Date());
       await this.assertOwner(tx, activity, userId);
       if (activity.status === ActivityStatus.PUBLISHED) return;
       if (activity.status !== ActivityStatus.DRAFT) throw conflict();
@@ -1148,6 +1156,7 @@ export class ActivityService {
       if (before.groupId) await this.groupAccess.assertCanManage(tx, before.groupId, userId);
       const activity = await this.lockActivity(tx, id);
       await this.assertOwner(tx, activity, userId);
+      if (await endActivityIfDue(tx, activity, new Date(), this.audit, this.outbox)) return;
       if (activity.status === ActivityStatus.ENDED) return;
       if (activity.status !== ActivityStatus.PUBLISHED) throw conflict();
       await tx.activity.update({
@@ -1167,10 +1176,13 @@ export class ActivityService {
     const before = await this.beforeManage(userId, id);
     await this.db.$transaction(async (tx) => {
       if (before.groupId) await this.groupAccess.assertCanManage(tx, before.groupId, userId);
-      const activity = await this.lockActivity(tx, id);
-      await this.assertOwner(tx, activity, userId);
+      const stored = await this.lockActivity(tx, id);
+      await this.assertOwner(tx, stored, userId);
+      const now = new Date();
+      const activity = effectiveActivity(stored, now);
       if (activity.status === ActivityStatus.ARCHIVED) return;
       if (activity.status !== ActivityStatus.ENDED) throw conflict();
+      await endActivityIfDue(tx, stored, now, this.audit, this.outbox);
       await tx.activity.update({
         where: { id },
         data: { status: ActivityStatus.ARCHIVED, archivedAt: new Date() },
@@ -1183,11 +1195,71 @@ export class ActivityService {
     return this.get(userId, id);
   }
 
+  async reopen(userId: string, id: string, body: ReopenActivityDto, requestId: string) {
+    const days = this.targetDays(body.targetCheckinDays, true)!;
+    if (!Number.isInteger(body.expectedRuleVersion) || body.expectedRuleVersion < 1)
+      throw invalid('规则版本无效');
+    const before = await this.beforeManage(userId, id);
+    await withDeadlockRetry(() =>
+      this.db.$transaction(async (tx) => {
+        if (before.groupId) await this.groupAccess.assertCanManage(tx, before.groupId, userId);
+        if (before.planId)
+          await tx.$queryRaw`SELECT id FROM plans WHERE id = ${before.planId}::uuid FOR UPDATE`;
+        const stored = await this.lockActivity(tx, id);
+        await this.assertOwner(tx, stored, userId);
+        const now = new Date();
+        const activity = effectiveActivity(stored, now);
+        if (
+          activity.status !== ActivityStatus.ENDED ||
+          activity.rule?.version !== body.expectedRuleVersion
+        )
+          throw conflict();
+        const window = this.windowFromDays(activity.timezone, days, now);
+        if (activity.planId) {
+          const plan = await tx.plan.findUniqueOrThrow({ where: { id: activity.planId } });
+          if (
+            (plan.status !== PlanStatus.DRAFT && plan.status !== PlanStatus.PUBLISHED) ||
+            planLocalDate(window.endAt, plan.timezone) <
+              plan.startDate.toISOString().slice(0, 10) ||
+            (plan.endDate &&
+              planLocalDate(now, plan.timezone) > plan.endDate.toISOString().slice(0, 10))
+          )
+            throw conflict();
+        }
+        await endActivityIfDue(tx, stored, now, this.audit, this.outbox);
+        await tx.activity.update({
+          where: { id },
+          data: {
+            ...window,
+            targetCheckinDays: days,
+            status: ActivityStatus.PUBLISHED,
+            publishedAt: now,
+            endedAt: null,
+          },
+        });
+        const rule = await captureActivityRuleVersion(tx, id, true, now);
+        // A new round starts now, rather than the next business day used for ordinary rule edits.
+        const effectiveDay = businessDateAt(now, activity.timezone);
+        await tx.$executeRaw`UPDATE activity_rule_versions SET effective_business_date=${effectiveDay}::date
+        WHERE activity_id=${id}::uuid AND version=${rule.version}`;
+        await this.log(tx, id, userId, 'ACTIVITY_REOPEN', requestId);
+        await this.event(tx, id, 'Activity.Published', userId, requestId, {
+          status: ActivityStatus.PUBLISHED,
+          reason: 'REOPENED',
+          ruleVersion: rule.version,
+        });
+      }),
+    );
+    return this.get(userId, id);
+  }
+
   async joinViaInvite(tx: Prisma.TransactionClient, userId: string, id: string, requestId: string) {
     await tx.$queryRaw`SELECT id FROM activities WHERE id = ${id}::uuid FOR UPDATE`;
     const activity = await tx.activity.findUnique({ where: { id } });
     if (
       !activity ||
+      activity.type !== ActivityType.CHECKIN ||
+      (Boolean(activity.groupId) && !activity.planId) ||
       activity.creationKey === PERSONAL_READING_KEY ||
       activity.status !== ActivityStatus.PUBLISHED ||
       (activity.endAt && activity.endAt <= new Date())
@@ -1243,6 +1315,8 @@ export class ActivityService {
     const activity = await tx.activity.findUnique({ where: { id: activityId } });
     if (
       !activity ||
+      activity.type !== ActivityType.CHECKIN ||
+      (Boolean(activity.groupId) && !activity.planId) ||
       activity.creationKey === PERSONAL_READING_KEY ||
       activity.status !== ActivityStatus.PUBLISHED ||
       (activity.endAt && activity.endAt <= new Date())

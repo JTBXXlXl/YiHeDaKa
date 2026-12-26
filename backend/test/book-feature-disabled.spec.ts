@@ -5,15 +5,18 @@ import {
   BookController,
   BookShelfController,
 } from '../src/modules/book/book.controller';
+import { StaffBooksController } from '../src/modules/book/staff-book.controller';
 
 describe('M8 book feature shutdown', () => {
-  it.each([BookController, BookShelfController, ActivityBooksController])(
-    'blocks every route on %p',
-    (controller) => {
-      const guards = Reflect.getMetadata(GUARDS_METADATA, controller) as unknown[];
-      expect(guards).toContain(BookFeatureDisabledGuard);
-    },
-  );
+  it.each([
+    BookController,
+    BookShelfController,
+    ActivityBooksController,
+    StaffBooksController,
+  ])('blocks every route on %p', (controller) => {
+    const guards = Reflect.getMetadata(GUARDS_METADATA, controller) as unknown[];
+    expect(guards).toContain(BookFeatureDisabledGuard);
+  });
 
   it('returns the same 404 as an unavailable resource', () => {
     let thrown: unknown;

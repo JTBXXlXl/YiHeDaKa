@@ -84,7 +84,7 @@ async function connect(url: string): Promise<WebSocket> {
   return socket;
 }
 
-describe('M4-BE-07 authenticated WebSocket progress', () => {
+describe('historical unmounted compatibility: M4-BE-07 authenticated WebSocket progress', () => {
   let url: string;
   let close: () => Promise<void>;
   beforeAll(async () => {

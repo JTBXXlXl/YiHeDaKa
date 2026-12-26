@@ -19,12 +19,14 @@ import { AuditService } from '../../infrastructure/audit/audit.service';
 import { OutboxService } from '../../infrastructure/outbox/outbox.service';
 import type { CreateUploadSessionDto } from './upload.dto';
 import { UploadPolicy } from './upload.policy';
+import { skipsWechatMediaReview } from './wechat-media-support.policy';
 import { StorageGateway } from './storage.gateway';
 import { VideoMetadataProbe } from './video-metadata.probe';
 import { AudioMetadataProbe } from './audio-metadata.probe';
 import { WechatMediaReviewService } from './wechat-media-review.service';
 import { ContentSafetyService } from '../content-safety/content-safety.service';
 import { EnvironmentVariables } from '../../config/environment';
+import { effectiveActivity } from '../activity/activity-expiry.policy';
 
 const hidden = () =>
   new AppException(ErrorCode.RESOURCE_NOT_FOUND, '上传会话不存在', HttpStatus.NOT_FOUND);
@@ -55,6 +57,8 @@ export class UploadService {
     activityId: string,
     userId: string,
   ): Promise<void> {
+    // Serialize admission with expiry, owner lifecycle writes and dissolution.
+    await tx.$queryRaw`SELECT id FROM activities WHERE id = ${activityId}::uuid FOR UPDATE`;
     const activity = await tx.activity.findUnique({
       where: { id: activityId },
       include: { group: true },
@@ -70,7 +74,9 @@ export class UploadService {
     if (
       !activity ||
       activity.type !== ActivityType.CHECKIN ||
-      activity.status !== ActivityStatus.PUBLISHED ||
+      (Boolean(activity.groupId) && !activity.planId) ||
+      activity.creationKey === 'personal-reading-v1' ||
+      effectiveActivity(activity, new Date()).status !== ActivityStatus.PUBLISHED ||
       (activity.groupId
         ? activity.group?.status !== GroupStatus.ACTIVE ||
           groupMember?.status !== GroupMemberStatus.ACTIVE ||
@@ -81,12 +87,8 @@ export class UploadService {
   }
 
   async assertCanStart(input: CreateUploadSessionDto, userId: string) {
-    if (
-      !input.activityId &&
-      input.category !== UploadCategory.IMAGE &&
-      input.category !== UploadCategory.DOCUMENT
-    )
-      throw invalid('个人书本仅支持图片或文档');
+    if (!input.activityId && input.category !== UploadCategory.IMAGE)
+      throw invalid('非活动上传仅支持头像或封面图片，书籍上传已关闭');
     const validated = this.policy.validate(input);
     const activityId = input.activityId;
     if (activityId) await this.db.$transaction((tx) => this.assertActivity(tx, activityId, userId));
@@ -348,6 +350,8 @@ export class UploadService {
           }))
         )
           throw conflict('文件仍在上传中');
+        if (!current.activityId && current.category !== UploadCategory.IMAGE)
+          throw invalid('书籍上传已关闭');
         if (current.activityId) await this.assertActivity(tx, current.activityId, userId);
         const updated = await tx.uploadSession.update({
           where: { id },
@@ -358,6 +362,7 @@ export class UploadService {
             uploadedAt: new Date(),
           },
         });
+        const auditStatus = skipsWechatMediaReview(current.category) ? 'PASSED' : 'PENDING';
         const fileId = randomUUID();
         await tx.$executeRaw`
         INSERT INTO files (id, upload_session_id, owner_id, activity_id, bucket, object_key,
@@ -365,7 +370,7 @@ export class UploadService {
         VALUES (${fileId}::uuid, ${id}::uuid, ${current.ownerId}::uuid,
           ${current.activityId}::uuid, ${current.bucket}, ${object.objectKey},
           ${current.originalName}, ${current.filenameWechatPassedAt}, ${current.mimeType}, ${current.sizeBytes},
-          ${object.etag ?? null}, ${current.category}::"UploadCategory", 'PENDING'::"FileAuditStatus",
+          ${object.etag ?? null}, ${current.category}::"UploadCategory", ${auditStatus}::"FileAuditStatus",
           ${updated.uploadedAt}, CURRENT_TIMESTAMP, ${videoDurationMs}, ${audioDurationMs})
         ON CONFLICT (upload_session_id) DO NOTHING
       `;

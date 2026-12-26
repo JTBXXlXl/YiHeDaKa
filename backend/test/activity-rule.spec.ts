@@ -15,18 +15,21 @@ describe('M2-BE-03 activity rule policy', () => {
     expect(checkin.dailySubmissionLimit).toBe(1);
     expect(checkin.contentRule.text.enabled).toBe(true);
     expect(checkin.contentRule.minimumContentTypes).toBe(1);
+    expect(checkin.frequencyType).toBe(ActivityFrequencyType.DAILY);
+    expect(checkin.weekdays).toEqual([]);
+    expect(checkin.customDates).toEqual([]);
     const signin = policy.normalize(ActivityType.SIGNIN, undefined, 'Asia/Shanghai', start, end);
     expect(signin.contentRule.minimumContentTypes).toBe(0);
     expect(signin.contentRule.text.enabled).toBe(false);
   });
 
-  it('rejects invalid timezone, frequency/date combinations, windows and empty content', () => {
+  it('rejects invalid timezone, non-daily frequency and empty content', () => {
     expect(() => validTimezone('UTC+8')).toThrow();
     expect(() => parseInstant('2026-11-14T09:00:00', 'startAt')).toThrow();
     expect(() =>
       policy.normalize(
         ActivityType.CHECKIN,
-        { frequencyType: ActivityFrequencyType.WEEKLY },
+        { frequencyType: ActivityFrequencyType.WEEKLY } as never,
         'Asia/Shanghai',
         start,
         end,
@@ -35,7 +38,16 @@ describe('M2-BE-03 activity rule policy', () => {
     expect(() =>
       policy.normalize(
         ActivityType.CHECKIN,
-        { frequencyType: ActivityFrequencyType.CUSTOM, customDates: ['2026-02-30'] },
+        { frequencyType: ActivityFrequencyType.CUSTOM, customDates: ['2026-11-20'] } as never,
+        'Asia/Shanghai',
+        start,
+        end,
+      ),
+    ).toThrow();
+    expect(() =>
+      policy.normalize(
+        ActivityType.CHECKIN,
+        { weekdays: [1] } as never,
         'Asia/Shanghai',
         start,
         end,
@@ -70,32 +82,31 @@ describe('M2-BE-03 activity rule policy', () => {
     ).toThrow();
   });
 
-  it('validates custom dates against activity timezone and sorts weekdays', () => {
-    const custom = policy.normalize(
+  it('forces DAILY even when previous rule was weekly', () => {
+    const rule = policy.normalize(
       ActivityType.CHECKIN,
-      { frequencyType: ActivityFrequencyType.CUSTOM, customDates: ['2026-11-20', '2026-11-14'] },
+      undefined,
       'Asia/Shanghai',
       start,
       end,
+      {
+        frequencyType: ActivityFrequencyType.WEEKLY,
+        weekdays: [1, 3],
+        customDates: [],
+        dailyStartTime: null,
+        dailyEndTime: null,
+        dailySubmissionLimit: 1,
+        contentRule: {
+          text: { enabled: true, required: false, maxLength: 5000 },
+          image: { enabled: false, required: false, maxCount: 9 },
+          file: { enabled: false, required: false, maxCount: 5 },
+          minimumContentTypes: 1,
+        },
+        allowViewOthers: false,
+      },
     );
-    expect(custom.customDates).toEqual(['2026-11-14', '2026-11-20']);
-    const weekly = policy.normalize(
-      ActivityType.CHECKIN,
-      { frequencyType: ActivityFrequencyType.WEEKLY, weekdays: [5, 1] },
-      'Asia/Shanghai',
-      start,
-      end,
-    );
-    expect(weekly.weekdays).toEqual([1, 5]);
-    expect(() =>
-      policy.normalize(
-        ActivityType.CHECKIN,
-        { frequencyType: ActivityFrequencyType.CUSTOM, customDates: ['2026-11-13'] },
-        'Asia/Shanghai',
-        start,
-        end,
-      ),
-    ).toThrow();
+    expect(rule.frequencyType).toBe(ActivityFrequencyType.DAILY);
+    expect(rule.weekdays).toEqual([]);
   });
 
   it('normalizes audio rules and rejects duration or SIGNIN misuse', () => {

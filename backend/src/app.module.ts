@@ -29,9 +29,7 @@ import { StatisticsModule } from './modules/statistics/statistics.module';
 import { UserModule } from './modules/user/user.module';
 import { PhoneBindingModule } from './modules/phone-binding/phone-binding.module';
 import { TemplateModule } from './modules/template/template.module';
-import { MakeupModule } from './modules/makeup/makeup.module';
 import { ExportModule } from './modules/export/export.module';
-import { BookModule } from './modules/book/book.module';
 import { PlanModule } from './modules/plan/plan.module';
 import { NotificationModule } from './modules/notification/notification.module';
 import { HelpModule } from './modules/help/help.module';
@@ -71,14 +69,12 @@ import { PlatformModule } from './modules/platform/platform.module';
     GroupModule,
     ActivityModule,
     CheckinModule,
-    MakeupModule,
     FileModule,
     HistoryModule,
     StatisticsModule,
     InviteModule,
     TemplateModule,
     ExportModule,
-    BookModule,
     PlanModule,
     NotificationModule,
     HelpModule,

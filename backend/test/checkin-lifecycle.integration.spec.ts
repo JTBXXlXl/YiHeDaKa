@@ -84,13 +84,18 @@ describe('M4-BE-03 lifecycle against PostgreSQL', () => {
     await db.uploadSession.deleteMany({ where: { id: { in: uploadSessionIds } } });
     await db.checkinSubmissionVersion.deleteMany({ where: { id: { in: versions } } });
     await db.checkinSubmission.deleteMany({ where: { id: { in: ids } } });
-    // Live worker may write aggregate projections while the suite runs.
+    // Drop Outbox first so a live Worker cannot recreate projections during teardown.
+    const events = await db.outboxEvent.findMany({
+      where: { aggregateId: { in: [activityId, ...ids] } },
+      select: { id: true },
+    });
+    await db.processedEvent.deleteMany({
+      where: { eventId: { in: events.map((event) => event.id) } },
+    });
+    await db.outboxEvent.deleteMany({ where: { id: { in: events.map((event) => event.id) } } });
     await db.userActivityDailyStat.deleteMany({ where: { activityId } });
     await db.userActivityMonthlyStat.deleteMany({ where: { activityId } });
     await db.userActivityYearlyStat.deleteMany({ where: { activityId } });
-    await db.userGlobalStat.deleteMany({
-      where: { userId: { in: [ownerId, memberId, outsiderId] } },
-    });
     await db.userWeeklyReadingStat.deleteMany({
       where: { userId: { in: [ownerId, memberId, outsiderId] } },
     });
@@ -100,18 +105,13 @@ describe('M4-BE-03 lifecycle against PostgreSQL', () => {
     await db.globalLeaderboardParticipation.deleteMany({
       where: { userId: { in: [ownerId, memberId, outsiderId] } },
     });
-    const events = await db.outboxEvent.findMany({
-      where: { aggregateId: { in: ids } },
-      select: { id: true },
-    });
-    await db.processedEvent.deleteMany({
-      where: { eventId: { in: events.map((event) => event.id) } },
-    });
-    await db.outboxEvent.deleteMany({ where: { id: { in: events.map((event) => event.id) } } });
     await db.auditLog.deleteMany({ where: { targetId: { in: ids } } });
     await db.activityMember.deleteMany({ where: { activityId } });
     await db.activityRule.deleteMany({ where: { activityId } });
     await db.activity.delete({ where: { id: activityId } });
+    await db.userGlobalStat.deleteMany({
+      where: { userId: { in: [ownerId, memberId, outsiderId] } },
+    });
     await db.user.deleteMany({ where: { id: { in: [ownerId, memberId, outsiderId] } } });
     await db.$disconnect();
   });
@@ -467,5 +467,219 @@ describe('M4-BE-03 lifecycle against PostgreSQL', () => {
     expect(
       await db.checkinSubmission.findUniqueOrThrow({ where: { id: removed.id } }),
     ).toHaveProperty('status', 'DELETED');
+  });
+
+  it('refuses edits on DELETED or VOIDED rows, late edits, and creates past daily limit', async () => {
+    await db.activityRule.update({
+      where: { activityId },
+      data: { dailySubmissionLimit: 10 },
+    });
+    const deletedRow = await createCheckin(
+      { activityId, text: '待删再编' },
+      memberId,
+      `create-${randomUUID()}`,
+      'req_p2_del_create',
+    );
+    await lifecycle.changeStatus(
+      deletedRow.id,
+      memberId,
+      `delete-${randomUUID()}`,
+      'DELETE',
+      { reason: '误发' },
+      'req_p2_delete',
+    );
+    await expect(
+      lifecycle.edit(
+        deletedRow.id,
+        memberId,
+        `edit-${randomUUID()}`,
+        { text: '已删不可编' },
+        'req_p2_edit_deleted',
+      ),
+    ).rejects.toMatchObject({ status: 409, code: 'CONFLICT' });
+
+    const voidTarget = await createCheckin(
+      { activityId, text: '待作废再编' },
+      memberId,
+      `create-${randomUUID()}`,
+      'req_p2_void_create',
+    );
+    await lifecycle.changeStatus(
+      voidTarget.id,
+      ownerId,
+      `void-${randomUUID()}`,
+      'VOID',
+      { reason: '违规' },
+      'req_p2_void',
+    );
+    await expect(
+      lifecycle.edit(
+        voidTarget.id,
+        memberId,
+        `edit-${randomUUID()}`,
+        { text: '已作废不可编' },
+        'req_p2_edit_voided',
+      ),
+    ).rejects.toMatchObject({ status: 409, code: 'CONFLICT' });
+
+    const lateTarget = await createCheckin(
+      { activityId, text: '待超时编辑' },
+      memberId,
+      `create-${randomUUID()}`,
+      'req_p2_late_create',
+    );
+    await db.checkinSubmission.update({
+      where: { id: lateTarget.id },
+      data: { submittedAt: new Date(Date.now() - 25 * 3_600_000) },
+    });
+    await expect(
+      lifecycle.edit(
+        lateTarget.id,
+        memberId,
+        `edit-${randomUUID()}`,
+        { text: '超 24 小时' },
+        'req_p2_edit_late',
+      ),
+    ).rejects.toMatchObject({ status: 409, code: 'CONFLICT' });
+
+    const validCount = await db.checkinSubmission.count({
+      where: { activityId, userId: memberId, status: 'VALID' },
+    });
+    await db.activityRule.update({
+      where: { activityId },
+      data: { dailySubmissionLimit: Math.max(validCount, 1) },
+    });
+    await expect(
+      createCheckin(
+        { activityId, text: '超日上限' },
+        memberId,
+        `create-${randomUUID()}`,
+        'req_p2_limit_create',
+      ),
+    ).rejects.toMatchObject({ code: 'CHECKIN_DAILY_LIMIT_REACHED' });
+  });
+
+  it('serializes concurrent delete and restore without double-counting (B4-18)', async () => {
+    await db.activityRule.update({
+      where: { activityId },
+      data: { dailySubmissionLimit: 10 },
+    });
+    const row = await createCheckin(
+      { activityId, text: '并发删恢' },
+      memberId,
+      `create-${randomUUID()}`,
+      'req_race_create',
+    );
+    const delKey = `del-race-${randomUUID()}`;
+    const restoreKey = `restore-race-${randomUUID()}`;
+    const [a, b] = await Promise.allSettled([
+      lifecycle.changeStatus(
+        row.id,
+        memberId,
+        delKey,
+        'DELETE',
+        { reason: '并发删' },
+        'req_race_del',
+      ),
+      lifecycle.changeStatus(
+        row.id,
+        memberId,
+        restoreKey,
+        'RESTORE',
+        { reason: '并发恢' },
+        'req_race_restore',
+      ),
+    ]);
+    const outcomes = [a, b].map((item) =>
+      item.status === 'fulfilled'
+        ? item.value.status
+        : (item.reason as { status?: number })?.status,
+    );
+    // One path succeeds to a terminal consistent state; the other may 409 if order conflicts.
+    expect(outcomes.filter((x) => x === 'DELETED' || x === 'VALID' || x === 409).length).toBe(2);
+    const final = await db.checkinSubmission.findUniqueOrThrow({ where: { id: row.id } });
+    expect(['VALID', 'DELETED']).toContain(final.status);
+    const daily = await db.userActivityDailyStat.findUniqueOrThrow({
+      where: {
+        activityId_userId_statDate: {
+          activityId,
+          userId: memberId,
+          statDate: new Date(`${row.targetDate}T00:00:00.000Z`),
+        },
+      },
+    });
+    const validOnDay = await db.checkinSubmission.count({
+      where: {
+        activityId,
+        userId: memberId,
+        targetDate: new Date(`${row.targetDate}T00:00:00.000Z`),
+        status: 'VALID',
+      },
+    });
+    expect(daily.validSubmissionCount).toBe(validOnDay);
+  });
+
+  it('keeps daily quota when create races restore after delete (B9-14)', async () => {
+    const baseline = await db.checkinSubmission.count({
+      where: { activityId, userId: memberId, status: 'VALID' },
+    });
+    await db.activityRule.update({
+      where: { activityId },
+      data: { dailySubmissionLimit: baseline + 1 },
+    });
+    const removed = await createCheckin(
+      { activityId, text: 'B9-14 待删' },
+      memberId,
+      `create-${randomUUID()}`,
+      'req_b914_create',
+    );
+    await lifecycle.changeStatus(
+      removed.id,
+      memberId,
+      `delete-${randomUUID()}`,
+      'DELETE',
+      { reason: '腾额度' },
+      'req_b914_delete',
+    );
+    const results = await Promise.allSettled([
+      createCheckin(
+        { activityId, text: 'B9-14 新提交' },
+        memberId,
+        `create-${randomUUID()}`,
+        'req_b914_race_create',
+      ),
+      lifecycle.changeStatus(
+        removed.id,
+        memberId,
+        `restore-${randomUUID()}`,
+        'RESTORE',
+        {},
+        'req_b914_race_restore',
+      ),
+    ]);
+    const fulfilled = results.filter((row) => row.status === 'fulfilled');
+    const rejected = results.filter((row) => row.status === 'rejected');
+    expect(fulfilled).toHaveLength(1);
+    expect(rejected).toHaveLength(1);
+    expect(rejected[0].reason).toMatchObject({ code: 'CHECKIN_DAILY_LIMIT_REACHED' });
+    const validToday = await db.checkinSubmission.count({
+      where: {
+        activityId,
+        userId: memberId,
+        targetDate: new Date(`${removed.targetDate}T00:00:00.000Z`),
+        status: 'VALID',
+      },
+    });
+    expect(validToday).toBe(baseline + 1);
+    const daily = await db.userActivityDailyStat.findUniqueOrThrow({
+      where: {
+        activityId_userId_statDate: {
+          activityId,
+          userId: memberId,
+          statDate: new Date(`${removed.targetDate}T00:00:00.000Z`),
+        },
+      },
+    });
+    expect(daily.validSubmissionCount).toBe(validToday);
   });
 });

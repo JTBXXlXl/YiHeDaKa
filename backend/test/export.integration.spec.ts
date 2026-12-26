@@ -150,7 +150,7 @@ describe('M5-BE-06 export task and private XLSX', () => {
     await worker.process({ name: 'export', data: { id: row.id } } as Job<{ id: string }>);
     const done = await db.exportJob.findUniqueOrThrow({ where: { id: row.id } });
     expect(done).toMatchObject({ status: 'SUCCEEDED', rowCount: 1, progress: 100 });
-    expect(done.objectKey).toMatch(/^exports\/[0-9a-f-]{36}\.xlsx$/);
+    expect(done.objectKey).toMatch(new RegExp(`^exports/${row.id}/[0-9a-f-]{36}\\.xlsx$`));
     const access = await service.download(ownerId, row.id, 'export-download');
     const token = new URL(access.url, 'http://local').searchParams.get('token')!;
     const file = await storage.readLocalStream(row.id, token);

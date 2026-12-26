@@ -202,3 +202,9 @@ npx prisma db execute --schema prisma/schema.prisma --file prisma/rollbacks/2026
 ## M8-BE-05 备份与恢复
 
 无新 Prisma 迁移。隔离演练：`npm run integrate:m8-be-05`（`pg_dump -Fc` / `pg_restore` + 本地对象对账 + Redis AOF 检查）。生产恢复优先数据库快照/`pg_restore`，不要依赖空库重放全部历史 migration（本仓空库 deploy 存在历史依赖断点）。策略与 RPO/RTO 见 `docs/m8-be-05-backup-restore-20261120.md`。
+
+## P0-07 本人测试发送首次结果
+
+`20261221130000_notification_test_send_results` 为原始 SQL 表 `wechat_subscription_receipts` 增加可空 `delivery_status`、`delivery_code`、`delivery_available_count` 及组合 CHECK；历史行保持空值，不回填为 SENT。`request_key` 从 80 扩为 100，以容纳最长 80 字符公开键加内部 `test-send:` 前缀。表当前不由 Prisma model 表达，本卡不改 schema.prisma。
+
+应用代码依赖新增字段，需先迁移再更新 API/Worker。本轮只在一次性隔离 PostgreSQL 重放迁移、验证 migrate status 和 down/up，未应用到现有环境。回滚脚本 `prisma/rollbacks/20261221130000_notification_test_send_results.down.sql` 会丢失结果证据；存在长度超过 80 的内部键时主动拒绝回滚，禁止截断幂等键。详见 [通知投递契约](notification-delivery-contract.md) 和 [回归记录](p0-07-notification-result-validation.md)。

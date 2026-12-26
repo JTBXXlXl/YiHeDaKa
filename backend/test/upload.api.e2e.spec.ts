@@ -82,6 +82,7 @@ describe('M3-BE-01 upload API', () => {
     otherId = randomUUID(),
     activityId = randomUUID(),
     openGroupId = randomUUID(),
+    openPlanId = randomUUID(),
     openActivityId = randomUUID(),
     closedActivityId = randomUUID();
   let baseUrl: string,
@@ -168,6 +169,7 @@ describe('M3-BE-01 upload API', () => {
     await db.activityMember.deleteMany({ where: { activityId } });
     await db.activity.delete({ where: { id: activityId } });
     await db.activity.deleteMany({ where: { id: { in: [openActivityId, closedActivityId] } } });
+    await db.plan.deleteMany({ where: { id: openPlanId } });
     await db.groupMember.deleteMany({ where: { groupId: openGroupId } });
     await db.group.deleteMany({ where: { id: openGroupId } });
     await db.user.deleteMany({ where: { id: { in: [userId, otherId] } } });
@@ -346,12 +348,27 @@ describe('M3-BE-01 upload API', () => {
   it('allows a group member to upload before first checkin only when participation is open', async () => {
     await db.group.create({ data: { id: openGroupId, ownerId: userId, name: '上传开放活动测试' } });
     await db.groupMember.create({ data: { groupId: openGroupId, userId } });
+    // Retained group activities must belong to a plan after independent-task retirement.
+    await db.plan.create({
+      data: {
+        id: openPlanId,
+        groupId: openGroupId,
+        creatorId: userId,
+        creationKey: randomUUID(),
+        creationHash: '0'.repeat(64),
+        name: '上传保留计划',
+        status: 'PUBLISHED',
+        startDate: new Date('2026-01-01'),
+      },
+    });
     await db.activity.createMany({
       data: [
         {
           id: openActivityId,
           ownerId: userId,
           groupId: openGroupId,
+          planId: openPlanId,
+          requiredInPlan: false,
           type: ActivityType.CHECKIN,
           title: '开放',
           startAt: new Date(),
@@ -362,6 +379,8 @@ describe('M3-BE-01 upload API', () => {
           id: closedActivityId,
           ownerId: userId,
           groupId: openGroupId,
+          planId: openPlanId,
+          requiredInPlan: false,
           type: ActivityType.CHECKIN,
           title: '仅邀请',
           startAt: new Date(),

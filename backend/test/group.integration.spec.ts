@@ -124,6 +124,49 @@ describe('M2-BE-01 groups against PostgreSQL', () => {
     ).rejects.toMatchObject({ code: 'RESOURCE_NOT_FOUND' });
   });
 
+  it('treats SQL-like member search q as literal text without error (B9-21)', async () => {
+    const owner = await user();
+    const member = await user();
+    const group = await service.create(
+      owner,
+      { name: '检索注入圈', visibility: GroupVisibility.DISCOVERABLE },
+      `req_${randomUUID()}`,
+      `member-search-inject-${randomUUID()}`,
+    );
+    groups.push(group.id);
+    await db.user.update({
+      where: { id: member },
+      data: { nickname: `safe_nick_${member.slice(0, 8)}` },
+    });
+    await db.groupMember.create({
+      data: { groupId: group.id, userId: member, role: 'MEMBER', status: 'ACTIVE' },
+    });
+    const payloads = [
+      `' OR '1'='1`,
+      `%; DROP TABLE users;--`,
+      `Alice%)(`,
+      `${'x'.repeat(60)}`,
+    ];
+    for (const q of payloads) {
+      await expect(
+        service.members(owner, group.id, { page: 1, pageSize: 20, q }),
+      ).resolves.toMatchObject({ total: 0, items: [] });
+    }
+    const hit = await service.members(owner, group.id, {
+      page: 1,
+      pageSize: 20,
+      q: `safe_nick_${member.slice(0, 8)}`,
+    });
+    expect(hit.total).toBe(1);
+    expect(hit.items[0].userId).toBe(member);
+    const discover = await service.search(owner, {
+      page: 1,
+      pageSize: 20,
+      q: `' OR '1'='1`,
+    });
+    expect(discover.items.every((item) => !String(item.name).includes('DROP'))).toBe(true);
+  });
+
   it('deduplicates parallel applications and enforces reviewer role and status', async () => {
     const owner = await user();
     const applicant = await user();
@@ -164,6 +207,67 @@ describe('M2-BE-01 groups against PostgreSQL', () => {
     await expect(
       service.update(applicant, group.id, { name: '非法编辑' }, 'req_bad_update'),
     ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+  });
+
+  it('applies joinPolicy snapshot under concurrent DIRECT switch (B2-30)', async () => {
+    const owner = await user();
+    const applicant = await user();
+    const group = await service.create(
+      owner,
+      {
+        name: '策略竞态圈',
+        visibility: GroupVisibility.DISCOVERABLE,
+        joinPolicy: GroupJoinPolicy.APPROVAL,
+      },
+      `req_${randomUUID()}`,
+      `group-policy-race-${randomUUID()}`,
+    );
+    groups.push(group.id);
+    const results = await Promise.allSettled([
+      service.update(owner, group.id, { joinPolicy: GroupJoinPolicy.DIRECT }, `req_${randomUUID()}`),
+      service.apply(applicant, group.id, `req_${randomUUID()}`),
+    ]);
+    expect(results.every((row) => row.status === 'fulfilled')).toBe(true);
+    expect((await db.group.findUniqueOrThrow({ where: { id: group.id } })).joinPolicy).toBe(
+      'DIRECT',
+    );
+    const member = await db.groupMember.findUnique({
+      where: { groupId_userId: { groupId: group.id, userId: applicant } },
+    });
+    const pending = await db.groupApplication.findFirst({
+      where: { groupId: group.id, userId: applicant, status: 'PENDING' },
+    });
+    if (member?.status === 'ACTIVE') {
+      expect(pending).toBeNull();
+      expect(
+        await db.outboxEvent.count({
+          where: { aggregateId: group.id, eventType: 'Group.MemberJoined' },
+        }),
+      ).toBe(1);
+    } else {
+      expect(pending).toBeTruthy();
+      expect(member).toBeNull();
+      expect(
+        await db.outboxEvent.count({
+          where: { aggregateId: group.id, eventType: 'Group.JoinRequested' },
+        }),
+      ).toBe(1);
+      // 策略已切 DIRECT：再次 apply 过期 PENDING 并直加。
+      const joined = await service.apply(applicant, group.id, `req_${randomUUID()}`);
+      expect(joined).toMatchObject({ status: 'ACTIVE', groupId: group.id, userId: applicant });
+      expect(
+        (
+          await db.groupMember.findUniqueOrThrow({
+            where: { groupId_userId: { groupId: group.id, userId: applicant } },
+          })
+        ).status,
+      ).toBe('ACTIVE');
+      expect(
+        (
+          await db.groupApplication.findUniqueOrThrow({ where: { id: pending!.id } })
+        ).status,
+      ).toBe('EXPIRED');
+    }
   });
 
   it('direct join is idempotent and does not create an application', async () => {

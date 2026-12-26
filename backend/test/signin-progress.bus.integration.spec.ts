@@ -7,7 +7,7 @@ import {
   type SigninProgressSignal,
 } from '../src/modules/checkin/signin-progress.bus';
 
-describe('M4-BE-07 cross-instance Redis progress signal', () => {
+describe('historical unmounted compatibility: M4-BE-07 cross-instance Redis progress signal', () => {
   const values: Record<string, unknown> = {
     REDIS_HOST: process.env.REDIS_HOST ?? 'localhost',
     REDIS_PORT: Number(process.env.REDIS_PORT ?? 56380),

@@ -13,6 +13,7 @@ import { createValidationPipe } from '../src/common/http/validation.pipe';
 import { PrismaService } from '../src/database/prisma.service';
 import { AuditService } from '../src/infrastructure/audit/audit.service';
 import { AccessGuard } from '../src/modules/auth/access.guard';
+import { BookFeatureDisabledGuard } from '../src/modules/book/book-feature-disabled.guard';
 import { StaffBooksController } from '../src/modules/book/staff-book.controller';
 import { BookService } from '../src/modules/book/book.service';
 import { PlatformRoleService } from '../src/modules/platform/platform-role.service';
@@ -24,6 +25,7 @@ const db = new PrismaClient();
     BookService,
     AuditService,
     PlatformRoleService,
+    BookFeatureDisabledGuard,
     { provide: PrismaService, useValue: db },
     { provide: APP_FILTER, useClass: ApiExceptionFilter },
     { provide: APP_INTERCEPTOR, useClass: ApiResponseInterceptor },
@@ -31,11 +33,10 @@ const db = new PrismaClient();
 })
 class TestModule {}
 
-describe('M9-BE-05 staff book catalog API', () => {
+describe('M8 staff books shutdown (was M9-BE-05 catalog)', () => {
   const superId = randomUUID();
   let baseUrl: string;
   let close: () => Promise<void>;
-  const bookIds: string[] = [];
 
   beforeAll(async () => {
     await db.$connect();
@@ -69,48 +70,24 @@ describe('M9-BE-05 staff book catalog API', () => {
 
   afterAll(async () => {
     await close?.();
-    await db.auditLog.deleteMany({ where: { targetType: 'Book', targetId: { in: bookIds } } });
-    await db.book.deleteMany({ where: { id: { in: bookIds } } });
     await db.platformUserRole.deleteMany({ where: { userId: superId } });
     await db.user.delete({ where: { id: superId } });
     await db.$disconnect();
   });
 
-  it('requires staff session and a stable creation key', async () => {
+  it('returns 404 RESOURCE_NOT_FOUND for staff catalog (full book shutdown)', async () => {
     const url = `${baseUrl}/api/v1/staff/books/catalog`;
-    const key = `catalog-${randomUUID()}`;
-    const body = JSON.stringify({ title: '平台系统书' });
-    const noAuth = await fetch(url, {
+    const res = await fetch(url, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', 'idempotency-key': key },
-      body,
+      headers: {
+        'x-test-user': superId,
+        'content-type': 'application/json',
+        'idempotency-key': `catalog-${randomUUID()}`,
+      },
+      body: JSON.stringify({ title: '平台系统书' }),
     });
-    expect(noAuth.status).toBe(403);
-    const headers = {
-      'x-test-user': superId,
-      'content-type': 'application/json',
-      'idempotency-key': key,
-    };
-    expect(
-      (
-        await fetch(url, {
-          method: 'POST',
-          headers: { 'x-test-user': superId, 'content-type': 'application/json' },
-          body,
-        })
-      ).status,
-    ).toBe(400);
-    const first = await fetch(url, { method: 'POST', headers, body });
-    expect(first.status).toBe(201);
-    const firstData = (await first.json()) as { data: { id: string } };
-    bookIds.push(firstData.data.id);
-    const retry = (await (await fetch(url, { method: 'POST', headers, body })).json()) as {
-      data: { id: string };
-    };
-    expect(retry.data.id).toBe(firstData.data.id);
-    expect(
-      (await fetch(url, { method: 'POST', headers, body: JSON.stringify({ title: '另一书' }) }))
-        .status,
-    ).toBe(409);
+    expect(res.status).toBe(404);
+    const body = (await res.json()) as { code: string };
+    expect(body.code).toBe('RESOURCE_NOT_FOUND');
   });
 });

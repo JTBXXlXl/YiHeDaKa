@@ -107,6 +107,49 @@ describe('M4-BE-01/02 checkin transaction against PostgreSQL', () => {
     expect(await db.checkinSubmission.count({ where: { activityId } })).toBe(0);
   });
 
+  it('rejects Idempotency-Key shorter than 8, longer than 80, or illegal chars (B9-02)', async () => {
+    const before = await db.checkinSubmission.count({ where: { activityId } });
+    for (const key of ['short7x', `${'a'.repeat(81)}`, 'bad key!!', '中文键值八位以上']) {
+      await expect(
+        createCheckin({ activityId, text: '键无效' }, ownerId, key, `req_bad_key_${key.length}`),
+      ).rejects.toMatchObject({ status: 400, code: 'VALIDATION_FAILED' });
+    }
+    expect(await db.checkinSubmission.count({ where: { activityId } })).toBe(before);
+  });
+
+  it('rejects text-only when activity minimumContentTypes requires image+text (B4-17)', async () => {
+    const original = await db.activityRule.findUniqueOrThrow({ where: { activityId } });
+    await db.activityRule.update({
+      where: { activityId },
+      data: {
+        contentRule: {
+          text: { enabled: true, required: false, maxLength: 5000 },
+          image: { enabled: true, required: false, maxCount: 9 },
+          file: { enabled: false, required: false, maxCount: 5 },
+          location: { enabled: false, required: false, maxCount: 1 },
+          minimumContentTypes: 2,
+        },
+      },
+    });
+    const before = await db.checkinSubmission.count({ where: { activityId } });
+    try {
+      await expect(
+        createCheckin(
+          { activityId, text: '只有文字不够两种' },
+          ownerId,
+          `min-types-${randomUUID()}`,
+          'req_min_types',
+        ),
+      ).rejects.toMatchObject({ status: 400, code: 'VALIDATION_FAILED' });
+      expect(await db.checkinSubmission.count({ where: { activityId } })).toBe(before);
+    } finally {
+      await db.activityRule.update({
+        where: { activityId },
+        data: { contentRule: original.contentRule as object },
+      });
+    }
+  });
+
   it('explains when a checkin is beyond the task end time', async () => {
     await db.activity.update({
       where: { id: activityId },
@@ -126,6 +169,29 @@ describe('M4-BE-01/02 checkin transaction against PostgreSQL', () => {
       });
     } finally {
       await db.activity.update({ where: { id: activityId }, data: { endAt: null } });
+    }
+  });
+
+  it('rejects checkin before the task start time', async () => {
+    const original = await db.activity.findUniqueOrThrow({ where: { id: activityId } });
+    await db.activity.update({
+      where: { id: activityId },
+      data: { startAt: new Date(Date.now() + 3_600_000), endAt: null },
+    });
+    try {
+      await expect(
+        createCheckin(
+          { activityId, text: '提前打卡' },
+          ownerId,
+          `before-start-${randomUUID()}`,
+          'req_before_start',
+        ),
+      ).rejects.toMatchObject({ code: 'CONFLICT' });
+    } finally {
+      await db.activity.update({
+        where: { id: activityId },
+        data: { startAt: original.startAt, endAt: original.endAt },
+      });
     }
   });
 

@@ -2,6 +2,8 @@
 
 状态：**本机沙箱可用**。用于催办/提醒投递链路联调与证据留存；**不等于**微信真机/沙箱账号实发，不得据此宣称 M6-QA Accepted。
 
+P0-07：live 仅数值 errcode=0 可确认 SENT；sandbox 的本地 SENT 仍只是模拟证据。异常响应和本人诊断的幂等重放规则见 [通知投递契约](notification-delivery-contract.md)，不能把沙箱或队列 job completed 当成真实送达。
+
 ## 配置
 
 | 变量 | 含义 |

@@ -10,7 +10,7 @@ const check = (value, message) => {
   if (!value) throw new Error(message);
 };
 const keyPattern =
-  /^(?:uploads\/[0-9a-f-]{36}\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.[a-z0-9]+|sealed\/[0-9a-f-]{36}\/uploads\/[0-9a-f-]{36}\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.[a-z0-9]+|covers\/[0-9a-f-]{36}\.png|book-covers\/[0-9a-f-]{36}\.(?:png|jpg|webp)|exports\/[0-9a-f-]{36}\.xlsx|book-previews\/[0-9a-f-]{36}\/[0-9a-f-]{36}\/[a-f0-9]{8,64}\/page-\d{1,3}\.png)$/;
+  /^(?:uploads\/[0-9a-f-]{36}\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.[a-z0-9]+|sealed\/[0-9a-f-]{36}\/uploads\/[0-9a-f-]{36}\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.[a-z0-9]+|covers\/[0-9a-f-]{36}\.png|book-covers\/[0-9a-f-]{36}\.(?:png|jpg|webp)|exports\/[0-9a-f-]{36}(?:\/[0-9a-f-]{36})?\.xlsx|book-previews\/[0-9a-f-]{36}\/[0-9a-f-]{36}\/[a-f0-9]{8,64}\/page-\d{1,3}\.png)$/;
 
 async function digest(source) {
   const hash = createHash('sha256');

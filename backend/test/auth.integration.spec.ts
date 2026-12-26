@@ -189,6 +189,86 @@ describe('M1-BEA-03 auth integration', () => {
     expect((await get('/api/v1/auth/me', tokens.accessToken)).body.code).toBe('SESSION_INVALID');
   });
 
+  it('creates one user and two sessions for concurrent same-openid logins', async () => {
+    const raceOpenid = `race_${randomUUID().replace(/-/g, '')}`;
+    exchange.mockImplementation(() => Promise.resolve({ openid: raceOpenid }));
+    try {
+      const codeA = `code_race_a_${randomUUID().replace(/-/g, '')}`;
+      const codeB = `code_race_b_${randomUUID().replace(/-/g, '')}`;
+      const settled = await Promise.allSettled([
+        post<Tokens>('/api/v1/auth/wechat-login', { code: codeA }),
+        post<Tokens>('/api/v1/auth/wechat-login', { code: codeB }),
+      ]);
+      const responses = settled.map((row) => {
+        if (row.status !== 'fulfilled') throw row.reason;
+        return row.value;
+      });
+      const ok = responses.filter((row) => row.response.status === 200);
+      const conflict = responses.filter((row) => row.response.status === 409);
+      // upsert 串行后两路均可成功；若撞唯一约束则一成一败且仍单用户。
+      expect(ok.length + conflict.length).toBe(2);
+      expect(ok.length).toBeGreaterThanOrEqual(1);
+      expect(await prisma.user.count({ where: { openid: raceOpenid } })).toBe(1);
+      const raceUserId = ok[0].body.data.user.id;
+      for (const row of ok) expect(row.body.data.user.id).toBe(raceUserId);
+      const active = await prisma.authSession.count({
+        where: { userId: raceUserId, revokedAt: null, refreshExpiresAt: { gt: new Date() } },
+      });
+      expect(active).toBe(ok.length);
+      for (const row of ok) {
+        expect((await get('/api/v1/auth/me', row.body.data.accessToken)).response.status).toBe(200);
+      }
+      const sessions = await prisma.authSession.findMany({
+        where: { userId: raceUserId },
+        select: { id: true },
+      });
+      const ids = [...sessions.map(({ id }) => id), raceUserId];
+      await prisma.processedEvent.deleteMany({
+        where: {
+          eventId: {
+            in: (
+              await prisma.outboxEvent.findMany({
+                where: { aggregateId: { in: ids } },
+                select: { id: true },
+              })
+            ).map((x) => x.id),
+          },
+        },
+      });
+      await prisma.outboxEvent.deleteMany({ where: { aggregateId: { in: ids } } });
+      await prisma.auditLog.deleteMany({ where: { actorId: raceUserId } });
+      await prisma.authSession.deleteMany({ where: { userId: raceUserId } });
+      await prisma.user.delete({ where: { id: raceUserId } });
+    } finally {
+      exchange.mockImplementation(() => Promise.resolve({ openid }));
+    }
+  });
+
+  it('caps concurrent sessions at 3 and revokes the oldest on login', async () => {
+    await prisma.authSession.updateMany({
+      where: { userId, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+    const issued: Tokens[] = [];
+    for (let i = 0; i < 4; i += 1) {
+      const loginCode = `code_cap_${i}_${randomUUID().replace(/-/g, '')}`;
+      const login = await post<Tokens>('/api/v1/auth/wechat-login', { code: loginCode });
+      expect(login.response.status).toBe(200);
+      issued.push(login.body.data);
+    }
+    const active = await prisma.authSession.count({
+      where: { userId, revokedAt: null, refreshExpiresAt: { gt: new Date() } },
+    });
+    expect(active).toBe(3);
+    expect((await get('/api/v1/auth/me', issued[0].accessToken)).body.code).toBe(
+      'SESSION_INVALID',
+    );
+    expect((await get('/api/v1/auth/me', issued[1].accessToken)).response.status).toBe(200);
+    expect((await get('/api/v1/auth/me', issued[2].accessToken)).response.status).toBe(200);
+    expect((await get('/api/v1/auth/me', issued[3].accessToken)).response.status).toBe(200);
+    tokens = issued[3];
+  });
+
   it('rolls back session and audit when Outbox insert fails', async () => {
     const beforeSessions = await prisma.authSession.count({ where: { userId } });
     const beforeAudit = await prisma.auditLog.count({ where: { actorId: userId } });

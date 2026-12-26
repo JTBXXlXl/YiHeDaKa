@@ -4,6 +4,7 @@ import { Prisma } from '@prisma/client';
 import { AppException } from '../../common/errors/app.exception';
 import { ErrorCode } from '../../common/errors/error-codes';
 import { EnvironmentVariables } from '../../config/environment';
+import { isLiveMediaVisibleToOthers } from '../file/wechat-media-support.policy';
 import { PrismaService } from '../../database/prisma.service';
 import { AvatarUrlPresenter } from '../file/avatar-url.presenter';
 import { CheckinFeedQueryDto } from './checkin-feed.dto';
@@ -35,6 +36,7 @@ export class CheckinFeedService {
     file: {
       status: string;
       deletedAt: Date | null;
+      category: string;
       auditStatus: string;
       objectKey: string;
       etag: string | null;
@@ -45,13 +47,10 @@ export class CheckinFeedService {
   ): boolean {
     if (file.deletedAt || file.status !== 'BOUND' || file.auditStatus === 'REJECTED') return false;
     if (ownerId === viewerId) return true;
-    if (file.auditStatus !== 'PASSED') return false;
-    if (this.config?.get('WECHAT_CONTENT_SAFETY_MODE', { infer: true }) !== 'live') return true;
-    return (
-      file.wechatReview?.state === 'PASSED' &&
-      file.wechatReview.objectKey === file.objectKey &&
-      file.wechatReview.etag === file.etag
-    );
+    if (this.config?.get('WECHAT_CONTENT_SAFETY_MODE', { infer: true }) !== 'live') {
+      return file.auditStatus === 'PASSED';
+    }
+    return isLiveMediaVisibleToOthers(file);
   }
 
   async list(activityId: string, viewerId: string, query: CheckinFeedQueryDto, today: boolean) {

@@ -209,7 +209,7 @@ export class TemplateController {
   @Post('activity-templates/:id/create-activity')
   @HttpCode(200)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: '8–80 位；重试沿用原键' })
-  @ApiOperation({ summary: '复制模板规则创建独立活动草稿，使用次数与草稿原子提交' })
+  @ApiOperation({ summary: '复制模板规则创建个人打卡或计划任务草稿，使用次数与草稿原子提交' })
   @ApiEnvelopeResponse(200, ActivityDto, '活动草稿')
   createActivity(
     @Param() path: TemplatePathDto,

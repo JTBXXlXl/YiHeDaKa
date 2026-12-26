@@ -1,5 +1,25 @@
 # API 公共契约 v1
 
+全量关闭范围回归：模板创建圈内任务补齐 `planId` 透传与幂等冲突检查，个人模板创建保持兼容。见 [模板契约](template-contract.md) 与 [全量验证记录](full-jest-retirement-20261221.md)。
+
+> 2026-12-21 产品功能关闭：补卡、书籍阅读/上传、签到 HTTP/WS 已卸载；圈子完成规则与任务解绑入口返回 404；圈内无计划独立任务不再创建、展示或继续打卡。保留个人普通打卡和计划内任务，头像/封面及打卡附件上传保留。详见 [关闭契约](retired-features-contract.md)。以下相关旧章节仅为历史记录。
+
+P1-03：圈详情摘要、登录搜索和我的圈子增加本人有效待审申请 `applicationId`（游客为 null），撤回不再借用创建/加入接口取 ID。撤回路径、鉴权和错误码保留；见 [群组契约](group-contract.md) 与 [回归记录](p1-03-withdrawal-safety.md)。
+
+P1-01：活动编辑、发布、上传与邀请统一有效到期状态；有效 ENDED 可立即归档，同事务补齐结束审计/事件。新增显式 `POST /api/v1/activities/:id/reopen`，用户确认允许到期/手动结束重开、归档不可重开；重置本轮窗口和目标，保留历史，使用 `expectedRuleVersion` 防止旧请求跨轮次执行。见 [活动契约](activity-contract.md)、[邀请契约](invite-contract.md)、[上传契约](upload-contract.md) 与 [回归记录](p1-01-expiry-consistency.md)。
+
+P0-07：live 通知仅明确合法数值 `errcode=0` 认定成功；本人测试发送持久保存首次真实结果和额度快照，同键重放不重新发送或固定返回 SENT。需先应用新增结果字段迁移。见 [通知投递契约](notification-delivery-contract.md) 与 [P0-07 验证记录](p0-07-notification-result-validation.md)。
+
+P0-06：注销确认锁定用户后在同一事务复核阻断；平台角色、圈管理员、圈主转让和新建圈主身份共享用户锁并复核 ACTIVE 状态，禁止向已注销用户授予身份。请求/响应结构不变。见 [注销契约](account-deletion-contract.md)、[圈管理契约](group-management-contract.md)、[回归记录](p0-06-account-deletion-race.md)。
+
+P0-03：头像引用与文件 BOUND 同事务保存；自动回收排除当前及旧格式头像引用，审核展示、合规删除与账号注销清理门槛不变。替换/清空保留旧 BOUND，统一释放待完善。见 [文件契约](file-contract.md)。
+
+P0-02：live 的视频、文档、压缩包附件绑定与既有上传/访问跳审策略统一；仍保留原归属、状态、对象及活动内容规则校验。图片/音频审核要求不变。见 [上传契约](upload-contract.md)、[文件契约](file-contract.md) 与 [生命周期契约](checkin-lifecycle-contract.md)。
+
+2026-12-16 全部任务可选：取消计划/圈子必做配置，旧客户端不得重新启用；当天起不再产生计划/圈子必做未完成态，历史日按原规则保留。见 [计划契约](plan-contract.md) 和 [验收记录](m12-optional-tasks-20261216.md)。
+
+2026-12-16 活动到期自动结束：替代 12 月 15 日仅标记过期的状态口径，到达 `endAt` 后按 `ENDED` 返回，进行中/已结束列表筛选与分页计数同步；Worker 自动补齐结束状态、审计和事件。详见 [活动契约](activity-contract.md) 与 [验收记录](m2-be-03-expiry-20261216.md)。
+
 M8-SAFE-01 群管理移除、禁用、恢复成员原因失败恢复：本人私有稿编辑、显式重试路径见 [群管理契约](group-management-contract.md)。
 
 M8-SAFE-01 举报描述失败恢复：本人可编辑、显式重试失败的举报创建稿；目标固定，审核未通过不创建举报。见 [修改稿契约](content-safety-draft-contract.md)。
@@ -109,11 +129,13 @@ Controller 使用 `miniProgramApiPath()` 或 `staffApiPath()` 声明所属 API�
 
 ## v1 兼容新增：M2-BE-03 活动
 
-新增 `/api/v1/activities` 的创建、列表、详情、编辑、发布、结束和归档接口；既有群组接口响应字段未改变。创建使用用户作用域 `Idempotency-Key`；状态操作重复请求只返回当前状态，不重复事件。活动规则发布后冻结，群解散在原事务内结束已发布活动。设置 `targetCheckinDays` 时须提供足够晚的 `endAt`（业务日须晚于目标最后一天），否则 400 `VALIDATION_FAILED`「打卡时间超出结束时间」。DTO、权限、状态、分页和受影响任务 M2-FE-03 见 [活动契约](activity-contract.md)。
+新增 `/api/v1/activities` 的创建、列表、详情、编辑、发布、结束和归档接口；既有群组接口响应字段未改变。创建使用用户作用域 `Idempotency-Key`；状态操作重复请求只返回当前状态，不重复事件。活动规则发布后冻结，群解散在原事务内结束已发布活动。2026-12-16：创建必填 `targetCheckinDays`，不再接受客户端起止时间与频率字段；服务端固定每日并推导 `endAt`。DTO、权限、状态、分页和受影响任务 M2-FE-03 见 [活动契约](activity-contract.md)、[天数决策](m2-activity-days-only-20261216.md)。
 
 ## v1 兼容新增：M2-BE-04 邀请
 
-新增 `/api/v1/invites` 创建、解析、加入、撤销和活动申请审核接口。明文 code 只在创建响应出现；解析/加入通过请求体传输，避免 URL 日志泄露。私有群邀请沿用群组领域加入策略；活动邀请沿用活动成员策略。见 [邀请契约](invite-contract.md)。受影响任务：M2-FE-04、M2-BE-05/06。
+新增 `/api/v1/invites` 创建、解析、加入、撤销和活动申请审核接口。明文 code 只在创建响应出现；解析/加入通过请求体传输，避免 URL 日志泄露。私有群邀请沿用群组领域加入策略；活动邀请沿用活动成员策略。2026-12-17：LEFT/REMOVED 可用仍有效旧群邀请再入（见 [邀请契约](invite-contract.md)）。受影响任务：M2-FE-04、M2-BE-05/06。
+
+漏洞/行为收口摘要见 [m8-pm-vuln-remediation-20261217.md](m8-pm-vuln-remediation-20261217.md)。
 
 ## v1 兼容新增：M2-BE-05 邀请载体
 
@@ -315,7 +337,7 @@ M8 内容安全增量：举报 `description` 和处理 `resolution` 的非空文
 
 - `GET /api/v1/me/platform-roles`：返回 `roles` 与菜单能力位（`platformOpsEntry` 等）。
 - `POST/DELETE /api/v1/staff/platform-roles/grant|revoke`：仅 `PLATFORM_SUPER`。
-- 历史 Staff 工单接口 `/api/v1/staff/feedback/tickets` 已停用；`feedbackStaff` 能力位固定为 `false`。
+- 历史 Staff 工单接口 `/api/v1/staff/feedback/tickets` 已停用；`FeedbackModule` 未挂载。`GET /me/platform-roles` 的 `capabilities` **不再返回** `feedbackStaff`（2026-12-17 起删除该误导字段）。
 - Staff 举报队列：`GET /api/v1/staff/content-reports`；审核仍走既有 `POST /content-reports/:id/review`，现含平台 MODERATOR/SUPER。
 - Staff 公开书审核：`POST /api/v1/staff/books/:id/review`（写 `reviewedByUserId`）。
 - Staff 系统目录书：`POST /api/v1/staff/books/catalog`（`PLATFORM_SUPER` + `Idempotency-Key`）。
@@ -360,5 +382,20 @@ M8-SAFE-01 圈子管理原因增量：移除、禁用和恢复成员的非空原
 
 M8-SAFE-01 文件名展示增量：`live` 模式下，历史或来源不明的附件原名不会向非上传者返回，响应保留固定类别名称；通过时间的存储与迁移见 [文件契约](file-contract.md) 和 [迁移说明](database-migrations.md)。
 
-M8 书籍停用：本期小程序 `/api/v1/books*`、`/api/v1/groups/:id/books*`、`/api/v1/activities/:id/books*` 统一返回 404 `RESOURCE_NOT_FOUND`；书籍服务和数据保留。重新启用须另行完成内容安全审核与验收，见 [M8 安全任务卡](m8-wechat-safety-task-cards-20261125.md)。
+M8 书籍停用（2026-12-17 全面停用）：小程序 `/api/v1/books*`、`/api/v1/groups/:id/books*`、`/api/v1/activities/:id/books*` 以及平台 `/api/v1/staff/books*` 统一返回 404 `RESOURCE_NOT_FOUND`；书籍服务和数据保留。重新启用须另行完成内容安全审核与验收，见 [M8 安全任务卡](m8-wechat-safety-task-cards-20261125.md)。
+
+阶段0口径确认（2026-12-17）：多端会话上限 3（见 [auth-contract](auth-contract.md)）；联调环境微信内容安全与订阅消息均为 `live`；共享 NAT 生产限流建议见 [rel-be-02-production-rate-limit-recommendation-20261217.md](rel-be-02-production-rate-limit-recommendation-20261217.md)；决策记录 [m8-pm-env-decisions-20261217.md](m8-pm-env-decisions-20261217.md)。
+
+本期产品测试范围（2026-12-17）：**仅打卡**；不签到、不催促 — 见 [m8-pm-scope-checkin-only-20261217.md](m8-pm-scope-checkin-only-20261217.md)。
 # M8 微信媒体审核：上传后 60 分钟停止重试但继续保持待审，24 小时内接受有效回调；详见 `wechat-media-review-contract.md`。
+
+
+2026-12-15 打卡入口修复：活动详情及列表新增 `expired`（PUBLISHED 且服务端时间 >= endAt）；不新增持久化状态。`canSubmit` 与提交预检共用活动时区下的起止时间、每周/自定义日期、每日时段判断；结束瞬间不再允许正常打卡。详情新增 `capabilities.canApplyMakeup`，与正常打卡时段分离，实际申请仍校验补卡开关、额度和期限。圈内全员可参与的任务向有效圈成员返回完整规则，首次提交无需预先加入任务。过期后的补卡及历史访问规则待用户确认。
+
+P0 可靠性修复（2026-12-21）：导出按执行隔离私有对象键，保留旧文件兼容（见 [export-contract](export-contract.md)）；Outbox 失败路径保护已发布状态（见 [outbox-contract](outbox-contract.md)）；HTTP 限流保留单请求超时和故障拒绝，Redis 后台持续重连，恢复无需重启。实际验证及限制见 [修复记录](p0-fixes-validation-20261221.md)。
+
+导出崩溃回收修复（2026-12-21）：新增上传前对象意图、有效租约与发布互斥、失败重试及清理标记，保护成功/在途对象；需先应用新增迁移。详见 [export-contract](export-contract.md) 与 [实际验证](p0-export-reaper-validation-20261221.md)。
+
+2026-12-24 主题分类与卡通主题：用户主题白名单和数据库 CHECK 约束新增 grow-together（一起长大），保留现有主题与账号偏好；部署顺序见 [用户主题契约](user-theme-contract.md)。
+
+2026-12-25 卡通主题新增 peach-soda（蜜桃汽水）：白名单与 `users_theme_id_check` 同步扩容；部署顺序见 [用户主题契约](user-theme-contract.md)。

@@ -202,7 +202,7 @@ describe('M8 group creation failed-content recovery', () => {
       const groupId = '22222222-2222-4222-8222-222222222222';
       const create = jest.fn().mockResolvedValue({ id: groupId });
       const tx = {
-        $queryRaw: jest.fn(),
+        $queryRaw: jest.fn().mockResolvedValue([{ id: userId, status: 'ACTIVE' }]),
         $executeRaw: jest.fn().mockResolvedValue(count),
         group: { findUnique: jest.fn().mockResolvedValue(null), create },
         groupMember: { create: jest.fn().mockResolvedValue({}) },

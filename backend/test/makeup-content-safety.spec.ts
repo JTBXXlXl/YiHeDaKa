@@ -5,7 +5,7 @@ import { ContentSafetyService } from '../src/modules/content-safety/content-safe
 import { MakeupService } from '../src/modules/makeup/makeup.service';
 import { activityBusinessDay } from '../src/modules/makeup/makeup-date.policy';
 
-describe('makeup visible text safety', () => {
+describe('historical unmounted compatibility: makeup visible text safety', () => {
   const activityId = '11111111-1111-4111-8111-111111111111';
   const userId = '22222222-2222-4222-8222-222222222222';
 

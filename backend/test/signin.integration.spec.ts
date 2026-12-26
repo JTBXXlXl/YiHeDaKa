@@ -17,7 +17,7 @@ import { SigninMemberFilter } from '../src/modules/checkin/signin-progress.dto';
 import type { ConfigService } from '@nestjs/config';
 import type { EnvironmentVariables } from '../src/config/environment';
 
-describe('M4-BE-05 one tap signin', () => {
+describe('historical unmounted compatibility: M4-BE-05 one tap signin', () => {
   const db = new PrismaClient();
   const client = db as unknown as PrismaService;
   const service = new SigninService(client, new AuditService(client), new OutboxService(client), {

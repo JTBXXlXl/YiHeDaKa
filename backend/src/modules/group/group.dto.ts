@@ -146,6 +146,12 @@ export class GroupDto {
   @ApiPropertyOptional() ownerId?: string;
   @ApiPropertyOptional() myRole?: string;
   @ApiPropertyOptional() applicationStatus?: string | null;
+  @ApiPropertyOptional({
+    format: 'uuid',
+    nullable: true,
+    description: '本人未过期的待审申请 ID；无待审申请或游客为 null',
+  })
+  applicationId?: string | null;
   @ApiProperty() memberCount!: number;
 }
 

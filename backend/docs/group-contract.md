@@ -1,5 +1,11 @@
 # M2-BE-01 群组契约 v1（待联调）
 
+> 2026-12-21：圈内独立任务和圈子必做/完成规则关闭；PUT /groups/:id/completion-rule 返回 404。个人活动、计划内任务和圈管理规则保留。见 [关闭契约](retired-features-contract.md)。
+
+P1-03（2026-12-21）：登录用户的圈详情公开摘要、搜索结果和我的圈子，在 `applicationStatus=PENDING` 旁新增可选 `applicationId`，只来自当前请求用户本人且尚未过期的待审申请。搜索游客该字段为 null；不会暴露其他申请人的 ID。无本人有效待审时为 null（完整成员详情可省略）。既有详情权限、申请有效期、审批和撤回规则保留，无新表或迁移。
+
+撤回使用已知申请 ID 调用 `POST /groups/:id/applications/:applicationId/withdraw`；客户端缺 ID 时仅 GET 详情核查，不能调用 `POST /applications` 来获取 ID。后者在 DIRECT 会加入、在申请过期后可能重新创建申请。旧后端仍未提供 ID 时，客户端安全报错并要求刷新，不回退申请。明确 WITHDRAWN 才提示撤销成功；审批已完成、重复撤回等既有 409 须重读状态，不能转成重新申请或退出圈子。已知过期但数据库仍为 PENDING 的 ID 继续按原撤回语义处理，本轮没有修改其有效期规则。见 [P1-03 回归记录](p1-03-withdrawal-safety.md)。
+
 2026-11-25 访客增量：ACTIVE 且 DISCOVERABLE 圈子的推荐列表与公开详情增加 `coverUrl`，只返回审核通过的封面图片的短期 PREVIEW URL，无可用封面时为 null。微信审核 `live` 模式下，非封面作者的公开详情、搜索列表、成员详情与“我的圈子”列表也只在当前封面对象审核通过后返回 `coverFileId`；作者仍可看到本人待审封面 ID。`GET /api/v1/groups/discover/:id/completion-leaderboard` 仅接受 `scopeType=GROUP`，返回名次、成绩、昵称及头像，`userId` 为空；`GET /api/v1/groups/discover/:id/checkins/today|feed` 返回只读动态摘要（标题、作者昵称和头像、时间、互动计数；不含正文摘要、媒体类型和成员 ID），已隐藏内容不返回。非公开或非 ACTIVE 圈子返回 404。成员列表、打卡详情、互动写入及原成员排行榜的鉴权不变。
 
 2026-11-25 增量：`GET /api/v1/groups/search` 允许未登录访问，仅搜索 ACTIVE 且 DISCOVERABLE 的圈子。游客的 `myRole`、`applicationStatus` 为 `null`；携带有效 Bearer token 时保留当前用户的成员和申请状态，无效 token 返回 401。`GET /groups/mine`、原圈详情与加入接口仍要求登录。原有游客入口 `GET /groups/discover` 保持可用。新增 `GET /groups/discover/:id`，游客仅可查看 ACTIVE 且 DISCOVERABLE 圈子的公开摘要；私有或不存在的圈子返回 404。文件访问授权接口仍需登录，公开圈封面的短期 URL 由圈子公开摘要提供。本增量覆盖下文“所有接口需要 access token”的旧描述。
@@ -18,7 +24,7 @@ M12-BE-02 增量：创建/更新可提交 `coverFileId`（图片 UUID）与 `tag
 | GET | `/groups/:id` | ACTIVE 成员，或可发现群的登录用户 | 成员得完整详情，非成员仅得公开摘要 |
 | PATCH | `/groups/:id` | OWNER/ADMIN | 修改基础设置，写审计与 `Group.Updated.v1` |
 | GET | `/groups/:id/members` | OWNER/ADMIN，或开启目录时的 ACTIVE MEMBER | 稳定分页，仅返用户 ID、昵称、头像、角色、状态、加入时间 |
-| POST | `/groups/:id/applications` | 可发现群登录用户 | DIRECT 立即成为成员；APPROVAL 生成待审申请；重复请求返既有状态 |
+| POST | `/groups/:id/applications` | 可发现群登录用户 | DIRECT 立即成为成员（若仍有未过期 PENDING，先过期再直加）；APPROVAL 生成待审申请；APPROVAL 下重复请求返既有 PENDING |
 | GET | `/groups/:id/applications` | OWNER/ADMIN | 待审申请分页 |
 | POST | `/groups/:id/applications/:applicationId/approve` | OWNER/ADMIN | 原子批准并激活成员 |
 | POST | `/groups/:id/applications/:applicationId/reject` | OWNER/ADMIN | 驳回申请 |

@@ -8,17 +8,16 @@ import {
 import { Transform, Type } from 'class-transformer';
 import {
   IsEnum,
+  IsIn,
   IsInt,
   IsOptional,
   IsString,
   IsUUID,
-  Matches,
   Max,
   MaxLength,
   Min,
   MinLength,
   ValidateNested,
-  IsISO8601,
 } from 'class-validator';
 import { ActivityRuleInputDto } from '../activity/activity.dto';
 
@@ -55,7 +54,9 @@ export class CreateTemplateDto {
   scope!: TemplateScope;
   @ApiPropertyOptional({ format: 'uuid' }) @IsOptional() @IsUUID() groupId?: string;
   @ApiProperty({ format: 'uuid' }) @IsUUID() categoryId!: string;
-  @ApiProperty({ enum: ActivityType }) @IsEnum(ActivityType) activityType!: ActivityType;
+  @ApiProperty({ enum: [ActivityType.CHECKIN] })
+  @IsIn([ActivityType.CHECKIN])
+  activityType!: ActivityType;
   @ApiProperty({ minLength: 2, maxLength: 100 })
   @IsString()
   @MinLength(2)
@@ -107,16 +108,19 @@ export class CreateFromTemplateDto {
   @IsOptional()
   @IsUUID()
   groupId?: string;
-  @ApiPropertyOptional({ format: 'date-time' })
+  @ApiPropertyOptional({ format: 'uuid', description: '圈内创建须关联同圈计划' })
   @IsOptional()
-  @IsISO8601({ strict: true })
-  @Matches(/(?:Z|[+-]\d{2}:\d{2})$/)
-  startAt?: string;
-  @ApiPropertyOptional({ format: 'date-time' })
-  @IsOptional()
-  @IsISO8601({ strict: true })
-  @Matches(/(?:Z|[+-]\d{2}:\d{2})$/)
-  endAt?: string;
+  @IsUUID()
+  planId?: string;
+  @ApiProperty({
+    minimum: 1,
+    maximum: 366,
+    description: '活动天数；服务端据此推导起止时间',
+  })
+  @IsInt()
+  @Min(1)
+  @Max(366)
+  targetCheckinDays!: number;
 }
 export class TemplateDto {
   @ApiProperty() id!: string;

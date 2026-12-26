@@ -1,3 +1,4 @@
+import { RetiredFeatureGuard } from '../../common/http/retired-feature.guard';
 import { Body, Controller, Get, Param, Put, Query, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { miniProgramApiPath } from '../../common/http/api-paths';
@@ -65,7 +66,8 @@ export class GroupCompletionController {
     return this.completion.get('GROUP', path.id, req.authUser!.id, query.date);
   }
   @Put(':id/completion-rule')
-  @ApiOperation({ summary: '圈主配置可选圈完成规则，次日生效' })
+  @UseGuards(RetiredFeatureGuard)
+  @ApiOperation({ summary: '圈子完成规则已关闭，返回 404', deprecated: true })
   configure(
     @Param() path: CompletionIdDto,
     @Body() body: GroupCompletionRuleDto,

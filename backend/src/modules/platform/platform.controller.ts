@@ -19,7 +19,7 @@ export class MePlatformRolesController {
     return {
       roles,
       capabilities: {
-        feedbackStaff: false,
+        // Feedback HTTP APIs retired and FeedbackModule is not mounted; never advertise staff UI.
         moderation: roles.some((r) => r === 'PLATFORM_MODERATOR' || r === 'PLATFORM_SUPER'),
         helpWrite: roles.includes('PLATFORM_SUPER'),
         exportPlatform: roles.includes('PLATFORM_SUPER'),

@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Prisma, type ActivityFrequencyType } from '@prisma/client';
 import { businessDateAt, dateValue } from './completion-business-day';
 import { requiredDay, type DailySchedule } from './daily-fact.policy';
+import { tasksAreOptional } from './optional-task-policy';
 
 type Scope = 'TASK' | 'PLAN' | 'GROUP';
 export type CompletionFact = {
@@ -282,7 +283,7 @@ export class CompletionFactService {
       snapshot.tasks.map((item) => this.task(tx, item.activityId, userId, day)),
     );
     const requiredTaskIds =
-      activeOnDay && inWindow
+      activeOnDay && inWindow && !tasksAreOptional(day)
         ? snapshot.tasks
             .filter((item, index) => item.requiredInPlan && taskFacts[index]?.required)
             .map((item) => item.activityId)
@@ -337,7 +338,7 @@ export class CompletionFactService {
       WHERE group_id=${groupId}::uuid AND effective_business_date<=${day}::date
       ORDER BY effective_business_date DESC,version DESC LIMIT 1`;
     const rule = rows[0];
-    if (!rule || !rule.enabled) {
+    if (tasksAreOptional(day) || !rule || !rule.enabled) {
       await tx.$executeRaw`DELETE FROM completion_facts WHERE scope_type='GROUP' AND scope_id=${groupId}::uuid
         AND user_id=${userId}::uuid AND business_date=${day}::date AND metric_version=2`;
       await this.projectGroupDaily(tx, groupId, userId, dateValue(day));

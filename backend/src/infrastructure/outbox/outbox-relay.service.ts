@@ -116,8 +116,8 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
       if (existing) {
         const state = await existing.getState();
         if (state === 'failed') {
-          await this.prisma.outboxEvent.update({
-            where: { id: event.id },
+          const updated = await this.prisma.outboxEvent.updateMany({
+            where: { id: event.id, status: { not: OutboxStatus.PUBLISHED } },
             data: {
               status: OutboxStatus.DEAD_LETTER,
               retryCount: Math.max(event.retry_count, existing.attemptsMade),
@@ -125,7 +125,8 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
               lockedAt: null,
             },
           });
-          this.logger.error({ event: 'domain_event_dead_letter_recovered', eventId: event.id });
+          if (updated.count)
+            this.logger.error({ event: 'domain_event_dead_letter_recovered', eventId: event.id });
           return;
         }
         if (state === 'completed') {
@@ -137,7 +138,12 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
           if (processed) {
             await this.prisma.outboxEvent.update({
               where: { id: event.id },
-              data: { status: OutboxStatus.PUBLISHED, processedAt: new Date(), lockedAt: null },
+              data: {
+                status: OutboxStatus.PUBLISHED,
+                processedAt: new Date(),
+                lockedAt: null,
+                lastErrorCode: null,
+              },
             });
             return;
           }
@@ -157,8 +163,10 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
       const errorCode = error instanceof Error ? error.name : 'QUEUE_PUBLISH_FAILED';
       const retryCount = event.retry_count + 1;
       const exhausted = retryCount >= maxAttempts;
-      await this.prisma.outboxEvent.update({
-        where: { id: event.id },
+      // PostgreSQL rechecks this condition after any concurrent row lock wait:
+      // a late publish error cannot undo the consumer's committed success.
+      const updated = await this.prisma.outboxEvent.updateMany({
+        where: { id: event.id, status: { not: OutboxStatus.PUBLISHED } },
         data: {
           status: exhausted ? OutboxStatus.DEAD_LETTER : OutboxStatus.FAILED,
           retryCount,
@@ -167,6 +175,7 @@ export class OutboxRelayService implements OnModuleInit, OnModuleDestroy {
           lockedAt: null,
         },
       });
+      if (!updated.count) return;
       this.logger.error({
         event: exhausted ? 'outbox_publish_dead_lettered' : 'outbox_publish_failed',
         eventId: event.id,

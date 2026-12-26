@@ -1,3 +1,4 @@
+import { activityBusinessDay } from '../src/modules/makeup/makeup-date.policy';
 import 'dotenv/config';
 import { allowContentSafety } from './content-safety.stub';
 import { randomUUID } from 'node:crypto';
@@ -51,8 +52,6 @@ describe('M12-BE-03 plans against PostgreSQL', () => {
   const submissionIds: string[] = [];
   const startDate = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
   const endDate = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
-  const farFuture = new Date(Date.now() + 7 * 86_400_000).toISOString();
-
   async function user() {
     const id = randomUUID();
     users.push(id);
@@ -90,9 +89,26 @@ describe('M12-BE-03 plans against PostgreSQL', () => {
     type: ActivityType = ActivityType.CHECKIN,
     planId?: string,
   ) {
+    // Historical unbound/signin rows are imported fixtures, never created via the product API.
+    if (!planId) {
+      const row = await db.activity.create({
+        data: {
+          ownerId: owner,
+          groupId,
+          type,
+          title: '历史待绑定任务',
+          startAt: new Date(),
+          endAt: new Date(Date.now() + 7 * 86400000),
+          rule: { create: { frequencyType: 'DAILY', contentRule: {} } },
+          members: { create: { userId: owner, role: 'OWNER' } },
+        },
+      });
+      activityIds.push(row.id);
+      return row.id;
+    }
     const created = await activities.create(
       owner,
-      { type, title: '计划任务', groupId, planId, endAt: farFuture },
+      { type, title: '计划任务', groupId, planId, targetCheckinDays: 7 },
       `req_${randomUUID()}`,
       `plan-task-${randomUUID()}`,
     );
@@ -111,9 +127,17 @@ describe('M12-BE-03 plans against PostgreSQL', () => {
     await db.auditLog.deleteMany({ where: { actorId: { in: users } } });
     await db.planTaskChange.deleteMany({ where: { activityId: { in: activityIds } } });
     await db.checkinSubmission.deleteMany({ where: { id: { in: submissionIds } } });
+    // Live Outbox Worker may write activity projections while the suite runs.
+    await db.userActivityDailyStat.deleteMany({ where: { activityId: { in: activityIds } } });
+    await db.userActivityMonthlyStat.deleteMany({ where: { activityId: { in: activityIds } } });
+    await db.userActivityYearlyStat.deleteMany({ where: { activityId: { in: activityIds } } });
+    await db.userGlobalStat.deleteMany({ where: { userId: { in: users } } });
+    await db.userWeeklyReadingStat.deleteMany({ where: { userId: { in: users } } });
+    await db.userMonthlyReadingStat.deleteMany({ where: { userId: { in: users } } });
     await db.activityMember.deleteMany({ where: { activityId: { in: activityIds } } });
     await db.activityRule.deleteMany({ where: { activityId: { in: activityIds } } });
     await db.activity.deleteMany({ where: { id: { in: activityIds } } });
+    await db.planRuleVersion.deleteMany({ where: { planId: { in: planIds } } });
     await db.plan.deleteMany({ where: { id: { in: planIds } } });
     await db.groupManagementLog.deleteMany({ where: { groupId: { in: groupIds } } });
     await db.groupApplication.deleteMany({ where: { groupId: { in: groupIds } } });
@@ -123,7 +147,7 @@ describe('M12-BE-03 plans against PostgreSQL', () => {
     await db.$disconnect();
   });
 
-  it('keeps independent tasks and enforces plan visibility, binding and history', async () => {
+  it('migrates historical independent tasks and enforces plan visibility, binding and history', async () => {
     const owner = await user();
     const admin = await user();
     const member = await user();
@@ -143,10 +167,36 @@ describe('M12-BE-03 plans against PostgreSQL', () => {
     await expect(plans.get(outsider, first)).rejects.toMatchObject({ code: 'RESOURCE_NOT_FOUND' });
     const independent = await activity(owner, groupId);
     const inPlan = await activity(owner, groupId, ActivityType.CHECKIN, first);
+    const legacyRequired = await activities.create(
+      owner,
+      {
+        type: ActivityType.CHECKIN,
+        title: '旧客户端必做参数',
+        groupId,
+        planId: first,
+        requiredInPlan: true,
+        targetCheckinDays: 7,
+      },
+      `req_${randomUUID()}`,
+      `plan-task-${randomUUID()}`,
+    );
+    activityIds.push(legacyRequired.id);
+    expect(
+      (await db.activity.findUniqueOrThrow({ where: { id: legacyRequired.id } })).requiredInPlan,
+    ).toBe(false);
+    expect((await activities.get(owner, legacyRequired.id)).requiredInPlan).toBe(false);
     expect((await db.activity.findUniqueOrThrow({ where: { id: independent } })).planId).toBeNull();
     expect((await db.activity.findUniqueOrThrow({ where: { id: inPlan } })).requiredInPlan).toBe(
-      true,
+      false,
     );
+    await plans.bind(owner, first, inPlan, true, `req_${randomUUID()}`, true);
+    expect((await db.activity.findUniqueOrThrow({ where: { id: inPlan } })).requiredInPlan).toBe(
+      false,
+    );
+    await db.activity.update({ where: { id: inPlan }, data: { requiredInPlan: true } });
+    expect(
+      (await plans.get(owner, first)).tasks?.find((task) => task.id === inPlan)?.requiredInPlan,
+    ).toBe(false);
     await plans.transition(owner, first, PlanStatus.PUBLISHED, `req_${randomUUID()}`);
     await expect(
       plans.update(
@@ -182,6 +232,9 @@ describe('M12-BE-03 plans against PostgreSQL', () => {
     expect((await db.plan.findUniqueOrThrow({ where: { id: first } })).ruleVersion).toBe(3);
     await plans.unbind(owner, first, independent, `req_${randomUUID()}`);
     await plans.bind(owner, second, independent, true, `req_${randomUUID()}`);
+    expect(
+      (await db.activity.findUniqueOrThrow({ where: { id: independent } })).requiredInPlan,
+    ).toBe(false);
     expect(await db.planTaskChange.count({ where: { activityId: independent } })).toBe(3);
     const late = await plans.create(
       owner,
@@ -253,6 +306,28 @@ describe('M12-BE-03 plans against PostgreSQL', () => {
     });
   });
 
+  it('allows only one winner when two plans bind the same activity concurrently (B3-18)', async () => {
+    const owner = await user();
+    const groupId = await group(owner);
+    const first = await plan(owner, groupId, '并发计划甲');
+    const second = await plan(owner, groupId, '并发计划乙');
+    const task = await activity(owner, groupId);
+    const results = await Promise.allSettled([
+      plans.bind(owner, first, task, false, `req_${randomUUID()}`),
+      plans.bind(owner, second, task, false, `req_${randomUUID()}`),
+    ]);
+    const fulfilled = results.filter((row) => row.status === 'fulfilled');
+    const rejected = results.filter((row) => row.status === 'rejected');
+    expect(fulfilled).toHaveLength(1);
+    expect(rejected).toHaveLength(1);
+    expect(rejected[0].reason).toMatchObject({ code: 'CONFLICT' });
+    const boundPlanId = (await db.activity.findUniqueOrThrow({ where: { id: task } })).planId;
+    expect([first, second]).toContain(boundPlanId);
+    expect(
+      await db.planTaskChange.count({ where: { activityId: task, toPlanId: boundPlanId } }),
+    ).toBe(1);
+  });
+
   it('versions target days after publication without changing prior snapshots', async () => {
     const owner = await user();
     const groupId = await group(owner);
@@ -262,28 +337,16 @@ describe('M12-BE-03 plans against PostgreSQL', () => {
         type: ActivityType.CHECKIN,
         title: '目标打卡',
         groupId,
+        planId: await plan(owner, groupId, '目标打卡计划'),
         targetCheckinDays: 10,
-        endAt: new Date(Date.now() + 40 * 86_400_000).toISOString(),
       },
       `req_${randomUUID()}`,
       `target-${randomUUID()}`,
     );
     activityIds.push(created.id);
     expect(created.ruleVersion).toBe(1);
-    await expect(
-      activities.create(
-        owner,
-        {
-          type: ActivityType.CHECKIN,
-          title: '过早结束的目标打卡',
-          groupId,
-          targetCheckinDays: 30,
-          endAt: new Date(Date.now() + 86_400_000).toISOString(),
-        },
-        `req_${randomUUID()}`,
-        `target-${randomUUID()}`,
-      ),
-    ).rejects.toMatchObject({ code: 'VALIDATION_FAILED', message: '打卡时间超出结束时间' });
+    expect(created.endAt).toBeTruthy();
+    expect(created.targetCheckinDays).toBe(10);
     expect(
       (await activities.update(owner, created.id, { targetCheckinDays: 12 }, `req_${randomUUID()}`))
         .ruleVersion,
@@ -292,8 +355,21 @@ describe('M12-BE-03 plans against PostgreSQL', () => {
       activities.update(owner, created.id, { targetCheckinDays: 367 }, `req_${randomUUID()}`),
     ).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
     await expect(
-      activities.update(owner, created.id, { targetCheckinDays: 60 }, `req_${randomUUID()}`),
+      activities.update(
+        owner,
+        created.id,
+        { targetCheckinDays: null as unknown as number },
+        `req_${randomUUID()}`,
+      ),
     ).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
+    const extended = await activities.update(
+      owner,
+      created.id,
+      { targetCheckinDays: 60 },
+      `req_${randomUUID()}`,
+    );
+    expect(extended.targetCheckinDays).toBe(60);
+    expect(extended.endAt!.getTime()).toBeGreaterThan(created.endAt!.getTime());
     await activities.publish(owner, created.id, `req_${randomUUID()}`);
     const updated = await activities.update(
       owner,
@@ -313,15 +389,17 @@ describe('M12-BE-03 plans against PostgreSQL', () => {
     });
     expect(
       versions.map((row) => (row.snapshot as { targetCheckinDays: number }).targetCheckinDays),
-    ).toEqual([12, 20]);
+    ).toEqual([60, 20]);
     expect(versions[1].effectiveAt.getTime()).toBeGreaterThanOrEqual(
       versions[0].effectiveAt.getTime(),
     );
+    const yesterday = new Date(Date.now() - 86400000);
+    await db.activity.update({ where: { id: created.id }, data: { startAt: yesterday } });
     const firstSubmission = await db.checkinSubmission.create({
       data: {
         activityId: created.id,
         userId: owner,
-        targetDate: new Date('2026-11-17'),
+        targetDate: new Date(activityBusinessDay(yesterday, 'Asia/Shanghai')),
         submittedAt: new Date(),
         idempotencyKey: `target-${randomUUID()}`,
         requestHash: '0'.repeat(64),
@@ -331,7 +409,7 @@ describe('M12-BE-03 plans against PostgreSQL', () => {
       data: {
         activityId: created.id,
         userId: owner,
-        targetDate: new Date('2026-11-18'),
+        targetDate: new Date(activityBusinessDay(new Date(), 'Asia/Shanghai')),
         submittedAt: new Date(),
         idempotencyKey: `target-${randomUUID()}`,
         requestHash: '0'.repeat(64),

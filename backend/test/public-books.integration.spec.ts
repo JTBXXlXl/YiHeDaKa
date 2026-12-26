@@ -8,7 +8,7 @@ import { assertCheckinBook } from '../src/modules/checkin/checkin-book.policy';
 
 jest.setTimeout(30_000);
 
-describe('M9-BE-05 public books', () => {
+describe('historical unmounted compatibility: M9-BE-05 public books', () => {
   const db = new PrismaClient();
   const books = new BookService(
     db as unknown as PrismaService,

@@ -1,6 +1,7 @@
 import { InjectQueue, OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import type { Job, Queue } from 'bullmq';
+import type { ExportObject } from '@prisma/client';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -21,6 +22,7 @@ import {
 import { ExportField, ExportType, exportFieldHeader } from './export.dto';
 import { ExportService } from './export.service';
 import { ExportSourceService } from './export-source.service';
+import { ExportObjectService } from './export-object.service';
 
 export const exportCell = (value: unknown): string | number => {
   if (value instanceof Date) return value.toISOString();
@@ -65,6 +67,7 @@ export class ExportScheduler implements OnModuleInit {
 export class ExportWorker extends WorkerHost {
   private readonly logger = new Logger(ExportWorker.name);
   private readonly groupStats: GroupCompletionStatisticsService;
+  private readonly objects: ExportObjectService;
   constructor(
     private readonly db: PrismaService,
     private readonly summary: SummaryService,
@@ -75,10 +78,12 @@ export class ExportWorker extends WorkerHost {
   ) {
     super();
     this.groupStats = new GroupCompletionStatisticsService(db);
+    this.objects = new ExportObjectService(db, storage);
   }
 
   async process(job: Job<{ id?: string }>): Promise<void> {
     if (job.name === 'reconcile') {
+      await this.objects.reconcile();
       const pending = await this.db.exportJob.findMany({
         where: { status: 'PENDING' },
         select: { id: true },
@@ -150,9 +155,15 @@ export class ExportWorker extends WorkerHost {
       });
       for (const row of deleting) {
         if (row.objectKey) await this.storage.delete(row.objectKey);
-        await this.db.exportJob.updateMany({
-          where: { id: row.id, status: 'EXPIRED' },
-          data: { objectKey: null },
+        await this.db.$transaction(async (tx) => {
+          await tx.exportJob.updateMany({
+            where: { id: row.id, status: 'EXPIRED', objectKey: row.objectKey },
+            data: { objectKey: null },
+          });
+          await tx.exportObject.updateMany({
+            where: { jobId: row.id, objectKey: row.objectKey ?? undefined, state: 'PUBLISHED' },
+            data: { state: 'CLEANUP_PENDING', leaseUntil: new Date(), nextCleanupAt: new Date() },
+          });
         });
       }
       return;
@@ -171,6 +182,8 @@ export class ExportWorker extends WorkerHost {
     const directory = await mkdtemp(join(tmpdir(), 'easyhe-export-'));
     const path = join(directory, 'export.xlsx');
     let objectKey: string | null = null;
+    let upload: ExportObject | null = null;
+    let stopLease: (() => Promise<void>) | undefined;
     let workbook: ExcelJS.stream.xlsx.WorkbookWriter | undefined;
     let committed = false;
     try {
@@ -290,8 +303,17 @@ export class ExportWorker extends WorkerHost {
           ?.status !== 'PROCESSING'
       )
         return;
-      objectKey = await this.storage.putExport(id, path);
+      upload = await this.objects.begin(id);
+      if (!upload) return;
+      stopLease = this.objects.keepAlive(upload.id);
+      objectKey = await this.storage.putExport(id, path, upload.id);
+      if (objectKey !== upload.objectKey) throw new Error('EXPORT_OBJECT_KEY_MISMATCH');
+      const objectId = upload.id;
       const changed = await this.db.$transaction(async (tx) => {
+        const rows = await tx.$queryRaw<Array<{ status: string }>>`
+          SELECT status FROM export_jobs WHERE id = ${id}::uuid FOR UPDATE`;
+        if (rows[0]?.status !== 'PROCESSING' || !(await this.objects.publish(tx, objectId)))
+          return { count: 0 };
         const updated = await tx.exportJob.updateMany({
           where: { id, status: 'PROCESSING' },
           data: {
@@ -317,11 +339,19 @@ export class ExportWorker extends WorkerHost {
           );
         return updated;
       });
-      if (!changed.count) await this.storage.delete(objectKey);
-      this.logger.log({ event: 'export_completed', id, rows: count });
+      if (!changed.count) {
+        await stopLease();
+        await this.objects.abandon(upload.id);
+        const latest = await this.db.exportJob.findUnique({
+          where: { id },
+          select: { status: true },
+        });
+        if (latest?.status === 'PROCESSING') throw new Error('EXPORT_UPLOAD_LEASE_LOST');
+      } else this.logger.log({ event: 'export_completed', id, rows: count });
     } catch (error) {
       if (workbook && !committed) await workbook.commit().catch(() => undefined);
-      if (objectKey) await this.storage.delete(objectKey).catch(() => undefined);
+      if (stopLease) await stopLease();
+      if (upload) await this.objects.abandon(upload.id).catch(() => undefined);
       if (error instanceof AppException && error.getStatus() < 500) {
         await this.db.$transaction(async (tx) => {
           const updated = await tx.exportJob.updateMany({
@@ -345,6 +375,7 @@ export class ExportWorker extends WorkerHost {
       }
       throw error;
     } finally {
+      if (stopLease) await stopLease();
       await rm(directory, { recursive: true, force: true }).catch(() => undefined);
     }
   }

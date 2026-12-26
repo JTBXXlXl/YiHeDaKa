@@ -203,7 +203,7 @@ describe('M9-BE-03 audio and book checkin against PostgreSQL', () => {
     );
   });
 
-  it('enforces D1 book binding and preserves snapshot and v1 event on retry', async () => {
+  it('rejects new book selection while legacy binding does not block audio or idempotency', async () => {
     const book = await db.book.create({ data: { title: '原书名', createdByUserId: userId } });
     const other = await db.book.create({ data: { title: '其他书', createdByUserId: outsiderId } });
     await db.activityBookBinding.create({
@@ -212,24 +212,15 @@ describe('M9-BE-03 audio and book checkin against PostgreSQL', () => {
     const firstAudio = await audio(3000);
     await expect(
       createCheckin(
-        { activityId, fileIds: [firstAudio.fileId], batchId: firstAudio.batchId },
-        userId,
-        `no-book-${randomUUID()}`,
-        'req_no_book',
-      ),
-    ).rejects.toMatchObject({ code: 'BOOK_REQUIRED' });
-    await expect(
-      createCheckin(
         { activityId, bookId: other.id, fileIds: [firstAudio.fileId], batchId: firstAudio.batchId },
         userId,
         `wrong-book-${randomUUID()}`,
         'req_wrong_book',
       ),
-    ).rejects.toMatchObject({ code: 'BOOK_NOT_IN_ACTIVITY' });
+    ).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
     const key = `valid-${randomUUID()}`;
     const body = {
       activityId,
-      bookId: book.id,
       fileIds: [firstAudio.fileId],
       batchId: firstAudio.batchId,
     };
@@ -239,17 +230,16 @@ describe('M9-BE-03 audio and book checkin against PostgreSQL', () => {
     expect(retry.id).toBe(first.id);
     await expect(
       createCheckin({ ...body, bookId: other.id }, userId, key, 'req_changed_book'),
-    ).rejects.toMatchObject({ code: 'CONFLICT' });
-    expect(first.bookTitle).toBe('原书名');
+    ).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
+    expect(first.bookTitle).toBeNull();
     expect(
       (await db.checkinSubmissionVersion.findUniqueOrThrow({ where: { id: first.versionId } }))
         .bookId,
-    ).toBe(book.id);
+    ).toBeNull();
     const event = await db.outboxEvent.findFirstOrThrow({
       where: { aggregateId: first.id, eventType: 'Checkin.Submitted' },
     });
     expect(event.payload).toMatchObject({
-      bookId: book.id,
       audioDurationMs: 3000,
       audioFileIds: [firstAudio.fileId],
     });
@@ -310,7 +300,7 @@ describe('M9-BE-03 audio and book checkin against PostgreSQL', () => {
       where: { id: book.id },
       data: { title: '后来改名', status: 'ARCHIVED' },
     });
-    expect((await history.detail(userId, first.id)).version.bookTitle).toBe('原书名');
+    expect((await history.detail(userId, first.id)).version.bookTitle).toBeNull();
   });
 
   it('allows zero-binding audio without a book and counts same-day completion once', async () => {
@@ -330,7 +320,7 @@ describe('M9-BE-03 audio and book checkin against PostgreSQL', () => {
     expect(rows[0].validSubmissionCount).toBe(2);
   });
 
-  it('retains the book snapshot across audio edit, delete and restore', async () => {
+  it('retains ordinary audio across edit, delete and restore', async () => {
     const replacement = await audio(5500);
     await lifecycle.edit(
       firstId,
@@ -340,7 +330,7 @@ describe('M9-BE-03 audio and book checkin against PostgreSQL', () => {
       'req_audio_edit',
     );
     let latest = await history.detail(userId, firstId);
-    expect(latest.version.bookTitle).toBe('原书名');
+    expect(latest.version.bookTitle).toBeNull();
     expect(latest.version.files.map((file) => file.id)).toEqual([replacement.fileId]);
     await lifecycle.changeStatus(
       firstId,
@@ -368,7 +358,7 @@ describe('M9-BE-03 audio and book checkin against PostgreSQL', () => {
     );
     latest = await history.detail(userId, firstId);
     expect(latest.version.audio?.canPlay).toBe(true);
-    expect(latest.version.bookTitle).toBe('原书名');
+    expect(latest.version.bookTitle).toBeNull();
     expect(latest.version.files.map((file) => file.id)).toEqual([replacement.fileId]);
     expect(
       (
@@ -379,7 +369,7 @@ describe('M9-BE-03 audio and book checkin against PostgreSQL', () => {
     ).toBe(2);
   });
 
-  it('accepts an owned book on a zero-binding activity and hides another user private book', async () => {
+  it('rejects both owned and other-user book selection on a zero-binding activity', async () => {
     const owned = await db.book.create({ data: { title: '自建书', createdByUserId: userId } });
     const privateBook = await db.book.findFirstOrThrow({ where: { createdByUserId: outsiderId } });
     const recording = await audio(4000);
@@ -395,15 +385,15 @@ describe('M9-BE-03 audio and book checkin against PostgreSQL', () => {
         `foreign-${randomUUID()}`,
         'req_foreign',
       ),
-    ).rejects.toMatchObject({ code: 'BOOK_NOT_IN_ACTIVITY' });
-    const result = await createCheckin(
-      { activityId, bookId: owned.id, fileIds: [recording.fileId], batchId: recording.batchId },
-      userId,
-      `owned-${randomUUID()}`,
-      'req_owned',
-    );
-    expect(result.bookId).toBe(owned.id);
-    expect(result.bookTitle).toBe('自建书');
+    ).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
+    await expect(
+      createCheckin(
+        { activityId, bookId: owned.id, fileIds: [recording.fileId], batchId: recording.batchId },
+        userId,
+        `owned-${randomUUID()}`,
+        'req_owned',
+      ),
+    ).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
   });
 
   it('revokes another submitter’s audio access when the activity owner leaves', async () => {

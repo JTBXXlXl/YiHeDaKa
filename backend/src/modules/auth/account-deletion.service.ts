@@ -14,6 +14,7 @@ import {
 } from '@prisma/client';
 import { AppException } from '../../common/errors/app.exception';
 import { ErrorCode } from '../../common/errors/error-codes';
+import { lockUserIdentities } from '../../common/db/lock-user-identities';
 import { PrismaService } from '../../database/prisma.service';
 import { AuditService } from '../../infrastructure/audit/audit.service';
 import { OutboxService } from '../../infrastructure/outbox/outbox.service';
@@ -52,31 +53,31 @@ export class AccountDeletionService {
     if (confirm !== true)
       throw new AppException(ErrorCode.VALIDATION_FAILED, '须确认注销', HttpStatus.BAD_REQUEST);
 
-    const existing = await this.db.user.findUnique({ where: { id: userId } });
-    if (!existing)
-      throw new AppException(ErrorCode.RESOURCE_NOT_FOUND, '资源不存在', HttpStatus.NOT_FOUND);
-    if (existing.status === UserStatus.DELETED) {
-      return {
-        id: userId,
-        status: 'DELETED',
-        deletedAt: (existing.deletedAt ?? new Date()).toISOString(),
-      };
-    }
-
-    const { blockers } = await this.collectBlockers(userId);
-    if (blockers.length)
-      throw new AppException(
-        ErrorCode.ACCOUNT_DELETION_BLOCKED,
-        '账号暂不可注销',
-        HttpStatus.CONFLICT,
-        { blockers },
-      );
-
-    const now = new Date();
-    const tombstoneOpenid = `deleted:${userId}`;
-
-    await this.db.$transaction(
+    return this.db.$transaction(
       async (tx) => {
+        await lockUserIdentities(tx, [userId]);
+        const existing = await tx.user.findUnique({ where: { id: userId } });
+        if (!existing)
+          throw new AppException(ErrorCode.RESOURCE_NOT_FOUND, '资源不存在', HttpStatus.NOT_FOUND);
+        if (existing.status === UserStatus.DELETED) {
+          return {
+            id: userId,
+            status: 'DELETED' as const,
+            deletedAt: (existing.deletedAt ?? new Date()).toISOString(),
+          };
+        }
+        // The preflight is advisory. Recheck every blocker on this transaction
+        // after acquiring the same user lock as management identity writers.
+        const { blockers } = await this.collectBlockers(userId, tx);
+        if (blockers.length)
+          throw new AppException(
+            ErrorCode.ACCOUNT_DELETION_BLOCKED,
+            '账号暂不可注销',
+            HttpStatus.CONFLICT,
+            { blockers },
+          );
+        const now = new Date();
+        const tombstoneOpenid = `deleted:${userId}`;
         const locked = await tx.user.updateMany({
           where: { id: userId, status: { not: UserStatus.DELETED } },
           data: {
@@ -215,11 +216,11 @@ export class AccountDeletionService {
           },
           tx,
         );
+        return { id: userId, status: 'DELETED' as const, deletedAt: now.toISOString() };
       },
-      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+      // A waiter must see the identity writer's committed blockers after the lock.
+      { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted },
     );
-
-    return { id: userId, status: 'DELETED', deletedAt: now.toISOString() };
   }
 
   private scrubHash(userId: string): string {
@@ -228,9 +229,12 @@ export class AccountDeletionService {
     return hex;
   }
 
-  private async collectBlockers(userId: string) {
+  private async collectBlockers(
+    userId: string,
+    client: Prisma.TransactionClient | PrismaService = this.db,
+  ) {
     const blockers: string[] = [];
-    const memberships = await this.db.groupMember.findMany({
+    const memberships = await client.groupMember.findMany({
       where: {
         userId,
         status: GroupMemberStatus.ACTIVE,
@@ -248,10 +252,10 @@ export class AccountDeletionService {
     if (groupOwnerIds.length) blockers.push('GROUP_OWNER');
     if (groupAdminIds.length) blockers.push('GROUP_ADMIN');
 
-    const roles = await this.db.platformUserRole.count({ where: { userId } });
+    const roles = await client.platformUserRole.count({ where: { userId } });
     if (roles > 0) blockers.push('PLATFORM_ROLE');
 
-    const openTickets = await this.db.feedbackTicket.count({
+    const openTickets = await client.feedbackTicket.count({
       where: {
         assigneeId: userId,
         status: { in: ['OPEN', 'IN_PROGRESS', 'WAITING_USER'] },

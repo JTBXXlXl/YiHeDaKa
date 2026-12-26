@@ -1,5 +1,7 @@
 # M2-BE-02 群组管理契约 v1（待联调）
 
+P0-06：设置/取消管理员与圈主转让在 group 行锁后按 UUID 排序锁定操作者及目标用户；新增管理身份还须确认用户为 ACTIVE。创建圈子的 OWNER 写入亦与注销协调；自动到期恢复不激活已注销/禁用账号。目标不可用统一 404，原角色权限、管理员上限、成员状态、转让确认、幂等及审计/Outbox 事务边界不变；无权限调用不返回目标用户状态。详见 [注销契约](account-deletion-contract.md) 和 [回归记录](p0-06-account-deletion-race.md)。
+
 M8-SAFE-01 群管理原因失败恢复（开发中）：移除、禁用、恢复普通成员前先核对当前管理权与目标状态；非空原因微信审核失败时，成员状态不变，只保存本人加密 `GROUP_MANAGEMENT` 私有稿与 `CONTENT_ACTION_NEEDS_EDIT` 固定站内信。本人可用 `POST /groups/:id/members/:userId/:action/drafts/:draftId/update|retry` 编辑并显式重试，其中 `:action` 为 `remove`、`disable` 或 `enable`；群组、目标成员与动作固定，禁用稿还可编辑期限。重试复核权限、状态及微信结果，通过后在原管理事务内按草稿更新时间消费，再写成员状态、管理日志、审计和 Outbox。草稿编辑不延长首次创建起 7 天期限。迁移 `20261126124500_m8_group_management_drafts` 扩展草稿类型 CHECK；目标库未部署，真实数据库并发与 HTTP 鉴权联调未完成。
 
 M14-BE-02 增量：`GET /groups/:id/members` 支持可选 `q`（昵称包含匹配）、`role`、`categoryId` 筛选，只返回当前圈有效成员。`GET|POST /groups/:id/member-categories` 查询/创建分组；`POST|DELETE /groups/:id/member-categories/:categoryId/members/:userId` 加入/移出分组；`DELETE /groups/:id/member-categories/:categoryId` 软删分组。OWNER/ADMIN 可写，具备 `MANAGE_CATEGORIES` 能力的有效 MEMBER 亦可写。`GET /groups/:id/members/:userId/capabilities` 供 OWNER 查看成员或成员查看本人能力；OWNER 通过 `PUT|DELETE /groups/:id/members/:userId/capabilities/:capability` 对有效 MEMBER 授予/撤销 `MANAGE_MEMBERS` 或 `MANAGE_CATEGORIES`。能力即时校验，退圈、移除、禁用、角色变更、解散时回收。详见 [M14-BE-02 设计](m14-be-02-design-20261118.md)。
@@ -19,7 +21,7 @@ M8-SAFE-01 增量：移除成员、禁用成员及恢复成员时填写的原因
 | POST | `/members/:userId/enable` | OWNER/ADMIN | 仅 DISABLED 普通成员；重复恢复返回当前 ACTIVE |
 | POST | `/leave` | ACTIVE ADMIN/MEMBER | 标记 LEFT；OWNER 必须先转让；重复退出返回 LEFT |
 | POST | `/transfer-owner` | OWNER | 目标为 ACTIVE 成员；`confirm: true` 必填，角色交换及 owner_id 原子变更 |
-| POST | `/dissolve` | OWNER | `confirm: true` 必填，标记 DISSOLVED；不删除成员、申请或历史；重复解散返回 DISSOLVED |
+| POST | `/dissolve` | OWNER | `confirm: true` 必填，标记 DISSOLVED；不删除成员、申请或历史；同事务结束已发布活动/计划、PENDING 申请 EXPIRED、OPEN 签到场 CLOSED、PENDING/APPROVED 补卡 EXPIRED；重复解散返回 DISSOLVED |
 | GET | `/management-logs` | OWNER/ADMIN | 按 `createdAt DESC, id DESC` 分页，仅返回动作、操作者/目标 ID、原因、状态前后快照、requestId 和时间 |
 
 组管理员仅可操作普通成员，不可操作 OWNER/ADMIN。OWNER 可设置/取消 ADMIN，但不能移除、禁用自己；转让后原群主变为 ACTIVE MEMBER。禁用期限到达后，群组服务在下一次权限检查/管理查询时原子恢复为 ACTIVE，留下 `AUTO_ENABLE` 审计与事件；无访问流量时恢复可能延迟，后续调度器可主动调用相同领域操作。禁用期间不能加入新活动或提交；活动模块接入时必须复用群组有效成员策略。退出/移除者仅可查看本人历史；群组成员身份不赋予他人打卡正文权限。

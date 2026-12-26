@@ -71,25 +71,7 @@ export class UserProfileService {
               HttpStatus.BAD_REQUEST,
             );
           }
-          const file = await this.prisma.file.findFirst({
-            where: {
-              id: fileId,
-              ownerId: userId,
-              deletedAt: null,
-              category: 'IMAGE',
-              auditStatus: { not: 'REJECTED' },
-              status: { in: ['UPLOADED', 'BOUND'] },
-            },
-            select: { id: true },
-          });
-          if (!file) {
-            throw new AppException(
-              ErrorCode.VALIDATION_FAILED,
-              '头像文件不存在或不可用',
-              HttpStatus.BAD_REQUEST,
-            );
-          }
-          data.avatarUrl = file.id;
+          data.avatarUrl = fileId;
         }
       }
     }
@@ -130,23 +112,66 @@ export class UserProfileService {
       });
     }
 
-    // 绑定待审头像不等于审核通过；Presenter 只展示 PASSED 文件。
-    const user = retryDraft
-      ? await this.prisma.$transaction(async (tx) => {
-          const consumed = await tx.$executeRaw`
-            DELETE FROM content_safety_drafts
-            WHERE id=${retryDraft.id}::uuid AND user_id=${userId}::uuid
-              AND kind='PROFILE_EDIT' AND target_id=${userId}::uuid
-              AND updated_at=${retryDraft.updatedAt} AND expires_at>CURRENT_TIMESTAMP`;
-          if (consumed !== 1)
-            throw new AppException(
-              ErrorCode.CONFLICT,
-              '修改稿已变化或过期，请刷新后重试',
-              HttpStatus.CONFLICT,
-            );
-          return tx.user.update({ where: { id: userId }, data });
-        })
-      : await this.prisma.user.update({ where: { id: userId }, data });
+    // Lock order matches upload cancellation / automatic cleanup: session, then file.
+    // The user lock also serializes avatar saves with account deletion.
+    const user =
+      retryDraft || data.avatarUrl !== undefined
+        ? await this.prisma.$transaction(async (tx) => {
+            if (data.avatarUrl !== undefined) {
+              await tx.$queryRaw`SELECT id FROM users WHERE id=${userId}::uuid FOR UPDATE`;
+              const owner = await tx.user.findUnique({ where: { id: userId } });
+              if (!owner || owner.status !== 'ACTIVE')
+                throw new AppException(
+                  ErrorCode.SESSION_INVALID,
+                  '登录会话无效',
+                  HttpStatus.UNAUTHORIZED,
+                );
+              if (data.avatarUrl) {
+                const fileId = data.avatarUrl;
+                await tx.$queryRaw`
+                  SELECT s.id FROM upload_sessions s
+                  JOIN files f ON f.upload_session_id=s.id
+                  WHERE f.id=${fileId}::uuid FOR UPDATE OF s`;
+                await tx.$queryRaw`SELECT id FROM files WHERE id=${fileId}::uuid FOR UPDATE`;
+                const file = await tx.file.findFirst({
+                  where: {
+                    id: fileId,
+                    ownerId: userId,
+                    deletedAt: null,
+                    category: 'IMAGE',
+                    auditStatus: { not: 'REJECTED' },
+                    status: { in: ['UPLOADED', 'BOUND'] },
+                    uploadSession: { status: 'UPLOADED' },
+                    deletionJob: null,
+                  },
+                  select: { id: true },
+                });
+                if (!file)
+                  throw new AppException(
+                    ErrorCode.VALIDATION_FAILED,
+                    '头像文件不存在或不可用',
+                    HttpStatus.BAD_REQUEST,
+                  );
+                // Binding never approves content; Presenter still hides pending avatars.
+                await tx.file.update({ where: { id: file.id }, data: { status: 'BOUND' } });
+              }
+            }
+            if (retryDraft) {
+              const consumed = await tx.$executeRaw`
+                DELETE FROM content_safety_drafts
+                WHERE id=${retryDraft.id}::uuid AND user_id=${userId}::uuid
+                  AND kind='PROFILE_EDIT' AND target_id=${userId}::uuid
+                  AND updated_at=${retryDraft.updatedAt} AND expires_at>CURRENT_TIMESTAMP`;
+              if (consumed !== 1)
+                throw new AppException(
+                  ErrorCode.CONFLICT,
+                  '修改稿已变化或过期，请刷新后重试',
+                  HttpStatus.CONFLICT,
+                );
+            }
+            return tx.user.update({ where: { id: userId }, data });
+          })
+        : await this.prisma.user.update({ where: { id: userId }, data });
     return this.toDto(user);
   }
 

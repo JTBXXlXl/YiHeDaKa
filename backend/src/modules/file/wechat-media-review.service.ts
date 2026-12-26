@@ -32,7 +32,7 @@ export class WechatMediaReviewService {
     const file = await this.db.file.findUnique({ where: { id: fileId } });
     if (!file || file.deletedAt || file.auditStatus !== 'PENDING') return;
     if (file.uploadedAt.getTime() <= Date.now() - 60 * 60 * 1000) return;
-    // WeChat's media endpoint accepts image/audio only, up to 10 MiB. Other files remain blocked.
+    // WeChat's media endpoint accepts image/audio only, up to 10 MiB. DOCUMENT/ARCHIVE/VIDEO skip this push.
     if (!['IMAGE', 'AUDIO'].includes(file.category) || file.sizeBytes > 10n * 1024n * 1024n) return;
     const attemptedAt = new Date();
     const claimed = await this.db.$executeRaw`

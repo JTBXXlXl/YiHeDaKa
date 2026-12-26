@@ -22,8 +22,10 @@ describe('avatar profile update', () => {
       bio: null,
     });
     const db = {
-      file: { findFirst: jest.fn().mockResolvedValue({ id }) },
-      user: { update },
+      $queryRaw: jest.fn().mockResolvedValue([]),
+      file: { findFirst: jest.fn().mockResolvedValue({ id }), update: jest.fn() },
+      user: { update, findUnique: jest.fn().mockResolvedValue({ status: 'ACTIVE' }) },
+      $transaction: jest.fn((fn: (client: PrismaService) => Promise<unknown>) => fn(db)),
     } as unknown as PrismaService;
     const avatars = { extractFileId: () => id, present: jest.fn().mockResolvedValue(null) };
     const result = await new UserProfileService(
@@ -38,8 +40,10 @@ describe('avatar profile update', () => {
   it('rejects a file that is not owned or is already rejected', async () => {
     const update = jest.fn();
     const db = {
-      file: { findFirst: jest.fn().mockResolvedValue(null) },
-      user: { update },
+      $queryRaw: jest.fn().mockResolvedValue([]),
+      file: { findFirst: jest.fn().mockResolvedValue(null), update: jest.fn() },
+      user: { update, findUnique: jest.fn().mockResolvedValue({ status: 'ACTIVE' }) },
+      $transaction: jest.fn((fn: (client: PrismaService) => Promise<unknown>) => fn(db)),
     } as unknown as PrismaService;
     const avatars = { extractFileId: () => id };
     await expect(

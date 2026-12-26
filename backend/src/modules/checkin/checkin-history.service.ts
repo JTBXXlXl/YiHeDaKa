@@ -4,6 +4,7 @@ import { Prisma } from '@prisma/client';
 import { AppException } from '../../common/errors/app.exception';
 import { ErrorCode } from '../../common/errors/error-codes';
 import { EnvironmentVariables } from '../../config/environment';
+import { isLiveMediaVisibleToOthers } from '../file/wechat-media-support.policy';
 import { PrismaService } from '../../database/prisma.service';
 import { displayFilename } from '../file/filename-display.policy';
 import { presentLocation } from '../location/location.policy';
@@ -50,12 +51,7 @@ export class CheckinHistoryService {
       this.config?.get('WECHAT_CONTENT_SAFETY_MODE', { infer: true }) !== 'live'
     )
       return true;
-    return (
-      file.auditStatus === 'PASSED' &&
-      file.wechatReview?.state === 'PASSED' &&
-      file.wechatReview.objectKey === file.objectKey &&
-      file.wechatReview.etag === file.etag
-    );
+    return isLiveMediaVisibleToOthers(file);
   }
 
   private where(

@@ -6,7 +6,6 @@ import type { ActivityContentRuleDto, ActivityRuleInputDto } from './activity.dt
 
 const invalid = (message: string) =>
   new AppException(ErrorCode.VALIDATION_FAILED, message, HttpStatus.BAD_REQUEST);
-const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 export interface NormalizedContentPart {
@@ -82,23 +81,6 @@ export function parseInstant(value: string, field: string): Date {
   return date;
 }
 
-function businessDate(instant: Date, timezone: string): string {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: timezone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(instant);
-  const value = Object.fromEntries(parts.map((part) => [part.type, part.value]));
-  return `${value.year}-${value.month}-${value.day}`;
-}
-
-function validBusinessDate(value: string): boolean {
-  if (!DAY_PATTERN.test(value)) return false;
-  const date = new Date(`${value}T00:00:00.000Z`);
-  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
-}
-
 function part(
   input: ActivityContentRuleDto | undefined,
   key: 'text' | 'image' | 'file' | 'video' | 'location',
@@ -138,35 +120,25 @@ export class ActivityRulePolicy {
   normalize(
     type: ActivityType,
     input: ActivityRuleInputDto | undefined,
-    timezone: string,
-    startAt: Date,
-    endAt: Date | null,
+    _timezone: string,
+    _startAt: Date,
+    _endAt: Date | null,
     previous?: NormalizedActivityRule,
   ): NormalizedActivityRule {
-    const frequencyType =
-      input?.frequencyType ?? previous?.frequencyType ?? ActivityFrequencyType.DAILY;
-    const weekdays = input?.weekdays ?? previous?.weekdays ?? [];
-    const customDates = input?.customDates ?? previous?.customDates ?? [];
-    if (frequencyType === ActivityFrequencyType.DAILY && (weekdays.length || customDates.length))
-      throw invalid('每日频率不接受周几或自定义日期');
-    if (frequencyType === ActivityFrequencyType.WEEKLY && (!weekdays.length || customDates.length))
-      throw invalid('每周频率需要周几');
-    if (frequencyType === ActivityFrequencyType.CUSTOM && (!customDates.length || weekdays.length))
-      throw invalid('自定义频率需要日期');
+    const legacy = input as
+      | (ActivityRuleInputDto & {
+          frequencyType?: ActivityFrequencyType;
+          weekdays?: number[];
+          customDates?: string[];
+        })
+      | undefined;
     if (
-      new Set(weekdays).size !== weekdays.length ||
-      weekdays.some((day) => !Number.isInteger(day) || day < 1 || day > 7)
+      (legacy?.frequencyType !== undefined &&
+        legacy.frequencyType !== ActivityFrequencyType.DAILY) ||
+      (legacy?.weekdays?.length ?? 0) > 0 ||
+      (legacy?.customDates?.length ?? 0) > 0
     )
-      throw invalid('周几规则无效');
-    if (
-      new Set(customDates).size !== customDates.length ||
-      customDates.some((date) => !validBusinessDate(date))
-    )
-      throw invalid('自定义日期无效');
-    const startDate = businessDate(startAt, timezone);
-    const endDate = endAt ? businessDate(endAt, timezone) : null;
-    if (customDates.some((date) => date < startDate || (endDate !== null && date > endDate)))
-      throw invalid('自定义日期超出活动范围');
+      throw invalid('活动仅支持按天打卡，不接受频率或自定义日期');
     const dailyStartTime = input?.dailyStartTime ?? previous?.dailyStartTime ?? null;
     const dailyEndTime = input?.dailyEndTime ?? previous?.dailyEndTime ?? null;
     if ((dailyStartTime === null) !== (dailyEndTime === null))
@@ -258,9 +230,9 @@ export class ActivityRulePolicy {
     )
       throw invalid('签到不能要求内容或多次提交');
     return {
-      frequencyType,
-      weekdays: [...weekdays].sort((a, b) => a - b),
-      customDates: [...customDates].sort(),
+      frequencyType: ActivityFrequencyType.DAILY,
+      weekdays: [],
+      customDates: [],
       dailyStartTime,
       dailyEndTime,
       dailySubmissionLimit,

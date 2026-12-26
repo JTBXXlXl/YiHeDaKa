@@ -62,8 +62,7 @@ export class NotificationWorker extends WorkerHost {
 
   async run(now: Date): Promise<void> {
     const recovered = await this.nudges.recoverStaleReservations(now);
-    if (recovered)
-      this.logger.warn({ event: 'nudge_reserved_lease_expired', count: recovered });
+    if (recovered) this.logger.warn({ event: 'nudge_reserved_lease_expired', count: recovered });
     await this.scan(now);
     await this.deliverPending(now);
   }
@@ -506,20 +505,21 @@ export class NotificationWorker extends WorkerHost {
         purpose: intent.purpose,
       })
       .catch(() => ({ kind: 'UNKNOWN' as const, code: 'GATEWAY_EXCEPTION' }));
+    let confirmedSent = false;
     await this.db.$transaction(async (tx) => {
       await tx.$executeRaw`INSERT INTO notification_attempts (id,intent_id,result_code,duration_ms)
         VALUES (${randomUUID()}::uuid,${intent.id}::uuid,${result.kind === 'SENT' ? 'SENT' : result.code},${Date.now() - started})`;
       if (result.kind === 'SENT') {
         const changed = await tx.$queryRaw<
           Array<{ id: string }>
-        >`UPDATE notification_intents SET status='SENT',locked_until=NULL,updated_at=now()
+        >`UPDATE notification_intents SET status='SENT',error_code=NULL,skip_reason=NULL,locked_until=NULL,updated_at=now()
           WHERE id=${intent.id}::uuid AND status='SENDING' RETURNING id`;
         // 一次性订阅：发送成功扣减 available_count 并释放预占。
         if (changed.length)
           await tx.$executeRaw`UPDATE wechat_subscription_grants
           SET available_count=GREATEST(available_count-1,0), reserved_count=reserved_count-1
           WHERE user_id=${intent.user_id}::uuid AND template_id=${intent.template_id} AND reserved_count>0`;
-        this.logger.log({ event: 'notification_sent', intentId: intent.id });
+        confirmedSent = changed.length > 0;
       } else if (result.kind === 'UNKNOWN') {
         await tx.$executeRaw`UPDATE notification_intents SET status='UNKNOWN',error_code=${result.code},locked_until=NULL,updated_at=now()
           WHERE id=${intent.id}::uuid AND status='SENDING'`;
@@ -553,5 +553,7 @@ export class NotificationWorker extends WorkerHost {
         });
       }
     });
+    // Do not announce a persisted success before its transaction has committed.
+    if (confirmedSent) this.logger.log({ event: 'notification_sent', intentId: intent.id });
   }
 }

@@ -8,6 +8,7 @@ import {
   PlanStatus,
   Prisma,
 } from '@prisma/client';
+import { lockUserIdentities, requireActiveIdentity } from '../../common/db/lock-user-identities';
 import { AppException } from '../../common/errors/app.exception';
 import { ErrorCode } from '../../common/errors/error-codes';
 import { PrismaService } from '../../database/prisma.service';
@@ -306,11 +307,15 @@ export class GroupManagementService {
     await this.groups.restoreExpired(groupId, actorId);
     return this.db.$transaction(async (tx) => {
       await this.lock(tx, groupId);
+      const users = await lockUserIdentities(tx, [actorId, userId]);
+      requireActiveIdentity(users, actorId);
+
       const { actor } = await this.actor(tx, groupId, actorId);
       if (actor.role !== GroupRole.OWNER) throw forbidden();
       const member = await this.target(tx, groupId, userId);
       if (member.role === GroupRole.OWNER) throw forbidden();
       if (member.status !== GroupMemberStatus.ACTIVE) throw conflict();
+      if (grant) requireActiveIdentity(users, userId);
       const desired = grant ? GroupRole.ADMIN : GroupRole.MEMBER;
       if (member.role === desired) return this.result(groupId, userId, member.role, member.status);
       if (grant) {
@@ -604,6 +609,9 @@ export class GroupManagementService {
     await this.groups.restoreExpired(groupId, actorId);
     return this.db.$transaction(async (tx) => {
       await this.lock(tx, groupId);
+      const users = await lockUserIdentities(tx, [actorId, targetUserId]);
+      requireActiveIdentity(users, actorId);
+
       const { group, actor } = await this.actor(tx, groupId, actorId);
       if (group.ownerId === targetUserId && actorId !== targetUserId) {
         const prior = await tx.groupManagementLog.findFirst({
@@ -616,12 +624,14 @@ export class GroupManagementService {
           orderBy: { createdAt: 'desc' },
         });
         if (!prior) throw forbidden();
+        requireActiveIdentity(users, targetUserId);
         return { groupId, ownerId: targetUserId, groupStatus: group.status };
       }
       if (actor.role !== GroupRole.OWNER || group.ownerId !== actorId) throw forbidden();
-      if (targetUserId === actorId) throw conflict();
+      if (targetUserId.toLowerCase() === actorId.toLowerCase()) throw conflict();
       const target = await this.target(tx, groupId, targetUserId);
       if (target.status !== GroupMemberStatus.ACTIVE) throw conflict();
+      requireActiveIdentity(users, targetUserId);
       await tx.groupMember.update({ where: { id: actor.id }, data: { role: GroupRole.MEMBER } });
       await tx.groupMember.update({ where: { id: target.id }, data: { role: GroupRole.OWNER } });
       await tx.$executeRaw`DELETE FROM group_member_capability_grants WHERE member_id = ${target.id}::uuid`;
@@ -693,6 +703,15 @@ export class GroupManagementService {
       }
       await tx.groupApplication.updateMany({
         where: { groupId, status: 'PENDING' },
+        data: { status: 'EXPIRED' },
+      });
+      // Sign-in/makeup product surfaces are closed; dissolve must not leave dirty OPEN/PENDING rows.
+      await tx.checkinSession.updateMany({
+        where: { status: 'OPEN', activity: { groupId } },
+        data: { status: 'CLOSED', closedAt: new Date() },
+      });
+      await tx.makeupRequest.updateMany({
+        where: { status: { in: ['PENDING', 'APPROVED'] }, activity: { groupId } },
         data: { status: 'EXPIRED' },
       });
       await this.record(

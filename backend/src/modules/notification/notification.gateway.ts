@@ -46,7 +46,8 @@ function formatDeadline(
   dailyEndTime: string | null,
   timezone: string,
 ): string {
-  const end = dailyEndTime && /^([01]\d|2[0-3]):[0-5]\d$/.test(dailyEndTime) ? dailyEndTime : '23:59';
+  const end =
+    dailyEndTime && /^([01]\d|2[0-3]):[0-5]\d$/.test(dailyEndTime) ? dailyEndTime : '23:59';
   const [y, m, d] = businessDate.split('-').map(Number);
   if (!y || !m || !d) {
     return `${businessDate} ${end}`;
@@ -166,7 +167,7 @@ export class NotificationGateway {
     } catch (error) {
       this.logger.warn({
         event: 'notification_probe_exception',
-        message: error instanceof Error ? error.message : String(error),
+        errorName: error instanceof Error ? error.name : 'UnknownError',
       });
       return { kind: 'UNKNOWN', code: 'GATEWAY_EXCEPTION' };
     }
@@ -227,7 +228,7 @@ export class NotificationGateway {
       this.logger.warn({
         event: 'notification_live_exception',
         activityId: input.activityId,
-        message: error instanceof Error ? error.message : String(error),
+        errorName: error instanceof Error ? error.name : 'UnknownError',
       });
       return { kind: 'UNKNOWN', code: 'GATEWAY_EXCEPTION' };
     }
@@ -238,7 +239,15 @@ export class NotificationGateway {
     templateId: string,
     activityId: string,
   ): NotificationDelivery {
-    const errcode = typeof payload.errcode === 'number' ? payload.errcode : 0;
+    // A missing/mistyped code is an unknown outcome, never evidence of delivery.
+    if (
+      !Object.prototype.hasOwnProperty.call(payload, 'errcode') ||
+      typeof payload.errcode !== 'number' ||
+      !Number.isSafeInteger(payload.errcode)
+    ) {
+      return { kind: 'UNKNOWN', code: 'WECHAT_RESPONSE_INVALID' };
+    }
+    const errcode = payload.errcode;
     if (errcode === 0) return { kind: 'SENT' };
 
     // 用户拒收 / 无授权次数 / 模板或参数错误 → 明确失败，释放预占
@@ -346,15 +355,14 @@ export class NotificationGateway {
     try {
       const configured = String(process.env.WECHAT_NOTIFICATION_SANDBOX_LOG || '').trim();
       const file =
-        configured ||
-        join(process.cwd(), 'storage', 'notification-sandbox', 'deliveries.ndjson');
+        configured || join(process.cwd(), 'storage', 'notification-sandbox', 'deliveries.ndjson');
       mkdirSync(dirname(file), { recursive: true });
       appendFileSync(file, `${JSON.stringify(row)}\n`, 'utf8');
       this.logger.log({ event: 'notification_sandbox_sent', ...row, evidenceFile: file });
     } catch (error) {
       this.logger.warn({
         event: 'notification_sandbox_evidence_failed',
-        message: error instanceof Error ? error.message : String(error),
+        errorName: error instanceof Error ? error.name : 'UnknownError',
       });
     }
   }

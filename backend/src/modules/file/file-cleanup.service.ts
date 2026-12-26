@@ -56,6 +56,12 @@ export class FileCleanupService {
         SELECT s.id FROM upload_sessions s
         LEFT JOIN files f ON f.upload_session_id = s.id
         WHERE NOT EXISTS (SELECT 1 FROM file_deletion_jobs j WHERE j.upload_session_id = s.id)
+          AND NOT EXISTS (
+            SELECT 1 FROM users u WHERE
+              lower(btrim(u.avatar_url)) = f.id::text
+              OR substring(lower(btrim(u.avatar_url))
+                from '/files/local/([0-9a-f-]{36})(?:[?]|$)') = f.id::text
+          )
           AND (
             (s.status = 'PENDING'::"UploadStatus" AND s.expires_at <= CURRENT_TIMESTAMP)
             OR (s.status = 'CANCELED'::"UploadStatus" AND s.expires_at <= CURRENT_TIMESTAMP
@@ -73,6 +79,15 @@ export class FileCleanupService {
         });
         const file = session.file;
         if (file) {
+          // Recheck after claiming the session: the candidate snapshot may predate a save.
+          // This also protects legacy avatars still marked UPLOADED, without a data backfill.
+          const references = await tx.$queryRaw<Array<{ id: string }>>`
+            SELECT id FROM users WHERE
+              lower(btrim(avatar_url)) = ${file.id}::text
+              OR substring(lower(btrim(avatar_url))
+                from '/files/local/([0-9a-f-]{36})(?:[?]|$)') = ${file.id}::text
+            LIMIT 1`;
+          if (references.length) continue;
           const changed = await tx.file.updateMany({
             where: { id: file.id, status: { in: [FileStatus.UPLOADED, FileStatus.BLOCKED] } },
             data: { status: FileStatus.DELETING },

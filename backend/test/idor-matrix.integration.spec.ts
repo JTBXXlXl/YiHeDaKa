@@ -1,3 +1,4 @@
+import { createRetainedActivity, removeRetainedPlans } from './helpers/retained-activity-fixture';
 import 'dotenv/config';
 import { allowContentSafety } from './content-safety.stub';
 import { randomBytes, randomUUID } from 'node:crypto';
@@ -108,7 +109,6 @@ describe('M8-BE-01 IDOR matrix (object-level auth)', () => {
   let fileId = '';
 
   const checkinRules = {
-    frequencyType: 'DAILY' as const,
     dailySubmissionLimit: 10,
     contentRule: {
       text: { enabled: true, required: false, maxLength: 500 },
@@ -141,14 +141,16 @@ describe('M8-BE-01 IDOR matrix (object-level auth)', () => {
         joinedAt: new Date(Date.now() - 86_400_000),
       },
     });
-    const activity = await activities.create(
+    const activity = await createRetainedActivity(
+      activities,
+      db,
       ownerId,
       {
         type: ActivityType.CHECKIN,
         title: 'M8 IDOR 任务',
         groupId,
         openToMembers: true,
-        startAt: new Date(Date.now() - 86_400_000).toISOString(),
+        targetCheckinDays: 30,
         rules: checkinRules,
       },
       `req-a-${randomUUID()}`,
@@ -231,6 +233,7 @@ describe('M8-BE-01 IDOR matrix (object-level auth)', () => {
   });
 
   afterAll(async () => {
+    await removeRetainedPlans(db, [groupId]);
     await db.feedbackAttachment.deleteMany({ where: { ticketId } });
     await db.feedbackMessage.deleteMany({ where: { ticketId } });
     await db.feedbackTicket.deleteMany({ where: { id: ticketId } });

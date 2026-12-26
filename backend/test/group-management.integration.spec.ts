@@ -263,6 +263,33 @@ describe('M2-BE-02 group management against PostgreSQL', () => {
     ).toBe(0);
   });
 
+  it('allows the sole ADMIN to leave while OWNER must still transfer (B2-25)', async () => {
+    const { owner, member, other, groupId } = await fixture();
+    expect((await management.setAdmin(owner, groupId, member, true, 'req_sole_admin')).role).toBe(
+      'ADMIN',
+    );
+    expect(
+      await db.groupMember.count({ where: { groupId, role: 'ADMIN', status: 'ACTIVE' } }),
+    ).toBe(1);
+    expect((await management.leave(member, groupId, 'req_sole_admin_leave')).memberStatus).toBe(
+      'LEFT',
+    );
+    expect(
+      await db.groupMember.count({ where: { groupId, role: 'ADMIN', status: 'ACTIVE' } }),
+    ).toBe(0);
+    expect(
+      await db.groupMember.count({ where: { groupId, role: 'OWNER', status: 'ACTIVE' } }),
+    ).toBe(1);
+    expect((await db.group.findUniqueOrThrow({ where: { id: groupId } })).ownerId).toBe(owner);
+    expect(await db.groupManagementLog.count({ where: { groupId, action: 'MEMBER_LEFT' } })).toBe(
+      1,
+    );
+    await expect(management.leave(owner, groupId, 'req_owner_still_blocked')).rejects.toMatchObject({
+      code: 'CONFLICT',
+    });
+    expect((await groups.get(other, groupId)).myRole).toBe('MEMBER');
+  });
+
   it('enforces the ten-admin limit under concurrent grants', async () => {
     const { owner, groupId } = await fixture();
     const candidates = await Promise.all(Array.from({ length: 11 }, () => user()));

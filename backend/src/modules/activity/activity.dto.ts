@@ -1,6 +1,5 @@
 import { ApiProperty, ApiPropertyOptional, OmitType, PartialType } from '@nestjs/swagger';
 import {
-  ActivityFrequencyType,
   ActivityJoinPolicy,
   ActivityStatus,
   ActivityType,
@@ -13,8 +12,8 @@ import {
   IsArray,
   IsBoolean,
   IsEnum,
+  IsIn,
   IsInt,
-  IsISO8601,
   IsOptional,
   IsString,
   IsUUID,
@@ -96,26 +95,6 @@ export class ActivityContentRuleDto {
 }
 
 export class ActivityRuleInputDto {
-  @ApiPropertyOptional({ enum: ActivityFrequencyType, default: ActivityFrequencyType.DAILY })
-  @IsOptional()
-  @IsEnum(ActivityFrequencyType)
-  frequencyType?: ActivityFrequencyType;
-  @ApiPropertyOptional({ type: [Number] })
-  @IsOptional()
-  @IsArray()
-  @ArrayUnique()
-  @ArrayMaxSize(7)
-  @IsInt({ each: true })
-  @Min(1, { each: true })
-  @Max(7, { each: true })
-  weekdays?: number[];
-  @ApiPropertyOptional({ type: [String] })
-  @IsOptional()
-  @IsArray()
-  @ArrayUnique()
-  @ArrayMaxSize(366)
-  @Matches(/^\d{4}-\d{2}-\d{2}$/, { each: true })
-  customDates?: string[];
   @ApiPropertyOptional({ example: '08:00' })
   @IsOptional()
   @Matches(/^([01]\d|2[0-3]):[0-5]\d$/)
@@ -139,7 +118,9 @@ export class ActivityRuleInputDto {
 }
 
 export class CreateActivityDto {
-  @ApiProperty({ enum: ActivityType }) @IsEnum(ActivityType) type!: ActivityType;
+  @ApiProperty({ enum: [ActivityType.CHECKIN] })
+  @IsIn([ActivityType.CHECKIN])
+  type!: ActivityType;
   @ApiProperty({ minLength: 2, maxLength: 100 })
   @IsString()
   @MinLength(2)
@@ -161,13 +142,19 @@ export class CreateActivityDto {
   overviewMediaFileIds?: string[];
   @ApiPropertyOptional({ format: 'uuid' }) @IsOptional() @IsUUID() groupId?: string;
   @ApiPropertyOptional({ format: 'uuid' }) @IsOptional() @IsUUID() planId?: string;
-  @ApiPropertyOptional({ default: true }) @IsOptional() @IsBoolean() requiredInPlan?: boolean;
-  @ApiPropertyOptional({ minimum: 1, maximum: 366, nullable: true })
+  @ApiPropertyOptional({ deprecated: true, default: false })
   @IsOptional()
+  @IsBoolean()
+  requiredInPlan?: boolean;
+  @ApiProperty({
+    minimum: 1,
+    maximum: 366,
+    description: '活动天数；服务端据此推导 startAt/endAt，并固定每日打卡',
+  })
   @IsInt()
   @Min(1)
   @Max(366)
-  targetCheckinDays?: number | null;
+  targetCheckinDays!: number;
   @ApiPropertyOptional({
     description: 'IANA 时区；省略时服务端默认 Asia/Shanghai',
     example: 'Asia/Shanghai',
@@ -177,16 +164,6 @@ export class CreateActivityDto {
   @MaxLength(64)
   @Matches(/^[A-Za-z_]+(?:\/[A-Za-z0-9_+.-]+)*$/)
   timezone?: string;
-  @ApiPropertyOptional({ format: 'date-time' })
-  @IsOptional()
-  @IsISO8601({ strict: true })
-  @Matches(/(?:Z|[+-]\d{2}:\d{2})$/)
-  startAt?: string;
-  @ApiPropertyOptional({ format: 'date-time' })
-  @IsOptional()
-  @IsISO8601({ strict: true })
-  @Matches(/(?:Z|[+-]\d{2}:\d{2})$/)
-  endAt?: string;
   @ApiPropertyOptional({ enum: ActivityVisibility })
   @IsOptional()
   @IsEnum(ActivityVisibility)
@@ -210,6 +187,18 @@ export class UpdateActivityDto extends PartialType(
 
 export class ActivityIdDto {
   @ApiProperty({ format: 'uuid' }) @IsUUID() id!: string;
+}
+
+export class ReopenActivityDto {
+  @ApiProperty({ minimum: 1, maximum: 366, description: '重开后的本轮天数，开始时间由服务端重置' })
+  @IsInt()
+  @Min(1)
+  @Max(366)
+  targetCheckinDays!: number;
+  @ApiProperty({ minimum: 1, description: '当前 ruleVersion；过期请求返回 409，须重读状态' })
+  @IsInt()
+  @Min(1)
+  expectedRuleVersion!: number;
 }
 
 export class ActivityListQueryDto {
@@ -239,6 +228,7 @@ export class ActivityListQueryDto {
 export class ActivityCapabilitiesDto {
   @ApiProperty() canManage!: boolean;
   @ApiProperty() canSubmit!: boolean;
+  @ApiPropertyOptional() canApplyMakeup?: boolean;
   @ApiProperty() canInvite!: boolean;
   @ApiProperty() canViewProgress!: boolean;
   /** 补卡规则/待审/审批：群组=圈主 OWNER；个人=活动创建者 */
@@ -246,6 +236,7 @@ export class ActivityCapabilitiesDto {
 }
 
 export class ActivityDto {
+  @ApiPropertyOptional() expired?: boolean;
   @ApiProperty() id!: string;
   @ApiProperty({ enum: ActivityType }) type!: ActivityType;
   @ApiProperty() title!: string;

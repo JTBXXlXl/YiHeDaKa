@@ -24,6 +24,7 @@
 - Relay 通过 `FOR UPDATE SKIP LOCKED` 领取事件；租约超时后允许其他 Worker 恢复。
 - 租约恢复时先核对同 ID BullMQ 作业：仍在执行则等待下一次检查；已完成且有 `processed_events` 记录则补记 `PUBLISHED`；已失败则补记 `DEAD_LETTER` 并等待人工重放。这样即使 Worker 在失败回调写库前中断，也不会让事件永久停留在 `DISPATCHING`。
 - BullMQ 使用指数退避；耗尽重试后事件进入 `DEAD_LETTER`，不得静默丢弃。
+- 已提交的 `PUBLISHED` 不得被迟到的发布异常、消费失败回调或旧 failed Job 恢复覆盖；失败写入必须使用 PostgreSQL 原子条件更新保护成功状态。条件未命中时不记录该事件进入失败/死信的日志；已完成作业恢复发布状态时清除旧错误码。事件 ID、消费去重与重试预算不变。
 
 `System.NoopRequested.v1` 用于基础设施验证。业务任务卡需显式注册对应版本处理器和契约测试。
 

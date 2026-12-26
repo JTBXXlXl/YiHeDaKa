@@ -1,5 +1,13 @@
 # M3-BE-01 上传会话契约
 
+> 2026-12-21：书籍上传关闭。未传 activityId 时仅允许头像/封面 IMAGE，DOCUMENT 等类型拒绝；历史无活动非图片 PENDING 会话不能 complete。活动打卡附件上传继续按既有类别规则开放，已完成上传的幂等回放保留。以下个人书本上传说明失效。见 [关闭契约](retired-features-contract.md)。
+
+P1-01 增量：活动上传的预检、创建事务复核以及 PENDING 会话首次 complete 统一检查有效状态和截止时间；到 `endAt` 后，即使原始状态仍为 PUBLISHED，也按不可用活动返回既有 404。复核使用活动行锁，与到期 Worker、编辑、结束、归档和重开串行化。失败不新建会话/文件，也不将原 PENDING 标为 UPLOADED。已 UPLOADED 的 complete 重放仍返回既有文件结果，不重新创建文件；历史文件读取仍依原访问权限策略。COS/OSS 已发出授权的物理传输截止及已有对象清理策略不在本次改变范围。
+
+## P0-02 live 附件策略统一
+
+当前 `DOCUMENT`、`ARCHIVE`、`VIDEO` 跳过微信媒体异步审核，完成上传的服务端对象校验与封存后初始化为 `PASSED`，允许进入附件绑定校验；这不代表微信已审查内容。`IMAGE`、`AUDIO` 在 live 模式仍受 10 MiB 审核上限约束，完成后为 `PENDING` 并走微信审核。绑定仍检查上传者、活动、批次、文件/会话状态、拒绝/删除状态、数量/总大小及对象 MIME、大小、etag、文件头；打卡内容类型与数量仍由活动规则单独限制。此说明优先于下文历史审核限制描述，不重新开放已关闭的书籍或反馈接口。
+
 2026-11-23 OSS-BE-01：新增 `COS_MODE=oss` / `grant.mode=oss`，使用阿里云 STS 单对象直传。配置、时限、小程序适配和历史本地对象离线迁移见 [oss-storage-contract.md](oss-storage-contract.md)。真实桶待联调，不能只切配置代替迁移。
 
 ## API

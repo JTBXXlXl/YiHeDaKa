@@ -38,17 +38,24 @@ describe('M8 retained attachment policy', () => {
     ['VIDEO', 100n],
     ['DOCUMENT', 100n],
     ['ARCHIVE', 100n],
-    ['IMAGE', 10n * 1024n * 1024n + 1n],
-    ['AUDIO', 10n * 1024n * 1024n + 1n],
-  ])('rejects retained %s of %s bytes in live mode', (category, sizeBytes) => {
+  ])('allows retained %s attachments that skip WeChat media review', (category, sizeBytes) => {
     expect(() =>
       service('live').assertRetainedMediaSupported([media(category, sizeBytes)]),
-    ).toThrow('文件状态不可访问');
+    ).not.toThrow();
+  });
+
+  it.each([
+    ['IMAGE', 10n * 1024n * 1024n + 1n],
+    ['AUDIO', 10n * 1024n * 1024n + 1n],
+  ])('rejects retained oversized %s in live mode', (category, sizeBytes) => {
+    expect(() =>
+      service('live').assertRetainedMediaSupported([media(category, sizeBytes)]),
+    ).toThrow();
   });
 
   it('does not copy an attachment already entering deletion, in any mode', () => {
     expect(() =>
       service('off').assertRetainedMediaSupported([media('IMAGE', 100n, new Date())]),
-    ).toThrow('文件状态不可访问');
+    ).toThrow();
   });
 });

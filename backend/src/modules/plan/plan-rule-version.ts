@@ -25,7 +25,7 @@ export async function capturePlanRuleVersion(
     endDate: plan.endDate?.toISOString().slice(0, 10) ?? null,
     tasks: tasks.map((task) => ({
       activityId: task.id,
-      requiredInPlan: task.requiredInPlan ?? true,
+      requiredInPlan: false,
     })),
   };
   if (advance) {

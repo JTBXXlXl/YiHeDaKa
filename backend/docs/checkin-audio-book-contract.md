@@ -1,5 +1,7 @@
 # M9-BE-03 打卡录音与书本契约
 
+> 2026-12-21：书籍阅读及圈内独立任务已关闭；本文件的选书/绑书行为仅为历史记录，普通打卡和录音能力保留。见 [关闭契约](retired-features-contract.md)。
+
 圈内独立任务（`groupId` 非空且 `planId=null`）按普通打卡提交：不要求或保存 `bookId`，即使存在历史活动绑书也不强制选书。标题必填；描述、图片及录音按活动 `contentRule` 开关与限制处理。
 
 `POST /api/v1/checkins` 新增可选 `bookId`（UUID）；活动 `contentRule.audio` 新增可选 `{enabled, required, maxCount, minDurationMs, maxDurationMs}`。`maxCount` 默认 1、范围 **1–5**（见 [m9-pm-01-book-audio-decisions.md](m9-pm-01-book-audio-decisions.md) 2026-11-24 修订）；启用时默认时长范围为 3000–600000 ms，边界包含在内。旧活动缺少 `audio` 视为禁用。音频作为一种内容类型计入 `minimumContentTypes`；必填音频须至少绑定 1 个已完成且经服务端探测时长的 AUDIO 文件，总数不得超过活动 `maxCount`。服务端在事务中锁定文件并复核归属、批次、状态、对象大小、MIME、ETag 与签名。纯音频打卡仍受活动的其它内容规则约束。

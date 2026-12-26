@@ -23,6 +23,15 @@ describe('M4-BE-08 makeup business dates', () => {
     );
   });
 
+  it('splits Asia/Shanghai business days at local 23:59 / 00:01 (B9-29)', () => {
+    expect(activityBusinessDay(new Date('2026-12-16T15:59:00.000Z'), 'Asia/Shanghai')).toBe(
+      '2026-12-16',
+    ); // 23:59 CST
+    expect(activityBusinessDay(new Date('2026-12-16T16:01:00.000Z'), 'Asia/Shanghai')).toBe(
+      '2026-12-17',
+    ); // 00:01 CST
+  });
+
   it('requires a past expected activity day', () => {
     const now = new Date('2026-11-16T12:00:00Z');
     const base = {
@@ -37,5 +46,20 @@ describe('M4-BE-08 makeup business dates', () => {
     expect(() => assertMakeupTarget(base, '2026-11-02', now)).not.toThrow();
     expect(isoWeekday('2026-11-02')).toBe(1);
     expect(isoWeekday('2026-11-15')).toBe(7);
+  });
+
+  it('for DAILY rejects today, future, before start, and after end business day', () => {
+    const now = new Date('2026-11-16T12:00:00Z');
+    const daily = {
+      startAt: new Date('2026-11-10T00:00:00+08:00'),
+      endAt: new Date('2026-11-13T00:00:00+08:00'),
+      timezone: 'Asia/Shanghai',
+      rule: { frequencyType: 'DAILY' as const, weekdays: [], customDates: [] },
+    };
+    expect(() => assertMakeupTarget(daily, '2026-11-16', now)).toThrow();
+    expect(() => assertMakeupTarget(daily, '2026-11-17', now)).toThrow();
+    expect(() => assertMakeupTarget(daily, '2026-11-09', now)).toThrow();
+    expect(() => assertMakeupTarget(daily, '2026-11-14', now)).toThrow();
+    expect(() => assertMakeupTarget(daily, '2026-11-12', now)).not.toThrow();
   });
 });

@@ -1,5 +1,9 @@
 # M2-BE-07 模板契约 v1（待联调）
 
+> 2026-12-21 全量回归修复：`POST /api/v1/activity-templates/:id/create-activity` 新增可选 UUID `planId`；创建圈内任务时必须与 `groupId` 一起传同圈可管理计划，沿用活动服务的成员/管理者、计划状态和日期窗口校验。个人打卡不传 `groupId/planId`。幂等指纹包含已提供的 planId，同键换计划 409；未传 planId 的个人历史指纹保持兼容。
+
+> 2026-12-21：新模板仅支持 CHECKIN；历史 SIGNIN 模板不可再生成活动，圈内模板创建活动同样必须提供 planId。见 [关闭契约](retired-features-contract.md)。
+
 M8-SAFE-01 增量（开发中）：创建 PERSONAL/GROUP 模板时，先校验分类及圈子管理权，再审核名称、描述和标题模板。更新模板时先校验当前所有权/圈管理权、模板状态及新分类，再审核修改的文本。审核未通过时不创建模板或修改旧模板，返回原审核错误及本人私有 `draftId`/`draftSaved`；固定站内信不含正文。模板创建稿与更新稿均可编辑并显式重试；创建稿重试沿用原幂等键，见 [修改稿契约](content-safety-draft-contract.md)。
 
 ## 产品口径和边界
@@ -20,7 +24,7 @@ M8-SAFE-01 增量（开发中）：创建 PERSONAL/GROUP 模板时，先校验�
 | POST | `/activity-templates` | PERSONAL/GROUP；`Idempotency-Key` 8–80 位，按用户唯一；相同键不同输入 409 |
 | POST | `/activity-templates/:id/update` | 本人或群管理员；仅可编辑名称、说明、分类、标题模板和规则；版本递增 |
 | POST | `/activity-templates/:id/archive` | 软归档，重试返回已归档；活动快照不受影响 |
-| POST | `/activity-templates/:id/create-activity` | `Idempotency-Key` 8–80 位；可选 `title`、`startAt`、`endAt`、`groupId`；创建独立 DRAFT |
+| POST | `/activity-templates/:id/create-activity` | `Idempotency-Key` 8–80 位；必填 `targetCheckinDays`；可选 `title`、`groupId`；创建独立 DRAFT（服务端推导起止，固定每日） |
 
 模板编辑采用 POST，避免微信 `wx.request` 对 PATCH 的限制。无现有模板消费者，属于新增契约。模板类型、所有者和活动类型创建后不可改；OFFICIAL 不通过此 API 写入。
 

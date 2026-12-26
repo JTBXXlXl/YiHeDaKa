@@ -481,8 +481,8 @@ export class TemplateService {
           templateId: id,
           title: body.title ?? null,
           groupId: body.groupId ?? null,
-          startAt: body.startAt ?? null,
-          endAt: body.endAt ?? null,
+          ...(body.planId ? { planId: body.planId } : {}),
+          targetCheckinDays: body.targetCheckinDays,
         }),
       )
       .digest('hex');
@@ -508,15 +508,14 @@ export class TemplateService {
       if (body.groupId && body.groupId !== row.ownerGroupId) throw forbidden();
       const snapshot = row.ruleSnapshot as unknown as Snapshot;
       const rules = JSON.parse(JSON.stringify(snapshot.rules)) as ActivityRuleInputDto;
-      const startAt = body.startAt ?? new Date().toISOString();
       const input: CreateActivityDto & { timezone?: string } = {
         type: row.activityType,
         title: body.title ?? row.titleTemplate,
         description: row.description ?? undefined,
         groupId: body.groupId,
+        planId: body.planId,
         timezone: snapshot.timezone,
-        startAt,
-        endAt: body.endAt,
+        targetCheckinDays: body.targetCheckinDays,
         visibility: snapshot.visibility,
         joinPolicy: snapshot.joinPolicy,
         rules,

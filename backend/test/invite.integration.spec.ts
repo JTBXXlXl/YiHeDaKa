@@ -16,8 +16,11 @@ import { EventHandlerRegistry } from '../src/infrastructure/outbox/event-handler
 import type { AvatarUrlPresenter } from '../src/modules/file/avatar-url.presenter';
 import { GroupService } from '../src/modules/group/group.service';
 import { GroupActivityAccessService } from '../src/modules/group/group-activity-access.service';
+import { GroupManagementService } from '../src/modules/group/group-management.service';
+import { ActivityGroupLifecycleService } from '../src/modules/activity/activity-group-lifecycle.service';
 import { ActivityRulePolicy } from '../src/modules/activity/activity-rule.policy';
 import { ActivityService } from '../src/modules/activity/activity.service';
+import { ContentSafetyService } from '../src/modules/content-safety/content-safety.service';
 import { InviteService } from '../src/modules/invite/invite.service';
 
 describe('M2-BE-04 invite integration', () => {
@@ -30,6 +33,9 @@ describe('M2-BE-04 invite integration', () => {
     presentMany: (values: Array<string | null>) => Promise.resolve(values),
   } as AvatarUrlPresenter;
   const groups = new GroupService(client, audit, outbox, avatars, allowContentSafety);
+  const lifecycle = new ActivityGroupLifecycleService(audit, outbox);
+  const safety = { assertTextAllowed: () => Promise.resolve() } as unknown as ContentSafetyService;
+  const management = new GroupManagementService(client, groups, audit, outbox, lifecycle, safety);
   const activities = new ActivityService(
     client,
     new GroupActivityAccessService(client, groups),
@@ -65,7 +71,7 @@ describe('M2-BE-04 invite integration', () => {
   async function activity(owner: string, joinPolicy: ActivityJoinPolicy) {
     const created = await activities.create(
       owner,
-      { type: ActivityType.CHECKIN, title: '邀请活动', joinPolicy },
+      { type: ActivityType.CHECKIN, title: '邀请活动', joinPolicy, targetCheckinDays: 30 },
       `req_${randomUUID()}`,
       `activity-${randomUUID()}`,
     );
@@ -97,11 +103,44 @@ describe('M2-BE-04 invite integration', () => {
     await db.userActivityYearlyStat.deleteMany({ where: { activityId: { in: activityIds } } });
     await db.userGlobalStat.deleteMany({ where: { userId: { in: users } } });
     await db.activity.deleteMany({ where: { id: { in: activityIds } } });
+    await db.groupManagementLog.deleteMany({ where: { groupId: { in: groupIds } } });
     await db.groupApplication.deleteMany({ where: { groupId: { in: groupIds } } });
     await db.groupMember.deleteMany({ where: { groupId: { in: groupIds } } });
     await db.group.deleteMany({ where: { id: { in: groupIds } } });
     await db.user.deleteMany({ where: { id: { in: users } } });
     await db.$disconnect();
+  });
+
+  it('rejoins via the same invite claim after leave (B2-26)', async () => {
+    const owner = await user();
+    const member = await user();
+    const groupId = await group(owner, GroupJoinPolicy.DIRECT);
+    const firstInvite = await invites.create(
+      owner,
+      { targetType: InviteTargetType.GROUP, targetId: groupId, maxUses: 5 },
+      'req_rejoin_first_invite',
+    );
+    inviteIds.push(firstInvite.id);
+    expect((await invites.join(member, firstInvite.code, 'req_rejoin_first_join')).status).toBe(
+      'ACTIVE',
+    );
+    expect(
+      (await db.groupMember.findUniqueOrThrow({ where: { groupId_userId: { groupId, userId: member } } }))
+        .status,
+    ).toBe('ACTIVE');
+    expect((await management.leave(member, groupId, 'req_rejoin_leave')).memberStatus).toBe('LEFT');
+    expect(
+      (await invites.join(member, firstInvite.code, 'req_rejoin_old_claim')).status,
+    ).toBe('ACTIVE');
+    const row = await db.groupMember.findUniqueOrThrow({
+      where: { groupId_userId: { groupId, userId: member } },
+    });
+    expect(row.status).toBe('ACTIVE');
+    expect(row.role).toBe('MEMBER');
+    expect(row.leftAt).toBeNull();
+    expect(await db.inviteClaim.count({ where: { inviteId: firstInvite.id, userId: member } })).toBe(
+      1,
+    );
   });
 
   it('hashes a targeted private group code and joins once under concurrency', async () => {

@@ -1,3 +1,4 @@
+import { RetiredFeatureGuard } from '../../common/http/retired-feature.guard';
 import {
   Body,
   Controller,
@@ -29,6 +30,7 @@ import {
   PlanDto,
   PlanListDto,
   PlanPageDto,
+  PlanTaskListDto,
   PlanPathDto,
   PlanRequiredDto,
   PlanTaskPathDto,
@@ -133,6 +135,13 @@ export class PlanController {
     private readonly drafts: ContentSafetyDraftService,
   ) {}
 
+  @Get(':id/tasks')
+  @ApiOperation({ summary: '计划任务分页列表' })
+  @ApiEnvelopeResponse(200, PlanTaskListDto, '计划任务列表')
+  listTasks(@Param() path: PlanPathDto, @Query() page: PlanPageDto, @Req() req: RequestWithId) {
+    return this.plans.listTasks(req.authUser!.id, path.id, page);
+  }
+
   @Get(':id')
   @ApiOperation({ summary: '按圈成员与计划草稿权限查询详情' })
   @ApiEnvelopeResponse(200, PlanDto, '计划详情')
@@ -214,7 +223,7 @@ export class PlanController {
       req.authUser!.id,
       path.id,
       path.activityId,
-      body.requiredInPlan ?? true,
+      body.requiredInPlan ?? false,
       req.requestId,
     );
   }
@@ -238,6 +247,7 @@ export class PlanController {
   }
 
   @Post(':id/tasks/:activityId/unbind')
+  @UseGuards(RetiredFeatureGuard)
   @HttpCode(200)
   @ApiEnvelopeResponse(200, PlanDto, '计划详情')
   unbind(@Param() path: PlanTaskPathDto, @Req() req: RequestWithId) {

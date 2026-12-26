@@ -68,7 +68,7 @@ export class UploadPolicy {
       throw invalid('文件类型或 MIME 不支持');
     if (
       this.config.get('WECHAT_CONTENT_SAFETY_MODE', { infer: true }) === 'live' &&
-      (!['IMAGE', 'AUDIO'].includes(input.category) || input.sizeBytes > 10 * 1024 * 1024)
+      (['IMAGE', 'AUDIO'].includes(input.category) && input.sizeBytes > 10 * 1024 * 1024)
     )
       throw invalid('该文件暂不支持安全审核，无法上传');
     const limit =
