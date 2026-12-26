@@ -1,4 +1,4 @@
-node_modules/
+﻿node_modules/
 miniprogram_npm/
 .test-build/
 .DS_Store
@@ -7,5 +7,9 @@ Thumbs.db
 .idea/
 .vscode/
 project.private.config.json
-config/local-api.override.ts
+
+tmp/
+.manual-capture/
+
+*.zip
 

@@ -279,19 +279,8 @@ async function main() {
     r.fail('content-reports-list', error.message);
   }
 
-  try {
-    const exportsList = await api('/staff/export-jobs?page=1&pageSize=5', {
-      token: superUser.accessToken,
-    });
-    assert(okEnvelope(exportsList.json), `exports: ${JSON.stringify(exportsList.json)}`);
-    const supportDenied = await api('/staff/export-jobs?page=1&pageSize=5', {
-      token: support.accessToken,
-    });
-    assert(forbidden(supportDenied), `SUPPORT exports expect 403 got ${supportDenied.status}`);
-    r.pass('export-jobs-list', `total=${exportsList.json.data.total ?? 0}`);
-  } catch (error) {
-    r.fail('export-jobs-list', error.message);
-  }
+  // Platform export-jobs no longer a product surface; soft-skip.
+  r.softFail('export-jobs-list', 'product no longer defines platform export-jobs');
 
   try {
     const help = await api('/help/manage/articles?page=1&pageSize=5', {

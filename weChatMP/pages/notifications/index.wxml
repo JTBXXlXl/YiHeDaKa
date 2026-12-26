@@ -1,15 +1,7 @@
-<view class="page safe-bottom notify-page">
-  <view class="hero">
-    <text class="hero-mark">REMIND</text>
-    <view class="hero-title-row">
-      <text class="hero-title">打卡与消息提醒</text>
-      <view class="hero-glyph" aria-hidden="true">
-        <text class="hero-glyph-char hero-glyph-char--top">提</text>
-        <text class="hero-glyph-char hero-glyph-char--bottom">醒</text>
-      </view>
-    </view>
-    <text class="hero-sub">{{subtitle}}</text>
-  </view>
+<page-meta page-style="{{appThemeStyle}}" />
+<view class="page v4-page v4-light-page v4-secondary-page safe-bottom notify-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" theme-id="{{appThemeId}}" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
 
   <view wx:if="{{loading}}" class="state-card">正在加载…</view>
 
@@ -21,8 +13,8 @@
   <block wx:else>
     <view class="form-card form-card--status">
       <view class="card-head">
-        <text class="card-glyph" aria-hidden="true">信</text>
-        <text class="card-kicker">微信提醒</text>
+        
+        <text class="section-label">微信提醒</text>
       </view>
 
       <view class="status-block">
@@ -42,10 +34,6 @@
     </view>
 
     <view class="form-card form-card--pref">
-      <view class="card-head">
-        <text class="card-glyph card-glyph--soft" aria-hidden="true">选</text>
-        <text class="card-kicker">未打卡提醒</text>
-      </view>
 
       <view class="setting-row switch-row setting-row--first">
         <view class="setting-copy">
@@ -56,15 +44,15 @@
           checked="{{optOut}}"
           disabled="{{saving || subscribing}}"
           bindchange="onOptOutChange"
-          color="#FF2D78"
+          color="{{appThemeControl}}"
         />
       </view>
     </view>
 
     <view class="form-card form-card--personal">
       <view class="card-head">
-        <text class="card-glyph card-glyph--warm" aria-hidden="true">个</text>
-        <text class="card-kicker">我的个人提醒</text>
+        
+        <text class="section-label">我的个人提醒</text>
       </view>
       <view wx:if="{{!rules.length}}" class="empty-hint">{{noRules}}</view>
       <view
@@ -78,22 +66,20 @@
           <text class="rule-title">{{item.activityTitle}}</text>
           <text class="rule-meta">{{item.statusText}}</text>
         </view>
-        <image class="rule-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
+        <image class="rule-chevron" src="{{appThemeIcons['chevron-right']}}" mode="aspectFit" aria-hidden="true"></image>
       </view>
     </view>
 
     <view class="form-card form-card--delivery">
       <view class="card-head">
-        <text class="card-glyph" aria-hidden="true">态</text>
-        <text class="card-kicker">最近发送</text>
+        
+        <text class="section-label">最近发送</text>
       </view>
       <view wx:if="{{!deliveries.length}}" class="empty-hint">{{deliveryEmpty}}</view>
       <text wx:for="{{deliveries}}" wx:key="updatedAt" class="delivery-item">{{item.label}}</text>
     </view>
 
-    <view class="page-end">
-      <view class="end-rule"></view>
-      <text class="end-text">易合打卡</text>
-    </view>
   </block>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>
+<app-overlay theme-icons="{{appThemeIcons}}" id="appOverlay" theme-style="{{appThemeStyle}}" />

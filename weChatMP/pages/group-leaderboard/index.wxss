@@ -1,6 +1,6 @@
 .board-page {
   padding-top: 24rpx;
-  padding-bottom: calc(72rpx + env(safe-area-inset-bottom));
+  padding-bottom: calc(32rpx + env(safe-area-inset-bottom));
 }
 
 .hero {
@@ -146,7 +146,7 @@
   padding: 0 18rpx;
   display: flex;
   align-items: center;
-  color: var(--color-primary);
+  color: var(--color-primary-strong);
   background: var(--color-primary-soft);
   border: 2rpx solid var(--color-primary-border);
   border-radius: var(--radius-pill);
@@ -181,7 +181,7 @@
 .my-rank-place {
   display: block;
   margin-top: 8rpx;
-  color: var(--color-primary);
+  color: var(--color-primary-strong);
   font-size: 30rpx;
   font-weight: 600;
 }
@@ -231,6 +231,10 @@
 .rank-list {
   display: flex;
   flex-direction: column;
+}
+
+.rank-rows {
+  box-sizing: border-box;
 }
 
 .rank-row {
@@ -329,7 +333,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(160deg, #f8d7e4 0%, #efc4d6 50%, #e7d2f2 100%);
+  background: linear-gradient(160deg, #d4c9fc 0%, #d4c9fc 50%, #d4c9fc 100%);
 }
 
 .rank-initial {
@@ -370,7 +374,7 @@
 }
 
 .rank-me-tag {
-  color: #ffffff;
+  color: var(--color-on-primary);
   background: var(--color-primary);
 }
 
@@ -397,17 +401,15 @@
   font-size: 20rpx;
 }
 
-.pager {
+.rank-load-hint {
   margin-top: 12rpx;
   padding-top: 18rpx;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12rpx;
   border-top: 2rpx solid rgba(249, 194, 208, 0.55);
+  text-align: center;
+  color: var(--color-text-tertiary);
+  font-size: 22rpx;
 }
 
-button.pager-btn,
 button.ghost-btn {
   margin: 0 !important;
   width: auto !important;
@@ -416,43 +418,33 @@ button.ghost-btn {
   height: 64rpx !important;
   padding: 0 26rpx !important;
   line-height: 64rpx !important;
-  color: var(--color-primary);
+  color: var(--color-primary-strong);
   background: var(--color-primary-soft) !important;
   border: 2rpx solid var(--color-primary-border);
   border-radius: var(--radius-pill);
   font-size: 24rpx;
   font-weight: 500;
   box-sizing: border-box;
+  align-self: flex-start;
+  margin-top: 8rpx !important;
 }
 
-button.pager-btn::after,
 button.ghost-btn::after {
   border: 0;
 }
 
-button.pager-btn[disabled],
 button.ghost-btn[disabled] {
   color: var(--color-text-tertiary);
   background: var(--color-surface-muted) !important;
   border-color: var(--color-border);
 }
 
-button.ghost-btn {
-  align-self: flex-start;
-  margin-top: 8rpx !important;
-}
-
-.pager-meta {
-  color: var(--color-text-tertiary);
-  font-size: 22rpx;
-}
-
 .page-end {
-  margin-top: 72rpx;
+  margin-top: 36rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20rpx;
+  gap: 16rpx;
 }
 
 .end-rule {

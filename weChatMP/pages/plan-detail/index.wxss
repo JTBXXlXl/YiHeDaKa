@@ -1,5 +1,6 @@
 .plan-detail-page {
   padding-top: 28rpx;
+  padding-bottom: calc(32rpx + env(safe-area-inset-bottom));
 }
 
 .state-card {
@@ -45,50 +46,6 @@
   margin-top: 0;
   font-size: 44rpx;
   word-break: break-word;
-}
-
-.heading-meta {
-  margin-top: 16rpx;
-  display: flex;
-  align-items: center;
-  gap: 12rpx;
-  flex-wrap: wrap;
-}
-
-.status-pill {
-  min-height: 48rpx;
-  padding: 0 16rpx;
-  display: inline-flex;
-  align-items: center;
-  border-radius: var(--radius-pill);
-  color: var(--color-text-secondary);
-  background: var(--color-surface);
-  border: 2rpx solid var(--color-border);
-  font-size: 22rpx;
-  font-weight: 600;
-  box-sizing: border-box;
-}
-
-.status-pill--DRAFT {
-  color: var(--color-text-secondary);
-  background: var(--color-surface-muted);
-}
-
-.status-pill--PUBLISHED {
-  color: var(--color-primary);
-  background: var(--color-primary-soft);
-  border-color: var(--color-primary-border);
-}
-
-.status-pill--ENDED,
-.status-pill--ARCHIVED {
-  color: var(--color-text-secondary);
-  background: var(--color-background);
-}
-
-.heading-range {
-  color: var(--color-text-secondary);
-  font-size: 23rpx;
 }
 
 .page-heading .page-subtitle {
@@ -138,7 +95,7 @@
 .section-add {
   min-height: 48rpx;
   padding: 8rpx 4rpx 8rpx 16rpx;
-  color: var(--color-primary);
+  color: var(--color-primary-strong);
   font-size: 24rpx;
   font-weight: 500;
   line-height: 1.2;
@@ -184,21 +141,21 @@
 .info-label {
   color: var(--color-text-secondary);
   font-size: 24rpx;
-  font-weight: 500;
+  font-weight: 600;
   flex: 0 0 auto;
 }
 
 .info-value {
   min-width: 0;
   color: var(--color-text);
-  font-size: 28rpx;
-  font-weight: 600;
+  font-size: 24rpx;
+  font-weight: 400;
   text-align: right;
 }
 
 .info-value--soft {
   font-size: 24rpx;
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.45;
 }
 
@@ -218,7 +175,7 @@
   gap: 20rpx;
   border-radius: var(--radius-md, 24rpx);
   border: 2rpx solid var(--color-primary-border);
-  background: var(--color-primary-soft);
+  background: transparent;
   box-sizing: border-box;
 }
 
@@ -248,7 +205,7 @@
 
 .today-label {
   min-width: 0;
-  color: var(--color-primary);
+  color: var(--color-primary-strong);
   font-size: 28rpx;
   font-weight: 600;
   line-height: 1.3;
@@ -268,8 +225,8 @@
 }
 
 .today-card.completion--done {
-  background: #eaf7f1;
-  border-color: #cfe9dc;
+  background: transparent;
+  border-color: #d0e4d6;
 }
 
 .today-card.completion--done .today-mark {
@@ -281,25 +238,25 @@
 }
 
 .today-card.completion--todo {
-  background: #fff6ed;
-  border-color: #ffd2a8;
+  background: transparent;
+  border-color: #ebd7ac;
 }
 
 .today-card.completion--todo .today-mark {
-  background: #d4892a;
+  background: #815c16;
 }
 
 .today-card.completion--todo .today-label {
-  color: #9a6b00;
+  color: #815c16;
 }
 
 .today-card.completion--idle {
-  background: var(--color-primary-soft);
+  background: transparent;
   border-color: var(--color-primary-border);
 }
 
 .today-card.completion--muted {
-  background: var(--color-surface);
+  background: transparent;
   border-color: var(--color-border);
 }
 
@@ -354,7 +311,12 @@
   margin-top: 32rpx;
   display: flex;
   gap: 16rpx;
+  justify-content: space-between;
 }
+
+.edit-name-row { display: flex; align-items: center; gap: 20rpx; }
+.edit-name-row .field-label { flex: 0 0 auto; margin-bottom: 0; }
+.edit-name-row .field-control { flex: 1; min-width: 0; width: 0; }
 
 .edit-btn {
   flex: 1;
@@ -364,9 +326,13 @@
 }
 
 .edit-btn.secondary-button {
-  color: var(--color-primary);
+  order: 1;
+  flex: 0 0 19.2%;
+  padding: 0;
+  font-weight: 400;
+  color: var(--color-primary-strong);
   background: transparent;
-  border: 2rpx solid var(--color-primary);
+  border: 0;
   box-shadow: none;
 }
 
@@ -376,15 +342,21 @@
   border-color: var(--color-border);
 }
 
+.edit-btn::after { border: 0; }
+
 .edit-btn.primary-button {
-  color: #ffffff;
-  background: rgba(255, 45, 120, 0.4);
+  order: 2;
+  flex: 0 0 72%;
+  color: var(--color-primary-strong);
+  background: transparent;
+  border: 2rpx solid var(--color-primary);
   box-shadow: none;
 }
 
 .edit-btn.primary-button[disabled] {
-  color: #ffffff;
-  background: rgba(255, 45, 120, 0.2);
+  color: var(--color-text-tertiary);
+  background: transparent;
+  border-color: var(--color-border);
   box-shadow: none;
 }
 
@@ -392,6 +364,20 @@
 .bind-list,
 .sheet-action-list {
   overflow: hidden;
+}
+
+.task-list {
+  box-sizing: border-box;
+}
+
+.task-load-footer {
+  padding: 16rpx 28rpx 24rpx;
+  text-align: center;
+}
+
+.task-load-hint {
+  color: var(--color-text-tertiary);
+  font-size: 22rpx;
 }
 
 .task-row,
@@ -403,6 +389,11 @@
   align-items: center;
   gap: 18rpx;
   box-sizing: border-box;
+}
+
+.task-row {
+  min-height: 102rpx;
+  padding: 16rpx 28rpx;
 }
 
 .task-row + .task-row,
@@ -466,6 +457,18 @@
   white-space: nowrap;
 }
 
+.task-aside {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  flex: 0 0 auto;
+}
+
+.task-status {
+  color: var(--color-text-secondary);
+  font-size: 22rpx;
+}
+
 .task-tag {
   flex: 0 0 auto;
   min-height: 40rpx;
@@ -482,21 +485,15 @@
 }
 
 .task-tag--invite {
-  color: var(--color-primary);
-  background: rgba(255, 45, 120, 0.08);
+  color: var(--color-primary-strong);
+  background: rgba(var(--color-primary-rgb, 189,166,242), 0.08);
   border-color: var(--color-primary-border);
 }
 
 .task-tag--required {
-  color: var(--color-primary);
+  color: var(--color-primary-strong);
   background: var(--color-primary-soft);
   border-color: var(--color-primary-border);
-}
-
-.task-meta {
-  margin-top: 6rpx;
-  color: var(--color-text-secondary);
-  font-size: 22rpx;
 }
 
 .task-actions {
@@ -511,7 +508,7 @@
   min-height: 44rpx;
   display: flex;
   align-items: center;
-  color: var(--color-primary);
+  color: var(--color-primary-strong);
   font-size: 22rpx;
   font-weight: 500;
 }
@@ -539,6 +536,17 @@
   font-weight: 600;
 }
 
+.empty-state--tasks {
+  flex-direction: row;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.empty-state--tasks .empty-icon {
+  flex: 0 0 auto;
+  margin-bottom: 0;
+}
+
 .empty-desc {
   margin-top: 8rpx;
   color: var(--color-text-secondary);
@@ -548,27 +556,16 @@
 
 .notice-banner {
   display: block;
+  text-align: center;
   margin-top: 32rpx;
   padding: 18rpx 22rpx;
   box-sizing: border-box;
-  color: var(--color-primary);
-  background: var(--color-primary-soft);
-  border: 2rpx solid var(--color-primary-border);
+  color: var(--color-primary-strong);
+  background: transparent;
+  border: 0;
   border-radius: 20rpx;
   font-size: 24rpx;
   line-height: 1.5;
-}
-
-.sheet-mask {
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 1000;
-  display: flex;
-  align-items: flex-end;
-  background: rgba(15, 23, 42, 0.42);
 }
 
 .bind-sheet {
@@ -637,4 +634,227 @@
   box-sizing: border-box;
   background: var(--color-surface);
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.calendar-sheet { width: 100%; padding: 16rpx 32rpx calc(24rpx + env(safe-area-inset-bottom)); box-sizing: border-box; border-radius: 36rpx 36rpx 0 0; background: #ffffff; }
+.calendar-handle { width: 64rpx; height: 8rpx; margin: 0 auto 12rpx; border-radius: 8rpx; background: var(--color-primary-border); }
+.calendar-header { display: flex; align-items: center; justify-content: space-between; }
+.calendar-title { color: var(--color-text); font-size: 30rpx; font-weight: 600; }
+.calendar-close { width: 80rpx; height: 80rpx; display: flex; align-items: center; justify-content: center; color: var(--color-text-secondary); font-size: 40rpx; }
+.calendar-selected { display: block; color: var(--color-primary-strong); font-size: 26rpx; margin-bottom: 16rpx; }
+.calendar-navigation { display: flex; align-items: center; justify-content: space-between; color: var(--color-text); font-size: 28rpx; font-weight: 500; }
+.calendar-arrow { width: 88rpx; height: 80rpx; display: flex; align-items: center; justify-content: center; color: var(--color-primary-strong); font-size: 42rpx; }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.calendar-weekday { text-align: center; padding: 14rpx 0; color: var(--color-text-secondary); font-size: 24rpx; }
+.calendar-cell { height: 76rpx; display: flex; align-items: center; justify-content: center; }
+.calendar-day { width: 64rpx; height: 64rpx; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--color-text); font-size: 26rpx; }
+.calendar-day--selected { background: var(--color-primary); color: var(--color-on-primary); font-weight: 600; }
+.calendar-confirm { margin-top: 24rpx; min-height: 80rpx; display: flex; align-items: center; justify-content: center; padding: 12rpx 24rpx; background: var(--color-primary); color: var(--color-on-primary); border-radius: var(--radius-pill); font-size: 28rpx; line-height: 1.4; }
+.calendar-confirm::after { border: 0; }
+
+.date-range-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-top: 24rpx;
+}
+.date-range-label {
+  flex: 0 0 auto;
+  margin: 0;
+}
+.date-range-pickers {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+.date-range-field { flex: 1; min-width: 0; }
+.date-range-separator { flex: 0 0 auto; height: 49.3rpx; display: flex; align-items: center; color: var(--color-text-secondary); font-size: 26rpx; }
+.date-range-control.field-control {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 49.3rpx;
+  min-height: 49.3rpx;
+  padding: 0 8rpx;
+  gap: 4rpx;
+  border-radius: 18rpx;
+}
+.date-range-control .picker-value {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  color: var(--color-text);
+  line-height: 1.4;
+  font-size: 23rpx;
+  white-space: nowrap;
+  letter-spacing: 0;
+}
+.date-range-control .picker-value--empty { color: var(--color-text-tertiary); }
+.date-range-control--end .picker-value { font-size: 23rpx; }
+.date-clear { flex: 0 0 auto; display: flex; align-items: center; align-self: stretch; padding: 0 2rpx; color: var(--color-primary-strong); font-size: 20rpx; white-space: nowrap; }
+
+/* V4 page layout: business bindings remain in the WXML. */
+
+.v4-page.page .name-row, .v4-page.page .basics-inline { display: block; }
+.v4-page.page .description, .v4-page.page .bio-control { height: 224rpx; min-height: 224rpx; }
+.v4-page.page .date-range-row { display: block; margin-top: 32rpx; }
+.v4-page.page .date-range-label { width: auto; margin-bottom: 20rpx; }
+.v4-page.page .date-range-pickers { display: flex; gap: 12rpx; width: 100%; }
+.v4-page.page .date-range-field { flex: 1; min-width: 0; }
+.v4-page.page .date-range-control { display: flex; align-items: center; gap: 8rpx; height: auto; min-height: 96rpx; padding: 20rpx; }
+.v4-page.page .date-range-control .picker-value { flex: 1; min-width: 0; font-size: 24rpx; line-height: 1.6; white-space: normal; }
+.v4-page.page .date-clear { flex-shrink: 0; padding: 12rpx 0 12rpx 8rpx; margin: 0; color: var(--color-primary-strong); font-size: 22rpx; }
+.v4-page.page .date-range-separator { align-self: center; margin: 0; color: var(--color-text-secondary); }
+.v4-page.page .field-control--picker { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; }
+.v4-page.page .option-chip, .v4-page.page .weekday-chip { min-height: 64rpx; padding: 14rpx 22rpx; border: 1px solid var(--color-border); border-radius: 22rpx; background: var(--color-surface); color: var(--color-text-secondary); box-sizing: border-box; font-size: 24rpx; }
+.v4-page.page .option-chip--on, .v4-page.page .weekday-chip--on { color: var(--color-primary-strong); background: var(--color-primary-soft); border-color: var(--color-primary); }
+.v4-page.page .cover-panel { display: flex; align-items: flex-start; gap: 24rpx; margin-top: 20rpx; }
+.v4-page.page .cover-preview-wrap { position: relative; width: 160rpx; height: 192rpx; flex: 0 0 auto; }
+.v4-page.page .cover-preview { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; box-sizing: border-box; border: 1px solid var(--color-border); border-radius: 24rpx; overflow: hidden; background: var(--color-primary-soft); }
+.v4-page.page .cover-he { font-size: 40rpx; font-weight: 600; color: var(--color-primary-strong); }
+.v4-page.page .cover-side { flex: 1; min-width: 0; }
+.v4-page.page .cover-btn { min-height: 88rpx; border-radius: 24rpx; background: var(--color-primary-soft); color: var(--color-primary-strong); font-size: 24rpx; box-shadow: none; }
+.v4-page.page .cover-btn--muted { color: var(--color-text-secondary); background: var(--color-surface-muted); }
+.v4-page.page.plan-detail-page .info-card { padding: 16rpx 32rpx; }
+.v4-page.page.plan-detail-page .task-card { padding: 0; background: transparent; border: 0; box-shadow: none; }
+.v4-page.page.plan-detail-page .task-row { padding: 24rpx; margin-bottom: 16rpx; min-height: 112rpx; box-sizing: border-box; border: 1px solid var(--color-border); border-radius: 28rpx; background: var(--color-surface); }
+.v4-page.page.plan-detail-page .task-title { color: var(--color-text); font-size: 28rpx; line-height: 1.6; }
+.v4-page.page.plan-detail-page .task-status { color: var(--color-primary-strong); font-size: 24rpx; }
+.v4-page.page.plan-detail-page .section-add, .v4-page.page.plan-detail-page .section-edit { min-height: 88rpx; min-width: 88rpx; display: flex; align-items: center; justify-content: flex-end; color: var(--color-primary-strong); }
+.v4-page.page.plan-detail-page .section-edit-icon { width: 40rpx; height: 40rpx; }
+.v4-page.page.plan-detail-page .edit-actions { display: flex; gap: 20rpx; margin-top: 32rpx; }
+.v4-page.page.plan-detail-page .edit-btn { flex: 1; margin: 0; }
+.v4-page.page.plan-detail-page .entity-summary { margin: 0 0 36rpx; }
+
+.v4-page.page.plan-detail-page .exit-action { width: 100%; padding: 24rpx; border: 0; border-radius: 26rpx; background: var(--color-primary-soft); color: var(--color-primary-strong); font-size: 28rpx; font-weight: 600; box-sizing: border-box; }
+
+/* A single overview card replaces scattered plan metadata. */
+.v4-page.page.v4-core-page.plan-detail-page .plan-overview {
+  padding: 28rpx;
+  margin-bottom: 32rpx;
+  border: 1px solid var(--color-border);
+  border-radius: 32rpx;
+  background: var(--color-surface);
+}
+.v4-page.page.v4-core-page.plan-detail-page .plan-overview-heading { display: flex; align-items: flex-start; gap: 20rpx; }
+.v4-page.page.v4-core-page.plan-detail-page .plan-overview-name { flex: 1; min-width: 0; color: var(--color-text); font-size: 36rpx; line-height: 52rpx; font-weight: 600; overflow-wrap: break-word; }
+.v4-page.page.v4-core-page.plan-detail-page .plan-overview-status { flex: 0 0 auto; margin-top: 6rpx; padding: 4rpx 16rpx; border-radius: 14rpx; background: var(--color-primary-soft); color: var(--color-primary-strong); font-size: 22rpx; line-height: 32rpx; }
+.v4-page.page.v4-core-page.plan-detail-page .plan-overview-time { display: flex; align-items: flex-start; gap: 12rpx; margin-top: 18rpx; color: var(--color-text-secondary); font-size: 24rpx; line-height: 38rpx; }
+.v4-page.page.v4-core-page.plan-detail-page .plan-overview-time image { flex: 0 0 30rpx; width: 30rpx; height: 30rpx; margin-top: 4rpx; }
+.v4-page.page.v4-core-page.plan-detail-page .plan-overview-goal { margin-top: 24rpx; padding-top: 24rpx; border-top: 1px solid var(--color-border); }
+.v4-page.page.v4-core-page.plan-detail-page .plan-goal-label { display: block; color: var(--color-text-secondary); font-size: 22rpx; line-height: 34rpx; }
+.v4-page.page.v4-core-page.plan-detail-page .plan-goal-content { display: block; margin-top: 10rpx; color: var(--color-text); font-size: 28rpx; line-height: 46rpx; white-space: pre-wrap; overflow-wrap: break-word; }
+.v4-page.page.v4-core-page.plan-detail-page .plan-overview-footer { display: flex; justify-content: flex-end; margin-top: 16rpx; }
+.v4-page.page.v4-core-page.plan-detail-page .plan-edit-entry { display: flex; align-items: center; gap: 8rpx; min-height: 64rpx; font-size: 22rpx; line-height: 34rpx; color: var(--color-primary-strong); }
+.v4-page.page.v4-core-page.plan-detail-page .plan-edit-entry image { width: 28rpx; height: 28rpx; }
+.v4-page.page.v4-core-page.plan-detail-page .task-section .section-heading { display: flex; align-items: center; justify-content: space-between; margin: 0 0 20rpx; }
+.v4-page.page.v4-core-page.plan-detail-page .task-section .section-label { font-size: 30rpx; line-height: 44rpx; }
+.v4-page.page.v4-core-page.plan-detail-page .plan-task-count { margin-left: 12rpx; color: var(--color-text-secondary); font-size: 24rpx; font-weight: 400; }
+.v4-page.page.v4-core-page.plan-detail-page .section-add { position: static; min-height: 64rpx; min-width: 0; padding: 0 0 0 16rpx; font-size: 24rpx; }
+.v4-page.page.v4-core-page.plan-detail-page .task-card { padding: 0 24rpx; border: 1px solid var(--color-border); border-radius: 28rpx; background: var(--color-surface); overflow: hidden; }
+.v4-page.page.v4-core-page.plan-detail-page .task-row { padding: 24rpx 0; min-height: 112rpx; margin: 0; gap: 16rpx; border: 0; border-bottom: 1px solid var(--color-border); border-radius: 0; background: transparent; }
+.v4-page.page.v4-core-page.plan-detail-page .task-row:last-child { border-bottom: 0; }
+.v4-page.page.v4-core-page.plan-detail-page .task-title { font-size: 28rpx; line-height: 42rpx; }
+.v4-page.page.v4-core-page.plan-detail-page .task-status { font-size: 20rpx; padding: 4rpx 12rpx; line-height: 30rpx; border-radius: 12rpx; }
+.v4-page.page.v4-core-page.plan-detail-page .task-load-footer { margin: 0; padding: 20rpx 0; border-top: 1px solid var(--color-border); }
+.v4-page.page.v4-core-page.plan-detail-page .task-load-hint { font-size: 22rpx; color: var(--color-text-tertiary); }
+.v4-page.page.v4-core-page.plan-detail-page .exit-action { min-height: 80rpx; margin-top: 28rpx; padding: 16rpx 24rpx; border: 1px solid var(--color-border); background: var(--color-surface); border-radius: 24rpx; }
+.v4-page.page.v4-core-page.plan-detail-page .exit-action-label { font-size: 24rpx; line-height: 48rpx; font-weight: 500; }
+
+/* Focused plan editor with stacked dates and consistent field spacing. */
+.v4-page.page.v4-core-page.plan-detail-page .edit-section > .section-heading { margin-bottom: 20rpx; }
+.v4-page.page.v4-core-page.plan-detail-page .edit-card { padding: 28rpx; border-radius: 32rpx; }
+.v4-page.page.v4-core-page.plan-detail-page .edit-card .field { margin-top: 28rpx; }
+.v4-page.page.v4-core-page.plan-detail-page .edit-card .field--first { margin-top: 0; }
+.v4-page.page.v4-core-page.plan-detail-page .plan-field-heading { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; margin-bottom: 12rpx; }
+.v4-page.page.v4-core-page.plan-detail-page .edit-card .field-label { margin: 0; font-size: 26rpx; line-height: 40rpx; font-weight: 500; color: var(--color-text); }
+.v4-page.page.v4-core-page.plan-detail-page .plan-field-count { font-size: 20rpx; line-height: 32rpx; color: var(--color-text-tertiary); }
+.v4-page.page.v4-core-page.plan-detail-page .edit-card .field-control { min-height: 88rpx; height: 88rpx; padding: 20rpx; border-radius: 20rpx; font-size: 26rpx; line-height: 44rpx; }
+.v4-page.page.v4-core-page.plan-detail-page .edit-card textarea.description { height: 176rpx; min-height: 176rpx; line-height: 42rpx; }
+.v4-page.page.v4-core-page.plan-detail-page .date-range-row { padding-top: 24rpx; margin-top: 28rpx; border-top: 1px solid var(--color-border); }
+.v4-page.page.v4-core-page.plan-detail-page .date-range-label { display: block; margin-bottom: 20rpx; }
+.v4-page.page.v4-core-page.plan-detail-page .date-range-pickers { display: flex; flex-direction: column; gap: 20rpx; }
+.v4-page.page.v4-core-page.plan-detail-page .date-range-field { display: flex; align-items: center; gap: 16rpx; width: 100%; }
+.v4-page.page.v4-core-page.plan-detail-page .plan-date-label { flex: 0 0 160rpx; color: var(--color-text-secondary); font-size: 22rpx; line-height: 34rpx; }
+.v4-page.page.v4-core-page.plan-detail-page .date-range-field .date-range-control { flex: 1; min-width: 0; min-height: 80rpx; height: auto; padding: 16rpx; }
+.v4-page.page.v4-core-page.plan-detail-page .date-range-control .picker-value { font-size: 22rpx; line-height: 34rpx; }
+.v4-page.page.v4-core-page.plan-detail-page .edit-actions { margin-top: 32rpx; padding-top: 24rpx; border-top: 1px solid var(--color-border); gap: 16rpx; }
+.v4-page.page.v4-core-page.plan-detail-page .edit-actions .edit-btn { min-height: 80rpx; padding: 16rpx; border-radius: 20rpx; font-size: 26rpx; line-height: 46rpx; }
+.v4-page.page.v4-core-page.plan-detail-page .edit-actions .secondary-button { flex: 0 0 32%; background: var(--color-surface-muted); color: var(--color-text-secondary); }
+
+/* Simplified editor: quiet fields, paired dates and a separate action row. */
+.v4-page.page.v4-core-page.plan-detail-page .edit-section > .section-heading { margin: 0 0 24rpx; }
+.v4-page.page.v4-core-page.plan-detail-page .edit-section > .section-heading .section-label { font-size: 34rpx; line-height: 50rpx; }
+.v4-page.page.v4-core-page.plan-detail-page .edit-card { padding: 32rpx; margin-bottom: 24rpx; border-radius: 28rpx; }
+.v4-page.page.v4-core-page.plan-detail-page .edit-card .field { margin-top: 32rpx; }
+.v4-page.page.v4-core-page.plan-detail-page .edit-card .field--first { margin-top: 0; }
+.v4-page.page.v4-core-page.plan-detail-page .plan-field-heading { margin-bottom: 14rpx; }
+.v4-page.page.v4-core-page.plan-detail-page .edit-card .field-label { font-size: 26rpx; line-height: 40rpx; color: var(--color-text); font-weight: 500; }
+.v4-page.page.v4-core-page.plan-detail-page .edit-card .field-control {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-muted);
+  border-radius: 18rpx;
+  padding: 20rpx;
+  min-height: 88rpx;
+  font-size: 28rpx;
+  line-height: 44rpx;
+}
+.v4-page.page.v4-core-page.plan-detail-page .edit-card .field-control:focus { border-color: var(--color-primary); }
+.v4-page.page.v4-core-page.plan-detail-page .edit-card textarea.description { height: 200rpx; min-height: 200rpx; line-height: 44rpx; }
+.v4-page.page.v4-core-page.plan-detail-page .date-range-row { margin-top: 32rpx; padding: 0; border: 0; }
+.v4-page.page.v4-core-page.plan-detail-page .date-range-label { margin-bottom: 16rpx; }
+.v4-page.page.v4-core-page.plan-detail-page .date-range-pickers { flex-direction: row; gap: 16rpx; }
+.v4-page.page.v4-core-page.plan-detail-page .date-range-field { display: flex; flex-direction: column; align-items: stretch; gap: 10rpx; width: auto; flex: 1; min-width: 0; }
+.v4-page.page.v4-core-page.plan-detail-page .plan-date-label { flex: none; font-size: 22rpx; line-height: 34rpx; }
+.v4-page.page.v4-core-page.plan-detail-page .date-range-field .date-range-control { flex: none; min-height: 88rpx; padding: 16rpx; align-items: center; }
+.v4-page.page.v4-core-page.plan-detail-page .date-range-control .picker-value { font-size: 22rpx; line-height: 34rpx; }
+.v4-page.page.v4-core-page.plan-detail-page .edit-actions { margin: 0; padding: 0; border: 0; gap: 16rpx; }
+.v4-page.page.v4-core-page.plan-detail-page .edit-actions .edit-btn { min-height: 88rpx; padding: 20rpx; border-radius: 22rpx; font-size: 26rpx; line-height: 44rpx; }
+.v4-page.page.v4-core-page.plan-detail-page .edit-actions .secondary-button { flex: 1; background: var(--color-surface); border: 1px solid var(--color-border); color: var(--color-text-secondary); }
+.v4-page.page.v4-core-page.plan-detail-page .edit-actions .primary-button { flex: 2; background: var(--color-primary-soft); border: 1px solid var(--color-primary-border); color: var(--color-primary-strong); box-shadow: none; }
+
+/* Date range reads as one setting group rather than two text inputs. */
+.v4-page.page.v4-core-page.plan-detail-page .date-range-pickers {
+  flex-direction: column;
+  gap: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 18rpx;
+  overflow: hidden;
+  background: var(--color-surface-muted);
+}
+.v4-page.page.v4-core-page.plan-detail-page .date-range-field {
+  flex: none;
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+  gap: 16rpx;
+  padding: 0 20rpx;
+  box-sizing: border-box;
+}
+.v4-page.page.v4-core-page.plan-detail-page .date-range-field + .date-range-field {
+  border-top: 1px solid var(--color-border);
+}
+.v4-page.page.v4-core-page.plan-detail-page .plan-date-label {
+  flex: 0 0 auto;
+  color: var(--color-text-secondary);
+  font-size: 24rpx;
+}
+.v4-page.page.v4-core-page.plan-detail-page .date-range-field .date-range-control {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  min-height: 88rpx;
+  padding: 16rpx 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  justify-content: flex-end;
+}
+.v4-page.page.v4-core-page.plan-detail-page .date-range-control .picker-value {
+  flex: 0 1 auto;
+  text-align: right;
+  font-size: 24rpx;
+  line-height: 36rpx;
 }

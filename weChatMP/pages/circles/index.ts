@@ -1,3 +1,5 @@
+import { captureAccountCacheScope, isCurrentAccountCacheScope, readAccountCache, writeAccountCache, removeAccountCache } from '../../utils/account-cache';
+import { env } from '../../config/env';
 import { ROUTES } from '../../constants/routes';
 import { authStore } from '../../stores/auth';
 import {
@@ -31,12 +33,24 @@ interface RecommendRow extends Group {
 
 /** 首页预览一屏约 4 个；超出后横向滑动查看 */
 const PREVIEW_VISIBLE = 4;
+const MINE_PAGE_SIZE = 5;
+const MINE_CACHE_TTL = 5 * 60 * 1000;
+interface MinePagesCache { ownerId: string; savedAt: number; total: number; pages: Record<string, Group[]>; }
 const RECOMMEND_LIMIT = 5;
 const RECOMMEND_PAGE_SIZE = 30;
 
 function errorText(error: unknown): string {
   if (error instanceof AppError) {
     if (error.code === 'UNAUTHORIZED' || error.code === 'SESSION_INVALID') return '请先登录';
+    if (
+      env.name === 'development' &&
+      (error.code === 'NETWORK_ERROR' || error.code === 'TIMEOUT')
+    ) {
+      const host = String(env.apiBaseUrl || '')
+        .replace(/^https?:\/\//i, '')
+        .split('/')[0];
+      return host ? `${error.message}（${host}）` : error.message;
+    }
     return error.message;
   }
   return '圈子列表暂时无法加载';
@@ -58,17 +72,22 @@ function readWindowMetrics() {
 
 Page({
   mineVersion: 0,
+  mineMediaVersion: 0,
+  mineDragged: false,
+  mineCache: null as MinePagesCache | null,
   recommendVersion: 0,
   inboxVersion: 0,
 
   onHide() {
     this.mineVersion++;
+    this.mineMediaVersion++;
     this.recommendVersion++;
     this.inboxVersion++;
   },
 
   onUnload() {
     this.mineVersion++;
+    this.mineMediaVersion++;
     this.recommendVersion++;
     this.inboxVersion++;
   },
@@ -81,6 +100,8 @@ Page({
     items: [] as MineRow[],
     previewItems: [] as MineRow[],
     mineScrollable: false,
+    minePage: 1,
+    mineHasMore: false,
     statusBarHeight: 20,
     navBarHeight: 44,
     navHeight: 64,
@@ -97,6 +118,11 @@ Page({
   },
 
   onShow() {
+    if (typeof this.getTabBar === 'function') {
+      this.getTabBar()?.setSelected?.(0);
+    }
+    this.mineDragged = false;
+    this.setData({ loading: false });
     const isAuthenticated = authStore.getState().isAuthenticated;
     this.setData({
       isAuthenticated,
@@ -147,46 +173,67 @@ Page({
     });
   },
 
-  async loadMine() {
+  onMineDrag() { this.mineDragged = true; },
+
+  onMineScrollLower() {
+    if (!this.mineDragged || this.data.loading || !this.data.mineHasMore) return;
+    void this.loadMine(true);
+  },
+
+  async loadMine(append = false) {
+    if (this.data.loading) return;
     const version = ++this.mineVersion;
     const userId = authStore.getState().user?.id;
-    const current = () => version === this.mineVersion && userId === authStore.getState().user?.id;
+    const scope = captureAccountCacheScope();
+    const current = () => version === this.mineVersion && userId === authStore.getState().user?.id && scope === captureAccountCacheScope();
+    const page = append ? this.data.minePage + 1 : 1;
+    if (!append) {
+      this.mineMediaVersion++;
+      const stored = readAccountCache<MinePagesCache>('my-circles', 'home-preview-5', scope);
+      const cached = stored || this.mineCache;
+      this.mineCache = cached && cached.ownerId === userId && Date.now() - cached.savedAt < MINE_CACHE_TTL
+        ? cached : { ownerId: userId || '', savedAt: Date.now(), total: 0, pages: {} };
+    }
+    const mediaVersion = this.mineMediaVersion;
     this.setData({ loading: true, error: '' });
     try {
-      const result = await groupService.mine(1, 20);
-      if (!current()) return;
-      const rows = result.items.map((item) => ({
-        ...item,
-        coverUrl: COVER_PLACEHOLDER,
-        roleLabel: roleOrPendingLabel(item),
-        isOwner: item.myRole === 'OWNER',
-        isPlaceholder: true,
-        nameInitial: nameInitial(item.name),
-      }));
-      this.setData({
-        items: rows,
-        previewItems: rows,
-        mineScrollable: rows.length > PREVIEW_VISIBLE,
-      });
-      rows.forEach((item, index) => {
+      let groups = this.mineCache?.pages[String(page)];
+      let total = this.mineCache?.total || 0;
+      if (!groups) {
+        const result = await groupService.mine(page, MINE_PAGE_SIZE);
+        if (!current()) return;
+        groups = result.items.slice(0, MINE_PAGE_SIZE);
+        total = Number.isFinite(result.total) ? result.total : groups.length;
+        this.mineCache = { ownerId: userId || '', savedAt: this.mineCache?.savedAt || Date.now(), total,
+          pages: { ...this.mineCache?.pages, [String(page)]: groups } };
+        if (isCurrentAccountCacheScope(scope)) writeAccountCache('my-circles', 'home-preview-5', this.mineCache, scope);
+      }
+      const rows = groups.map((item) => ({ ...item, coverUrl: COVER_PLACEHOLDER, roleLabel: roleOrPendingLabel(item),
+        isOwner: item.myRole === 'OWNER', isPlaceholder: true, nameInitial: nameInitial(item.name) }));
+      const seen = new Set(append ? this.data.items.map(item => item.id) : []);
+      const incoming = rows.filter(item => !seen.has(item.id));
+      const offset = append ? this.data.items.length : 0;
+      const items = append ? [...this.data.items, ...incoming] : incoming;
+      this.setData({ items, previewItems: items, mineScrollable: items.length > PREVIEW_VISIBLE,
+        minePage: page, mineHasMore: groups.length > 0 && page * MINE_PAGE_SIZE < total });
+      incoming.forEach((item, position) => {
+        const index = offset + position;
         void resolvePreviewUrl(item.coverFileId).then((coverUrl) => {
-          if (!current()) return;
-          this.setData({
-            [`items[${index}].coverUrl`]: coverUrl,
-            [`items[${index}].isPlaceholder`]: isCoverPlaceholder(coverUrl),
-            [`previewItems[${index}].coverUrl`]: coverUrl,
-            [`previewItems[${index}].isPlaceholder`]: isCoverPlaceholder(coverUrl),
-          });
-        });
+          if (mediaVersion !== this.mineMediaVersion || userId !== authStore.getState().user?.id || scope !== captureAccountCacheScope() || this.data.items[index]?.id !== item.id) return;
+          this.setData({ [`items[${index}].coverUrl`]: coverUrl, [`items[${index}].isPlaceholder`]: isCoverPlaceholder(coverUrl),
+            [`previewItems[${index}].coverUrl`]: coverUrl, [`previewItems[${index}].isPlaceholder`]: isCoverPlaceholder(coverUrl) });
+        }).catch(() => { /* A failed cover must not interrupt the circle list. */ });
       });
     } catch (error) {
-      if (current()) this.setData({ error: errorText(error) });
+      if (current()) this.setData(append ? {} : { error: errorText(error) });
     } finally {
       if (current()) this.setData({ loading: false });
     }
   },
 
   reloadMine() {
+    this.mineCache = null;
+    removeAccountCache('my-circles', 'home-preview-5', captureAccountCacheScope());
     void this.loadMine();
   },
 

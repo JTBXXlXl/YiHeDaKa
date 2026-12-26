@@ -1,3 +1,4 @@
+import { showModal, showToast } from '../../utils/ui-overlay';
 import { ROUTES } from '../../constants/routes';
 import {
   formatInboxTime,
@@ -8,6 +9,8 @@ import {
   mapInboxError,
   type InboxMessage,
 } from '../../services/inbox';
+
+const PAGE_SIZE = 8;
 
 interface InboxRow extends InboxMessage {
   kindLabel: string;
@@ -33,6 +36,12 @@ function toRow(row: InboxMessage): InboxRow {
 }
 
 Page({
+  /** 已加载站内信缓存，避免重复请求同一页 */
+  inboxCache: [] as InboxRow[],
+  nextPage: 1,
+  totalCached: 0,
+  unreadCached: 0,
+
   data: {
     loading: true,
     loadingMore: false,
@@ -40,7 +49,6 @@ Page({
     error: '',
     items: [] as InboxRow[],
     page: 1,
-    pageSize: 20,
     total: 0,
     unreadCount: 0,
     readCount: 0,
@@ -60,50 +68,88 @@ Page({
     void this.reload().finally(() => wx.stopPullDownRefresh());
   },
 
-  async reload() {
-    this.setData({ loading: true, error: '', loadMoreError: '', page: 1 });
-    try {
-      const data = await inboxService.list(1, this.data.pageSize);
-      const items = (data.items || []).map(toRow);
-      const total = data.total || 0;
-      const unreadCount = data.unreadCount || 0;
-      this.setData({
-        loading: false,
-        items,
-        page: 1,
-        total,
-        unreadCount,
-        readCount: Math.max(0, total - unreadCount),
-        hasMore: items.length < total,
-        selectedIds: [],
-      });
-    } catch (error) {
-      this.setData({ loading: false, error: mapInboxError(error) });
-    }
+  onReachBottom() {
+    if (this.data.loading || this.data.loadingMore || this.data.selecting) return;
+    if (!this.data.hasMore && !this.data.loadMoreError) return;
+    void this.fetchPage(false);
   },
 
-  async loadMore() {
-    if (this.data.loading || this.data.loadingMore || !this.data.hasMore) return;
-    const next = this.data.page + 1;
-    this.setData({ loadingMore: true, loadMoreError: '' });
-    try {
-      const data = await inboxService.list(next, this.data.pageSize);
-      const more = (data.items || []).map(toRow);
-      const items = this.data.items.concat(more);
-      const total = data.total || 0;
-      const unreadCount = data.unreadCount || 0;
+  retryLoadMore() {
+    if (this.data.loadingMore) return;
+    void this.fetchPage(false);
+  },
+
+  async reload() {
+    this.inboxCache = [];
+    this.nextPage = 1;
+    this.totalCached = 0;
+    this.unreadCached = 0;
+    await this.fetchPage(true);
+  },
+
+  async fetchPage(reset: boolean) {
+    if (!reset && this.data.loadingMore) return;
+    if (!reset && !this.data.hasMore && !this.data.loadMoreError) return;
+
+    const page = reset ? 1 : this.nextPage;
+    const needed = page * PAGE_SIZE;
+    if (!reset && this.inboxCache.length >= needed) {
+      this.nextPage = page + 1;
       this.setData({
-        loadingMore: false,
+        items: this.inboxCache.slice(0, needed),
+        page,
+        hasMore: needed < this.totalCached,
+        total: this.totalCached,
+        unreadCount: this.unreadCached,
+        readCount: Math.max(0, this.totalCached - this.unreadCached),
+      });
+      return;
+    }
+
+    this.setData({
+      loading: reset && this.inboxCache.length === 0,
+      loadingMore: !reset,
+      error: reset ? '' : this.data.error,
+      loadMoreError: '',
+    });
+    try {
+      const data = await inboxService.list(page, PAGE_SIZE);
+      const rows = (data.items || []).map(toRow);
+      if (reset) {
+        this.inboxCache = rows;
+      } else {
+        const seen = new Set(this.inboxCache.map((item) => item.id));
+        for (const row of rows) {
+          if (!seen.has(row.id)) this.inboxCache.push(row);
+        }
+      }
+      this.totalCached = Number(data.total) || this.inboxCache.length;
+      this.unreadCached = Number(data.unreadCount) || 0;
+      this.nextPage = page + 1;
+      const selected = new Set(this.data.selectedIds);
+      const items = this.inboxCache.map((row) => ({
+        ...row,
+        selected: selected.has(row.id),
+      }));
+      this.setData({
         items,
-        page: next,
-        total,
-        unreadCount,
-        readCount: Math.max(0, total - unreadCount),
-        hasMore: items.length < total,
+        page,
+        total: this.totalCached,
+        unreadCount: this.unreadCached,
+        readCount: Math.max(0, this.totalCached - this.unreadCached),
+        hasMore: this.inboxCache.length < this.totalCached,
+        selectedIds: reset ? [] : this.data.selectedIds,
         loadMoreError: '',
+        error: '',
       });
     } catch (error) {
-      this.setData({ loadingMore: false, loadMoreError: mapInboxError(error) });
+      if (reset) {
+        this.setData({ error: mapInboxError(error), items: [], hasMore: false });
+      } else {
+        this.setData({ loadMoreError: mapInboxError(error) });
+      }
+    } finally {
+      this.setData({ loading: false, loadingMore: false });
     }
   },
 
@@ -112,13 +158,19 @@ Page({
     this.setData({ actionBusy: true });
     try {
       await inboxService.markAllRead();
+      this.inboxCache = this.inboxCache.map((row) => ({
+        ...row,
+        unread: false,
+        readAt: row.readAt || new Date().toISOString(),
+      }));
+      this.unreadCached = 0;
       this.setData({
         items: this.data.items.map((row) => ({ ...row, unread: false, readAt: row.readAt || new Date().toISOString() })),
         unreadCount: 0,
         readCount: this.data.total,
       });
     } catch (error) {
-      wx.showToast({ title: mapInboxError(error), icon: 'none' });
+      showToast({ title: mapInboxError(error), icon: 'none' });
     } finally {
       this.setData({ actionBusy: false });
     }
@@ -137,14 +189,14 @@ Page({
     else selected.add(id);
     this.setData({
       selectedIds: [...selected],
-      items: this.data.items.map((row) => row.id === id ? { ...row, selected: selected.has(id) } : row),
+      items: this.data.items.map((row) => (row.id === id ? { ...row, selected: selected.has(id) } : row)),
     });
   },
 
   deleteSelected() {
     const ids = [...this.data.selectedIds];
     if (!ids.length || this.data.deleting) return;
-    wx.showModal({
+    showModal({
       title: '删除站内信',
       content: `确定删除选中的 ${ids.length} 条站内信吗？删除后无法恢复。`,
       confirmText: '删除',
@@ -169,9 +221,9 @@ Page({
       }
       await this.reload();
       this.setData({ selecting: false });
-      if (failed) wx.showToast({ title: `${failed} 条删除失败，请重试`, icon: 'none' });
+      if (failed) showToast({ title: `${failed} 条删除失败，请重试`, icon: 'none' });
     } catch (error) {
-      wx.showToast({ title: mapInboxError(error), icon: 'none' });
+      showToast({ title: mapInboxError(error), icon: 'none' });
     } finally {
       this.setData({ deleting: false });
     }
@@ -188,13 +240,17 @@ Page({
       this.toggleSelected(event);
       return;
     }
-    const wasUnread = this.data.items.some((row) => row.id === id && row.unread);
+    const wasUnread = this.data.items.some((item) => item.id === id && item.unread);
     try {
       if (wasUnread) {
         await inboxService.markRead(id);
+        this.inboxCache = this.inboxCache.map((item) =>
+          item.id === id ? { ...item, unread: false, readAt: new Date().toISOString() } : item,
+        );
+        this.unreadCached = Math.max(0, this.unreadCached - 1);
         this.setData({
-          items: this.data.items.map((row) =>
-            row.id === id ? { ...row, unread: false, readAt: new Date().toISOString() } : row,
+          items: this.data.items.map((item) =>
+            item.id === id ? { ...item, unread: false, readAt: new Date().toISOString() } : item,
           ),
           unreadCount: Math.max(0, this.data.unreadCount - 1),
           readCount: Math.min(this.data.total, this.data.readCount + 1),
@@ -208,10 +264,13 @@ Page({
       return;
     }
     if (canOpen === false || canOpen === 'false' || !submissionId) {
-      wx.showToast({
-        title: kind === 'REPORT_RESULT' ? inboxCopy.reportResult :
-          (kind === 'COMMENT' || kind === 'REPLY' || kind === 'REVIEW' || kind === 'LIKE_SUMMARY')
-            ? inboxCopy.closedTarget : inboxCopy.noDetail,
+      showToast({
+        title:
+          kind === 'REPORT_RESULT'
+            ? inboxCopy.reportResult
+            : kind === 'COMMENT' || kind === 'REPLY' || kind === 'REVIEW' || kind === 'LIKE_SUMMARY'
+              ? inboxCopy.closedTarget
+              : inboxCopy.noDetail,
         icon: 'none',
       });
       return;

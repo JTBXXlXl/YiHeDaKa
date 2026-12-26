@@ -1,0 +1,8 @@
+.app-sheet-mask { position:fixed; top:0; right:0; bottom:0; left:0; display:flex; align-items:flex-end; background:var(--color-popup-mask, rgba(37,32,52,.24)); }
+.app-sheet-panel { width:100%; box-sizing:border-box; }
+.app-sheet-mask--popover { align-items:flex-start; justify-content:flex-end; padding:136rpx 40rpx 0; background:rgba(37,32,52,.12); }
+.app-sheet-panel--popover { width:auto; max-width:calc(100vw - 80rpx); }
+@keyframes sheet-arrive { from { opacity:0; transform:translateY(12rpx); } to { opacity:1; transform:translateY(0); } }
+@media (prefers-reduced-motion:reduce) { .app-sheet-panel { animation:none; } }
+
+@media (prefers-reduced-motion:no-preference) { .app-sheet-panel { animation:sheet-arrive 180ms cubic-bezier(.2,.8,.2,1); } }

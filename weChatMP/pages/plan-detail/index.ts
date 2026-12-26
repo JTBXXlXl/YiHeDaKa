@@ -1,10 +1,6 @@
+import { showModal, showToast } from '../../utils/ui-overlay';
 import { ROUTES } from '../../constants/routes';
-import {
-  activityService,
-  formatRuleVersionHint,
-  participationListHint,
-  type Activity,
-} from '../../services/activities';
+import { participationListHint } from '../../services/activities';
 import { AppError } from '../../services/http';
 import { groupService } from '../../services/groups';
 import {
@@ -17,18 +13,8 @@ import {
   type PlanTask,
 } from '../../services/plans';
 import { authStore } from '../../stores/auth';
-import {
-  completionProgressLabel,
-  completionService,
-  completionStateLabel,
-  completionToneClass,
-  mapCompletionError,
-  shouldShowCompletionBadge,
-} from '../../services/completion';
-import { harvestSubscribeQuota } from '../../services/reminders';
 
 interface TaskRow extends PlanTask {
-  requiredLabel: string;
   statusLabel: string;
   participationHint: string;
 }
@@ -46,15 +32,69 @@ function isPlanManager(plan: Plan, myRole?: string | null): boolean {
 }
 
 const transitionCopy = {
-  publish: { title: '发布计划', content: '发布后不会自动发布下属任务。确定发布？' },
+  publish: { title: '发布计划', content: '发布后不会自动发布下属活动。确定发布？' },
   end: {
     title: '结束计划',
-    content: '结束后不再统计本计划完成进度，下属任务不会自动结束。确定结束？',
+    content: '结束后不再统计本计划完成进度，下属活动不会自动结束。确定结束？',
   },
   archive: { title: '归档计划', content: '归档后计划不再作为进行中容器。确定归档？' },
 };
 
+const TASK_PAGE_SIZE = 6;
+/** 与 .task-row min-height 对齐，按单页条数占位 */
+const TASK_ROW_HEIGHT_RPX = 102;
+
+function displayDate(value: string): string {
+  return value ? value.replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$1年$2月$3日') : '';
+}
+
+function mapTaskRow(task: PlanTask, groupId: string): TaskRow {
+  return {
+    ...task,
+    statusLabel:
+      task.status === 'DRAFT'
+        ? '草稿'
+        : task.status === 'PUBLISHED'
+          ? '进行中'
+          : task.status === 'ENDED'
+            ? '已结束'
+            : task.status,
+    participationHint: participationListHint({
+      groupId,
+      openToMembers: task.openToMembers,
+    }),
+  };
+}
+
+function calendarDays(year: number, month: number) {
+  const offset = new Date(year, month - 1, 1).getDay();
+  const count = new Date(year, month, 0).getDate();
+  return Array.from({ length: offset + count }, (_, index) => {
+    const day = index - offset + 1;
+    return { key: index, day: day > 0 ? String(day) : '', date: day > 0 ? `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}` : '' };
+  });
+}
+
 Page({
+  noticeTimer: undefined as ReturnType<typeof setTimeout> | undefined,
+  /** 已拉取的活动分页缓存，避免重复请求同一页 */
+  taskCache: [] as TaskRow[],
+  taskNextPage: 1,
+  taskTotalCached: 0,
+
+  onUnload() {
+    if (this.noticeTimer !== undefined) clearTimeout(this.noticeTimer);
+  },
+
+  showSuccessNotice(message: string) {
+    if (this.noticeTimer !== undefined) clearTimeout(this.noticeTimer);
+    this.setData({ notice: message });
+    this.noticeTimer = setTimeout(() => {
+      this.noticeTimer = undefined;
+      if (this.data.notice === message) this.setData({ notice: '' });
+    }, 3000);
+  },
+
   data: {
     id: '',
     loading: true,
@@ -64,26 +104,32 @@ Page({
     plan: {} as Plan,
     statusLabel: '',
     rangeText: '',
-    ruleVersionHint: '',
     canManage: false,
     nextAction: '' as '' | 'publish' | 'end' | 'archive',
     nextActionLabel: '',
     nextActionHint: '',
     tasks: [] as TaskRow[],
+    taskTotal: 0,
+    tasksHasMore: false,
+    tasksLoadingMore: false,
+    taskListMinHeight: TASK_PAGE_SIZE * TASK_ROW_HEIGHT_RPX,
     editing: false,
     editName: '',
     editGoal: '',
     editStartDate: '',
     editEndDate: '',
+    editStartDateText: '',
+    editEndDateText: '',
+    showCalendar: false,
+    dateTarget: 'start' as 'start' | 'end',
+    calendarYear: 2026,
+    calendarMonth: 1,
+    calendarDays: [] as ReturnType<typeof calendarDays>,
+    weekdays: ['日', '一', '二', '三', '四', '五', '六'],
+    draftDate: '',
+    draftDateText: '',
+
     showTaskSheet: false,
-    showBind: false,
-    bindCandidates: [] as Activity[],
-    bindLoading: false,
-    showCompletion: false,
-    completionLabel: '',
-    completionProgress: '',
-    completionTone: '',
-    completionDate: '',
   },
 
   onLoad(options: { id?: string }) {
@@ -111,29 +157,14 @@ Page({
         canManage = false;
       }
       const nextAction = canManage ? allowedPlanTransitions(plan.status)[0] || '' : '';
-      const tasks = (plan.tasks || []).map((task) => ({
-        ...task,
-        requiredLabel: task.requiredInPlan ? '必做' : '选做',
-        statusLabel:
-          task.status === 'DRAFT'
-            ? '草稿'
-            : task.status === 'PUBLISHED'
-              ? '进行中'
-              : task.status === 'ENDED'
-                ? '已结束'
-                : task.status,
-        // 计划任务均属圈子；无 groupId 字段时按群组任务处理
-        participationHint: participationListHint({
-          groupId: plan.groupId,
-          openToMembers: task.openToMembers,
-        }),
-      }));
+      this.taskCache = [];
+      this.taskNextPage = 1;
+      this.taskTotalCached = 0;
       this.setData({
         plan,
         canManage,
         statusLabel: planStatusLabel(plan.status),
-        rangeText: plan.endDate ? `${plan.startDate} ~ ${plan.endDate}` : `${plan.startDate} 起`,
-        ruleVersionHint: formatRuleVersionHint(plan.ruleVersion, plan.ruleEffectiveAt),
+        rangeText: plan.endDate ? `${displayDate(plan.startDate)} ~ ${displayDate(plan.endDate)}` : `${displayDate(plan.startDate)} 起`,
         nextAction,
         nextActionLabel:
           nextAction === 'publish'
@@ -145,30 +176,25 @@ Page({
                 : '',
         nextActionHint:
           nextAction === 'publish'
-            ? '发布后不会自动发布下属任务'
+            ? '发布后不会自动发布下属活动'
             : nextAction === 'end'
               ? '结束后不再统计本计划完成进度'
               : nextAction === 'archive'
                 ? '归档后不再作为进行中容器'
                 : '',
-        tasks,
+        tasks: [],
+        taskTotal: plan.taskCount || 0,
+        tasksHasMore: false,
+        tasksLoadingMore: false,
         editName: plan.name,
         editGoal: plan.goal || '',
         editStartDate: plan.startDate,
+        editStartDateText: displayDate(plan.startDate),
         editEndDate: plan.endDate || '',
+        editEndDateText: displayDate(plan.endDate || ''),
       });
       wx.setNavigationBarTitle({ title: '计划详情' });
-      if (plan.status === 'PUBLISHED' || plan.status === 'ENDED') {
-        void this.loadCompletion();
-      } else {
-        this.setData({
-          showCompletion: false,
-          completionLabel: '',
-          completionProgress: '',
-          completionTone: '',
-          completionDate: '',
-        });
-      }
+      await this.loadTasksPage(true);
     } catch (error) {
       this.setData({ error: errorText(error) });
     } finally {
@@ -176,31 +202,83 @@ Page({
     }
   },
 
-  async loadCompletion() {
-    if (!this.data.id) return;
-    try {
-      const status = await completionService.plan(this.data.id);
+  async loadTasksPage(reset: boolean) {
+    if (!this.data.id || this.data.tasksLoadingMore) return;
+    if (!reset && !this.data.tasksHasMore) return;
+
+    const page = reset ? 1 : this.taskNextPage;
+    // 已缓存页：直接用本地数据，不重复打后端
+    const cachedEnd = this.taskCache.length;
+    const needed = page * TASK_PAGE_SIZE;
+    if (!reset && cachedEnd >= needed) {
       this.setData({
-        showCompletion: shouldShowCompletionBadge(status.state),
-        completionLabel: completionStateLabel(status.state, 'PLAN'),
-        completionProgress: completionProgressLabel(status),
-        completionTone: completionToneClass(status.state),
-        completionDate: status.businessDate || '',
+        tasks: this.taskCache.slice(0, needed),
+        tasksHasMore: needed < this.taskTotalCached,
+      });
+      this.taskNextPage = page + 1;
+      return;
+    }
+
+    this.setData({ tasksLoadingMore: true });
+    try {
+      const result = await planService.listTasks(this.data.id, page, TASK_PAGE_SIZE);
+      const mapped = (result.items || []).map((task) => mapTaskRow(task, this.data.plan.groupId));
+      if (reset) {
+        this.taskCache = mapped;
+      } else {
+        const seen = new Set(this.taskCache.map((item) => item.id));
+        for (const row of mapped) {
+          if (!seen.has(row.id)) this.taskCache.push(row);
+        }
+      }
+      this.taskTotalCached = Number(result.total) || this.taskCache.length;
+      this.taskNextPage = page + 1;
+      this.setData({
+        tasks: this.taskCache.slice(),
+        taskTotal: this.taskTotalCached,
+        tasksHasMore: this.taskCache.length < this.taskTotalCached,
       });
     } catch (error) {
-      this.setData({
-        showCompletion: false,
-        completionLabel: '',
-        completionProgress: mapCompletionError(error),
-        completionTone: 'completion--muted',
-        completionDate: '',
-      });
+      if (reset) {
+        this.setData({ error: errorText(error), tasks: [], tasksHasMore: false });
+      } else {
+        this.showSuccessNotice(errorText(error));
+      }
+    } finally {
+      this.setData({ tasksLoadingMore: false });
     }
   },
 
+  onReachBottom() {
+    if (!this.data.editing) void this.loadTasksPage(false);
+  },
+
   openTask(event: WechatMiniprogram.TouchEvent) {
-    const id = event.currentTarget.dataset.id as string;
-    if (id) wx.navigateTo({ url: `${ROUTES.activityDetail}?id=${encodeURIComponent(id)}` });
+    const id = String(event.currentTarget.dataset.id || '');
+    if (!id) return;
+    const task = this.data.tasks.find((item) => item.id === id);
+    const route = task?.status === 'DRAFT' ? ROUTES.activityCreate : ROUTES.activityDetail;
+    this.openActivityPage(`${route}?id=${encodeURIComponent(id)}`);
+  },
+
+  openActivityPage(url: string) {
+    const failed = (error: WechatMiniprogram.GeneralCallbackResult) => {
+      const message = error.errMsg || '页面跳转失败';
+      this.setData({ notice: `无法打开活动：${message}` });
+      showToast({ title: '打开失败，请查看页面提示', icon: 'none' });
+    };
+    const replace = () => wx.redirectTo({ url, fail: failed });
+    if (typeof getCurrentPages === 'function' && getCurrentPages().length >= 10) {
+      replace();
+      return;
+    }
+    wx.navigateTo({
+      url,
+      fail: (error) => {
+        if (/limit exceed|page.*limit|webview.*limit/i.test(error.errMsg || '')) replace();
+        else failed(error);
+      },
+    });
   },
 
   startEdit() {
@@ -216,7 +294,9 @@ Page({
       editName: this.data.plan.name,
       editGoal: this.data.plan.goal || '',
       editStartDate: this.data.plan.startDate,
+      editStartDateText: displayDate(this.data.plan.startDate),
       editEndDate: this.data.plan.endDate || '',
+      editEndDateText: displayDate(this.data.plan.endDate || ''),
     });
   },
 
@@ -226,11 +306,37 @@ Page({
   onEditGoal(event: WechatMiniprogram.TextareaInput) {
     this.setData({ editGoal: event.detail.value });
   },
-  onEditStart(event: WechatMiniprogram.PickerChange) {
-    this.setData({ editStartDate: String(event.detail.value) });
+  openCalendar(event: WechatMiniprogram.TouchEvent) {
+    const dateTarget = event.currentTarget.dataset.target === 'end' ? 'end' : 'start';
+    const draftDate = (dateTarget === 'end' ? this.data.editEndDate : this.data.editStartDate) || this.data.editStartDate;
+    const [calendarYear, calendarMonth] = draftDate.split('-').map(Number);
+    this.setData({ showCalendar: true, dateTarget, draftDate, draftDateText: displayDate(draftDate), calendarYear, calendarMonth, calendarDays: calendarDays(calendarYear, calendarMonth) });
   },
-  onEditEnd(event: WechatMiniprogram.PickerChange) {
-    this.setData({ editEndDate: String(event.detail.value) });
+  closeCalendar() { this.confirmDate(); },
+  changeMonth(event: WechatMiniprogram.TouchEvent) {
+    const date = new Date(this.data.calendarYear, this.data.calendarMonth - 1 + Number(event.currentTarget.dataset.step), 1);
+    const calendarYear = date.getFullYear();
+    const calendarMonth = date.getMonth() + 1;
+    this.setData({ calendarYear, calendarMonth, calendarDays: calendarDays(calendarYear, calendarMonth) });
+  },
+  selectDate(event: WechatMiniprogram.TouchEvent) {
+    const draftDate = String(event.currentTarget.dataset.date || '');
+    if (draftDate) this.setData({ draftDate, draftDateText: displayDate(draftDate) });
+  },
+  confirmDate() {
+    if (this.data.dateTarget === 'end' && this.data.draftDate < this.data.editStartDate) {
+      showToast({ title: '结束日期不能早于开始日期', icon: 'none' });
+      return;
+    }
+    if (this.data.dateTarget === 'start') {
+      const clearEnd = Boolean(this.data.editEndDate && this.data.editEndDate < this.data.draftDate);
+      this.setData({ editStartDate: this.data.draftDate, editStartDateText: displayDate(this.data.draftDate), ...(clearEnd ? { editEndDate: '', editEndDateText: '' } : {}), showCalendar: false, error: '' });
+    } else {
+      this.setData({ editEndDate: this.data.draftDate, editEndDateText: displayDate(this.data.draftDate), showCalendar: false, error: '' });
+    }
+  },
+  clearEndDate() {
+    this.setData({ editEndDate: '', editEndDateText: '' });
   },
 
   async saveEdit() {
@@ -258,7 +364,7 @@ Page({
       await planService.update(this.data.id, input);
       this.setData({ editing: false });
       await this.load();
-      this.setData({ notice: '已保存' });
+      this.showSuccessNotice('已保存');
     } catch (error) {
       this.setData({ notice: errorText(error) });
     } finally {
@@ -269,9 +375,12 @@ Page({
   async confirmTransition() {
     const action = this.data.nextAction;
     if (!action || this.data.busy) return;
+    if (action === 'publish') {
+      await this.runTransition(action);
+      return;
+    }
     const copy = transitionCopy[action];
-    await harvestSubscribeQuota();
-    wx.showModal({
+    showModal({
       title: copy.title,
       content: copy.content,
       success: (res) => {
@@ -285,7 +394,7 @@ Page({
     try {
       await planService.transition(this.data.id, action);
       await this.load();
-      this.setData({ notice: '操作成功' });
+      this.showSuccessNotice('操作成功');
     } catch (error) {
       this.setData({ notice: errorText(error) });
     } finally {
@@ -306,99 +415,11 @@ Page({
     this.setData({ showTaskSheet: false });
   },
 
-  async openBindPanel() {
-    if (!this.data.canManage || this.data.busy) return;
-    this.setData({ showTaskSheet: false, showBind: true, bindLoading: true, notice: '' });
-    try {
-      const result = await activityService.list(1, undefined, 50, undefined, this.data.plan.groupId);
-      const bound = new Set((this.data.plan.tasks || []).map((t) => t.id));
-      const candidates = result.items.filter(
-        (item) =>
-          item.type === 'CHECKIN' &&
-          !item.planId &&
-          !bound.has(item.id) &&
-          item.status !== 'ARCHIVED',
-      );
-      this.setData({ bindCandidates: candidates });
-    } catch (error) {
-      this.setData({ notice: errorText(error), showBind: false });
-    } finally {
-      this.setData({ bindLoading: false });
-    }
-  },
-
-  closeBind() {
-    this.setData({ showBind: false });
-  },
-
   noop() {},
-
-  async bindTask(event: WechatMiniprogram.TouchEvent) {
-    const activityId = event.currentTarget.dataset.id as string;
-    if (!activityId || this.data.busy) return;
-    this.setData({ busy: true, notice: '' });
-    try {
-      await harvestSubscribeQuota();
-      await planService.bind(this.data.id, activityId, true);
-      this.setData({ showBind: false });
-      await this.load();
-      this.setData({ notice: '已加入计划（默认必做）' });
-    } catch (error) {
-      this.setData({ notice: errorText(error) });
-    } finally {
-      this.setData({ busy: false });
-    }
-  },
-
-  async toggleRequired(event: WechatMiniprogram.TouchEvent) {
-    if (!this.data.canManage || this.data.busy) return;
-    const activityId = event.currentTarget.dataset.id as string;
-    const requiredRaw = event.currentTarget.dataset.required;
-    const required = requiredRaw === true || requiredRaw === 'true';
-    if (!activityId) return;
-    this.setData({ busy: true, notice: '' });
-    try {
-      await planService.setRequired(this.data.id, activityId, !required);
-      await this.load();
-    } catch (error) {
-      this.setData({ notice: errorText(error) });
-    } finally {
-      this.setData({ busy: false });
-    }
-  },
-
-  unbindTask(event: WechatMiniprogram.TouchEvent) {
-    if (!this.data.canManage || this.data.busy) return;
-    const activityId = event.currentTarget.dataset.id as string;
-    if (!activityId) return;
-    wx.showModal({
-      title: '移出任务',
-      content: '移出后任务变为独立任务，历史打卡保留。确定移出？',
-      success: (res) => {
-        if (!res.confirm) return;
-        void this.runUnbind(activityId);
-      },
-    });
-  },
-
-  async runUnbind(activityId: string) {
-    this.setData({ busy: true, notice: '' });
-    try {
-      await planService.unbind(this.data.id, activityId);
-      await this.load();
-      this.setData({ notice: '已移出计划' });
-    } catch (error) {
-      this.setData({ notice: errorText(error) });
-    } finally {
-      this.setData({ busy: false });
-    }
-  },
 
   createTaskInPlan() {
     if (!this.data.canManage) return;
     this.setData({ showTaskSheet: false });
-    wx.navigateTo({
-      url: `${ROUTES.activityCreate}?groupId=${encodeURIComponent(this.data.plan.groupId)}&planId=${encodeURIComponent(this.data.id)}`,
-    });
+    this.openActivityPage(`${ROUTES.activityCreate}?groupId=${encodeURIComponent(this.data.plan.groupId)}&planId=${encodeURIComponent(this.data.id)}`);
   },
 });

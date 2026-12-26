@@ -17,10 +17,10 @@ const {
 const { AppError } = require('../.test-build/services/http.js');
 
 describe('reminders helpers (M15-FE-01)', () => {
-  it('defaults both switches off', () => {
+  it('defaults both switches on', () => {
     assert.deepEqual(defaultReminderSettings(), {
-      systemPushEnabled: false,
-      incompleteReminderEnabled: false,
+      systemPushEnabled: true,
+      incompleteReminderEnabled: true,
     });
   });
 

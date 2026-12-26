@@ -1,68 +1,38 @@
-<view class="page safe-bottom plan-detail-page">
+<page-meta page-style="{{appThemeStyle}}" />
+<view class="page v4-page v4-light-page v4-core-page safe-bottom plan-detail-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" theme-id="{{appThemeId}}" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
   <view wx:if="{{loading}}" class="card state-card">
-    <image class="state-icon" src="/assets/icons/calendar.svg" mode="aspectFit" aria-hidden="true"></image>
+    <image class="state-icon" src="{{appThemeIcons['calendar']}}" mode="aspectFit" aria-hidden="true"></image>
     <text class="state-title">正在加载计划…</text>
     <text class="state-desc">请稍候，马上为你呈现计划详情。</text>
   </view>
 
   <view wx:elif="{{error}}" class="card state-card">
-    <image class="state-icon" src="/assets/icons/help.svg" mode="aspectFit" aria-hidden="true"></image>
+    <image class="state-icon" src="{{appThemeIcons['help']}}" mode="aspectFit" aria-hidden="true"></image>
     <text class="state-title">计划暂时无法加载</text>
     <text class="state-desc state-desc--error">{{error}}</text>
     <button class="secondary-button state-action pressable" bindtap="load">重新加载</button>
   </view>
 
   <block wx:else>
-    <view class="page-heading">
-      <view class="page-title">{{plan.name}}</view>
-      <view class="heading-meta">
-        <text class="status-pill status-pill--{{plan.status}}">{{statusLabel}}</text>
-        <text class="heading-range">{{rangeText}}</text>
+    <view wx:if="{{!editing}}" class="plan-overview">
+      <view class="plan-overview-heading">
+        <text class="plan-overview-name">{{plan.name}}</text>
+        <text class="plan-overview-status">{{statusLabel}}</text>
       </view>
-      <text wx:if="{{plan.goal && !editing}}" class="page-subtitle">{{plan.goal}}</text>
-    </view>
-
-    <view wx:if="{{!editing}}" class="info-section">
-      <view class="section-heading">
-        <text class="section-label">计划信息</text>
-        <view
-          wx:if="{{canManage && (plan.status === 'DRAFT' || plan.status === 'PUBLISHED')}}"
-          class="section-edit pressable"
-          bindtap="startEdit"
-          aria-role="button"
-          aria-label="编辑资料"
-        >
-          <image class="section-edit-icon" src="/assets/icons/edit-profile.svg" mode="aspectFit" aria-hidden="true"></image>
-        </view>
+      <view class="plan-overview-time">
+        <image src="{{appThemeIcons['calendar']}}" mode="aspectFit" aria-hidden="true" />
+        <text>{{rangeText}}</text>
       </view>
-      <view class="card info-card">
-        <view class="info-row">
-          <text class="info-label">起止时间</text>
-          <text class="info-value">{{rangeText}}</text>
-        </view>
-        <view class="info-divider" aria-hidden="true"></view>
-        <view class="info-row">
-          <text class="info-label">计划状态</text>
-          <text class="info-value">{{statusLabel}}</text>
-        </view>
-        <view class="info-divider" aria-hidden="true"></view>
-        <view class="info-row info-row--stack">
-          <text class="info-label">计划规则</text>
-          <text class="info-value info-value--soft">{{ruleVersionHint || ('规则版本 v' + plan.ruleVersion)}}</text>
-        </view>
-        <view class="info-note">单次打卡成功 ≠ 计划已完成</view>
+      <view wx:if="{{plan.goal}}" class="plan-overview-goal">
+        <text class="plan-goal-label">目标说明</text>
+        <text class="plan-goal-content">{{plan.goal}}</text>
       </view>
-    </view>
-
-    <view wx:if="{{showCompletion && !editing}}" class="today-section">
-      <view class="today-card {{completionTone}}">
-        <view class="today-mark" aria-hidden="true"></view>
-        <view class="today-body">
-          <view class="today-top">
-            <text class="today-label">{{completionLabel}}</text>
-            <text wx:if="{{completionDate}}" class="today-date">{{completionDate}}</text>
-          </view>
-          <text class="today-progress">{{completionProgress}}</text>
+      <view wx:if="{{canManage && (plan.status === 'DRAFT' || plan.status === 'PUBLISHED')}}" class="plan-overview-footer">
+        <view class="plan-edit-entry pressable" bindtap="startEdit" aria-role="button" aria-label="编辑计划资料">
+          <image src="{{appThemeIcons['edit-profile']}}" mode="aspectFit" aria-hidden="true" />
+          <text>编辑资料</text>
         </view>
       </view>
     </view>
@@ -72,83 +42,86 @@
         <text class="section-label">编辑资料</text>
       </view>
       <view class="card edit-card">
-        <view class="field field--first">
-          <text class="field-label">名称</text>
-          <input class="field-control" value="{{editName}}" maxlength="60" bindinput="onEditName" />
+        <view class="field field--first edit-name-row">
+          <view class="plan-field-heading"><text class="field-label">计划名称</text></view>
+          <input class="field-control" value="{{editName}}" placeholder="为计划起个名字" maxlength="60" bindinput="onEditName" />
         </view>
         <view class="field">
-          <text class="field-label">目标说明</text>
-          <textarea class="field-control description" value="{{editGoal}}" maxlength="500" bindinput="onEditGoal" />
+          <view class="plan-field-heading"><text class="field-label">目标说明</text><text class="plan-field-count">选填</text></view>
+          <textarea class="field-control description" value="{{editGoal}}" placeholder="写下这份计划想达成的目标" maxlength="500" bindinput="onEditGoal" />
         </view>
-        <view class="field">
-          <text class="field-label">开始日期</text>
-          <picker mode="date" value="{{editStartDate}}" bindchange="onEditStart">
-            <view class="field-control field-control--picker">{{editStartDate}}</view>
-          </picker>
+    <view class="date-range-row">
+      <text class="field-label date-range-label">时间范围</text>
+      <view class="date-range-pickers">
+        <view class="date-range-field">
+          <text class="plan-date-label">开始日期</text>
+          <view class="field-control picker-control date-range-control pressable" data-target="start" bindtap="openCalendar" aria-role="button" aria-label="选择开始日期">
+            <text class="picker-value">{{editStartDateText}}</text>
+          </view>
         </view>
-        <view class="field">
-          <text class="field-label">结束日期</text>
-          <picker mode="date" value="{{editEndDate || editStartDate}}" bindchange="onEditEnd">
-            <view class="field-control field-control--picker">{{editEndDate || '不设置'}}</view>
-          </picker>
-        </view>
-        <view class="edit-actions">
-          <button class="secondary-button edit-btn pressable" disabled="{{busy}}" bindtap="cancelEdit">取消</button>
-          <button class="primary-button edit-btn pressable" loading="{{busy}}" disabled="{{busy}}" bindtap="saveEdit">保存</button>
+        <view class="date-range-field">
+          <text class="plan-date-label">结束日期</text>
+          <view class="field-control picker-control date-range-control date-range-control--end pressable" data-target="end" bindtap="openCalendar" aria-role="button" aria-label="选择结束日期">
+            <text wx:if="{{editEndDate}}" class="date-clear" catchtap="clearEndDate" aria-role="button" aria-label="清空结束日期">清空</text>
+            <text class="picker-value {{editEndDate ? '' : 'picker-value--empty'}}">{{editEndDateText || '不设置结束日'}}</text>
+          </view>
         </view>
       </view>
     </view>
 
-    <view class="task-section">
+      </view>
+        <view class="edit-actions">
+          <button class="secondary-button edit-btn pressable" disabled="{{busy}}" bindtap="cancelEdit">取消</button>
+          <button class="primary-button edit-btn pressable" loading="{{busy}}" disabled="{{busy}}" bindtap="saveEdit">保存修改</button>
+        </view>
+    </view>
+
+    <view wx:if="{{!editing}}" class="task-section">
       <view class="section-heading">
         <view class="section-heading-main">
-          <text class="section-label">活动任务</text>
-          <text class="section-count">{{tasks.length}} 项</text>
+          <text class="section-label">计划内活动 <text class="plan-task-count">{{taskTotal}}</text></text>
         </view>
         <view
           wx:if="{{canManage && !editing}}"
           class="section-add pressable"
-          catchtap="openTaskSheet"
+          catchtap="createTaskInPlan"
           aria-role="button"
-          aria-label="新建任务"
-        >新建任务</view>
+          aria-label="新建活动"
+        >新建活动</view>
       </view>
       <view class="card task-card">
-        <view wx:if="{{tasks.length === 0}}" class="empty-state">
-          <image class="empty-icon" src="/assets/icons/activity.svg" mode="aspectFit" aria-hidden="true"></image>
-          <text class="empty-title">还没有活动任务</text>
-          <text class="empty-desc">{{canManage ? '点右上角新建，创建任务或添加独立任务。' : '等待管理者添加学习任务。'}}</text>
+        <view wx:if="{{tasks.length === 0 && !tasksLoadingMore}}" class="empty-state empty-state--tasks">
+          <image class="empty-icon" src="{{appThemeIcons['activity']}}" mode="aspectFit" aria-hidden="true"></image>
+          <text class="empty-title">还没有计划内活动</text>
         </view>
-        <view wx:for="{{tasks}}" wx:key="id" class="task-row">
-          <view class="task-main pressable" data-id="{{item.id}}" bindtap="openTask">
-            <view class="task-title-row">
-              <text class="task-title">{{item.title}}</text>
-              <text class="task-tag {{item.requiredInPlan ? 'task-tag--required' : ''}}">{{item.requiredLabel}}</text>
-              <text wx:if="{{item.participationHint}}" class="task-tag task-tag--invite">{{item.participationHint}}</text>
+        <block wx:else>
+          <view class="task-list" style="min-height: {{tasksHasMore ? taskListMinHeight : 0}}rpx;">
+            <view wx:for="{{tasks}}" wx:key="id" class="task-row pressable" data-id="{{item.id}}" bindtap="openTask">
+              <view class="task-main">
+                <view class="task-title-row">
+                  <text class="task-title">{{item.title}}</text>
+                  <text wx:if="{{item.participationHint}}" class="task-tag task-tag--invite">{{item.participationHint}}</text>
+                </view>
+              </view>
+              <view class="task-aside">
+                <text class="task-status task-status--{{item.status}}">{{item.statusLabel}}</text>
+                <image
+                  class="task-chevron"
+                  src="{{appThemeIcons['chevron-right']}}"
+                  mode="aspectFit"
+                  aria-hidden="true"
+                ></image>
+              </view>
             </view>
-            <text class="task-meta">{{item.statusLabel}}</text>
           </view>
-          <view wx:if="{{canManage}}" class="task-actions">
-            <text
-              class="task-action pressable"
-              data-id="{{item.id}}"
-              data-required="{{item.requiredInPlan}}"
-              bindtap="toggleRequired"
-            >{{item.requiredInPlan ? '改选做' : '改必做'}}</text>
-            <text class="task-action task-action--danger pressable" data-id="{{item.id}}" bindtap="unbindTask">移出</text>
+          <view class="task-load-footer">
+            <text wx:if="{{tasksLoadingMore}}" class="task-load-hint">正在加载…</text>
+            <text wx:elif="{{tasksHasMore}}" class="task-load-hint">上拉加载更多</text>
+            <text wx:else class="task-load-hint">已全部加载</text>
           </view>
-          <image
-            wx:else
-            class="task-chevron"
-            src="/assets/icons/chevron-right.svg"
-            mode="aspectFit"
-            aria-hidden="true"
-          ></image>
-        </view>
+        </block>
       </view>
     </view>
-
-    <text wx:if="{{notice}}" class="notice-banner">{{notice}}</text>
 
     <view
       wx:if="{{canManage && !editing && nextAction}}"
@@ -159,61 +132,51 @@
     >
       <text class="exit-action-label">{{nextActionLabel}}</text>
     </view>
+    <text wx:if="{{notice}}" class="notice-banner">{{notice}}</text>
   </block>
 
-  <view wx:if="{{showTaskSheet}}" class="sheet-mask" catchtouchmove="noop" bindtap="closeTaskSheet">
+  <app-sheet visible="{{showTaskSheet}}" bindclose="closeTaskSheet">
     <view class="task-sheet" catchtap="noop">
       <view class="sheet-header">
-        <text class="section-label">添加活动任务</text>
+        <text class="section-label">添加活动活动</text>
         <text class="sheet-close pressable" bindtap="closeTaskSheet">关闭</text>
       </view>
       <view class="card sheet-action-list">
         <view class="sheet-action-row pressable" bindtap="createTaskInPlan">
-          <image class="sheet-action-icon" src="/assets/icons/add.svg" mode="aspectFit" aria-hidden="true"></image>
+          <image class="sheet-action-icon" src="{{appThemeIcons['add']}}" mode="aspectFit" aria-hidden="true"></image>
           <view class="sheet-action-copy">
-            <text class="sheet-action-title">创建任务</text>
-            <text class="sheet-action-desc">新建打卡任务并归属到本计划</text>
+            <text class="sheet-action-title">创建活动</text>
+            <text class="sheet-action-desc">新建打卡活动并归属到本计划</text>
           </view>
-          <image class="sheet-action-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
-        </view>
-        <view class="sheet-action-row pressable" bindtap="openBindPanel">
-          <image class="sheet-action-icon" src="/assets/icons/activity.svg" mode="aspectFit" aria-hidden="true"></image>
-          <view class="sheet-action-copy">
-            <text class="sheet-action-title">添加独立任务</text>
-            <text class="sheet-action-desc">将现有独立任务加入本计划</text>
-          </view>
-          <image class="sheet-action-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
+          <image class="sheet-action-chevron" src="{{appThemeIcons['chevron-right']}}" mode="aspectFit" aria-hidden="true"></image>
         </view>
       </view>
     </view>
-  </view>
+  </app-sheet>
 
-  <view wx:if="{{showBind}}" class="sheet-mask" catchtouchmove="noop" bindtap="closeBind">
-    <view class="bind-sheet" catchtap="noop">
-      <view class="sheet-header">
-        <text class="section-label">选择独立任务</text>
-        <text class="sheet-close pressable" bindtap="closeBind">关闭</text>
+  <app-sheet visible="{{showCalendar}}" bindclose="closeCalendar">
+    <view class="calendar-sheet" catchtap="noop">
+      <view class="calendar-handle"></view>
+      <view class="calendar-header">
+        <text class="calendar-title">{{dateTarget === 'start' ? '选择开始日期' : '选择结束日期'}}</text>
+        <view class="calendar-close" bindtap="closeCalendar" aria-role="button" aria-label="关闭">关闭</view>
       </view>
-      <view wx:if="{{bindLoading}}" class="sheet-empty">加载中…</view>
-      <view wx:elif="{{bindCandidates.length === 0}}" class="card sheet-empty-card">
-        <text class="empty-title">暂无可用的独立打卡任务</text>
-        <text class="empty-desc">圈子里还没有可加入本计划的独立任务。</text>
+      <view class="calendar-navigation">
+        <view class="calendar-arrow" data-step="-1" bindtap="changeMonth" aria-role="button" aria-label="上个月">‹</view>
+        <text>{{calendarYear}}年{{calendarMonth}}月</text>
+        <view class="calendar-arrow" data-step="1" bindtap="changeMonth" aria-role="button" aria-label="下个月">›</view>
       </view>
-      <view wx:else class="card bind-list">
-        <view
-          wx:for="{{bindCandidates}}"
-          wx:key="id"
-          class="bind-row pressable"
-          data-id="{{item.id}}"
-          bindtap="bindTask"
-        >
-          <view class="bind-copy">
-            <text class="bind-title">{{item.title}}</text>
-            <text class="bind-hint">加入为必做</text>
-          </view>
-          <image class="bind-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
+      <view class="calendar-grid">
+        <text wx:for="{{weekdays}}" wx:key="*this" class="calendar-weekday">{{item}}</text>
+      </view>
+      <view class="calendar-grid">
+        <view wx:for="{{calendarDays}}" wx:key="key" class="calendar-cell" data-date="{{item.date}}" bindtap="selectDate">
+          <text class="calendar-day {{item.date && item.date === draftDate ? 'calendar-day--selected' : ''}}">{{item.day}}</text>
         </view>
       </view>
     </view>
-  </view>
+  </app-sheet>
+
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>
+<app-overlay theme-icons="{{appThemeIcons}}" id="appOverlay" theme-style="{{appThemeStyle}}" />

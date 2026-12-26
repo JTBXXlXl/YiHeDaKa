@@ -201,7 +201,9 @@ async function main() {
   try {
     const detail = await api(`/plans/${planId}`, { token: owner.accessToken });
     assert(okEnvelope(detail.json), `plan detail: ${JSON.stringify(detail.json)}`);
-    const tasks = detail.json.data.tasks || detail.json.data.items || [];
+    const taskPage = await api(`/plans/${planId}/tasks?page=1&pageSize=50`, { token: owner.accessToken });
+    assert(okEnvelope(taskPage.json), `tasks: ${JSON.stringify(taskPage.json)}`);
+    const tasks = taskPage.json.data.items || [];
     const planned = tasks.find((row) => row.id === plannedClosedId);
     assert(planned, `planned task missing: ${JSON.stringify(tasks).slice(0, 300)}`);
     assert(

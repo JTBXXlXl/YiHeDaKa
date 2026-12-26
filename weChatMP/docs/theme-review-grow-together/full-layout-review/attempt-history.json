@@ -1,0 +1,29 @@
+{
+  "pages/themes/index": {
+    "error": "timeout waiting for automator response"
+  },
+  "pages/login/index": {
+    "error": "Cannot destructure property 'rawPath' of 't.getPageMetaByWebviewId(...)' as it is null."
+  },
+  "pages/account/index": {
+    "error": "Cannot destructure property 'rawPath' of 't.getPageMetaByWebviewId(...)' as it is null."
+  },
+  "pages/notifications/index": {
+    "error": "Cannot destructure property 'rawPath' of 't.getPageMetaByWebviewId(...)' as it is null."
+  },
+  "pages/inbox/index": {
+    "error": "Cannot destructure property 'rawPath' of 't.getPageMetaByWebviewId(...)' as it is null."
+  },
+  "pages/help/index": {
+    "error": "Cannot destructure property 'rawPath' of 't.getPageMetaByWebviewId(...)' as it is null."
+  },
+  "pages/help-article/index": {
+    "error": "Cannot destructure property 'rawPath' of 't.getPageMetaByWebviewId(...)' as it is null."
+  },
+  "pages/onboarding-guide/index": {
+    "error": "Cannot destructure property 'rawPath' of 't.getPageMetaByWebviewId(...)' as it is null."
+  },
+  "pages/platform-ops/index": {
+    "error": "Redirected to pages/circles/index"
+  }
+}

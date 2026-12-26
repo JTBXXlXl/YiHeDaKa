@@ -1,4 +1,6 @@
 {
   "navigationBarTitleText": "成员打卡",
-  "usingComponents": {}
+  "usingComponents": {},
+  "navigationBarBackgroundColor": "#F7F8FC",
+  "backgroundColor": "#F7F8FC"
 }

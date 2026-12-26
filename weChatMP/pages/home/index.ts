@@ -276,7 +276,6 @@ Page({
 
   openTodayAction(event: WechatMiniprogram.TouchEvent) {
     const id = String(event.currentTarget.dataset.id || '');
-    const type = String(event.currentTarget.dataset.type || 'CHECKIN');
     const status = String(event.currentTarget.dataset.status || '');
     if (!id) return;
     this.setData({
@@ -286,10 +285,6 @@ Page({
     });
     if (status === 'done') {
       wx.navigateTo({ url: `${ROUTES.activityDetail}?id=${encodeURIComponent(id)}` });
-      return;
-    }
-    if (type === 'SIGNIN') {
-      wx.navigateTo({ url: `${ROUTES.signinJoin}?activityId=${encodeURIComponent(id)}` });
       return;
     }
     wx.navigateTo({ url: `${ROUTES.checkinSubmit}?activityId=${encodeURIComponent(id)}` });

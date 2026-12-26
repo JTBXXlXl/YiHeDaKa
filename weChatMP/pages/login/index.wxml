@@ -1,8 +1,17 @@
-<view class="login-page">
-  <view class="login-brand">
-    <image class="brand-logo" src="/assets/brand-logo.png" mode="widthFix" aria-label="易合打卡标志"></image>
-    <text class="login-title">易合打卡</text>
-    <text class="login-subtitle">记录美好生活</text>
+<page-meta page-style="{{appThemeStyle}}" />
+<view class="page login-page login-redesign login-theme--{{appThemeId}} login-layout--{{appThemeLogin.layout}} {{appThemeClass}}">
+  <view class="login-story">
+    <view class="login-intro">
+      <text class="login-kicker">{{appThemeLogin.kicker}}</text>
+      <text class="login-headline" aria-role="heading">{{appThemeLogin.title}}</text>
+      <text class="login-description">{{appThemeLogin.subtitle}}</text>
+    </view>
+    <view class="login-art-stage" aria-hidden="true">
+      <view class="login-art-orbit" />
+      <image class="login-art" src="{{appThemeLogin.art}}" mode="aspectFit" aria-hidden="true" />
+      <view class="login-art-dot login-art-dot--one" /><view class="login-art-dot login-art-dot--two" />
+    </view>
+    <view class="login-note"><view class="login-note-line" /><text>{{appThemeLogin.note}}</text><view class="login-note-line" /></view>
   </view>
 
   <view class="login-actions">
@@ -14,6 +23,9 @@
       bindtouchend="onLoginTouchEnd"
       bindtouchcancel="onLoginTouchEnd"
       bindtap="handleLogin"
+      aria-role="button"
+      aria-disabled="{{loginDisabled}}"
+      aria-label="{{isSubmitting ? '正在登录' : '微信快捷登录'}}"
     >
       <view
         wx:if="{{rippleActive}}"
@@ -28,7 +40,7 @@
     <view class="login-legal">
       <checkbox-group class="legal-agree" bindchange="onAgreeChange">
         <label class="legal-agree-label">
-          <checkbox class="legal-checkbox" value="agree" checked="{{agreed}}" color="#C91860" />
+          <checkbox class="legal-checkbox" value="agree" checked="{{agreed}}" color="{{appThemeControl}}" />
           <view class="legal-copy">
             <text>已阅读并同意</text>
             <text class="legal-link" catchtap="openServiceAgreement">《服务协议》</text>
@@ -42,3 +54,4 @@
     <text wx:if="{{errorText}}" class="login-error">{{errorText}}</text>
   </view>
 </view>
+<app-overlay theme-icons="{{appThemeIcons}}" id="appOverlay" theme-style="{{appThemeStyle}}" />

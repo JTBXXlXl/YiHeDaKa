@@ -1,4 +1,8 @@
 {
   "navigationBarTitleText": "个人打卡提醒",
-  "usingComponents": {}
+  "usingComponents": {
+    "app-time-picker": "/components/app-time-picker/index"
+  },
+  "navigationBarBackgroundColor": "#F7F8FC",
+  "backgroundColor": "#F7F8FC"
 }

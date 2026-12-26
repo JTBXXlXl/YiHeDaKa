@@ -1,3 +1,4 @@
+import { showToast } from '../../utils/ui-overlay';
 import { ROUTES } from '../../constants/routes';
 import { login } from '../../services/auth';
 import { AppError } from '../../services/http';
@@ -156,7 +157,7 @@ Page({
         return;
       }
       await login();
-      wx.showToast({ title: '登录成功', icon: 'success' });
+      showToast({ title: '登录成功', icon: 'success' });
       setTimeout(() => {
         if (this.fromInvite) wx.navigateBack({ delta: 1 });
         else wx.switchTab({ url: ROUTES.circles });
@@ -170,7 +171,11 @@ Page({
             ? '登录凭证已过期，请重新点击登录'
             : code === 'WECHAT_LOGIN_UNAVAILABLE'
               ? '微信登录服务暂不可用，请稍后重试'
-              : '登录未完成，请检查网络后重试';
+              : code === 'TIMEOUT'
+                ? '登录超时，请稍后重试'
+                : code === 'NETWORK_ERROR'
+                  ? '无法连接服务器，请检查网络后重试'
+                  : '登录未完成，请检查网络后重试';
       this.setData({ errorText });
     } finally {
       this.syncLoginDisabled({ isSubmitting: false });

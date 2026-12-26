@@ -1,4 +1,6 @@
-<view class="page safe-bottom activity-books-page">
+<view class="page safe-bottom activity-books-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
   <view wx:if="{{loading}}" class="card state-card">
     <text class="state-title">正在加载绑定书本…</text>
   </view>
@@ -55,4 +57,5 @@
     </view>
     <text wx:if="{{notice}}" class="notice notice--error">{{notice}}</text>
   </view>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>

@@ -1,81 +1,72 @@
-<view class="page safe-bottom invite-create-page">
-  <view class="page-heading">
-    <!-- <text class="eyebrow">{{targetTypeLabel}} · 易合打卡</text> -->
-    <view class="page-title">{{invite.id ? '邀请已就绪' : '邀请伙伴'}}</view>
-    <view class="page-subtitle">{{invite.id ? '选择一种方式分享给伙伴。' : '先设定有效期，再选择分享方式。'}}</view>
+<page-meta page-style="{{appThemeStyle}}" />
+<view class="page v4-page v4-light-page v4-secondary-page safe-bottom invite-create-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" theme-id="{{appThemeId}}" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
+
+  <view wx:if="{{inviteOnlyHint}}" class="invite-only-banner">
+    <text class="invite-only-banner-text">{{inviteOnlyHint}}</text>
   </view>
 
-  <block wx:if="{{!invite.id}}">
-    <view wx:if="{{inviteOnlyHint}}" class="invite-only-banner">
-      <text class="invite-only-banner-text">{{inviteOnlyHint}}</text>
-    </view>
-    <view class="setup-section">
-      <view class="section-heading">
-        <text class="section-label">邀请设置</text>
-      </view>
-      <view class="card form-card">
-        <view class="target-pill">
-          <image
-            class="target-pill-icon"
-            src="{{targetType === 'GROUP' ? '/assets/icons/group.svg' : '/assets/icons/activity.svg'}}"
-            mode="aspectFit"
-            aria-hidden="true"
-          ></image>
-          <text class="target-pill-text">{{targetTypeLabel}}</text>
-        </view>
-
-        <view class="field">
-          <text class="field-label">有效天数</text>
-          <view class="day-chips">
-            <view
-              wx:for="{{dayOptions}}"
-              wx:key="*this"
-              class="day-chip pressable {{daysText == item ? 'day-chip--on' : ''}}"
-              data-days="{{item}}"
-              bindtap="selectDays"
-            >{{item}} 天</view>
-          </view>
-          <input
-            class="field-control"
-            type="number"
-            value="{{daysText}}"
-            bindinput="daysInput"
-            placeholder="1–30"
-          />
-          <text class="field-help">默认 7 天，最多 30 天</text>
-        </view>
-
-        <view class="field">
-          <text class="field-label">最多使用次数</text>
-          <input
-            class="field-control"
-            type="number"
-            value="{{maxUsesText}}"
-            bindinput="maxUsesInput"
-            placeholder="不限制"
-          />
-          <text class="field-help">可选，留空表示不限制次数</text>
+  <view class="setup-section">
+    <view class="card form-card">
+      <view
+        class="setting-row {{invite.id ? 'setting-row--locked' : 'pressable'}}"
+        bindtap="openDaysPicker"
+        aria-role="button"
+        aria-label="选择有效天数"
+      >
+        <text class="setting-label">有效天数</text>
+        <view class="setting-value-wrap">
+          <text class="setting-value">{{daysOptions[daysIndex]}} 天</text>
+          <text wx:if="{{!invite.id}}" class="setting-chevron" aria-hidden="true">›</text>
         </view>
       </view>
 
-      <view class="submit-block">
-        <text wx:if="{{error}}" class="error-banner">{{error}}</text>
-        <button
-          class="primary-button create-action pressable"
-          disabled="{{busy}}"
-          loading="{{busy}}"
-          bindtap="create"
-        >创建邀请</button>
+      <view class="setting-divider" aria-hidden="true"></view>
+
+      <view
+        class="setting-row {{invite.id ? 'setting-row--locked' : 'pressable'}}"
+        bindtap="openMaxUsesPicker"
+        aria-role="button"
+        aria-label="选择最多使用次数"
+      >
+        <text class="setting-label">最多使用次数</text>
+        <view class="setting-value-wrap">
+          <text class="setting-value">{{maxUsesLabels[maxUsesIndex]}}</text>
+          <text wx:if="{{!invite.id}}" class="setting-chevron" aria-hidden="true">›</text>
+        </view>
+      </view>
+
+      <view class="setting-divider" aria-hidden="true"></view>
+
+      <view
+        class="setting-row pressable"
+        bindtap="openShareMethodPicker"
+        aria-role="button"
+        aria-label="选择分享方式"
+      >
+        <text class="setting-label">分享方式</text>
+        <view class="setting-value-wrap">
+          <text class="setting-value">{{shareMethodLabels[shareMethodIndex]}}</text>
+          <text class="setting-chevron" aria-hidden="true">›</text>
+        </view>
       </view>
     </view>
-  </block>
 
-  <block wx:else>
-    <view class="status-section">
-      <view class="section-heading">
-        <text class="section-label">邀请信息</text>
-      </view>
-      <view class="card status-card">
+    <view class="submit-block">
+      <text wx:if="{{error && !resultVisible}}" class="error-banner">{{error}}</text>
+      <button
+        class="primary-button create-action pressable"
+        disabled="{{busy}}"
+        loading="{{busy}}"
+        bindtap="create"
+      >{{invite.id ? '重新生成' : '创建邀请'}}</button>
+    </view>
+  </view>
+
+  <view class="result-section {{resultVisible ? (resultReveal ? 'result-section--show' : 'result-section--enter') : ''}}">
+    <block wx:if="{{resultVisible}}">
+      <view class="result-meta card">
         <view class="status-row">
           <text class="status-label">类型</text>
           <text class="status-value">{{targetTypeLabel}}</text>
@@ -91,96 +82,68 @@
           <text class="status-value">{{maxUsesLabel}}</text>
         </view>
       </view>
-    </view>
 
-    <view class="share-section">
-      <view class="section-heading">
-        <text class="section-label">分享方式</text>
-      </view>
-      <view class="card share-list">
-        <view class="share-row">
-          <image class="share-icon" src="/assets/icons/invite.svg" mode="aspectFit" aria-hidden="true"></image>
-          <view class="share-copy">
-            <text class="share-title">微信卡片</text>
-            <text class="share-desc">{{cardReady ? '已准备好，可直接发送' : '生成后通过微信会话分享'}}</text>
+      <view class="card result-card">
+        <block wx:if="{{activeShareMethod === 'card'}}">
+          <view class="result-head">
+            <text class="result-title">微信卡片</text>
+            <text class="result-desc">{{cardReady ? '已准备好，可直接发送给伙伴' : '正在准备分享卡片…'}}</text>
           </view>
           <button
             wx:if="{{!cardReady}}"
-            class="share-action pressable"
+            class="share-action share-action--block pressable"
             disabled="{{busy}}"
             bindtap="prepareCard"
-          >准备</button>
+          >准备卡片</button>
           <button
             wx:else
             open-type="share"
-            class="share-action share-action--primary pressable"
-          >发送</button>
-        </view>
+            class="share-action share-action--primary share-action--block pressable"
+          >发送给好友</button>
+        </block>
 
-        <view class="share-row">
-          <image class="share-icon" src="/assets/icons/edit-circle.svg" mode="aspectFit" aria-hidden="true"></image>
-          <view class="share-copy">
-            <text class="share-title">邀请链接</text>
-            <text class="share-desc">生成 URL Link 并复制到剪贴板</text>
+        <block wx:elif="{{activeShareMethod === 'link'}}">
+          <view class="result-head">
+            <text class="result-title">邀请链接</text>
+            <text class="result-desc">{{linkCopied ? '链接已复制到剪贴板' : '生成 URL Link 并复制'}}</text>
           </view>
-          <button class="share-action pressable" disabled="{{busy}}" bindtap="copyLink">复制</button>
-        </view>
-
-        <view class="share-row">
-          <image class="share-icon" src="/assets/icons/zoom-in.svg" mode="aspectFit" aria-hidden="true"></image>
-          <view class="share-copy">
-            <text class="share-title">小程序码</text>
-            <text class="share-desc">{{miniCodePath ? '已生成，可长按保存' : '生成可扫码加入的小程序码'}}</text>
-          </view>
-          <button class="share-action pressable" disabled="{{busy}}" bindtap="showMiniCode">
-            {{miniCodePath ? '重新生成' : '生成'}}
+          <button class="share-action share-action--block pressable" disabled="{{busy}}" bindtap="copyLink">
+            {{linkCopied ? '再次复制' : '复制链接'}}
           </button>
-        </view>
+        </block>
 
-        <view class="share-row">
-          <image class="share-icon" src="/assets/icons/mood-page.svg" mode="aspectFit" aria-hidden="true"></image>
-          <view class="share-copy">
-            <text class="share-title">邀请海报</text>
-            <text class="share-desc">{{posterPath ? '已生成，可保存到相册' : '合成带二维码的分享海报'}}</text>
+        <block wx:elif="{{activeShareMethod === 'miniCode'}}">
+          <view class="result-head">
+            <text class="result-title">小程序码</text>
+            <text class="result-desc">{{miniCodePath ? '可长按保存到相册' : error ? '小程序码暂不可用' : '正在生成小程序码…'}}</text>
           </view>
-          <button class="share-action pressable" disabled="{{busy}}" bindtap="generatePoster">
-            {{posterPath ? '重新生成' : '生成'}}
-          </button>
-        </view>
-      </view>
-    </view>
+          <image wx:if="{{miniCodePath}}" class="code-image" src="{{miniCodePath}}" mode="aspectFit" show-menu-by-longpress></image>
+        </block>
 
-    <view wx:if="{{miniCodePath}}" class="preview-section">
-      <view class="section-heading">
-        <text class="section-label">小程序码预览</text>
+        <block wx:elif="{{activeShareMethod === 'poster'}}">
+          <view class="result-head">
+            <text class="result-title">邀请海报</text>
+            <text class="result-desc">{{posterPath ? '可保存到相册' : error ? '海报暂不可用' : '正在合成海报…'}}</text>
+          </view>
+          <image wx:if="{{posterPath}}" class="poster-preview" src="{{posterPath}}" mode="widthFix"></image>
+          <button
+            wx:if="{{posterPath}}"
+            class="poster-save pressable"
+            disabled="{{busy}}"
+            loading="{{busy}}"
+            bindtap="savePoster"
+          >保存海报到相册</button>
+          <button
+            wx:if="{{canOpenSetting}}"
+            class="secondary-button poster-setting pressable"
+            bindtap="openAlbumSetting"
+          >前往系统设置</button>
+        </block>
       </view>
-      <view class="card preview-card">
-        <image class="code-image" src="{{miniCodePath}}" mode="aspectFit"></image>
-      </view>
-    </view>
 
-    <view wx:if="{{posterPath}}" class="preview-section">
-      <view class="section-heading">
-        <text class="section-label">海报预览</text>
-      </view>
-      <view class="card preview-card">
-        <image class="poster-preview" src="{{posterPath}}" mode="widthFix"></image>
-        <button
-          class="primary-button poster-save pressable"
-          disabled="{{busy}}"
-          loading="{{busy}}"
-          bindtap="savePoster"
-        >保存海报到相册</button>
-        <button
-          wx:if="{{canOpenSetting}}"
-          class="secondary-button poster-setting pressable"
-          bindtap="openAlbumSetting"
-        >前往系统设置</button>
-      </view>
-    </view>
-
-    <text wx:if="{{error}}" class="error-banner error-banner--after">{{error}}</text>
-  </block>
+      <text wx:if="{{error}}" class="error-banner error-banner--after">{{error}}</text>
+    </block>
+  </view>
 
   <canvas
     type="2d"
@@ -188,4 +151,72 @@
     class="poster-canvas"
     style="width: {{posterWidth}}px; height: {{posterHeight}}px;"
   ></canvas>
+
+  <app-sheet visible="{{showDaysPicker}}" bindclose="cancelDaysPicker">
+    <view class="picker-sheet invite-sheet" catchtap="noop">
+      <view class="picker-sheet-handle"></view>
+      <view class="picker-header">
+        <text class="picker-action" bindtap="cancelDaysPicker">取消</text>
+        <text class="picker-title">选择有效天数</text>
+        <text class="picker-action picker-action--confirm" bindtap="confirmDaysPicker">确定</text>
+      </view>
+      <text class="picker-sheet-help">邀请链接 / 码在该天数后失效</text>
+      <picker-view
+        class="picker-view"
+        value="{{draftDaysValue}}"
+        indicator-style="height: 80rpx; background: rgba(var(--color-primary-rgb,189,166,242), 0.08);"
+        bindchange="onDaysPickerChange"
+      >
+        <picker-view-column>
+          <view class="picker-item" wx:for="{{daysOptions}}" wx:key="*this">{{item}} 天</view>
+        </picker-view-column>
+      </picker-view>
+    </view>
+  </app-sheet>
+
+  <app-sheet visible="{{showMaxUsesPicker}}" bindclose="cancelMaxUsesPicker">
+    <view class="picker-sheet invite-sheet" catchtap="noop">
+      <view class="picker-sheet-handle"></view>
+      <view class="picker-header">
+        <text class="picker-action" bindtap="cancelMaxUsesPicker">取消</text>
+        <text class="picker-title">选择使用次数</text>
+        <text class="picker-action picker-action--confirm" bindtap="confirmMaxUsesPicker">确定</text>
+      </view>
+      <text class="picker-sheet-help">同一邀请最多可被使用的次数</text>
+      <picker-view
+        class="picker-view"
+        value="{{draftMaxUsesValue}}"
+        indicator-style="height: 80rpx; background: rgba(var(--color-primary-rgb,189,166,242), 0.08);"
+        bindchange="onMaxUsesPickerChange"
+      >
+        <picker-view-column>
+          <view class="picker-item" wx:for="{{maxUsesLabels}}" wx:key="*this">{{item}}</view>
+        </picker-view-column>
+      </picker-view>
+    </view>
+  </app-sheet>
+
+  <app-sheet visible="{{showShareMethodPicker}}" bindclose="cancelShareMethodPicker">
+    <view class="picker-sheet invite-sheet" catchtap="noop">
+      <view class="picker-sheet-handle"></view>
+      <view class="picker-header">
+        <text class="picker-action" bindtap="cancelShareMethodPicker">取消</text>
+        <text class="picker-title">选择分享方式</text>
+        <text class="picker-action picker-action--confirm" bindtap="confirmShareMethodPicker">确定</text>
+      </view>
+      <text class="picker-sheet-help">创建后会在下方直接生成对应内容</text>
+      <picker-view
+        class="picker-view"
+        value="{{draftShareMethodValue}}"
+        indicator-style="height: 80rpx; background: rgba(var(--color-primary-rgb,189,166,242), 0.08);"
+        bindchange="onShareMethodPickerChange"
+      >
+        <picker-view-column>
+          <view class="picker-item" wx:for="{{shareMethodLabels}}" wx:key="*this">{{item}}</view>
+        </picker-view-column>
+      </picker-view>
+    </view>
+  </app-sheet>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>
+<app-overlay theme-icons="{{appThemeIcons}}" id="appOverlay" theme-style="{{appThemeStyle}}" />

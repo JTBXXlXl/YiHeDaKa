@@ -42,8 +42,8 @@
             aria-label="{{playing ? '暂停试听' : '播放录音'}}"
           >
             <view class="audio-preview-track">
-              <image class="audio-preview-icon" src="/assets/icons/audio-wave.svg" mode="scaleToFill" aria-hidden="true" />
-              <image class="audio-preview-icon" src="/assets/icons/audio-wave.svg" mode="scaleToFill" aria-hidden="true" />
+              <image class="audio-preview-icon" src="{{themeIcons['audio-wave']}}" mode="scaleToFill" aria-hidden="true" />
+              <image class="audio-preview-icon" src="{{themeIcons['audio-wave']}}" mode="scaleToFill" aria-hidden="true" />
             </view>
           </view>
           <text class="preview-label">{{playing ? '播放中' : '试听'}}</text>
@@ -126,8 +126,8 @@
             aria-label="{{playing ? '暂停试听' : '播放录音'}}"
           >
             <view class="audio-preview-track">
-              <image class="audio-preview-icon" src="/assets/icons/audio-wave.svg" mode="scaleToFill" aria-hidden="true" />
-              <image class="audio-preview-icon" src="/assets/icons/audio-wave.svg" mode="scaleToFill" aria-hidden="true" />
+              <image class="audio-preview-icon" src="{{themeIcons['audio-wave']}}" mode="scaleToFill" aria-hidden="true" />
+              <image class="audio-preview-icon" src="{{themeIcons['audio-wave']}}" mode="scaleToFill" aria-hidden="true" />
             </view>
           </view>
           <text class="preview-label">{{playing ? '播放中' : '试听'}}</text>

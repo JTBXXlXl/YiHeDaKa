@@ -13,6 +13,7 @@ describe('invite flow contract', () => {
   it('parses card and mini-code context without persisting credentials', () => {
     const code = 'a'.repeat(43);
     assert.deepEqual(parseInviteOptions({ c: code, ch: 'channel-1' }), { code, channelId: 'channel-1' });
+    assert.deepEqual(parseInviteOptions({ code, ch: 'channel-1' }), { code, channelId: 'channel-1' });
     assert.deepEqual(parseInviteOptions({ scene: 'b'.repeat(22) }), { scene: 'b'.repeat(22) });
     assert.equal(parseInviteOptions({ c: 'short' }), null);
   });

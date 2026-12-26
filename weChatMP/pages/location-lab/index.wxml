@@ -1,4 +1,6 @@
-<view class="page safe-bottom">
+<view class="page safe-bottom {{appThemeClass}}">
+  <theme-scene id="appThemeScene" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
   <view class="page-title">位置快照联调</view>
   <view class="page-subtitle">状态：待联调。无写/读 API（等 M4-BE-01）；规则文案待 M3-PM-02。</view>
 
@@ -44,4 +46,5 @@
     <view class="item">pendingApi：{{pendingApi ? '是（本地草稿，未落库）' : '否'}}</view>
     <view wx:if="{{payload}}" class="payload">{{payload}}</view>
   </view>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>

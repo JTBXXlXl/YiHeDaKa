@@ -4,5 +4,7 @@
     "audio-player": "/components/audio-player/index",
     "audio-recorder": "/components/audio-recorder/index",
     "attachment-uploader": "/components/attachment-uploader/index"
-  }
+  },
+  "navigationBarBackgroundColor": "#F7F8FC",
+  "backgroundColor": "#F7F8FC"
 }

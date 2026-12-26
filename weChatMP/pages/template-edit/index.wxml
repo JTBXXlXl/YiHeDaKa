@@ -1,4 +1,6 @@
-<view class="page safe-bottom template-edit-page">
+<view class="page safe-bottom template-edit-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
   <view class="page-heading">
     <text class="page-title">{{editingId ? '编辑模板' : '新建模板'}}</text>
     <text class="page-subtitle">用模板快速复用活动规则，保存后可直接创建活动。</text>
@@ -130,7 +132,7 @@
         <text class="section-step">03</text>
         <view>
           <text class="section-label">成员可见</text>
-          <text class="section-help">签到活动也可控制是否互看。</text>
+          <text class="section-help">控制成员是否可互看记录。</text>
         </view>
       </view>
       <checkbox-group class="check-row check-row--single" bindchange="onPrivacyChange">
@@ -146,4 +148,5 @@
       {{editingId ? '保存修改' : '创建模板'}}
     </button>
   </view>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>

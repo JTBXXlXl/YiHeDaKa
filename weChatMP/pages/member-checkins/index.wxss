@@ -46,7 +46,7 @@
 }
 
 .notice--ok {
-  color: var(--color-primary);
+  color: var(--color-primary-strong);
   background: var(--color-primary-soft);
   border: 2rpx solid var(--color-primary-border);
 }
@@ -129,7 +129,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 20rpx;
-  background: linear-gradient(160deg, #ffe8f0 0%, #fcfaf6 55%, #f7ecff 100%);
+  background: linear-gradient(160deg, var(--color-focus-surface, #efebff) 0%, var(--color-background, #f7f8fc) 55%, var(--color-focus-surface, #efebff) 100%);
   border: 2rpx solid var(--color-border);
   box-sizing: border-box;
 }
@@ -143,7 +143,7 @@
 
 .date-day {
   margin-top: 4rpx;
-  color: var(--color-primary);
+  color: var(--color-primary-strong);
   font-size: 36rpx;
   font-weight: 600;
   line-height: 1.1;
@@ -183,13 +183,13 @@
 }
 
 .status-chip--ok {
-  color: var(--color-primary);
+  color: var(--color-primary-strong);
   background: var(--color-primary-soft);
 }
 
 .status-chip--muted {
   color: var(--color-text-tertiary);
-  background: rgba(176, 122, 140, 0.12);
+  background: rgba(var(--color-button-rgb, 176,122,140), 0.12);
 }
 
 .status-chip--danger {
@@ -225,7 +225,7 @@
 
 .flag-chip {
   padding: 4rpx 12rpx;
-  color: var(--color-primary);
+  color: var(--color-primary-strong);
   background: var(--color-primary-soft);
   border-radius: 999rpx;
   font-size: 20rpx;
@@ -280,3 +280,22 @@
   font-size: 22rpx;
   letter-spacing: 6rpx;
 }
+
+/* V4 page layout: business bindings remain in the WXML. */
+
+.v4-page.page .hero { margin: 0 0 24rpx; padding: 0; min-height: 0; }
+.v4-page.page .profile-module { padding: 32rpx; }
+.v4-page.page .profile-name { color: var(--color-text); font-size: 40rpx; font-weight: 600; line-height: 1.5; letter-spacing: 0; }
+.v4-page.page .profile-time, .v4-page.page .profile-book, .v4-page.page .profile-location { color: var(--color-text-secondary); font-size: 24rpx; line-height: 1.7; }
+.v4-page.page .date-badge { width: 88rpx; min-width: 88rpx; min-height: 100rpx; border-radius: 26rpx; background: var(--color-primary-soft); border: 0; }
+.v4-page.page .date-month { color: var(--color-primary-strong); font-size: 22rpx; }
+.v4-page.page .date-day { color: var(--color-primary-strong); font-size: 40rpx; }
+.v4-page.page .content, .v4-page.page .content-body { color: var(--color-text); font-size: 30rpx; line-height: 1.8; white-space: pre-wrap; overflow-wrap: break-word; }
+.v4-page.page .diary-title { color: var(--color-text); font-size: 34rpx; font-weight: 600; line-height: 1.6; }
+.v4-page.page .file-row { min-height: 120rpx; padding: 24rpx; box-sizing: border-box; border: 1px solid var(--color-border); border-radius: 28rpx; background: var(--color-surface-muted); }
+.v4-page.page .file-name { color: var(--color-text); font-size: 26rpx; line-height: 1.6; }
+.v4-page.page .file-detail { color: var(--color-text-secondary); font-size: 22rpx; line-height: 1.6; }
+.v4-page.page .media-images { gap: 16rpx; }
+.v4-page.page .media-image-wrap { border-radius: 24rpx; background: var(--color-surface-muted); overflow: hidden; }
+.v4-page.page .section-action { display: flex; align-items: center; justify-content: center; min-width: 88rpx; min-height: 88rpx; }
+.v4-page.page .section-action-text { color: var(--color-primary-strong); font-size: 24rpx; }

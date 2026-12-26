@@ -1,4 +1,6 @@
-<view class="page safe-bottom home-page">
+<view class="page safe-bottom home-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
   <view class="home-heading">
     <view class="heading-copy">
       <view class="page-title">今天，从这里开始</view>
@@ -78,7 +80,7 @@
     <view class="books-section">
       <view class="section-heading books-heading">
         <text class="section-label">我的书籍</text>
-        <view class="books-all pressable" bindtap="goMyBooks" aria-role="button">查看全部 ›</view>
+        <view class="books-all pressable" bindtap="goMyBooks" aria-role="button">查看全部</view>
       </view>
       <view wx:if="{{booksLoading}}" class="card books-state">正在加载书籍…</view>
       <view wx:elif="{{booksError}}" class="card books-state">
@@ -100,8 +102,7 @@
             aria-role="button"
           >
             <view class="book-preview-cover">
-              <image wx:if="{{item.coverLocalPath}}" class="book-preview-cover-image" src="{{item.coverLocalPath}}" mode="aspectFill" />
-              <text wx:else>书</text>
+              <theme-image theme-id="{{appThemeId}}" kind="book" class="book-preview-cover-image" src="{{item.coverLocalPath}}" mode="aspectFill"  />
             </view>
             <text class="book-preview-title">{{item.title}}</text>
             <text wx:if="{{item.readLabel}}" class="book-preview-meta">{{item.readLabel}}</text>
@@ -113,7 +114,7 @@
     <view class="books-section">
       <view class="section-heading books-heading">
         <text class="section-label">推荐书籍</text>
-        <view class="books-all pressable" bindtap="goBookRecommend" aria-role="button">查看全部 ›</view>
+        <view class="books-all pressable" bindtap="goBookRecommend" aria-role="button">查看全部</view>
       </view>
       <view wx:if="{{recommendLoading}}" class="card books-state">正在加载推荐…</view>
       <view wx:elif="{{recommendError}}" class="card books-state">
@@ -134,8 +135,7 @@
             aria-role="button"
           >
             <view class="book-preview-cover">
-              <image wx:if="{{item.coverLocalPath}}" class="book-preview-cover-image" src="{{item.coverLocalPath}}" mode="aspectFill" />
-              <text wx:else>书</text>
+              <theme-image theme-id="{{appThemeId}}" kind="book" class="book-preview-cover-image" src="{{item.coverLocalPath}}" mode="aspectFill"  />
             </view>
             <text class="book-preview-title">{{item.title}}</text>
           </view>
@@ -199,7 +199,7 @@
         <view wx:for="{{ongoing}}" wx:key="id" class="compact-row pressable" data-id="{{item.id}}" bindtap="openActivityFromSheet">
           <view class="compact-main">
             <text class="compact-title">{{item.title}}</text>
-            <text class="compact-meta">{{item.type === 'CHECKIN' ? '打卡' : '签到'}} · 进行中</text>
+            <text class="compact-meta">打卡 · 进行中</text>
           </view>
           <image class="shortcut-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
         </view>
@@ -238,4 +238,5 @@
       </view>
     </view>
   </view>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>

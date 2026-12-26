@@ -1,10 +1,12 @@
 import { authStore, CurrentUser } from '../stores/auth';
-import { AppError, request } from './http';
+import { AppError, assertCurrentSession, request } from './http';
 import { fileService } from './files';
 import { env } from '../config/env';
 import { uploadProfileImage } from './profile-media';
 
 export interface UserProfile {
+  /** Client-only: server result is confirmed, but local persistence failed. */
+  localSyncFailed?: boolean;
   id: string;
   status: CurrentUser['status'];
   nickname: string | null;
@@ -26,7 +28,8 @@ function absolutizeUrl(raw: string): string {
   return `${origin}${url.startsWith('/') ? '' : '/'}${url}`;
 }
 
-function applyLocalUser(profile: UserProfile): CurrentUser {
+function applyLocalUser(profile: UserProfile, version: number): boolean {
+  assertCurrentSession(version);
   const state = authStore.getState();
   const user: CurrentUser = {
     id: profile.id,
@@ -35,15 +38,30 @@ function applyLocalUser(profile: UserProfile): CurrentUser {
     avatarUrl: profile.avatarUrl || undefined,
     bio: profile.bio || undefined,
     maskedPhone: state.user?.maskedPhone,
+    themeId: state.user?.themeId,
   };
-  authStore.setSession(
-    state.accessToken,
-    state.refreshToken,
-    user,
-    state.accessExpiresAt,
-    state.refreshExpiresAt,
-  );
-  return user;
+  let updated: boolean;
+  try {
+    updated = authStore.updateUser(version, user);
+  } catch {
+    assertCurrentSession(version);
+    // Preserve the same identity/version guards while publishing confirmed metadata in memory.
+    try {
+      updated = authStore.updateUser(version, user, { persist: false });
+    } catch (failure) {
+      assertCurrentSession(version);
+      // Store publication precedes listener notification. A broken view listener
+      // cannot undo the published value or change a confirmed server result.
+      if (authStore.getState().user !== user) throw failure;
+      updated = true;
+    }
+    if (!updated) {
+      throw new AppError('资料与当前身份不一致', 'SESSION_CHANGED');
+    }
+    return true;
+  }
+  if (!updated) throw new AppError('资料与当前身份不一致', 'SESSION_CHANGED');
+  return false;
 }
 
 export function validateProfileDraft(input: {
@@ -105,22 +123,22 @@ export async function uploadAvatarImage(input: {
 
 export const userProfileService = {
   get: async (): Promise<UserProfile> => {
+    const version = authStore.getSessionVersion();
     const profile = await request<UserProfile>({
       path: '/me/profile',
       showErrorToast: false,
     });
-    applyLocalUser(profile);
-    return profile;
+    return applyLocalUser(profile, version) ? { ...profile, localSyncFailed: true } : profile;
   },
 
   update: async (input: UpdateUserProfileInput): Promise<UserProfile> => {
+    const version = authStore.getSessionVersion();
     const profile = await request<UserProfile, UpdateUserProfileInput>({
       path: '/me/profile',
       method: 'PUT',
       data: input,
       showErrorToast: false,
     });
-    applyLocalUser(profile);
-    return profile;
+    return applyLocalUser(profile, version) ? { ...profile, localSyncFailed: true } : profile;
   },
 };

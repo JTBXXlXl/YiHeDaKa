@@ -1,3 +1,4 @@
+import { showToast } from '../../utils/ui-overlay';
 import {
   absoluteAccessUrl,
   formatHistoryTime,
@@ -265,7 +266,7 @@ Page({
           );
           this.syncMediaLists(next);
         } catch (error) {
-          wx.showToast({
+          showToast({
             title: error instanceof AppError ? error.message : '无法预览图片',
             icon: 'none',
           });
@@ -299,7 +300,7 @@ Page({
       const tempPath = await downloadTempFile(url);
       await openLocalDocument(tempPath);
     } catch (error) {
-      wx.showToast({
+      showToast({
         title: error instanceof AppError ? error.message : '无法打开附件',
         icon: 'none',
       });

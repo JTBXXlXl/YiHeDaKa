@@ -1,0 +1,49 @@
+:host { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+.ui-dialog,.ui-actions-sheet { border-color:var(--color-theme-outline, var(--color-overlay-border, #ece7f2)); }
+.ui-overlay { position: fixed; top:0; right:0; bottom:0; left:0; z-index: 3000; display: flex; box-sizing: border-box; background: var(--color-popup-mask, rgba(37,32,52,.24)); }
+.ui-overlay--modal { align-items: center; justify-content: center; padding: 48rpx; }
+.ui-dialog { width: 100%; max-width: 654rpx; box-sizing: border-box; padding: 40rpx; border-radius: 44rpx; background: var(--color-surface, #fff); border: 1px solid var(--color-overlay-border, #ece7f2); box-shadow: 0 24rpx 80rpx rgba(var(--color-button-rgb, 48,34,70),.10); color: var(--color-text, #292539); }
+.ui-dialog-mark { display: flex; align-items: center; justify-content: center; width: 72rpx; height: 72rpx; border-radius: 24rpx; background: var(--color-overlay-mark, #f3eefb); margin-bottom: 28rpx; }
+.ui-dialog-mark image { width: 40rpx; height: 40rpx; }
+.ui-dialog-title { display: block; font-size: var(--font-overlay-title, 34rpx); line-height: var(--line-overlay-title, 52rpx); font-weight: 600; letter-spacing: 0; }
+.ui-dialog-scroll { max-height: 38vh; margin-top: 20rpx; }
+.ui-dialog-copy { display: block; color: var(--color-text-secondary, #696174); font-size: 28rpx; line-height: 48rpx; white-space: pre-wrap; overflow-wrap: break-word; }
+.ui-dialog-input { display: block; width: 100%; height: 224rpx; box-sizing: border-box; margin-top: 28rpx; padding: 24rpx; border: 1px solid var(--color-overlay-control-border, #c7bdd5); border-radius: 24rpx; color: var(--color-text, #292539); background: var(--color-overlay-input, #fcfbfe); font-size: 28rpx; line-height: 46rpx; }
+.ui-dialog-actions { display: flex; gap: 20rpx; margin-top: 36rpx; }
+.ui-button { flex: 1; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 92rpx; padding: 18rpx 24rpx; margin: 0; box-sizing: border-box; border-radius: 26rpx; border: 1px solid var(--color-button-border, #ad94ce); background: var(--color-surface, #fff); color: var(--color-button-text, #7452a5); font-size: 28rpx; font-weight: 600; line-height: 44rpx; }
+.ui-button::after { border: 0; }
+.ui-button--confirm { background:var(--color-button-surface, #fff); box-shadow: 0 6rpx 18rpx rgba(var(--color-button-rgb, 116,82,165),.07); }
+.ui-button--quiet, .ui-button--cancel { color: var(--color-overlay-quiet-text, #716879); background: var(--color-overlay-quiet, #f5f3f8); border-color: transparent; box-shadow: none; }
+.ui-button:active { background: var(--color-button-pressed, #f4effb); }
+.ui-dialog--danger .ui-dialog-mark { background: #fcf0f2; }
+.ui-dialog--danger .ui-button--confirm { color: #aa4057; border-color: #e0b2bd; box-shadow: none; }
+.ui-overlay--sheet { align-items: flex-end; }
+.ui-actions-sheet { width: 100%; padding: 24rpx 40rpx calc(32rpx + env(safe-area-inset-bottom)); box-sizing: border-box; border-radius: 44rpx 44rpx 0 0; background: var(--color-surface, #fff); }
+.ui-handle { width: 80rpx; height: 7rpx; margin: 0 auto 28rpx; border-radius: 7rpx; background: var(--color-overlay-handle, #e6e0ed); }
+.ui-actions-title { display: block; font-size: var(--font-overlay-title, 34rpx); line-height: var(--line-overlay-title, 52rpx); font-weight: 600; margin-bottom: 24rpx; color: var(--color-text, #292539); }
+.ui-actions-list { max-height: 55vh; }
+.ui-action { display: flex; align-items: center; min-height: 104rpx; padding: 24rpx; box-sizing: border-box; border: 1px solid var(--color-overlay-action-border, #ebe6f1); border-radius: 26rpx; margin-bottom: 16rpx; color: var(--color-overlay-action-text, #4b405b); font-size: 28rpx; line-height: 44rpx; }
+.ui-action:active { background: var(--color-action-hover, #f5f0fc); border-color: var(--color-action-hover-border, #d5c7e8); }
+.ui-button--cancel { flex: none; width: 100%; min-width: 100%; max-width: none; margin-top: 16rpx; }
+.ui-loading-layer, .ui-toast-layer { position: fixed; top:0; right:0; bottom:0; left:0; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 2900; }
+.ui-loading-layer--mask, .ui-toast-layer--mask { pointer-events: auto; }
+.ui-loading-layer--mask { background: rgba(247,245,250,.35); }
+.ui-loading, .ui-toast { display: flex; align-items: center; gap: 18rpx; max-width: 590rpx; padding: 26rpx 32rpx; box-sizing: border-box; border: 1px solid var(--color-feedback-border, #e9e2f1); border-radius: 30rpx; background: rgba(255,255,255,.98); box-shadow: 0 12rpx 40rpx rgba(var(--color-button-rgb, 47,34,66),.09); color: var(--color-overlay-toast-text, #574967); font-size: 28rpx; line-height: 44rpx; }
+.ui-loading { flex-direction: column; min-width: 220rpx; padding: 36rpx; }
+.ui-toast-layer { z-index: 4000; padding: 40rpx; }
+.ui-toast-check { color: var(--color-feedback-success, #8060ac); font-size: 34rpx; }
+.ui-toast-image { width: 40rpx; height: 40rpx; flex: 0 0 auto; }
+.ui-dots { display: flex; align-items: center; gap: 10rpx; height: 28rpx; }
+.ui-dots view { width: 10rpx; height: 10rpx; border-radius: 50%; background: var(--color-overlay-dot, #a68acb); }
+@keyframes ui-enter { from { opacity: 0; transform: translateY(12rpx) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes ui-dot { 0%,100% { transform: translateY(0); opacity: .55; } 50% { transform: translateY(-5rpx); opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+ .ui-dialog, .ui-actions-sheet, .ui-toast { animation: ui-enter 180ms cubic-bezier(.2,.8,.2,1) both; }
+ .ui-dots view { animation: ui-dot 800ms ease-in-out infinite; }
+ .ui-dots view:nth-child(2) { animation-delay: 120ms; } .ui-dots view:nth-child(3) { animation-delay: 240ms; }
+}
+@media (prefers-reduced-motion: reduce) { .ui-dialog, .ui-actions-sheet, .ui-toast, .ui-dots view { animation: none; transition: none; } }
+
+.ui-dialog { border-width:var(--color-theme-outline-width, 1px); border-color:var(--color-theme-outline, var(--color-overlay-border, #ece7f2)); }
+.ui-actions-sheet { border:var(--color-theme-outline-width, 0) solid var(--color-theme-outline, transparent); border-bottom:0; }
+.ui-dialog-mark { border:var(--color-theme-outline-width, 0) solid var(--color-theme-outline, transparent); }

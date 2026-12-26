@@ -75,37 +75,6 @@ async function createPublishedCheckin(token, title, keyPrefix) {
   return publish.json.data || { ...act.json.data, status: 'PUBLISHED', id };
 }
 
-async function createPublishedSignin(token, title, keyPrefix) {
-  const startAt = new Date(Date.now() - 2 * 86400000).toISOString();
-  const act = await api('/activities', {
-    method: 'POST',
-    token,
-    headers: { 'Idempotency-Key': idem(keyPrefix) },
-    body: {
-      type: 'SIGNIN',
-      title,
-      joinPolicy: 'DIRECT',
-      startAt,
-      rules: {
-        frequencyType: 'DAILY',
-        dailySubmissionLimit: 1,
-        allowViewOthers: false,
-        contentRule: {
-          text: { enabled: false },
-          image: { enabled: false },
-          file: { enabled: false },
-          minimumContentTypes: 0,
-        },
-      },
-    },
-  });
-  assert(act.status === 201 && okEnvelope(act.json), `create signin: ${act.status} ${JSON.stringify(act.json)}`);
-  const id = act.json.data.id;
-  const publish = await api(`/activities/${id}/publish`, { method: 'POST', token });
-  assert(publish.status === 200 && okEnvelope(publish.json), `publish signin: ${publish.status}`);
-  return { id, type: 'SIGNIN', status: 'PUBLISHED', title };
-}
-
 /** Mirror loadHomeDashboard composition against live APIs. */
 async function composeDashboard(token, now) {
   const year = now.year;
@@ -194,24 +163,21 @@ async function main() {
 
   let checkinA = null;
   let checkinB = null;
-  let signinAct = null;
 
   try {
     checkinA = await createPublishedCheckin(owner.accessToken, 'M5FE05待办打卡', 'm5fe05-a');
     checkinB = await createPublishedCheckin(owner.accessToken, 'M5FE05将完成打卡', 'm5fe05-b');
-    signinAct = await createPublishedSignin(owner.accessToken, 'M5FE05签到不进今日', 'm5fe05-s');
-    r.pass('seed-published-activities', `A=${checkinA.id} B=${checkinB.id} S=${signinAct.id}`);
+    r.pass('seed-published-activities', `A=${checkinA.id} B=${checkinB.id}`);
   } catch (error) {
     r.fail('seed-published-activities', error.message);
     process.exit(r.print('M5-FE-05') ? 0 : 1);
   }
 
-  // 打卡前：今日待办应含 A/B；签到不进分类；指标四卡形状正确
+  // 打卡前：今日待办应含 A/B；指标卡形状正确
   try {
     const dash = await composeDashboard(owner.accessToken, now);
     assert(dash.ongoing.some((a) => a.id === checkinA.id), 'ongoing missing A');
     assert(dash.ongoing.some((a) => a.id === checkinB.id), 'ongoing missing B');
-    assert(dash.ongoing.some((a) => a.id === signinAct.id), 'ongoing missing SIGNIN');
     assert(
       dash.pendingToday.some((a) => a.id === checkinA.id),
       'pending missing A',
@@ -219,10 +185,6 @@ async function main() {
     assert(
       dash.pendingToday.some((a) => a.id === checkinB.id),
       'pending missing B',
-    );
-    assert(
-      !dash.pendingToday.some((a) => a.id === signinAct.id),
-      'SIGNIN must not enter pendingToday',
     );
     assert(dash.doneToday.length === 0, `unexpected done ${dash.doneToday.length}`);
     assert(dash.pendingToday.length >= 2, 'pending today count');

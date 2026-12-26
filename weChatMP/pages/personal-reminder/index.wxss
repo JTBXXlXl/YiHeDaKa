@@ -202,7 +202,7 @@
 }
 
 .weekday-chip--on .weekday-chip-label {
-  color: var(--color-primary);
+  color: var(--color-primary-strong);
 }
 
 .action-dock {
@@ -270,3 +270,29 @@
 .page-btn--text[disabled] {
   color: var(--color-text-tertiary);
 }
+
+/* V4 page layout: business bindings remain in the WXML. */
+
+.v4-page.page .name-row, .v4-page.page .basics-inline { display: block; }
+.v4-page.page .description, .v4-page.page .bio-control { height: 224rpx; min-height: 224rpx; }
+.v4-page.page .date-range-row { display: block; margin-top: 32rpx; }
+.v4-page.page .date-range-label { width: auto; margin-bottom: 20rpx; }
+.v4-page.page .date-range-pickers { display: flex; gap: 12rpx; width: 100%; }
+.v4-page.page .date-range-field { flex: 1; min-width: 0; }
+.v4-page.page .date-range-control { display: flex; align-items: center; gap: 8rpx; height: auto; min-height: 96rpx; padding: 20rpx; }
+.v4-page.page .date-range-control .picker-value { flex: 1; min-width: 0; font-size: 24rpx; line-height: 1.6; white-space: normal; }
+.v4-page.page .date-clear { flex-shrink: 0; padding: 12rpx 0 12rpx 8rpx; margin: 0; color: var(--color-primary-strong); font-size: 22rpx; }
+.v4-page.page .date-range-separator { align-self: center; margin: 0; color: var(--color-text-secondary); }
+.v4-page.page .field-control--picker { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; }
+.v4-page.page .option-chip, .v4-page.page .weekday-chip { min-height: 64rpx; padding: 14rpx 22rpx; border: 1px solid var(--color-border); border-radius: 22rpx; background: var(--color-surface); color: var(--color-text-secondary); box-sizing: border-box; font-size: 24rpx; }
+.v4-page.page .option-chip--on, .v4-page.page .weekday-chip--on { color: var(--color-primary-strong); background: var(--color-primary-soft); border-color: var(--color-primary); }
+.v4-page.page .cover-panel { display: flex; align-items: flex-start; gap: 24rpx; margin-top: 20rpx; }
+.v4-page.page .cover-preview-wrap { position: relative; width: 160rpx; height: 192rpx; flex: 0 0 auto; }
+.v4-page.page .cover-preview { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; box-sizing: border-box; border: 1px solid var(--color-border); border-radius: 24rpx; overflow: hidden; background: var(--color-primary-soft); }
+.v4-page.page .cover-he { font-size: 40rpx; font-weight: 600; color: var(--color-primary-strong); }
+.v4-page.page .cover-side { flex: 1; min-width: 0; }
+.v4-page.page .cover-btn { min-height: 88rpx; border-radius: 24rpx; background: var(--color-primary-soft); color: var(--color-primary-strong); font-size: 24rpx; box-shadow: none; }
+.v4-page.page .cover-btn--muted { color: var(--color-text-secondary); background: var(--color-surface-muted); }
+
+.v4-page.page.personal-reminder-page .exit-action { width: 100%; max-width: none; background: var(--color-primary); color: var(--color-on-primary); border: 0; border-radius: 26rpx; padding: 24rpx; box-sizing: border-box; }
+.v4-page.page.personal-reminder-page .exit-action-label { color: inherit; }

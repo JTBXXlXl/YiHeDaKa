@@ -1,3 +1,4 @@
+import { showToast } from '../../utils/ui-overlay';
 import { AppError } from '../../services/http';
 import {
   canManageGroup,
@@ -190,7 +191,7 @@ Page({
         tags,
         ...(coverFileId !== undefined ? { coverFileId } : {}),
       });
-      wx.showToast({ title: '已保存', icon: 'success' });
+      showToast({ title: '已保存', icon: 'success' });
       wx.navigateBack({ delta: 1 });
     } catch (error) {
       this.setData({ error: errorText(error), uploading: false });

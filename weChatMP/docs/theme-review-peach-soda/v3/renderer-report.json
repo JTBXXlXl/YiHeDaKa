@@ -1,0 +1,22 @@
+{
+  "renderer": "WeChat DevTools",
+  "scope": "Existing simulator session; missing IDs/auth show actual empty, error or redirect states. No business data was written.",
+  "pages": [
+    {
+      "route": "pages/circles/index",
+      "actualRoute": "pages/circles/index",
+      "themeId": "peach-soda",
+      "scene": {
+        "peachMode": true,
+        "artSrc": "/assets/peach-soda/reader.webp"
+      },
+      "screenshot": "01-circles.png",
+      "redirected": false
+    },
+    {
+      "route": "pages/profile/index",
+      "error": "timeout waiting for automator response"
+    }
+  ],
+  "comparisons": []
+}

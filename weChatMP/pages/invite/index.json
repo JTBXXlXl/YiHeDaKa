@@ -1,1 +1,5 @@
-{"navigationBarTitleText":"加入邀请"}
+{
+  "navigationBarTitleText": "加入邀请",
+  "navigationBarBackgroundColor": "#F7F8FC",
+  "backgroundColor": "#F7F8FC"
+}

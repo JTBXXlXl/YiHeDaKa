@@ -14,7 +14,7 @@ async function api(path, { method = 'GET', token, body, headers = {} } = {}) {
   let payload = body;
   if (
     method === 'POST' &&
-    (path === '/checkins' || /\/makeup-requests\/[^/]+\/submission$/.test(path)) &&
+    path === '/checkins' &&
     payload &&
     typeof payload === 'object' &&
     !Array.isArray(payload) &&
@@ -95,20 +95,6 @@ function checkinRules() {
   };
 }
 
-function signinRules() {
-  return {
-    frequencyType: 'DAILY',
-    dailySubmissionLimit: 1,
-    allowViewOthers: false,
-    contentRule: {
-      text: { enabled: false, required: false, maxLength: 5000 },
-      image: { enabled: false, required: false, maxCount: 9 },
-      file: { enabled: false, required: false, maxCount: 5 },
-      minimumContentTypes: 0,
-    },
-  };
-}
-
 function createReporter() {
   const results = [];
   return {
@@ -181,7 +167,6 @@ module.exports = {
   idem,
   isoIn,
   checkinRules,
-  signinRules,
   createReporter,
   ensureHealth,
   createGroup,

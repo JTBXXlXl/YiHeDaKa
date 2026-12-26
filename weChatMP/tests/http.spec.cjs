@@ -28,6 +28,8 @@ global.wx = {
   login: (input) => input.success({ code: 'fresh-code' }),
 };
 
+const presentation = require('../.test-build/utils/ui-overlay.js');
+presentation.showToast = input => calls.toasts.push(input);
 const { AppError, request } = require('../.test-build/services/http.js');
 const { authStore } = require('../.test-build/stores/auth.js');
 const { login, logout, logoutImmediately, restoreSession } = require('../.test-build/services/auth.js');

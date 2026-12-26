@@ -2,6 +2,10 @@ import { request, AppError } from './http';
 import type { Activity, ContentPart, ContentRule } from './activities';
 import type { LocationSnapshot } from './locations';
 import { locationReady } from './locations';
+import {
+  captureAccountCacheScope, readAccountCache, writeAccountCache, removeAccountCache,
+  type AccountCacheScope,
+} from '../utils/account-cache';
 
 export interface CheckinLocationPayload {
   latitude: number;
@@ -56,7 +60,7 @@ export const audioCopy = {
   audioMaxReached: '录音数量已达上限',
   privacyTitle: '录音权限说明',
   privacyBody:
-    '为完成读书/朗读打卡，我们需要使用麦克风采集您的朗读音频，并上传至服务器作为打卡凭证供您与活动发起人回听。拒绝授权将无法使用需录音的打卡；不影响纯文字/图片等不依赖麦克风的打卡（若活动未要求录音）。',
+    '录音需使用麦克风，音频将上传保存，供您和活动发起人回听。不授权则无法录音，仍可参与无需录音的打卡。',
 } as const;
 
 export interface CheckinDraft {
@@ -129,7 +133,7 @@ export function checkinSuccessCopy(input: {
   if (input.isRepeatSameDay) {
     return {
       title: '提交成功',
-      subtitle: '今日该活动已完成（完成日仍计 1 天）',
+      subtitle: '今日该活动已完成',
     };
   }
   if (input.bookTitle) {
@@ -141,23 +145,13 @@ export function checkinSuccessCopy(input: {
   return { title: '打卡成功', subtitle: '提交已记入今日打卡' };
 }
 
-const lastTargetKey = (activityId: string) => `easyhe_checkin_last_target_${activityId}`;
-
-export function readLastCheckinTargetDate(activityId: string): string | null {
-  try {
-    const value = wx.getStorageSync(lastTargetKey(activityId));
-    return typeof value === 'string' && value ? value : null;
-  } catch {
-    return null;
-  }
+export function readLastCheckinTargetDate(activityId: string, scope = captureAccountCacheScope()): string | null {
+  const value = readAccountCache<unknown>('checkin-last-target', activityId, scope);
+  return typeof value === 'string' && value ? value : null;
 }
 
-export function writeLastCheckinTargetDate(activityId: string, targetDate: string): void {
-  try {
-    wx.setStorageSync(lastTargetKey(activityId), targetDate);
-  } catch {
-    // ignore
-  }
+export function writeLastCheckinTargetDate(activityId: string, targetDate: string, scope: AccountCacheScope | null): boolean {
+  return writeAccountCache('checkin-last-target', activityId, targetDate, scope);
 }
 
 export function summarizeCheckinRules(activity: Activity): string[] {
@@ -336,7 +330,7 @@ const RESTORE_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 
 export function mapCheckinError(error: unknown, hints?: { minDurationMs?: number; maxDurationMs?: number }): string {
   if (!(error instanceof AppError)) return '提交失败，请重试';
-  if (error.code === 'ACTIVITY_MEMBERSHIP_REQUIRED') return '请先通过邀请加入本任务';
+  if (error.code === 'ACTIVITY_MEMBERSHIP_REQUIRED') return '请先通过邀请加入本活动';
   if (error.code === 'CHECKIN_DAILY_LIMIT_REACHED') {
     return error.message.includes('原业务日') ? '原业务日已达上限，无法恢复' : '今日打卡次数已达上限';
   }
@@ -382,7 +376,7 @@ export function editWindowLabel(record: CheckinLocalRecord, now = Date.now()): s
   if (remain <= 0) return '已超过 24 小时编辑窗口';
   const hours = Math.floor(remain / 3_600_000);
   const minutes = Math.floor((remain % 3_600_000) / 60_000);
-  return `剩余可编辑约 ${hours} 小时 ${minutes} 分`;
+  return `${hours}时${minutes}分后不可编辑`;
 }
 
 export function validateVoidReason(reason: string): string {
@@ -392,47 +386,32 @@ export function validateVoidReason(reason: string): string {
   return '';
 }
 
-const draftKey = (activityId: string) => `easyhe_checkin_draft_${activityId}`;
-const recordKey = (id: string) => `easyhe_checkin_record_${id}`;
-
 export const checkinDraftStore = {
-  load(activityId: string): CheckinDraft | null {
-    try {
-      return (wx.getStorageSync(draftKey(activityId)) as CheckinDraft) || null;
-    } catch {
-      return null;
-    }
+  load(activityId: string, scope = captureAccountCacheScope()): CheckinDraft | null {
+    const draft = readAccountCache<CheckinDraft>('checkin-draft', activityId, scope);
+    return draft?.activityId === activityId && typeof draft.text === 'string' ? draft : null;
   },
-  save(draft: CheckinDraft): void {
-    wx.setStorageSync(draftKey(draft.activityId), draft);
+  save(draft: CheckinDraft, scope: AccountCacheScope | null): boolean {
+    return writeAccountCache('checkin-draft', draft.activityId, draft, scope);
   },
-  clear(activityId: string): void {
-    wx.removeStorageSync(draftKey(activityId));
+  clear(activityId: string, scope: AccountCacheScope | null): boolean {
+    return removeAccountCache('checkin-draft', activityId, scope);
   },
 };
 
 export const checkinRecordStore = {
-  load(id: string): CheckinLocalRecord | null {
-    try {
-      return (wx.getStorageSync(recordKey(id)) as CheckinLocalRecord) || null;
-    } catch {
-      return null;
-    }
+  load(id: string, scope = captureAccountCacheScope()): CheckinLocalRecord | null {
+    const record = readAccountCache<CheckinLocalRecord>('checkin-record', id, scope);
+    return record?.id === id && typeof record.activityId === 'string' ? record : null;
   },
-  save(record: CheckinLocalRecord): void {
-    wx.setStorageSync(recordKey(record.id), { ...record, updatedAt: new Date().toISOString() });
+  save(record: CheckinLocalRecord, scope: AccountCacheScope | null): boolean {
+    return writeAccountCache('checkin-record', record.id, { ...record, updatedAt: new Date().toISOString() }, scope);
   },
-  appendVersion(id: string, entry: CheckinVersionLogEntry, patch: Partial<CheckinLocalRecord> = {}): CheckinLocalRecord | null {
-    const current = checkinRecordStore.load(id);
+  appendVersion(id: string, entry: CheckinVersionLogEntry, patch: Partial<CheckinLocalRecord>, scope: AccountCacheScope | null): CheckinLocalRecord | null {
+    const current = checkinRecordStore.load(id, scope);
     if (!current) return null;
-    const next: CheckinLocalRecord = {
-      ...current,
-      ...patch,
-      versions: [entry, ...(current.versions || [])],
-      updatedAt: new Date().toISOString(),
-    };
-    checkinRecordStore.save(next);
-    return next;
+    const next = { ...current, ...patch, versions: [entry, ...(current.versions || [])], updatedAt: new Date().toISOString() };
+    return checkinRecordStore.save(next, scope) ? next : null;
   },
 };
 

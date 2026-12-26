@@ -1,3 +1,4 @@
+import { showToast } from '../../utils/ui-overlay';
 import { authStore } from '../../stores/auth';
 import { inviteService, InviteInput, InviteSummary, parseInviteOptions, canJoinInvite, inviteStatusText } from '../../services/invites';
 import { AppError } from '../../services/http';
@@ -70,7 +71,7 @@ Page({
     joinButtonText: '加入',
     actionAside: '',
   },
-  onLoad(options: { c?: string; ch?: string; scene?: string }) {
+  onLoad(options: { c?: string; code?: string; ch?: string; scene?: string }) {
     try { this.input = parseInviteOptions(options); } catch (_error) { this.input = null; }
     if (!this.input) {
       this.setData({
@@ -179,9 +180,20 @@ Page({
     }
   },
   openTarget() {
-    const { targetType, targetId } = this.data.summary;
+    const targetType = String(this.data.summary.targetType || '').toUpperCase();
+    const targetId = String(this.data.summary.targetId || '').trim();
+    if (!targetId) {
+      showToast({ title: '缺少目标信息', icon: 'none' });
+      return;
+    }
+    if (targetType === 'ACTIVITY') {
+      wx.navigateTo({
+        url: `${ROUTES.activityDetail}?id=${encodeURIComponent(targetId)}`,
+      });
+      return;
+    }
     wx.navigateTo({
-      url: `${targetType === 'GROUP' ? ROUTES.groupDetail : ROUTES.activityDetail}?id=${encodeURIComponent(targetId)}`,
+      url: `${ROUTES.groupDetail}?id=${encodeURIComponent(targetId)}`,
     });
   },
 });

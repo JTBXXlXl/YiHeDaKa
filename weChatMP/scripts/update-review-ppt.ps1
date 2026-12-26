@@ -10,7 +10,6 @@ try {
     @{title='圈主点评'; desc='打卡详情的「点评」与普通评论分开。仅圈主或管理员可发表点评，成员可查看已发布的点评。'; flow='成员打卡 → 打卡详情 → 点评 → 输入内容 → 发表点评。'; image='D:/project/EasyHe/wechat-miniprogram/docs/user-manual-images/review-core/reviews.png'},
     @{title='创建计划'; desc='在圈子内填写计划名称，可选填目标说明和结束日期；开始日期为必填。提交后先生成草稿计划。'; flow='圈子详情 → 计划 → 创建计划 → 填写名称与日期 → 创建草稿计划。计划发布不会自动发布下属任务。'; image='D:/project/EasyHe/wechat-miniprogram/docs/user-manual-images/review-core/plan-create-live.png'},
     @{title='创建计划任务'; desc='进入计划详情，选择「在本计划下创建任务」。新任务归属该计划；设置任务名称、打卡规则、时间和参与范围后保存或发布。'; flow='计划详情 → 在本计划下创建任务 → 填写规则 → 保存草稿或发布。单次打卡成功不代表计划已完成。'; image='D:/project/EasyHe/wechat-miniprogram/docs/user-manual-images/review-core/plan-task-create.png'},
-    @{title='创建独立任务'; desc='圈子可直接创建不归属计划的独立任务。独立任务在专门列表展示，不计入计划完成；以后可由管理者添加到计划。'; flow='圈子详情 → 独立任务 → 创建任务 → 填写规则 → 保存或发布。'; image='D:/project/EasyHe/wechat-miniprogram/docs/user-manual-images/review-core/standalone-task-create.png'},
     @{title='任务打卡'; desc='从任务详情进入打卡页，按任务规则填写内容并添加允许的附件；上传完成后提交。可保存草稿，提交后在动态或历史中查看。'; flow='任务详情 → 去打卡 → 填写内容或附件 → 等待上传完成 → 提交 → 查看打卡详情。'; image='D:/project/EasyHe/wechat-miniprogram/docs/user-manual-images/review-core/checkin-submit-live.png'}
   )
   foreach ($item in $items) {

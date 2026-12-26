@@ -1,0 +1,722 @@
+{
+  "startedAt": "2026-12-17T01:40:01.214Z",
+  "mode": "simulator+http",
+  "workerNote": "用户声明 worker 已启动；本脚本不直接断言 worker 进程。",
+  "pageResults": [
+    {
+      "name": "pages/circles/index",
+      "path": "/pages/circles/index",
+      "status": "PASS",
+      "actual": "pages/circles/index",
+      "errorText": "",
+      "ms": 559
+    },
+    {
+      "name": "pages/activities/index",
+      "path": "/pages/activities/index",
+      "status": "PASS",
+      "actual": "pages/activities/index",
+      "errorText": "",
+      "ms": 982
+    },
+    {
+      "name": "pages/templates/index",
+      "path": "/pages/templates/index",
+      "status": "PASS",
+      "actual": "pages/templates/index",
+      "errorText": "",
+      "ms": 880
+    },
+    {
+      "name": "pages/profile/index",
+      "path": "/pages/profile/index",
+      "status": "PASS",
+      "actual": "pages/profile/index",
+      "errorText": "",
+      "ms": 1001
+    },
+    {
+      "name": "pages/profile-edit/index",
+      "path": "/pages/profile-edit/index",
+      "status": "PASS",
+      "actual": "pages/profile-edit/index",
+      "errorText": "",
+      "ms": 965
+    },
+    {
+      "name": "pages/home/index",
+      "path": "/pages/home/index",
+      "status": "PASS",
+      "actual": "pages/home/index",
+      "errorText": "",
+      "ms": 1040
+    },
+    {
+      "name": "pages/activity-history/index",
+      "path": "/pages/activity-history/index",
+      "status": "PASS",
+      "actual": "pages/activity-history/index",
+      "errorText": "",
+      "ms": 964
+    },
+    {
+      "name": "pages/login/index",
+      "path": "/pages/login/index",
+      "status": "PASS",
+      "actual": "pages/login/index",
+      "ms": 926
+    },
+    {
+      "name": "pages/account/index",
+      "path": "/pages/account/index",
+      "status": "PASS",
+      "actual": "pages/account/index",
+      "errorText": "",
+      "ms": 1095
+    },
+    {
+      "name": "pages/notifications/index",
+      "path": "/pages/notifications/index",
+      "status": "PASS",
+      "actual": "pages/notifications/index",
+      "errorText": "",
+      "ms": 948
+    },
+    {
+      "name": "pages/personal-reminder/index",
+      "path": "/pages/personal-reminder/index?activityId=8d207263-a786-40ff-88a3-84cc43f5f9f3",
+      "status": "PASS",
+      "actual": "pages/personal-reminder/index",
+      "errorText": "",
+      "ms": 933
+    },
+    {
+      "name": "pages/nudge/index",
+      "path": "/pages/nudge/index?activityId=8d207263-a786-40ff-88a3-84cc43f5f9f3",
+      "status": "PASS",
+      "actual": "pages/nudge/index",
+      "errorText": "",
+      "ms": 978
+    },
+    {
+      "name": "pages/inbox/index",
+      "path": "/pages/inbox/index",
+      "status": "PASS",
+      "actual": "pages/inbox/index",
+      "errorText": "",
+      "ms": 868
+    },
+    {
+      "name": "pages/content-reports/index",
+      "path": "/pages/content-reports/index?activityId=8d207263-a786-40ff-88a3-84cc43f5f9f3",
+      "status": "PASS",
+      "actual": "pages/content-reports/index",
+      "errorText": "",
+      "ms": 853
+    },
+    {
+      "name": "pages/help/index",
+      "path": "/pages/help/index",
+      "status": "PASS",
+      "actual": "pages/help/index",
+      "errorText": "",
+      "ms": 903
+    },
+    {
+      "name": "pages/help-article/index",
+      "path": "/pages/help-article/index",
+      "status": "BLOCKED",
+      "reason": "缺帮助文章数据",
+      "ms": 0
+    },
+    {
+      "name": "pages/onboarding-guide/index",
+      "path": "/pages/onboarding-guide/index",
+      "status": "PASS",
+      "actual": "pages/onboarding-guide/index",
+      "errorText": "",
+      "ms": 882
+    },
+    {
+      "name": "pages/platform-ops/index",
+      "path": "/pages/platform-ops/index",
+      "status": "FAIL",
+      "reason": "期望 pages/platform-ops/index 实际 pages/profile/index",
+      "actual": "pages/profile/index",
+      "errorText": "",
+      "ms": 20155
+    },
+    {
+      "name": "pages/platform-reports/index",
+      "path": "/pages/platform-reports/index",
+      "status": "FAIL",
+      "reason": "期望 pages/platform-reports/index 实际 pages/profile/index",
+      "actual": "pages/profile/index",
+      "errorText": "",
+      "ms": 4179
+    },
+    {
+      "name": "pages/platform-books/index",
+      "path": "/pages/platform-books/index",
+      "status": "FAIL",
+      "reason": "期望 pages/platform-books/index 实际 pages/profile/index",
+      "actual": "pages/profile/index",
+      "errorText": "",
+      "ms": 4105
+    },
+    {
+      "name": "pages/platform-help/index",
+      "path": "/pages/platform-help/index",
+      "status": "FAIL",
+      "reason": "期望 pages/platform-help/index 实际 pages/profile/index",
+      "actual": "pages/profile/index",
+      "errorText": "",
+      "ms": 4123
+    },
+    {
+      "name": "pages/platform-exports/index",
+      "path": "/pages/platform-exports/index",
+      "status": "FAIL",
+      "reason": "期望 pages/platform-exports/index 实际 pages/profile/index",
+      "actual": "pages/profile/index",
+      "errorText": "",
+      "ms": 4143
+    },
+    {
+      "name": "pages/group-create/index",
+      "path": "/pages/group-create/index",
+      "status": "PASS",
+      "actual": "pages/group-create/index",
+      "errorText": "",
+      "ms": 20160
+    },
+    {
+      "name": "pages/group-detail/index",
+      "path": "/pages/group-detail/index?id=881961c6-997b-4a78-9b34-1cf5eead2650",
+      "status": "PASS",
+      "actual": "pages/group-detail/index",
+      "errorText": "",
+      "ms": 20228
+    },
+    {
+      "name": "pages/group-search/index",
+      "path": "/pages/group-search/index",
+      "status": "PASS",
+      "actual": "pages/group-search/index",
+      "errorText": "",
+      "ms": 20178
+    },
+    {
+      "name": "pages/my-circles/index",
+      "path": "/pages/my-circles/index",
+      "status": "PASS",
+      "actual": "pages/my-circles/index",
+      "errorText": "",
+      "ms": 20176
+    },
+    {
+      "name": "pages/group-edit/index",
+      "path": "/pages/group-edit/index?id=881961c6-997b-4a78-9b34-1cf5eead2650",
+      "status": "PASS",
+      "actual": "pages/group-edit/index",
+      "errorText": "",
+      "ms": 20211
+    },
+    {
+      "name": "pages/plan-list/index",
+      "path": "/pages/plan-list/index?groupId=881961c6-997b-4a78-9b34-1cf5eead2650",
+      "status": "PASS",
+      "actual": "pages/plan-list/index",
+      "errorText": "",
+      "ms": 20145
+    },
+    {
+      "name": "pages/group-tasks/index",
+      "path": "/pages/group-tasks/index?groupId=881961c6-997b-4a78-9b34-1cf5eead2650",
+      "status": "FAIL",
+      "reason": "期望 pages/group-tasks/index 实际 pages/plan-list/index",
+      "actual": "pages/plan-list/index",
+      "errorText": "",
+      "ms": 4119
+    },
+    {
+      "name": "pages/group-members/index",
+      "path": "/pages/group-members/index?groupId=881961c6-997b-4a78-9b34-1cf5eead2650",
+      "status": "PASS",
+      "actual": "pages/group-members/index",
+      "errorText": "",
+      "ms": 20185
+    },
+    {
+      "name": "pages/plan-create/index",
+      "path": "/pages/plan-create/index?groupId=881961c6-997b-4a78-9b34-1cf5eead2650",
+      "status": "PASS",
+      "actual": "pages/plan-create/index",
+      "errorText": "",
+      "ms": 20146
+    },
+    {
+      "name": "pages/plan-detail/index",
+      "path": "/pages/plan-detail/index?id=c223a795-b2be-4d43-8559-8043d3957524",
+      "status": "PASS",
+      "actual": "pages/plan-detail/index",
+      "errorText": "",
+      "ms": 20192
+    },
+    {
+      "name": "pages/activity-entry/index",
+      "path": "/pages/activity-entry/index?groupId=881961c6-997b-4a78-9b34-1cf5eead2650",
+      "status": "PASS",
+      "actual": "pages/activity-entry/index",
+      "errorText": "",
+      "ms": 20130
+    },
+    {
+      "name": "pages/activity-drafts/index",
+      "path": "/pages/activity-drafts/index?groupId=881961c6-997b-4a78-9b34-1cf5eead2650",
+      "status": "PASS",
+      "actual": "pages/activity-drafts/index",
+      "errorText": "",
+      "ms": 20221
+    },
+    {
+      "name": "pages/invite/index",
+      "path": "/pages/invite/index",
+      "status": "BLOCKED",
+      "reason": "缺邀请码",
+      "ms": 0
+    },
+    {
+      "name": "pages/invite-create/index",
+      "path": "/pages/invite-create/index?type=GROUP&id=881961c6-997b-4a78-9b34-1cf5eead2650",
+      "status": "PASS",
+      "actual": "pages/invite-create/index",
+      "errorText": "",
+      "ms": 20334
+    },
+    {
+      "name": "pages/template-detail/index",
+      "path": "/pages/template-detail/index",
+      "status": "BLOCKED",
+      "reason": "缺模板数据",
+      "ms": 0
+    },
+    {
+      "name": "pages/template-edit/index",
+      "path": "/pages/template-edit/index",
+      "status": "BLOCKED",
+      "reason": "缺模板数据",
+      "ms": 0
+    },
+    {
+      "name": "pages/upload-lab/index",
+      "path": "/pages/upload-lab/index",
+      "status": "PASS",
+      "actual": "pages/upload-lab/index",
+      "errorText": "",
+      "ms": 20439
+    },
+    {
+      "name": "pages/checkin-versions/index",
+      "path": "/pages/checkin-versions/index?id=4f9057ed-411a-4f5d-a976-76e77d5faa92",
+      "status": "PASS",
+      "actual": "pages/checkin-versions/index",
+      "errorText": "",
+      "ms": 20176
+    },
+    {
+      "name": "pages/signin-host/index",
+      "path": "/pages/signin-host/index",
+      "status": "BLOCKED",
+      "reason": "SIGNIN 造数失败",
+      "ms": 0
+    },
+    {
+      "name": "pages/signin-join/index",
+      "path": "/pages/signin-join/index",
+      "status": "BLOCKED",
+      "reason": "SIGNIN 造数失败",
+      "ms": 0
+    },
+    {
+      "name": "pages/legal/index",
+      "path": "/pages/legal/index",
+      "status": "PASS",
+      "actual": "pages/legal/index",
+      "errorText": "",
+      "ms": 20181
+    },
+    {
+      "name": "pages/service-agreement/index",
+      "path": "/pages/service-agreement/index",
+      "status": "PASS",
+      "actual": "pages/service-agreement/index",
+      "errorText": "",
+      "ms": 20217
+    },
+    {
+      "name": "pages/privacy-policy/index",
+      "path": "/pages/privacy-policy/index",
+      "status": "PASS",
+      "actual": "pages/privacy-policy/index",
+      "errorText": "",
+      "ms": 20246
+    },
+    {
+      "name": "pages/book-create/index",
+      "path": "/pages/book-create/index",
+      "status": "PASS",
+      "actual": "pages/book-create/index",
+      "errorText": "",
+      "ms": 20177
+    },
+    {
+      "name": "pages/book-select/index",
+      "path": "/pages/book-select/index?groupId=881961c6-997b-4a78-9b34-1cf5eead2650",
+      "status": "PASS",
+      "actual": "pages/book-select/index",
+      "errorText": "",
+      "ms": 20191
+    },
+    {
+      "name": "pages/book-detail/index",
+      "path": "/pages/book-detail/index",
+      "status": "BLOCKED",
+      "reason": "缺书本 ID（书籍入口本期冻结）",
+      "ms": 0
+    },
+    {
+      "name": "pages/book-checkins/index",
+      "path": "/pages/book-checkins/index",
+      "status": "BLOCKED",
+      "reason": "缺书本 ID",
+      "ms": 0
+    },
+    {
+      "name": "pages/my-books/index",
+      "path": "/pages/my-books/index",
+      "status": "PASS",
+      "actual": "pages/my-books/index",
+      "errorText": "",
+      "ms": 20133
+    },
+    {
+      "name": "pages/book-recommend/index",
+      "path": "/pages/book-recommend/index",
+      "status": "PASS",
+      "actual": "pages/book-recommend/index",
+      "errorText": "",
+      "ms": 20154
+    },
+    {
+      "name": "pages/group-bookshelf/index",
+      "path": "/pages/group-bookshelf/index?groupId=881961c6-997b-4a78-9b34-1cf5eead2650",
+      "status": "PASS",
+      "actual": "pages/group-bookshelf/index",
+      "errorText": "",
+      "ms": 20167
+    },
+    {
+      "name": "pages/group-leaderboard/index",
+      "path": "/pages/group-leaderboard/index?groupId=881961c6-997b-4a78-9b34-1cf5eead2650",
+      "status": "PASS",
+      "actual": "pages/group-leaderboard/index",
+      "errorText": "",
+      "ms": 20129
+    },
+    {
+      "name": "pages/completion-leaderboard/index",
+      "path": "/pages/completion-leaderboard/index?groupId=881961c6-997b-4a78-9b34-1cf5eead2650",
+      "status": "PASS",
+      "actual": "pages/completion-leaderboard/index",
+      "errorText": "",
+      "ms": 20138
+    },
+    {
+      "name": "pages/completion-stats/index",
+      "path": "/pages/completion-stats/index",
+      "status": "PASS",
+      "actual": "pages/completion-stats/index",
+      "errorText": "",
+      "ms": 20117
+    },
+    {
+      "name": "pages/reading-stats/index",
+      "path": "/pages/reading-stats/index",
+      "status": "PASS",
+      "actual": "pages/reading-stats/index",
+      "errorText": "",
+      "ms": 20226
+    },
+    {
+      "name": "pages/global-leaderboard/index",
+      "path": "/pages/global-leaderboard/index",
+      "status": "PASS",
+      "actual": "pages/global-leaderboard/index",
+      "errorText": "",
+      "ms": 20204
+    },
+    {
+      "name": "pages/activity-books/index",
+      "path": "/pages/activity-books/index?activityId=8d207263-a786-40ff-88a3-84cc43f5f9f3",
+      "status": "PASS",
+      "actual": "pages/activity-books/index",
+      "errorText": "",
+      "ms": 20449
+    },
+    {
+      "name": "pages/member-checkins/index",
+      "path": "/pages/member-checkins/index?groupId=881961c6-997b-4a78-9b34-1cf5eead2650&userId=81a3a1aa-1c70-4211-9382-7e4b7e525e69",
+      "status": "PASS",
+      "actual": "pages/member-checkins/index",
+      "errorText": "",
+      "ms": 20185
+    },
+    {
+      "name": "pages/member-checkin-detail/index",
+      "path": "/pages/member-checkin-detail/index?groupId=881961c6-997b-4a78-9b34-1cf5eead2650&submissionId=4f9057ed-411a-4f5d-a976-76e77d5faa92",
+      "status": "PASS",
+      "actual": "pages/member-checkin-detail/index",
+      "errorText": "",
+      "ms": 20232
+    },
+    {
+      "name": "feature-pages/activity-create/index",
+      "path": "/feature-pages/activity-create/index?groupId=881961c6-997b-4a78-9b34-1cf5eead2650",
+      "status": "PASS",
+      "actual": "feature-pages/activity-create/index",
+      "errorText": "",
+      "ms": 20727
+    },
+    {
+      "name": "feature-pages/activity-detail/index",
+      "path": "/feature-pages/activity-detail/index?id=8d207263-a786-40ff-88a3-84cc43f5f9f3",
+      "status": "PASS",
+      "actual": "feature-pages/activity-detail/index",
+      "errorText": "",
+      "ms": 20331
+    },
+    {
+      "name": "feature-pages/checkin-detail/index",
+      "path": "/feature-pages/checkin-detail/index?id=4f9057ed-411a-4f5d-a976-76e77d5faa92",
+      "status": "PASS",
+      "actual": "feature-pages/checkin-detail/index",
+      "errorText": "",
+      "ms": 20273
+    },
+    {
+      "name": "feature-pages/checkin-submit/index",
+      "path": "/feature-pages/checkin-submit/index?activityId=8d207263-a786-40ff-88a3-84cc43f5f9f3",
+      "status": "PASS",
+      "actual": "feature-pages/checkin-submit/index",
+      "errorText": "",
+      "ms": 20291
+    },
+    {
+      "name": "feature-pages/checkin-edit/index",
+      "path": "/feature-pages/checkin-edit/index?id=4f9057ed-411a-4f5d-a976-76e77d5faa92",
+      "status": "PASS",
+      "actual": "feature-pages/checkin-edit/index",
+      "errorText": "",
+      "ms": 20295
+    },
+    {
+      "name": "feature-pages/group-manage/index",
+      "path": "/feature-pages/group-manage/index?id=881961c6-997b-4a78-9b34-1cf5eead2650",
+      "status": "PASS",
+      "actual": "feature-pages/group-manage/index",
+      "errorText": "",
+      "ms": 20246
+    },
+    {
+      "name": "feature-pages/book-reader/index",
+      "path": "/feature-pages/book-reader/index",
+      "status": "BLOCKED",
+      "reason": "缺书本 ID",
+      "ms": 0
+    },
+    {
+      "name": "feature-pages/summary/index",
+      "path": "/feature-pages/summary/index?activityId=8d207263-a786-40ff-88a3-84cc43f5f9f3",
+      "status": "PASS",
+      "actual": "feature-pages/summary/index",
+      "errorText": "",
+      "ms": 20268
+    },
+    {
+      "name": "feature-pages/export/index",
+      "path": "/feature-pages/export/index?activityId=8d207263-a786-40ff-88a3-84cc43f5f9f3",
+      "status": "PASS",
+      "actual": "feature-pages/export/index",
+      "errorText": "",
+      "ms": 20216
+    },
+    {
+      "name": "feature-pages/history/index",
+      "path": "/feature-pages/history/index",
+      "status": "PASS",
+      "actual": "feature-pages/history/index",
+      "errorText": "",
+      "ms": 20281
+    },
+    {
+      "name": "pages/makeup-apply/index",
+      "path": "/pages/makeup-apply/index",
+      "status": "NOT_REGISTERED",
+      "reason": "存在源码但未写入当前 app.json pages",
+      "ms": 0
+    },
+    {
+      "name": "pages/makeup-rule/index",
+      "path": "/pages/makeup-rule/index",
+      "status": "NOT_REGISTERED",
+      "reason": "存在源码但未写入当前 app.json pages",
+      "ms": 0
+    },
+    {
+      "name": "pages/makeup-requests/index",
+      "path": "/pages/makeup-requests/index",
+      "status": "NOT_REGISTERED",
+      "reason": "存在源码但未写入当前 app.json pages",
+      "ms": 0
+    },
+    {
+      "name": "pages/makeup-submit/index",
+      "path": "/pages/makeup-submit/index",
+      "status": "NOT_REGISTERED",
+      "reason": "存在源码但未写入当前 app.json pages",
+      "ms": 0
+    }
+  ],
+  "weakNet": {
+    "counts": {
+      "PASS": 5
+    },
+    "results": [
+      {
+        "name": "health",
+        "status": "PASS",
+        "detail": "ready"
+      },
+      {
+        "name": "auth-token",
+        "status": "PASS",
+        "detail": "from-simulator"
+      },
+      {
+        "name": "abort-1ms",
+        "status": "PASS",
+        "detail": "aborted in 2ms"
+      },
+      {
+        "name": "live-within-5s",
+        "status": "PASS",
+        "detail": "status=200"
+      },
+      {
+        "name": "idempotent-retry",
+        "status": "PASS",
+        "detail": "f45901ed-0ff9-4263-a42c-fd53b39bc97d vs f45901ed-0ff9-4263-a42c-fd53b39bc97d"
+      }
+    ]
+  },
+  "cloudMedia": {
+    "counts": {
+      "PASS": 2,
+      "FAIL": 1
+    },
+    "results": [
+      {
+        "name": "auth-token",
+        "status": "PASS",
+        "detail": "from-simulator"
+      },
+      {
+        "name": "seed-activity",
+        "status": "PASS",
+        "detail": "51edc8a5-7b53-456f-a8bd-a322d320999b"
+      },
+      {
+        "name": "upload-session",
+        "status": "FAIL",
+        "detail": "code=VALIDATION_FAILED status=400"
+      }
+    ],
+    "note": "真实微信媒体审核回调、短链续签、对象级越权需体验版/生产同配置；本轮仅探测上传会话授权模式。"
+  },
+  "grayRollback": {
+    "status": "BLOCKED",
+    "reason": "灰度比例、体验版/正式版切换、回滚与备份恢复属于微信后台 + 运维发布剧本，本仓库无 automate 可签收脚本；前端仅有 runtime-errors 计数供灰度抽检。",
+    "requiredEvidence": [
+      "微信公众平台体验版/灰度发布记录",
+      "回滚到上一版本的操作记录与核心烟测",
+      "备份恢复演练（DB/对象存储）",
+      "上线后核心链路烟测 requestId"
+    ]
+  },
+  "systemInfo": {
+    "brand": "devtools",
+    "model": "iPhone 12/13 (Pro)",
+    "system": "iOS 10.0.1",
+    "platform": "devtools",
+    "benchmarkLevel": -1,
+    "pixelRatio": 3,
+    "screenWidth": 390,
+    "screenHeight": 844,
+    "windowWidth": 390,
+    "windowHeight": 762,
+    "statusBarHeight": 47,
+    "safeArea": {
+      "top": 47,
+      "left": 0,
+      "right": 390,
+      "bottom": 810,
+      "width": 390,
+      "height": 763
+    },
+    "language": "zh_CN",
+    "version": "8.0.5",
+    "fontSizeSetting": 16,
+    "SDKVersion": "3.17.6",
+    "host": {
+      "env": "WeChat"
+    },
+    "enableDebug": false,
+    "mode": "default",
+    "deviceOrientation": "portrait",
+    "bluetoothEnabled": true,
+    "locationEnabled": true,
+    "wifiEnabled": true,
+    "albumAuthorized": true,
+    "cameraAuthorized": true,
+    "locationAuthorized": true,
+    "microphoneAuthorized": true,
+    "notificationAuthorized": true,
+    "notificationAlertAuthorized": true,
+    "notificationBadgeAuthorized": true,
+    "notificationSoundAuthorized": true,
+    "phoneCalendarAuthorized": true,
+    "bluetoothAuthorized": true,
+    "locationReducedAccuracy": true,
+    "devicePixelRatio": 3
+  },
+  "fixtures": {
+    "groupId": "881961c6-997b-4a78-9b34-1cf5eead2650",
+    "planId": "c223a795-b2be-4d43-8559-8043d3957524",
+    "activityId": "8d207263-a786-40ff-88a3-84cc43f5f9f3",
+    "signinActivityId": "",
+    "checkinId": "4f9057ed-411a-4f5d-a976-76e77d5faa92",
+    "userId": "81a3a1aa-1c70-4211-9382-7e4b7e525e69",
+    "helpArticleId": null,
+    "templateId": null
+  },
+  "registeredPageCount": 70,
+  "screenshot": "D:\\project\\EasyHe\\wechat-miniprogram\\docs\\device-uat-20261217\\screenshot-full-sim.png",
+  "finishedAt": "2026-12-17T01:54:21.501Z",
+  "pageCounts": {
+    "PASS": 55,
+    "BLOCKED": 9,
+    "FAIL": 6,
+    "NOT_REGISTERED": 4
+  }
+}

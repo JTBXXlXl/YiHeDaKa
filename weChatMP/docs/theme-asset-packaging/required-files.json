@@ -1,0 +1,3890 @@
+{
+  "scope": "Explicit upload inclusion of current runtime theme assets; no authoring-only peach JPGs or navigation source SVG/WebPs forced into the upload.",
+  "assets": [
+    {
+      "file": "assets/brand-logo.png",
+      "bytes": 64318,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/cartoon/celebrate.jpg",
+      "bytes": 42775,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/cartoon/cozy.jpg",
+      "bytes": 64012,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/cartoon/desk.jpg",
+      "bytes": 40724,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/cartoon/garden.jpg",
+      "bytes": 52244,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/cartoon/guide.jpg",
+      "bytes": 48240,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/cartoon/journal.jpg",
+      "bytes": 49929,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/cartoon/post.jpg",
+      "bytes": 43889,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/cartoon/shield.jpg",
+      "bytes": 37519,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/cartoon/trail.svg",
+      "bytes": 1073,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/activity.svg",
+      "bytes": 302,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/add-circle.svg",
+      "bytes": 925,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/add.svg",
+      "bytes": 232,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/application-review.svg",
+      "bytes": 1895,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/audio-wave.svg",
+      "bytes": 1136,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/bell.svg",
+      "bytes": 234,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/book.svg",
+      "bytes": 278,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/calendar.svg",
+      "bytes": 301,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/cancel-x.svg",
+      "bytes": 265,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/checkin-review.svg",
+      "bytes": 818,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/chevron-down.svg",
+      "bytes": 232,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/chevron-right.svg",
+      "bytes": 187,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/comment.svg",
+      "bytes": 1348,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/compose-file.svg",
+      "bytes": 940,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/compose-image.svg",
+      "bytes": 857,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/compose-mic.svg",
+      "bytes": 622,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/dialog-note.svg",
+      "bytes": 412,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/dialog-warning.svg",
+      "bytes": 301,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/edit-circle.svg",
+      "bytes": 420,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/edit-pen.svg",
+      "bytes": 446,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/edit-profile.svg",
+      "bytes": 1285,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/file-placeholder.svg",
+      "bytes": 391,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/group-create.svg",
+      "bytes": 3702,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/group-search.svg",
+      "bytes": 476,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/group.svg",
+      "bytes": 335,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/heart-filled.svg",
+      "bytes": 739,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/heart.svg",
+      "bytes": 739,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/help.svg",
+      "bytes": 300,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/home.svg",
+      "bytes": 286,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/image-delete.svg",
+      "bytes": 1212,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/inbox-bell.svg",
+      "bytes": 726,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/invite.svg",
+      "bytes": 1210,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/join-apply.svg",
+      "bytes": 1764,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/leaderboard-rank-1.svg",
+      "bytes": 408,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/leaderboard-rank-2.svg",
+      "bytes": 408,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/leaderboard-rank-3.svg",
+      "bytes": 408,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/leaderboard.svg",
+      "bytes": 421,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/lock.svg",
+      "bytes": 272,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/media-placeholder.svg",
+      "bytes": 413,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/members.svg",
+      "bytes": 475,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/mood-bloom.svg",
+      "bytes": 495,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/mood-lamp.svg",
+      "bytes": 504,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/mood-page.svg",
+      "bytes": 481,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/more-vertical.svg",
+      "bytes": 237,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/plan.svg",
+      "bytes": 379,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/rank-medal-1.svg",
+      "bytes": 2976,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/rank-medal-2.svg",
+      "bytes": 2976,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/rank-medal-3.svg",
+      "bytes": 2976,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/retry.svg",
+      "bytes": 1562,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/review.svg",
+      "bytes": 389,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/search.svg",
+      "bytes": 234,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/share.svg",
+      "bytes": 319,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/shield.svg",
+      "bytes": 325,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/task.svg",
+      "bytes": 380,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/thumb-up.svg",
+      "bytes": 558,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/trash.svg",
+      "bytes": 1419,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/user.svg",
+      "bytes": 254,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/video-placeholder.svg",
+      "bytes": 294,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/voice-wave.svg",
+      "bytes": 976,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/icons/zoom-in.svg",
+      "bytes": 290,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/login/apricot.svg",
+      "bytes": 788,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/login/coral.svg",
+      "bytes": 741,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/login/grow-together.png",
+      "bytes": 21967,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/login/iris.svg",
+      "bytes": 764,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/login/lavender.svg",
+      "bytes": 1116,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/login/lemon.svg",
+      "bytes": 878,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/login/lilac.svg",
+      "bytes": 1384,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/login/mint.svg",
+      "bytes": 796,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/login/oat.svg",
+      "bytes": 1088,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/login/rose.svg",
+      "bytes": 867,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/login/sage.svg",
+      "bytes": 1076,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/login/sky.svg",
+      "bytes": 753,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/login/teal.svg",
+      "bytes": 1113,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/peach-soda/reader.png",
+      "bytes": 17251,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/peach-soda/stickers/bow.svg",
+      "bytes": 252,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/peach-soda/stickers/bubble.svg",
+      "bytes": 214,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/peach-soda/stickers/heart.svg",
+      "bytes": 189,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/peach-soda/stickers/peach.svg",
+      "bytes": 545,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/peach-soda/stickers/star.svg",
+      "bytes": 188,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/tab/group-apricot-selected.png",
+      "bytes": 4094,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/tab/group-coral-selected.png",
+      "bytes": 4182,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/tab/group-grow-together-neutral.png",
+      "bytes": 4101,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/tab/group-grow-together-selected.png",
+      "bytes": 4141,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/tab/group-iris-selected.png",
+      "bytes": 4216,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/tab/group-lemon-selected.png",
+      "bytes": 4031,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/tab/group-lilac-selected.png",
+      "bytes": 4249,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/tab/group-mint-selected.png",
+      "bytes": 3957,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/tab/group-oat-selected.png",
+      "bytes": 4131,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/tab/group-peach-soda-neutral.png",
+      "bytes": 5028,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/tab/group-peach-soda-selected.png",
+      "bytes": 17148,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/tab/group-rose-selected.png",
+      "bytes": 4221,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/tab/group-sage-selected.png",
+      "bytes": 4062,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/tab/group-sky-selected.png",
+      "bytes": 4196,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/tab/group-teal-selected.png",
+      "bytes": 4060,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/tab/group-v4-neutral.png",
+      "bytes": 4110,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/tab/group-v4-selected.png",
+      "bytes": 4230,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/tab/user-apricot-selected.png",
+      "bytes": 1508,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/tab/user-coral-selected.png",
+      "bytes": 1508,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/tab/user-grow-together-neutral.png",
+      "bytes": 4120,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/tab/user-grow-together-selected.png",
+      "bytes": 4156,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/tab/user-iris-selected.png",
+      "bytes": 1508,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/tab/user-lemon-selected.png",
+      "bytes": 1509,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/tab/user-lilac-selected.png",
+      "bytes": 1509,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/tab/user-mint-selected.png",
+      "bytes": 1508,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/tab/user-oat-selected.png",
+      "bytes": 1508,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/tab/user-peach-soda-neutral.png",
+      "bytes": 4590,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/tab/user-peach-soda-selected.png",
+      "bytes": 18136,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/tab/user-rose-selected.png",
+      "bytes": 1509,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/tab/user-sage-selected.png",
+      "bytes": 1508,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/tab/user-sky-selected.png",
+      "bytes": 1508,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/tab/user-teal-selected.png",
+      "bytes": 1508,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/tab/user-v4-neutral.png",
+      "bytes": 1424,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/tab/user-v4-selected.png",
+      "bytes": 1445,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/activity.svg",
+      "bytes": 302,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/add-circle.svg",
+      "bytes": 925,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/add.svg",
+      "bytes": 232,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/audio-wave.svg",
+      "bytes": 1136,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/bell.svg",
+      "bytes": 234,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/book.svg",
+      "bytes": 278,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/calendar.svg",
+      "bytes": 301,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/checkin-review.svg",
+      "bytes": 818,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/comment.svg",
+      "bytes": 1348,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/compose-file.svg",
+      "bytes": 940,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/compose-image.svg",
+      "bytes": 857,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/compose-mic.svg",
+      "bytes": 622,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/dialog-note.svg",
+      "bytes": 412,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/edit-circle.svg",
+      "bytes": 420,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/edit-pen.svg",
+      "bytes": 446,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/edit-profile.svg",
+      "bytes": 1285,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/file-placeholder.svg",
+      "bytes": 391,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/group-create.svg",
+      "bytes": 3702,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/group-search.svg",
+      "bytes": 476,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/group.svg",
+      "bytes": 335,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/heart-filled.svg",
+      "bytes": 739,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/heart.svg",
+      "bytes": 739,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/help.svg",
+      "bytes": 300,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/home.svg",
+      "bytes": 286,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/image-delete.svg",
+      "bytes": 1212,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/inbox-bell.svg",
+      "bytes": 726,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/invite.svg",
+      "bytes": 1210,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/join-apply.svg",
+      "bytes": 1764,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/leaderboard.svg",
+      "bytes": 421,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/lock.svg",
+      "bytes": 272,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/media-placeholder.svg",
+      "bytes": 413,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/members.svg",
+      "bytes": 475,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/mood-bloom.svg",
+      "bytes": 495,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/mood-lamp.svg",
+      "bytes": 504,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/mood-page.svg",
+      "bytes": 481,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/plan.svg",
+      "bytes": 379,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/review.svg",
+      "bytes": 389,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/search.svg",
+      "bytes": 234,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/share.svg",
+      "bytes": 319,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/shield.svg",
+      "bytes": 325,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/task.svg",
+      "bytes": 380,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/thumb-up.svg",
+      "bytes": 558,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/user.svg",
+      "bytes": 254,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/video-placeholder.svg",
+      "bytes": 294,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/voice-wave.svg",
+      "bytes": 976,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/apricot/zoom-in.svg",
+      "bytes": 290,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/activity.svg",
+      "bytes": 302,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/add-circle.svg",
+      "bytes": 925,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/add.svg",
+      "bytes": 232,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/audio-wave.svg",
+      "bytes": 1136,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/bell.svg",
+      "bytes": 234,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/book.svg",
+      "bytes": 278,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/calendar.svg",
+      "bytes": 301,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/checkin-review.svg",
+      "bytes": 818,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/comment.svg",
+      "bytes": 1348,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/compose-file.svg",
+      "bytes": 940,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/compose-image.svg",
+      "bytes": 857,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/compose-mic.svg",
+      "bytes": 622,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/dialog-note.svg",
+      "bytes": 412,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/edit-circle.svg",
+      "bytes": 420,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/edit-pen.svg",
+      "bytes": 446,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/edit-profile.svg",
+      "bytes": 1285,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/file-placeholder.svg",
+      "bytes": 391,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/group-create.svg",
+      "bytes": 3702,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/group-search.svg",
+      "bytes": 476,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/group.svg",
+      "bytes": 335,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/heart-filled.svg",
+      "bytes": 739,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/heart.svg",
+      "bytes": 739,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/help.svg",
+      "bytes": 300,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/home.svg",
+      "bytes": 286,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/image-delete.svg",
+      "bytes": 1212,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/inbox-bell.svg",
+      "bytes": 726,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/invite.svg",
+      "bytes": 1210,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/join-apply.svg",
+      "bytes": 1764,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/leaderboard.svg",
+      "bytes": 421,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/lock.svg",
+      "bytes": 272,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/media-placeholder.svg",
+      "bytes": 413,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/members.svg",
+      "bytes": 475,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/mood-bloom.svg",
+      "bytes": 495,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/mood-lamp.svg",
+      "bytes": 504,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/mood-page.svg",
+      "bytes": 481,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/plan.svg",
+      "bytes": 379,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/review.svg",
+      "bytes": 389,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/search.svg",
+      "bytes": 234,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/share.svg",
+      "bytes": 319,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/shield.svg",
+      "bytes": 325,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/task.svg",
+      "bytes": 380,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/thumb-up.svg",
+      "bytes": 558,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/user.svg",
+      "bytes": 254,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/video-placeholder.svg",
+      "bytes": 294,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/voice-wave.svg",
+      "bytes": 976,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/coral/zoom-in.svg",
+      "bytes": 290,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/activity.svg",
+      "bytes": 302,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/add-circle.svg",
+      "bytes": 925,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/add.svg",
+      "bytes": 232,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/audio-wave.svg",
+      "bytes": 1136,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/bell.svg",
+      "bytes": 234,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/book.svg",
+      "bytes": 278,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/calendar.svg",
+      "bytes": 301,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/checkin-review.svg",
+      "bytes": 818,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/comment.svg",
+      "bytes": 1348,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/compose-file.svg",
+      "bytes": 940,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/compose-image.svg",
+      "bytes": 857,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/compose-mic.svg",
+      "bytes": 622,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/dialog-note.svg",
+      "bytes": 412,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/edit-circle.svg",
+      "bytes": 420,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/edit-pen.svg",
+      "bytes": 446,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/edit-profile.svg",
+      "bytes": 1285,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/file-placeholder.svg",
+      "bytes": 391,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/group-create.svg",
+      "bytes": 3702,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/group-search.svg",
+      "bytes": 476,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/group.svg",
+      "bytes": 335,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/heart-filled.svg",
+      "bytes": 739,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/heart.svg",
+      "bytes": 739,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/help.svg",
+      "bytes": 300,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/home.svg",
+      "bytes": 286,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/image-delete.svg",
+      "bytes": 1212,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/inbox-bell.svg",
+      "bytes": 726,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/invite.svg",
+      "bytes": 1210,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/join-apply.svg",
+      "bytes": 1764,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/leaderboard.svg",
+      "bytes": 421,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/lock.svg",
+      "bytes": 272,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/media-placeholder.svg",
+      "bytes": 413,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/members.svg",
+      "bytes": 475,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/mood-bloom.svg",
+      "bytes": 495,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/mood-lamp.svg",
+      "bytes": 504,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/mood-page.svg",
+      "bytes": 481,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/plan.svg",
+      "bytes": 379,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/review.svg",
+      "bytes": 389,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/search.svg",
+      "bytes": 234,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/share.svg",
+      "bytes": 319,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/shield.svg",
+      "bytes": 325,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/task.svg",
+      "bytes": 380,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/thumb-up.svg",
+      "bytes": 558,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/user.svg",
+      "bytes": 254,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/video-placeholder.svg",
+      "bytes": 294,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/voice-wave.svg",
+      "bytes": 976,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/grow-together/zoom-in.svg",
+      "bytes": 290,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/activity.svg",
+      "bytes": 302,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/add-circle.svg",
+      "bytes": 925,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/add.svg",
+      "bytes": 232,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/audio-wave.svg",
+      "bytes": 1136,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/bell.svg",
+      "bytes": 234,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/book.svg",
+      "bytes": 278,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/calendar.svg",
+      "bytes": 301,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/checkin-review.svg",
+      "bytes": 818,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/comment.svg",
+      "bytes": 1348,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/compose-file.svg",
+      "bytes": 940,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/compose-image.svg",
+      "bytes": 857,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/compose-mic.svg",
+      "bytes": 622,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/dialog-note.svg",
+      "bytes": 412,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/edit-circle.svg",
+      "bytes": 420,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/edit-pen.svg",
+      "bytes": 446,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/edit-profile.svg",
+      "bytes": 1285,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/file-placeholder.svg",
+      "bytes": 391,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/group-create.svg",
+      "bytes": 3702,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/group-search.svg",
+      "bytes": 476,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/group.svg",
+      "bytes": 335,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/heart-filled.svg",
+      "bytes": 739,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/heart.svg",
+      "bytes": 739,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/help.svg",
+      "bytes": 300,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/home.svg",
+      "bytes": 286,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/image-delete.svg",
+      "bytes": 1212,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/inbox-bell.svg",
+      "bytes": 726,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/invite.svg",
+      "bytes": 1210,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/join-apply.svg",
+      "bytes": 1764,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/leaderboard.svg",
+      "bytes": 421,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/lock.svg",
+      "bytes": 272,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/media-placeholder.svg",
+      "bytes": 413,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/members.svg",
+      "bytes": 475,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/mood-bloom.svg",
+      "bytes": 495,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/mood-lamp.svg",
+      "bytes": 504,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/mood-page.svg",
+      "bytes": 481,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/plan.svg",
+      "bytes": 379,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/review.svg",
+      "bytes": 389,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/search.svg",
+      "bytes": 234,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/share.svg",
+      "bytes": 319,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/shield.svg",
+      "bytes": 325,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/task.svg",
+      "bytes": 380,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/thumb-up.svg",
+      "bytes": 558,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/user.svg",
+      "bytes": 254,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/video-placeholder.svg",
+      "bytes": 294,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/voice-wave.svg",
+      "bytes": 976,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/iris/zoom-in.svg",
+      "bytes": 290,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/activity.svg",
+      "bytes": 302,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/add-circle.svg",
+      "bytes": 925,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/add.svg",
+      "bytes": 232,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/audio-wave.svg",
+      "bytes": 1136,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/bell.svg",
+      "bytes": 234,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/book.svg",
+      "bytes": 278,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/calendar.svg",
+      "bytes": 301,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/checkin-review.svg",
+      "bytes": 818,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/comment.svg",
+      "bytes": 1348,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/compose-file.svg",
+      "bytes": 940,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/compose-image.svg",
+      "bytes": 857,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/compose-mic.svg",
+      "bytes": 622,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/dialog-note.svg",
+      "bytes": 412,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/edit-circle.svg",
+      "bytes": 420,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/edit-pen.svg",
+      "bytes": 446,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/edit-profile.svg",
+      "bytes": 1285,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/file-placeholder.svg",
+      "bytes": 391,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/group-create.svg",
+      "bytes": 3702,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/group-search.svg",
+      "bytes": 476,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/group.svg",
+      "bytes": 335,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/heart-filled.svg",
+      "bytes": 739,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/heart.svg",
+      "bytes": 739,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/help.svg",
+      "bytes": 300,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/home.svg",
+      "bytes": 286,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/image-delete.svg",
+      "bytes": 1212,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/inbox-bell.svg",
+      "bytes": 726,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/invite.svg",
+      "bytes": 1210,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/join-apply.svg",
+      "bytes": 1764,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/leaderboard.svg",
+      "bytes": 421,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/lock.svg",
+      "bytes": 272,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/media-placeholder.svg",
+      "bytes": 413,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/members.svg",
+      "bytes": 475,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/mood-bloom.svg",
+      "bytes": 495,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/mood-lamp.svg",
+      "bytes": 504,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/mood-page.svg",
+      "bytes": 481,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/plan.svg",
+      "bytes": 379,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/review.svg",
+      "bytes": 389,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/search.svg",
+      "bytes": 234,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/share.svg",
+      "bytes": 319,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/shield.svg",
+      "bytes": 325,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/task.svg",
+      "bytes": 380,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/thumb-up.svg",
+      "bytes": 558,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/user.svg",
+      "bytes": 254,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/video-placeholder.svg",
+      "bytes": 294,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/voice-wave.svg",
+      "bytes": 976,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lemon/zoom-in.svg",
+      "bytes": 290,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/activity.svg",
+      "bytes": 302,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/add-circle.svg",
+      "bytes": 925,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/add.svg",
+      "bytes": 232,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/audio-wave.svg",
+      "bytes": 1136,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/bell.svg",
+      "bytes": 234,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/book.svg",
+      "bytes": 278,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/calendar.svg",
+      "bytes": 301,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/checkin-review.svg",
+      "bytes": 818,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/comment.svg",
+      "bytes": 1348,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/compose-file.svg",
+      "bytes": 940,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/compose-image.svg",
+      "bytes": 857,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/compose-mic.svg",
+      "bytes": 622,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/dialog-note.svg",
+      "bytes": 412,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/edit-circle.svg",
+      "bytes": 420,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/edit-pen.svg",
+      "bytes": 446,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/edit-profile.svg",
+      "bytes": 1285,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/file-placeholder.svg",
+      "bytes": 391,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/group-create.svg",
+      "bytes": 3702,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/group-search.svg",
+      "bytes": 476,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/group.svg",
+      "bytes": 335,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/heart-filled.svg",
+      "bytes": 739,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/heart.svg",
+      "bytes": 739,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/help.svg",
+      "bytes": 300,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/home.svg",
+      "bytes": 286,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/image-delete.svg",
+      "bytes": 1212,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/inbox-bell.svg",
+      "bytes": 726,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/invite.svg",
+      "bytes": 1210,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/join-apply.svg",
+      "bytes": 1764,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/leaderboard.svg",
+      "bytes": 421,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/lock.svg",
+      "bytes": 272,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/media-placeholder.svg",
+      "bytes": 413,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/members.svg",
+      "bytes": 475,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/mood-bloom.svg",
+      "bytes": 495,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/mood-lamp.svg",
+      "bytes": 504,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/mood-page.svg",
+      "bytes": 481,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/plan.svg",
+      "bytes": 379,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/review.svg",
+      "bytes": 389,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/search.svg",
+      "bytes": 234,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/share.svg",
+      "bytes": 319,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/shield.svg",
+      "bytes": 325,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/task.svg",
+      "bytes": 380,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/thumb-up.svg",
+      "bytes": 558,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/user.svg",
+      "bytes": 254,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/video-placeholder.svg",
+      "bytes": 294,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/voice-wave.svg",
+      "bytes": 976,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/lilac/zoom-in.svg",
+      "bytes": 290,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/activity.svg",
+      "bytes": 302,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/add-circle.svg",
+      "bytes": 925,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/add.svg",
+      "bytes": 232,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/audio-wave.svg",
+      "bytes": 1136,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/bell.svg",
+      "bytes": 234,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/book.svg",
+      "bytes": 278,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/calendar.svg",
+      "bytes": 301,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/checkin-review.svg",
+      "bytes": 818,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/comment.svg",
+      "bytes": 1348,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/compose-file.svg",
+      "bytes": 940,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/compose-image.svg",
+      "bytes": 857,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/compose-mic.svg",
+      "bytes": 622,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/dialog-note.svg",
+      "bytes": 412,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/edit-circle.svg",
+      "bytes": 420,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/edit-pen.svg",
+      "bytes": 446,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/edit-profile.svg",
+      "bytes": 1285,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/file-placeholder.svg",
+      "bytes": 391,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/group-create.svg",
+      "bytes": 3702,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/group-search.svg",
+      "bytes": 476,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/group.svg",
+      "bytes": 335,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/heart-filled.svg",
+      "bytes": 739,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/heart.svg",
+      "bytes": 739,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/help.svg",
+      "bytes": 300,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/home.svg",
+      "bytes": 286,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/image-delete.svg",
+      "bytes": 1212,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/inbox-bell.svg",
+      "bytes": 726,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/invite.svg",
+      "bytes": 1210,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/join-apply.svg",
+      "bytes": 1764,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/leaderboard.svg",
+      "bytes": 421,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/lock.svg",
+      "bytes": 272,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/media-placeholder.svg",
+      "bytes": 413,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/members.svg",
+      "bytes": 475,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/mood-bloom.svg",
+      "bytes": 495,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/mood-lamp.svg",
+      "bytes": 504,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/mood-page.svg",
+      "bytes": 481,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/plan.svg",
+      "bytes": 379,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/review.svg",
+      "bytes": 389,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/search.svg",
+      "bytes": 234,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/share.svg",
+      "bytes": 319,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/shield.svg",
+      "bytes": 325,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/task.svg",
+      "bytes": 380,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/thumb-up.svg",
+      "bytes": 558,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/user.svg",
+      "bytes": 254,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/video-placeholder.svg",
+      "bytes": 294,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/voice-wave.svg",
+      "bytes": 976,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/mint/zoom-in.svg",
+      "bytes": 290,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/activity.svg",
+      "bytes": 302,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/add-circle.svg",
+      "bytes": 925,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/add.svg",
+      "bytes": 232,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/audio-wave.svg",
+      "bytes": 1136,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/bell.svg",
+      "bytes": 234,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/book.svg",
+      "bytes": 278,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/calendar.svg",
+      "bytes": 301,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/checkin-review.svg",
+      "bytes": 818,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/comment.svg",
+      "bytes": 1348,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/compose-file.svg",
+      "bytes": 940,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/compose-image.svg",
+      "bytes": 857,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/compose-mic.svg",
+      "bytes": 622,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/dialog-note.svg",
+      "bytes": 412,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/edit-circle.svg",
+      "bytes": 420,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/edit-pen.svg",
+      "bytes": 446,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/edit-profile.svg",
+      "bytes": 1285,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/file-placeholder.svg",
+      "bytes": 391,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/group-create.svg",
+      "bytes": 3702,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/group-search.svg",
+      "bytes": 476,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/group.svg",
+      "bytes": 335,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/heart-filled.svg",
+      "bytes": 739,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/heart.svg",
+      "bytes": 739,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/help.svg",
+      "bytes": 300,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/home.svg",
+      "bytes": 286,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/image-delete.svg",
+      "bytes": 1212,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/inbox-bell.svg",
+      "bytes": 726,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/invite.svg",
+      "bytes": 1210,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/join-apply.svg",
+      "bytes": 1764,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/leaderboard.svg",
+      "bytes": 421,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/lock.svg",
+      "bytes": 272,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/media-placeholder.svg",
+      "bytes": 413,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/members.svg",
+      "bytes": 475,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/mood-bloom.svg",
+      "bytes": 495,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/mood-lamp.svg",
+      "bytes": 504,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/mood-page.svg",
+      "bytes": 481,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/plan.svg",
+      "bytes": 379,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/review.svg",
+      "bytes": 389,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/search.svg",
+      "bytes": 234,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/share.svg",
+      "bytes": 319,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/shield.svg",
+      "bytes": 325,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/task.svg",
+      "bytes": 380,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/thumb-up.svg",
+      "bytes": 558,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/user.svg",
+      "bytes": 254,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/video-placeholder.svg",
+      "bytes": 294,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/voice-wave.svg",
+      "bytes": 976,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/oat/zoom-in.svg",
+      "bytes": 290,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/activity.svg",
+      "bytes": 302,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/add-circle.svg",
+      "bytes": 925,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/add.svg",
+      "bytes": 232,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/audio-wave.svg",
+      "bytes": 1136,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/bell.svg",
+      "bytes": 234,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/book.svg",
+      "bytes": 278,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/calendar.svg",
+      "bytes": 301,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/checkin-review.svg",
+      "bytes": 818,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/comment.svg",
+      "bytes": 1348,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/compose-file.svg",
+      "bytes": 940,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/compose-image.svg",
+      "bytes": 857,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/compose-mic.svg",
+      "bytes": 622,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/dialog-note.svg",
+      "bytes": 412,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/edit-circle.svg",
+      "bytes": 420,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/edit-pen.svg",
+      "bytes": 446,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/edit-profile.svg",
+      "bytes": 1285,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/file-placeholder.svg",
+      "bytes": 391,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/group-create.svg",
+      "bytes": 3702,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/group-search.svg",
+      "bytes": 476,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/group.svg",
+      "bytes": 335,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/heart-filled.svg",
+      "bytes": 739,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/heart.svg",
+      "bytes": 739,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/help.svg",
+      "bytes": 300,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/home.svg",
+      "bytes": 286,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/image-delete.svg",
+      "bytes": 1212,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/inbox-bell.svg",
+      "bytes": 726,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/invite.svg",
+      "bytes": 1210,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/join-apply.svg",
+      "bytes": 1764,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/leaderboard.svg",
+      "bytes": 421,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/lock.svg",
+      "bytes": 272,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/media-placeholder.svg",
+      "bytes": 413,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/members.svg",
+      "bytes": 475,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/mood-bloom.svg",
+      "bytes": 495,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/mood-lamp.svg",
+      "bytes": 504,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/mood-page.svg",
+      "bytes": 481,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/plan.svg",
+      "bytes": 379,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/review.svg",
+      "bytes": 389,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/search.svg",
+      "bytes": 234,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/share.svg",
+      "bytes": 319,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/shield.svg",
+      "bytes": 325,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/task.svg",
+      "bytes": 380,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/thumb-up.svg",
+      "bytes": 558,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/user.svg",
+      "bytes": 254,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/video-placeholder.svg",
+      "bytes": 294,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/voice-wave.svg",
+      "bytes": 976,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/zoom-in.svg",
+      "bytes": 290,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/activity.svg",
+      "bytes": 302,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/add-circle.svg",
+      "bytes": 925,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/add.svg",
+      "bytes": 232,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/audio-wave.svg",
+      "bytes": 1136,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/bell.svg",
+      "bytes": 234,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/book.svg",
+      "bytes": 278,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/calendar.svg",
+      "bytes": 301,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/checkin-review.svg",
+      "bytes": 818,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/comment.svg",
+      "bytes": 1348,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/compose-file.svg",
+      "bytes": 940,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/compose-image.svg",
+      "bytes": 857,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/compose-mic.svg",
+      "bytes": 622,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/dialog-note.svg",
+      "bytes": 412,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/edit-circle.svg",
+      "bytes": 420,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/edit-pen.svg",
+      "bytes": 446,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/edit-profile.svg",
+      "bytes": 1285,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/file-placeholder.svg",
+      "bytes": 391,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/group-create.svg",
+      "bytes": 3702,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/group-search.svg",
+      "bytes": 476,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/group.svg",
+      "bytes": 335,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/heart-filled.svg",
+      "bytes": 739,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/heart.svg",
+      "bytes": 739,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/help.svg",
+      "bytes": 300,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/home.svg",
+      "bytes": 286,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/image-delete.svg",
+      "bytes": 1212,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/inbox-bell.svg",
+      "bytes": 726,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/invite.svg",
+      "bytes": 1210,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/join-apply.svg",
+      "bytes": 1764,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/leaderboard.svg",
+      "bytes": 421,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/lock.svg",
+      "bytes": 272,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/media-placeholder.svg",
+      "bytes": 413,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/members.svg",
+      "bytes": 475,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/mood-bloom.svg",
+      "bytes": 495,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/mood-lamp.svg",
+      "bytes": 504,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/mood-page.svg",
+      "bytes": 481,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/plan.svg",
+      "bytes": 379,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/review.svg",
+      "bytes": 389,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/search.svg",
+      "bytes": 234,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/share.svg",
+      "bytes": 319,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/shield.svg",
+      "bytes": 325,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/task.svg",
+      "bytes": 380,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/thumb-up.svg",
+      "bytes": 558,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/user.svg",
+      "bytes": 254,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/video-placeholder.svg",
+      "bytes": 294,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/voice-wave.svg",
+      "bytes": 976,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/rose/zoom-in.svg",
+      "bytes": 290,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/activity.svg",
+      "bytes": 302,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/add-circle.svg",
+      "bytes": 925,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/add.svg",
+      "bytes": 232,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/audio-wave.svg",
+      "bytes": 1136,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/bell.svg",
+      "bytes": 234,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/book.svg",
+      "bytes": 278,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/calendar.svg",
+      "bytes": 301,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/checkin-review.svg",
+      "bytes": 818,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/comment.svg",
+      "bytes": 1348,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/compose-file.svg",
+      "bytes": 940,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/compose-image.svg",
+      "bytes": 857,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/compose-mic.svg",
+      "bytes": 622,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/dialog-note.svg",
+      "bytes": 412,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/edit-circle.svg",
+      "bytes": 420,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/edit-pen.svg",
+      "bytes": 446,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/edit-profile.svg",
+      "bytes": 1285,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/file-placeholder.svg",
+      "bytes": 391,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/group-create.svg",
+      "bytes": 3702,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/group-search.svg",
+      "bytes": 476,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/group.svg",
+      "bytes": 335,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/heart-filled.svg",
+      "bytes": 739,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/heart.svg",
+      "bytes": 739,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/help.svg",
+      "bytes": 300,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/home.svg",
+      "bytes": 286,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/image-delete.svg",
+      "bytes": 1212,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/inbox-bell.svg",
+      "bytes": 726,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/invite.svg",
+      "bytes": 1210,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/join-apply.svg",
+      "bytes": 1764,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/leaderboard.svg",
+      "bytes": 421,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/lock.svg",
+      "bytes": 272,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/media-placeholder.svg",
+      "bytes": 413,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/members.svg",
+      "bytes": 475,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/mood-bloom.svg",
+      "bytes": 495,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/mood-lamp.svg",
+      "bytes": 504,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/mood-page.svg",
+      "bytes": 481,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/plan.svg",
+      "bytes": 379,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/review.svg",
+      "bytes": 389,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/search.svg",
+      "bytes": 234,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/share.svg",
+      "bytes": 319,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/shield.svg",
+      "bytes": 325,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/task.svg",
+      "bytes": 380,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/thumb-up.svg",
+      "bytes": 558,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/user.svg",
+      "bytes": 254,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/video-placeholder.svg",
+      "bytes": 294,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/voice-wave.svg",
+      "bytes": 976,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sage/zoom-in.svg",
+      "bytes": 290,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/activity.svg",
+      "bytes": 302,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/add-circle.svg",
+      "bytes": 925,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/add.svg",
+      "bytes": 232,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/audio-wave.svg",
+      "bytes": 1136,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/bell.svg",
+      "bytes": 234,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/book.svg",
+      "bytes": 278,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/calendar.svg",
+      "bytes": 301,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/checkin-review.svg",
+      "bytes": 818,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/comment.svg",
+      "bytes": 1348,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/compose-file.svg",
+      "bytes": 940,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/compose-image.svg",
+      "bytes": 857,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/compose-mic.svg",
+      "bytes": 622,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/dialog-note.svg",
+      "bytes": 412,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/edit-circle.svg",
+      "bytes": 420,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/edit-pen.svg",
+      "bytes": 446,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/edit-profile.svg",
+      "bytes": 1285,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/file-placeholder.svg",
+      "bytes": 391,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/group-create.svg",
+      "bytes": 3702,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/group-search.svg",
+      "bytes": 476,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/group.svg",
+      "bytes": 335,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/heart-filled.svg",
+      "bytes": 739,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/heart.svg",
+      "bytes": 739,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/help.svg",
+      "bytes": 300,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/home.svg",
+      "bytes": 286,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/image-delete.svg",
+      "bytes": 1212,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/inbox-bell.svg",
+      "bytes": 726,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/invite.svg",
+      "bytes": 1210,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/join-apply.svg",
+      "bytes": 1764,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/leaderboard.svg",
+      "bytes": 421,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/lock.svg",
+      "bytes": 272,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/media-placeholder.svg",
+      "bytes": 413,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/members.svg",
+      "bytes": 475,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/mood-bloom.svg",
+      "bytes": 495,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/mood-lamp.svg",
+      "bytes": 504,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/mood-page.svg",
+      "bytes": 481,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/plan.svg",
+      "bytes": 379,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/review.svg",
+      "bytes": 389,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/search.svg",
+      "bytes": 234,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/share.svg",
+      "bytes": 319,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/shield.svg",
+      "bytes": 325,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/task.svg",
+      "bytes": 380,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/thumb-up.svg",
+      "bytes": 558,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/user.svg",
+      "bytes": 254,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/video-placeholder.svg",
+      "bytes": 294,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/voice-wave.svg",
+      "bytes": 976,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/sky/zoom-in.svg",
+      "bytes": 290,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/activity.svg",
+      "bytes": 302,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/add-circle.svg",
+      "bytes": 925,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/add.svg",
+      "bytes": 232,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/audio-wave.svg",
+      "bytes": 1136,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/bell.svg",
+      "bytes": 234,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/book.svg",
+      "bytes": 278,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/calendar.svg",
+      "bytes": 301,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/checkin-review.svg",
+      "bytes": 818,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/comment.svg",
+      "bytes": 1348,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/compose-file.svg",
+      "bytes": 940,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/compose-image.svg",
+      "bytes": 857,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/compose-mic.svg",
+      "bytes": 622,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/dialog-note.svg",
+      "bytes": 412,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/edit-circle.svg",
+      "bytes": 420,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/edit-pen.svg",
+      "bytes": 446,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/edit-profile.svg",
+      "bytes": 1285,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/file-placeholder.svg",
+      "bytes": 391,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/group-create.svg",
+      "bytes": 3702,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/group-search.svg",
+      "bytes": 476,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/group.svg",
+      "bytes": 335,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/heart-filled.svg",
+      "bytes": 739,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/heart.svg",
+      "bytes": 739,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/help.svg",
+      "bytes": 300,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/home.svg",
+      "bytes": 286,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/image-delete.svg",
+      "bytes": 1212,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/inbox-bell.svg",
+      "bytes": 726,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/invite.svg",
+      "bytes": 1210,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/join-apply.svg",
+      "bytes": 1764,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/leaderboard.svg",
+      "bytes": 421,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/lock.svg",
+      "bytes": 272,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/media-placeholder.svg",
+      "bytes": 413,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/members.svg",
+      "bytes": 475,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/mood-bloom.svg",
+      "bytes": 495,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/mood-lamp.svg",
+      "bytes": 504,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/mood-page.svg",
+      "bytes": 481,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/plan.svg",
+      "bytes": 379,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/review.svg",
+      "bytes": 389,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/search.svg",
+      "bytes": 234,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/share.svg",
+      "bytes": 319,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/shield.svg",
+      "bytes": 325,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/task.svg",
+      "bytes": 380,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/thumb-up.svg",
+      "bytes": 558,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/user.svg",
+      "bytes": 254,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/video-placeholder.svg",
+      "bytes": 294,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/voice-wave.svg",
+      "bytes": 976,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-icons/teal/zoom-in.svg",
+      "bytes": 290,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/apricot/avatar.svg",
+      "bytes": 658,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/apricot/book.svg",
+      "bytes": 748,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/apricot/cover.svg",
+      "bytes": 773,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/apricot/image.svg",
+      "bytes": 629,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/coral/avatar.svg",
+      "bytes": 664,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/coral/book.svg",
+      "bytes": 754,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/coral/cover.svg",
+      "bytes": 779,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/coral/image.svg",
+      "bytes": 635,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/grow-together/avatar.jpg",
+      "bytes": 9470,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/grow-together/book.svg",
+      "bytes": 728,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/grow-together/cover.jpg",
+      "bytes": 18829,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/grow-together/image.jpg",
+      "bytes": 7183,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/iris/avatar.svg",
+      "bytes": 649,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/iris/book.svg",
+      "bytes": 739,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/iris/cover.svg",
+      "bytes": 764,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/iris/image.svg",
+      "bytes": 620,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/lavender/avatar.svg",
+      "bytes": 634,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/lavender/book.svg",
+      "bytes": 724,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/lavender/cover.svg",
+      "bytes": 749,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/lavender/image.svg",
+      "bytes": 605,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/lemon/avatar.svg",
+      "bytes": 708,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/lemon/book.svg",
+      "bytes": 798,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/lemon/cover.svg",
+      "bytes": 823,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/lemon/image.svg",
+      "bytes": 679,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/lilac/avatar.svg",
+      "bytes": 671,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/lilac/book.svg",
+      "bytes": 761,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/lilac/cover.svg",
+      "bytes": 786,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/lilac/image.svg",
+      "bytes": 642,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/mint/avatar.svg",
+      "bytes": 650,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/mint/book.svg",
+      "bytes": 740,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/mint/cover.svg",
+      "bytes": 765,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/mint/image.svg",
+      "bytes": 621,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/oat/avatar.svg",
+      "bytes": 646,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/oat/book.svg",
+      "bytes": 736,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/oat/cover.svg",
+      "bytes": 761,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/oat/image.svg",
+      "bytes": 617,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/peach-soda/avatar.jpg",
+      "bytes": 8934,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/peach-soda/book.svg",
+      "bytes": 772,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/peach-soda/cover.jpg",
+      "bytes": 12059,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/peach-soda/image.jpg",
+      "bytes": 5222,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/rose/avatar.svg",
+      "bytes": 674,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/rose/book.svg",
+      "bytes": 764,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/rose/cover.svg",
+      "bytes": 789,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/rose/image.svg",
+      "bytes": 645,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/sage/avatar.svg",
+      "bytes": 637,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/sage/book.svg",
+      "bytes": 727,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/sage/cover.svg",
+      "bytes": 752,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/sage/image.svg",
+      "bytes": 608,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/sky/avatar.svg",
+      "bytes": 611,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/sky/book.svg",
+      "bytes": 701,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/sky/cover.svg",
+      "bytes": 726,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/sky/image.svg",
+      "bytes": 582,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/teal/avatar.svg",
+      "bytes": 632,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/teal/book.svg",
+      "bytes": 722,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/teal/cover.svg",
+      "bytes": 747,
+      "explicitlyIncluded": true
+    },
+    {
+      "file": "assets/theme-placeholders/teal/image.svg",
+      "bytes": 603,
+      "explicitlyIncluded": true
+    }
+  ]
+}

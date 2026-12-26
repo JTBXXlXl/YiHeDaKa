@@ -1,4 +1,7 @@
-<view class="page safe-bottom member-checkin-detail-page">
+<page-meta page-style="{{appThemeStyle}}" />
+<view class="page v4-page v4-light-page v4-core-page safe-bottom member-checkin-detail-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" theme-id="{{appThemeId}}" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
   <view wx:if="{{loading}}" class="state-block">
     <text class="state-title">正在打开记录</text>
     <text class="state-desc">请稍候，马上为你呈现打卡内容。</text>
@@ -11,12 +14,8 @@
   </view>
 
   <block wx:elif="{{detail}}">
-    <view class="hero">
-      <text class="hero-mark">RECORD</text>
-      <text class="hero-sub">翻开这一次认真留下的页码。</text>
-    </view>
 
-    <view class="profile-module card">
+    <view class="profile-module card record-header">
       <view class="profile-top">
         <view class="date-badge" aria-hidden="true">
           <text class="date-month">{{monthLabel}}</text>
@@ -37,26 +36,32 @@
       <text wx:if="{{notice}}" class="profile-notice">{{notice}}</text>
     </view>
 
-    <view class="section-module card">
-      <view class="section-header">
+    <view class="section-header">
         <view class="section-heading">
           <text class="section-title">打卡内容</text>
-          <text class="section-sub">这一次写下的痕迹</text>
+          
         </view>
       </view>
+
+    <view class="section-module card">
+      
 
       <view class="content-body">
         <text class="content">{{contentText}}</text>
 
-        <view wx:if="{{audios.length || imageFiles.length || otherFiles.length}}" class="content-media">
+        
+      </view>
+    </view>
+
+    <view wx:if="{{audios.length || imageFiles.length || otherFiles.length}}" class="content-media">
           <view wx:if="{{audios.length}}" class="media-block">
             <text class="media-label">朗读录音</text>
             <view wx:for="{{audios}}" wx:key="fileId" class="audio-block">
-              <audio-player audio="{{item}}" groupId="{{groupId}}" submissionId="{{submissionId}}" hideTitle="{{true}}" />
+              <audio-player theme-icons="{{appThemeIcons}}" audio="{{item}}" groupId="{{groupId}}" submissionId="{{submissionId}}" hideTitle="{{true}}" />
             </view>
           </view>
 
-          <view wx:if="{{imageFiles.length}}" class="media-images">
+          <view wx:if="{{imageFiles.length}}" class="media-images {{imageFiles.length === 1 ? 'media-images--single' : ''}}"><text class="section-label media-section-label">图片</text>
             <view
               wx:for="{{imageFiles}}"
               wx:key="id"
@@ -64,12 +69,11 @@
               data-id="{{item.id}}"
               bindtap="previewFile"
             >
-              <image wx:if="{{item.previewUrl}}" class="media-image" src="{{item.previewUrl}}" mode="aspectFill" />
-              <view wx:else class="media-image media-image--pending">图片</view>
-            </view>
+              <media-preview theme-id="{{appThemeId}}" theme-icons="{{appThemeIcons}}" class="media-image" src="{{item.previewUrl}}" />
+            <view class="media-image-info"><text class="media-file-name">{{item.originalName}}</text><text class="media-file-type">图片</text></view></view>
           </view>
 
-          <view wx:if="{{otherFiles.length}}" class="file-list file-list--inset">
+          <view wx:if="{{otherFiles.length}}" class="file-list file-list--inset"><text class="section-label media-section-label">附件</text>
             <view
               wx:for="{{otherFiles}}"
               wx:key="id"
@@ -77,22 +81,17 @@
               data-id="{{item.id}}"
               bindtap="previewFile"
             >
-              <image wx:if="{{item.previewUrl}}" class="file-thumb" src="{{item.previewUrl}}" mode="aspectFill" />
-              <view wx:else class="file-thumb file-placeholder">{{item.categoryLabel}}</view>
+              <media-preview theme-id="{{appThemeId}}" theme-icons="{{appThemeIcons}}" class="file-thumb" src="{{item.previewUrl}}" kind="{{item.category === 'VIDEO' ? 'video' : 'file'}}" />
               <view class="file-meta">
                 <text class="file-name">{{item.originalName}}</text>
                 <text class="file-detail">{{item.sizeLabel}}{{item.detailHint ? ' · ' + item.detailHint : ''}}</text>
               </view>
-              <image class="row-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
+              <image class="row-chevron" src="{{appThemeIcons['chevron-right']}}" mode="aspectFit" aria-hidden="true"></image>
             </view>
           </view>
         </view>
-      </view>
-    </view>
 
-    <view class="page-end">
-      <view class="end-rule"></view>
-      <text class="end-text">易合打卡</text>
-    </view>
   </block>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>
+<app-overlay theme-icons="{{appThemeIcons}}" id="appOverlay" theme-style="{{appThemeStyle}}" />

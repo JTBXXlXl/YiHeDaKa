@@ -1,19 +1,7 @@
-<view class="page safe-bottom ops-list">
-  <view class="hero">
-    <text class="hero-mark">HELP</text>
-    <text class="hero-title">帮助内容</text>
-    <text class="hero-sub">草稿、发布与下架，把答案收妥。</text>
-  </view>
+<page-meta page-style="{{appThemeStyle}}" />
+<view class="page v4-page v4-light-page v4-secondary-page safe-bottom ops-list {{appThemeClass}}">
+  <theme-scene id="appThemeScene" theme-id="{{appThemeId}}" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
 
-  <view class="mood-card mood-card--bloom mood-card--featured">
-    <text class="mood-glyph mood-glyph--soft" aria-hidden="true">助</text>
-    <image class="mood-art" src="/assets/icons/mood-bloom.svg" mode="aspectFit" aria-hidden="true"></image>
-    <view class="mood-copy">
-      <text class="mood-title">同页维护</text>
-      <text class="mood-line">帮助文章，需要时再轻轻点亮。</text>
-      <text class="mood-aside">仅运营超管可见本入口。</text>
-    </view>
-  </view>
 
   <view wx:if="{{loading}}" class="state-module card">
     <text class="state-text">正在加载帮助文章…</text>
@@ -27,7 +15,7 @@
       <view class="module-header">
         <view class="module-heading">
           <text class="module-title">文章列表</text>
-          <text class="module-sub">复用帮助 manage API</text>
+          
         </view>
       </view>
 
@@ -57,8 +45,6 @@
     </view>
   </block>
 
-  <view class="page-end">
-    <view class="end-rule"></view>
-    <text class="end-text">易合打卡</text>
-  </view>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>
+<app-overlay theme-icons="{{appThemeIcons}}" id="appOverlay" theme-style="{{appThemeStyle}}" />

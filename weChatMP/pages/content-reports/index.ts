@@ -48,7 +48,7 @@ Page({
   onLoad(options: { activityId?: string }) {
     const activityId = String(options.activityId || '').trim();
     if (!activityId) {
-      this.setData({ loading: false, error: '缺少任务 ID' });
+      this.setData({ loading: false, error: '缺少活动 ID' });
       return;
     }
     this.setData({ activityId });
@@ -69,7 +69,7 @@ Page({
       ]);
       this.setData({
         loading: false,
-        activityTitle: activity?.title || '打卡任务',
+        activityTitle: activity?.title || '打卡活动',
         items: (rows || []).map(toRow),
       });
     } catch (error) {

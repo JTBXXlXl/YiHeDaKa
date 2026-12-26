@@ -119,7 +119,7 @@ describe('M4-FE-01 checkin submit helpers', () => {
     assert.equal(mapCheckinError(new AppError('网络连接异常，请检查网络', 'NETWORK_ERROR')), '网络连接异常，请检查网络');
     assert.equal(
       mapCheckinError(new AppError('forbidden', 'ACTIVITY_MEMBERSHIP_REQUIRED')),
-      '请先通过邀请加入本任务',
+      '请先通过邀请加入本活动',
     );
   });
 
@@ -239,6 +239,6 @@ describe('M4-FE-01 checkin submit helpers', () => {
     assert.equal(canRestoreCheckin({ ...base, status: 'DELETED', deletedAt: '2026-11-01T08:00:00+08:00' }, now), false);
     assert.equal(canVoidCheckin({ ...base, isActivityOwner: true }), true);
     assert.equal(validateVoidReason(''), '请填写说明原因');
-    assert.match(editWindowLabel(base, now), /剩余可编辑/);
+    assert.match(editWindowLabel(base, now), /时\d+分后不可编辑/);
   });
 });

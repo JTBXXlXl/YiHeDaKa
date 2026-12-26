@@ -1,0 +1,275 @@
+[
+  {
+    "route": "pages/circles/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": "circles.png"
+  },
+  {
+    "route": "pages/profile/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": "profile.png"
+  },
+  {
+    "route": "pages/themes/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": null
+  },
+  {
+    "route": "pages/profile-edit/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": "profile-edit.png"
+  },
+  {
+    "route": "pages/login/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": null
+  },
+  {
+    "route": "pages/account/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": null
+  },
+  {
+    "route": "pages/notifications/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": null
+  },
+  {
+    "route": "pages/personal-reminder/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": "personal-reminder.png"
+  },
+  {
+    "route": "pages/inbox/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": null
+  },
+  {
+    "route": "pages/help/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": null
+  },
+  {
+    "route": "pages/help-article/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": null
+  },
+  {
+    "route": "pages/onboarding-guide/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": null
+  },
+  {
+    "route": "pages/platform-ops/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": null
+  },
+  {
+    "route": "pages/platform-reports/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": null
+  },
+  {
+    "route": "pages/platform-help/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": null
+  },
+  {
+    "route": "pages/group-create/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": null
+  },
+  {
+    "route": "pages/group-detail/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": "group-detail.png"
+  },
+  {
+    "route": "pages/group-search/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": "group-search.png"
+  },
+  {
+    "route": "pages/my-circles/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": null
+  },
+  {
+    "route": "pages/group-edit/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": null
+  },
+  {
+    "route": "pages/plan-list/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": null
+  },
+  {
+    "route": "pages/group-members/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": "group-members.png"
+  },
+  {
+    "route": "pages/plan-create/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": null
+  },
+  {
+    "route": "pages/plan-detail/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": "plan-detail.png"
+  },
+  {
+    "route": "pages/activity-entry/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": null
+  },
+  {
+    "route": "pages/invite/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": null
+  },
+  {
+    "route": "pages/invite-create/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": "invite-create.png"
+  },
+  {
+    "route": "pages/checkin-versions/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": "checkin-versions.png"
+  },
+  {
+    "route": "pages/legal/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": null
+  },
+  {
+    "route": "pages/service-agreement/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": null
+  },
+  {
+    "route": "pages/privacy-policy/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": null
+  },
+  {
+    "route": "pages/completion-leaderboard/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": null
+  },
+  {
+    "route": "pages/member-checkins/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": null
+  },
+  {
+    "route": "pages/member-checkin-detail/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": null
+  },
+  {
+    "route": "feature-pages/activity-create/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": "activity-create.png"
+  },
+  {
+    "route": "feature-pages/activity-detail/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": null
+  },
+  {
+    "route": "feature-pages/checkin-detail/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": null
+  },
+  {
+    "route": "feature-pages/checkin-submit/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": null
+  },
+  {
+    "route": "feature-pages/checkin-edit/index",
+    "sourceReviewed": true,
+    "cartoonScopedRoot": true,
+    "scene": true,
+    "simulatorScreenshot": null
+  }
+]

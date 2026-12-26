@@ -1,3 +1,5 @@
 {
-  "navigationBarTitleText": "打卡与消息提醒"
+  "navigationBarTitleText": "打卡与消息提醒",
+  "navigationBarBackgroundColor": "#F7F8FC",
+  "backgroundColor": "#F7F8FC"
 }

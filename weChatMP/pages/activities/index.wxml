@@ -1,4 +1,6 @@
-<view class="page safe-bottom activities-page">
+<view class="page safe-bottom activities-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
   <view class="create-section">
     <view class="create-tile card pressable" bindtap="createActivity">
       <image class="create-icon" src="/assets/icons/add.svg" mode="aspectFit" aria-hidden="true"></image>
@@ -29,7 +31,7 @@
       <view wx:for="{{activities}}" wx:key="id" class="activity-row pressable" data-id="{{item.id}}" bindtap="openActivity">
         <view class="activity-copy">
           <text class="activity-title">{{item.title}}</text>
-          <text class="activity-meta">{{item.type === 'CHECKIN' ? '打卡' : '签到'}} · 进行中{{item.participationHint ? ' · ' + item.participationHint : ''}}</text>
+          <text class="activity-meta">打卡 · 进行中{{item.participationHint ? ' · ' + item.participationHint : ''}}</text>
         </view>
         <image class="row-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
       </view>
@@ -44,4 +46,5 @@
       bind:action="createActivity"
     ></empty-state>
   </view>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>

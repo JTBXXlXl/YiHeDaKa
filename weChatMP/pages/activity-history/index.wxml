@@ -1,4 +1,6 @@
-<view class="page safe-bottom activity-history-page">
+<view class="page safe-bottom activity-history-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
   <view class="page-heading">
     <view class="page-title">活动历史</view>
     <view class="page-subtitle">查看已结束与已归档的活动，支持按名称搜索。</view>
@@ -41,4 +43,5 @@
     title="{{titleQuery ? '没有匹配的活动' : '暂无活动历史'}}"
     description="{{titleQuery ? '试试其他关键词。' : '已结束或已归档的活动会出现在这里。'}}"
   ></empty-state>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>

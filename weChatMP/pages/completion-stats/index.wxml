@@ -1,4 +1,6 @@
-<view class="page safe-bottom stats-page">
+<view class="page safe-bottom stats-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
   <view wx:if="{{loading}}" class="card state-card">
     <text class="state-title">正在加载完成统计…</text>
   </view>
@@ -26,7 +28,7 @@
       </view>
       <picker wx:if="{{showScopePicker}}" mode="selector" range="{{scopeOptions}}" range-key="title" value="{{scopeIndex}}" bindchange="onScopePick">
         <view class="picker-row pressable">
-          <text class="picker-label">{{scopeType === 'PLAN' ? '计划' : '任务'}}</text>
+          <text class="picker-label">{{scopeType === 'PLAN' ? '计划' : '活动'}}</text>
           <text class="picker-value">{{scopeOptions[scopeIndex].title || '请选择'}}</text>
         </view>
       </picker>
@@ -64,7 +66,6 @@
         </view>
       </picker>
 
-      <button class="primary-button export-btn pressable" bindtap="openExport">导出 Excel</button>
     </view>
 
     <text wx:if="{{ruleHint}}" class="notice">{{ruleHint}}</text>
@@ -95,4 +96,5 @@
       </view>
     </view>
   </view>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>

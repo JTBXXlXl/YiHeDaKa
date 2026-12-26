@@ -25,7 +25,6 @@ Page({
     typeFilters: [
       { key: 'all', label: '全部' },
       { key: 'CHECKIN', label: '学习打卡' },
-      { key: 'SIGNIN', label: '一键签到' },
     ],
     categoryFilters: [{ key: 'all', label: '全部' }],
     activeScope: 'all',
@@ -132,7 +131,7 @@ Page({
       const mapped = result.items.map((item) => ({
         ...item,
         scopeLabel: templateScopeLabel(item.scope),
-        typeLabel: item.activityType === 'CHECKIN' ? '打卡' : '签到',
+        typeLabel: '打卡',
       }));
       this.setData({
         items: page === 1 ? mapped : [...this.data.items, ...mapped],

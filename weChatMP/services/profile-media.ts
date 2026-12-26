@@ -188,8 +188,9 @@ function extractFileIdFromUrl(raw: string): string {
  */
 export async function resolveUserAvatarSrc(raw: string | null | undefined): Promise<string> {
   const trimmed = (raw || '').trim();
-  if (!trimmed) return AVATAR_FALLBACK;
-  if (trimmed === AVATAR_FALLBACK || trimmed.startsWith('/assets/')) return trimmed;
+  // 无真实头像时返回空串，由 UI 显示昵称首字；勿把 user.svg 塞进 <image>
+  if (!trimmed) return '';
+  if (!isRealAvatarSrc(trimmed)) return '';
   if (isLocalMiniProgramPath(trimmed)) return trimmed;
 
   const tryAccessAndDownload = async (fileId: string): Promise<string> => {
@@ -215,8 +216,8 @@ export async function resolveUserAvatarSrc(raw: string | null | undefined): Prom
     // fall through
   }
 
-  // 下载失败后不要把 /files/local 短链交给 <image>
-  return AVATAR_FALLBACK;
+  // 下载失败后不要把 /files/local 短链或占位 SVG 交给 <image>
+  return '';
 }
 
 /** 从接口原始字段里拾取头像（兼容 camel / snake / fileId 别名）。 */
@@ -366,7 +367,7 @@ export async function uploadOverviewMedia(input: {
     (classified.category === 'VIDEO' || classified.category === 'AUDIO') &&
     !(input.activityId || '').trim()
   ) {
-    throw new AppError('视频/音频需在任务创建后编辑上传', 'VALIDATION_FAILED');
+    throw new AppError('视频/音频需在活动创建后编辑上传', 'VALIDATION_FAILED');
   }
   const key = await newIdempotencyKey('overview-media');
   const batchId = await newUuid();

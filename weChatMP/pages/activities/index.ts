@@ -31,7 +31,7 @@ Page({
     try {
       const result = await activityService.list(page, 'PUBLISHED');
       if (requestId !== this.listRequestId) return;
-      const mapped = result.items.map((item) => ({
+      const mapped = result.items.filter((item) => !(item.groupId && item.type === 'CHECKIN' && !item.planId)).map((item) => ({
         ...item,
         participationHint: participationListHint(item),
       }));

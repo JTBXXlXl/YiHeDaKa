@@ -1,69 +1,21 @@
 {
   "pages": [
     "pages/circles/index",
-    "pages/activities/index",
-    "pages/templates/index",
     "pages/profile/index",
-    "pages/profile-edit/index",
-    "pages/home/index",
-    "pages/activity-history/index",
     "pages/login/index",
-    "pages/account/index",
     "pages/notifications/index",
-    "pages/personal-reminder/index",
-    "pages/nudge/index",
-    "pages/inbox/index",
-    "pages/content-reports/index",
-    "pages/help/index",
     "pages/help-article/index",
     "pages/onboarding-guide/index",
     "pages/platform-ops/index",
     "pages/platform-reports/index",
-    "pages/platform-books/index",
     "pages/platform-help/index",
-    "pages/platform-exports/index",
-    "pages/group-create/index",
-    "pages/group-detail/index",
-    "pages/group-search/index",
     "pages/my-circles/index",
-    "pages/group-edit/index",
-    "pages/plan-list/index",
-    "pages/group-tasks/index",
-    "pages/group-members/index",
-    "pages/plan-create/index",
-    "pages/plan-detail/index",
     "pages/activity-entry/index",
-    "pages/activity-drafts/index",
     "pages/invite/index",
-    "pages/invite-create/index",
-    "pages/template-detail/index",
-    "pages/template-edit/index",
-    "pages/upload-lab/index",
     "pages/checkin-versions/index",
-    "pages/signin-host/index",
-    "pages/signin-join/index",
-    "pages/makeup-rule/index",
-    "pages/makeup-apply/index",
-    "pages/makeup-requests/index",
-    "pages/makeup-submit/index",
     "pages/legal/index",
     "pages/service-agreement/index",
-    "pages/privacy-policy/index",
-    "pages/book-create/index",
-    "pages/book-select/index",
-    "pages/book-detail/index",
-    "pages/book-checkins/index",
-    "pages/my-books/index",
-    "pages/book-recommend/index",
-    "pages/group-bookshelf/index",
-    "pages/group-leaderboard/index",
-    "pages/completion-leaderboard/index",
-    "pages/completion-stats/index",
-    "pages/reading-stats/index",
-    "pages/global-leaderboard/index",
-    "pages/activity-books/index",
-    "pages/member-checkins/index",
-    "pages/member-checkin-detail/index"
+    "pages/privacy-policy/index"
   ],
   "permission": {
     "scope.record": {
@@ -72,28 +24,29 @@
   },
   "window": {
     "navigationBarTitleText": "易合打卡",
-    "navigationBarBackgroundColor": "#FCFAF6",
+    "navigationBarBackgroundColor": "#F7F8FC",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#FCFAF6",
+    "backgroundColor": "#F7F8FC",
     "backgroundTextStyle": "light"
   },
   "tabBar": {
-    "color": "#B07A8C",
-    "selectedColor": "#FF2D78",
+    "custom": true,
+    "color": "#62657A",
+    "selectedColor": "#6042C7",
     "backgroundColor": "#FFFFFF",
     "borderStyle": "white",
     "list": [
       {
         "pagePath": "pages/circles/index",
         "text": "圈子",
-        "iconPath": "assets/tab/group-b07a8c.png",
-        "selectedIconPath": "assets/tab/group-ff2d78.png"
+        "iconPath": "assets/tab/group-v4-neutral.png",
+        "selectedIconPath": "assets/tab/group-v4-selected.png"
       },
       {
         "pagePath": "pages/profile/index",
         "text": "我的",
-        "iconPath": "assets/tab/user-b07a8c.png",
-        "selectedIconPath": "assets/tab/user-ff2d78.png"
+        "iconPath": "assets/tab/user-v4-neutral.png",
+        "selectedIconPath": "assets/tab/user-v4-selected.png"
       }
     ]
   },
@@ -108,13 +61,123 @@
         "activity-detail/index",
         "checkin-detail/index",
         "checkin-submit/index",
-        "checkin-edit/index",
-        "group-manage/index",
-        "book-reader/index",
-        "summary/index",
-        "export/index",
-        "history/index"
+        "checkin-edit/index"
+      ]
+    },
+    {
+      "root": "pages/group-detail",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/plan-detail",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/group-members",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/invite-create",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/member-checkin-detail",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/plan-create",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/profile-edit",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/group-search",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/plan-list",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/account",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/group-edit",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/group-create",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/help",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/completion-leaderboard",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/personal-reminder",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/inbox",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/member-checkins",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/themes",
+      "pages": [
+        "index"
       ]
     }
-  ]
+  ],
+  "usingComponents": {
+    "app-overlay": "/components/app-overlay/index",
+    "app-sheet": "/components/app-sheet/index",
+    "media-preview": "/components/media-preview/index",
+    "theme-image": "/components/theme-image/index",
+    "theme-scene": "/components/theme-scene/index"
+  }
 }

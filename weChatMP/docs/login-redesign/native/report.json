@@ -1,0 +1,456 @@
+{
+  "renderer": "WeChat native WXML/WXSS",
+  "scope": "Exact source presentation with inert login handlers; no backend authentication",
+  "finished": true,
+  "initialFullRun": {
+    "states": 34,
+    "geometryChecks": "All states passed horizontal bounds, minimum touch target and legal-flow assertions in the first completed native run."
+  },
+  "navigationBarRecapture": {
+    "complete": false,
+    "reason": "DevTools RPC timeouts during a later attempt to refresh native navigation-bar colors. Completed original body screenshots are retained; some native navigation bars show the harness startup color."
+  },
+  "screenshots": [
+    {
+      "theme": "lavender",
+      "state": "ready",
+      "screenshot": "lavender-ready.png",
+      "initialGeometryCheck": "passed",
+      "recaptured": true,
+      "metrics": {
+        "page": {
+          "id": "",
+          "dataset": {},
+          "left": 0,
+          "right": 402.3999938964844,
+          "top": 0,
+          "bottom": 776,
+          "width": 402.3999938964844,
+          "height": 776
+        },
+        "actions": {
+          "id": "",
+          "dataset": {},
+          "left": 21,
+          "right": 381.3999938964844,
+          "top": 531.4000244140625,
+          "bottom": 727.0000305175781,
+          "width": 360.3999938964844,
+          "height": 195.60000610351562
+        },
+        "legal": {
+          "id": "",
+          "dataset": {},
+          "left": 36.79999923706055,
+          "right": 365.6000175476074,
+          "top": 670.2000122070312,
+          "bottom": 717.2000122070312,
+          "width": 328.8000183105469,
+          "height": 47
+        },
+        "guest": {
+          "id": "",
+          "dataset": {},
+          "left": 36.79999923706055,
+          "right": 365.6000175476074,
+          "top": 623.2000122070312,
+          "bottom": 670.2000122070312,
+          "width": 328.8000183105469,
+          "height": 47
+        },
+        "login": {
+          "id": "login-action",
+          "dataset": {},
+          "left": 36.79999923706055,
+          "right": 365.6000175476074,
+          "top": 572.2000122070312,
+          "bottom": 621.2000122070312,
+          "width": 328.8000183105469,
+          "height": 49
+        },
+        "art": {
+          "id": "",
+          "dataset": {},
+          "left": 21,
+          "right": 381.3999938964844,
+          "top": 239.6999969482422,
+          "bottom": 399.6999969482422,
+          "width": 360.3999938964844,
+          "height": 160
+        },
+        "window": {
+          "pixelRatio": 3,
+          "safeArea": {
+            "top": 54,
+            "left": 0,
+            "right": 402,
+            "bottom": 840,
+            "width": 402,
+            "height": 786
+          },
+          "screenWidth": 402,
+          "screenHeight": 874,
+          "screenTop": 98,
+          "windowWidth": 402,
+          "windowHeight": 776,
+          "statusBarHeight": 54
+        }
+      }
+    },
+    {
+      "theme": "lavender",
+      "state": "unchecked",
+      "screenshot": "lavender-unchecked.png",
+      "initialGeometryCheck": "passed",
+      "recaptured": true,
+      "metrics": {
+        "page": {
+          "id": "",
+          "dataset": {},
+          "left": 0,
+          "right": 402.3999938964844,
+          "top": 0,
+          "bottom": 776,
+          "width": 402.3999938964844,
+          "height": 776
+        },
+        "actions": {
+          "id": "",
+          "dataset": {},
+          "left": 21,
+          "right": 381.3999938964844,
+          "top": 531.4000244140625,
+          "bottom": 727.0000305175781,
+          "width": 360.3999938964844,
+          "height": 195.60000610351562
+        },
+        "legal": {
+          "id": "",
+          "dataset": {},
+          "left": 36.79999923706055,
+          "right": 365.6000175476074,
+          "top": 670.2000122070312,
+          "bottom": 717.2000122070312,
+          "width": 328.8000183105469,
+          "height": 47
+        },
+        "guest": {
+          "id": "",
+          "dataset": {},
+          "left": 36.79999923706055,
+          "right": 365.6000175476074,
+          "top": 623.2000122070312,
+          "bottom": 670.2000122070312,
+          "width": 328.8000183105469,
+          "height": 47
+        },
+        "login": {
+          "id": "login-action",
+          "dataset": {},
+          "left": 36.79999923706055,
+          "right": 365.6000175476074,
+          "top": 572.2000122070312,
+          "bottom": 621.2000122070312,
+          "width": 328.8000183105469,
+          "height": 49
+        },
+        "art": {
+          "id": "",
+          "dataset": {},
+          "left": 21,
+          "right": 381.3999938964844,
+          "top": 239.6999969482422,
+          "bottom": 399.6999969482422,
+          "width": 360.3999938964844,
+          "height": 160
+        },
+        "window": {
+          "pixelRatio": 3,
+          "safeArea": {
+            "top": 54,
+            "left": 0,
+            "right": 402,
+            "bottom": 840,
+            "width": 402,
+            "height": 786
+          },
+          "screenWidth": 402,
+          "screenHeight": 874,
+          "screenTop": 98,
+          "windowWidth": 402,
+          "windowHeight": 776,
+          "statusBarHeight": 54
+        }
+      }
+    },
+    {
+      "theme": "mint",
+      "state": "ready",
+      "screenshot": "mint-ready.png",
+      "initialGeometryCheck": "passed",
+      "recaptured": true,
+      "metrics": {
+        "window": {
+          "pixelRatio": 3,
+          "safeArea": {
+            "top": 54,
+            "left": 0,
+            "right": 402,
+            "bottom": 840,
+            "width": 402,
+            "height": 786
+          },
+          "screenWidth": 402,
+          "screenHeight": 874,
+          "screenTop": 98,
+          "windowWidth": 402,
+          "windowHeight": 776,
+          "statusBarHeight": 54
+        },
+        "theme": "mint",
+        "agreed": true,
+        "isSubmitting": false
+      }
+    },
+    {
+      "theme": "mint",
+      "state": "unchecked",
+      "screenshot": "mint-unchecked.png",
+      "initialGeometryCheck": "passed",
+      "recaptured": true,
+      "metrics": {
+        "window": {
+          "pixelRatio": 3,
+          "safeArea": {
+            "top": 54,
+            "left": 0,
+            "right": 402,
+            "bottom": 840,
+            "width": 402,
+            "height": 786
+          },
+          "screenWidth": 402,
+          "screenHeight": 874,
+          "screenTop": 98,
+          "windowWidth": 402,
+          "windowHeight": 776,
+          "statusBarHeight": 54
+        },
+        "theme": "mint",
+        "agreed": false,
+        "isSubmitting": false
+      }
+    },
+    {
+      "theme": "sky",
+      "state": "ready",
+      "screenshot": "sky-ready.png",
+      "initialGeometryCheck": "passed",
+      "recaptured": false
+    },
+    {
+      "theme": "sky",
+      "state": "unchecked",
+      "screenshot": "sky-unchecked.png",
+      "initialGeometryCheck": "passed",
+      "recaptured": false
+    },
+    {
+      "theme": "apricot",
+      "state": "ready",
+      "screenshot": "apricot-ready.png",
+      "initialGeometryCheck": "passed",
+      "recaptured": false
+    },
+    {
+      "theme": "apricot",
+      "state": "unchecked",
+      "screenshot": "apricot-unchecked.png",
+      "initialGeometryCheck": "passed",
+      "recaptured": false
+    },
+    {
+      "theme": "rose",
+      "state": "ready",
+      "screenshot": "rose-ready.png",
+      "initialGeometryCheck": "passed",
+      "recaptured": false
+    },
+    {
+      "theme": "rose",
+      "state": "unchecked",
+      "screenshot": "rose-unchecked.png",
+      "initialGeometryCheck": "passed",
+      "recaptured": false
+    },
+    {
+      "theme": "teal",
+      "state": "ready",
+      "screenshot": "teal-ready.png",
+      "initialGeometryCheck": "passed",
+      "recaptured": false
+    },
+    {
+      "theme": "teal",
+      "state": "unchecked",
+      "screenshot": "teal-unchecked.png",
+      "initialGeometryCheck": "passed",
+      "recaptured": false
+    },
+    {
+      "theme": "iris",
+      "state": "ready",
+      "screenshot": "iris-ready.png",
+      "initialGeometryCheck": "passed",
+      "recaptured": false
+    },
+    {
+      "theme": "iris",
+      "state": "unchecked",
+      "screenshot": "iris-unchecked.png",
+      "initialGeometryCheck": "passed",
+      "recaptured": false
+    },
+    {
+      "theme": "sage",
+      "state": "ready",
+      "screenshot": "sage-ready.png",
+      "initialGeometryCheck": "passed",
+      "recaptured": false
+    },
+    {
+      "theme": "sage",
+      "state": "unchecked",
+      "screenshot": "sage-unchecked.png",
+      "initialGeometryCheck": "passed",
+      "recaptured": false
+    },
+    {
+      "theme": "coral",
+      "state": "ready",
+      "screenshot": "coral-ready.png",
+      "initialGeometryCheck": "passed",
+      "recaptured": false
+    },
+    {
+      "theme": "coral",
+      "state": "unchecked",
+      "screenshot": "coral-unchecked.png",
+      "initialGeometryCheck": "passed",
+      "recaptured": false
+    },
+    {
+      "theme": "lemon",
+      "state": "ready",
+      "screenshot": "lemon-ready.png",
+      "initialGeometryCheck": "passed",
+      "recaptured": false
+    },
+    {
+      "theme": "lemon",
+      "state": "unchecked",
+      "screenshot": "lemon-unchecked.png",
+      "initialGeometryCheck": "passed",
+      "recaptured": false
+    },
+    {
+      "theme": "oat",
+      "state": "ready",
+      "screenshot": "oat-ready.png",
+      "initialGeometryCheck": "passed",
+      "recaptured": false
+    },
+    {
+      "theme": "oat",
+      "state": "unchecked",
+      "screenshot": "oat-unchecked.png",
+      "initialGeometryCheck": "passed",
+      "recaptured": false
+    },
+    {
+      "theme": "lilac",
+      "state": "ready",
+      "screenshot": "lilac-ready.png",
+      "initialGeometryCheck": "passed",
+      "recaptured": false
+    },
+    {
+      "theme": "lilac",
+      "state": "unchecked",
+      "screenshot": "lilac-unchecked.png",
+      "initialGeometryCheck": "passed",
+      "recaptured": false
+    },
+    {
+      "theme": "grow-together",
+      "state": "ready",
+      "screenshot": "grow-together-ready.png",
+      "initialGeometryCheck": "passed",
+      "recaptured": false
+    },
+    {
+      "theme": "grow-together",
+      "state": "unchecked",
+      "screenshot": "grow-together-unchecked.png",
+      "initialGeometryCheck": "passed",
+      "recaptured": false
+    },
+    {
+      "theme": "peach-soda",
+      "state": "ready",
+      "screenshot": "peach-soda-ready.png",
+      "initialGeometryCheck": "passed",
+      "recaptured": false
+    },
+    {
+      "theme": "peach-soda",
+      "state": "unchecked",
+      "screenshot": "peach-soda-unchecked.png",
+      "initialGeometryCheck": "passed",
+      "recaptured": false
+    },
+    {
+      "theme": "lavender",
+      "state": "submitting",
+      "screenshot": "lavender-submitting.png",
+      "initialGeometryCheck": "passed",
+      "recaptured": false
+    },
+    {
+      "theme": "lavender",
+      "state": "error",
+      "screenshot": "lavender-error.png",
+      "initialGeometryCheck": "passed",
+      "recaptured": false
+    },
+    {
+      "theme": "grow-together",
+      "state": "submitting",
+      "screenshot": "grow-together-submitting.png",
+      "initialGeometryCheck": "passed",
+      "recaptured": false
+    },
+    {
+      "theme": "grow-together",
+      "state": "error",
+      "screenshot": "grow-together-error.png",
+      "initialGeometryCheck": "passed",
+      "recaptured": false
+    },
+    {
+      "theme": "peach-soda",
+      "state": "submitting",
+      "screenshot": "peach-soda-submitting.png",
+      "initialGeometryCheck": "passed",
+      "recaptured": false
+    },
+    {
+      "theme": "peach-soda",
+      "state": "error",
+      "screenshot": "peach-soda-error.png",
+      "initialGeometryCheck": "passed",
+      "recaptured": false
+    }
+  ],
+  "exceptions": []
+}

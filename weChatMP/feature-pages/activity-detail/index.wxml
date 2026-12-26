@@ -1,175 +1,82 @@
-<view class="page safe-bottom detail-page">
+<page-meta page-style="{{appThemeStyle}}" />
+<view class="page v4-page v4-light-page v4-core-page safe-bottom detail-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" theme-id="{{appThemeId}}" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
   <view wx:if="{{loading}}" class="state-block">
-    <text class="state-kicker">ACTIVITY</text>
     <text class="state-title">正在加载活动</text>
     <text class="state-desc">请稍候，马上为你呈现活动详情。</text>
   </view>
 
   <view wx:elif="{{error}}" class="state-block">
-    <text class="state-kicker">ACTIVITY</text>
     <text class="state-title">活动暂时无法加载</text>
     <text class="state-desc state-desc--error">{{error}}</text>
     <button class="secondary-button state-action pressable" bindtap="load">重新加载</button>
   </view>
 
   <block wx:else>
-    <view class="hero">
-      <view class="hero-top">
-        <view class="hero-copy">
-          <text class="hero-mark">ACTIVITY</text>
-          <text class="hero-sub">把节奏写进日子里，认真地打卡。</text>
-        </view>
-        <view
-          wx:if="{{canManage && activity.status === 'PUBLISHED'}}"
-          class="hero-invite pressable"
-          bindtap="createInvite"
-          aria-role="button"
-          aria-label="邀请伙伴"
-        >
-          <image class="hero-invite-icon" src="/assets/icons/invite.svg" mode="aspectFit" aria-hidden="true"></image>
-        </view>
-      </view>
-    </view>
 
     <view class="profile-module card">
-      <view class="profile-title-row">
-        <text class="profile-name">{{activity.title}}</text>
-        <view
-          wx:if="{{canManage && (activity.status === 'PUBLISHED' || activity.status === 'DRAFT')}}"
-          class="profile-edit pressable"
-          bindtap="openEdit"
-          aria-role="button"
-          aria-label="编辑"
-        >
-          <image class="profile-edit-icon" src="/assets/icons/edit-pen.svg" mode="aspectFit" aria-hidden="true"></image>
-        </view>
+      <view class="activity-overview-heading">
+        <text class="activity-overview-title">{{activity.title}}</text>
+        <text wx:if="{{statusLabel}}" class="activity-overview-status">{{statusLabel}}</text>
       </view>
 
-      <view wx:if="{{hasCover}}" class="cover-wrap">
-        <image class="activity-cover" src="{{coverUrl}}" mode="aspectFill"></image>
-      </view>
-
-      <view class="profile-meta">
-        <view class="profile-meta-chips">
-          <text class="meta-chip">{{typeLabel}}</text>
-          <text class="meta-chip meta-chip--status meta-chip--{{activity.status}}">{{statusLabel}}</text>
-        </view>
-        <text wx:if="{{targetProgressLabel}}" class="profile-meta-progress">{{targetProgressLabel}}</text>
+      <view class="cover-wrap">
+        <media-preview kind="cover" theme-id="{{appThemeId}}" theme-icons="{{appThemeIcons}}" class="activity-cover" src="{{hasCover ? coverUrl : ''}}" mode="aspectFill" />
       </view>
 
       <view class="info-list profile-schedule">
         <view
-          wx:if="{{participationModeLabel || dailyCheckinLabel}}"
-          class="info-row info-row--split"
+          wx:if="{{participationModeLabel}}"
+          class="info-row info-row--split info-row--tight"
         >
-          <view wx:if="{{participationModeLabel}}" class="info-cell">
+          <view class="info-cell">
             <text class="info-label">参与模式</text>
             <text class="info-value">{{participationModeLabel}}</text>
-          </view>
-          <view wx:if="{{dailyCheckinLabel}}" class="info-cell">
-            <text class="info-label">每天可打卡</text>
-            <text class="info-value">{{dailyCheckinLabel}}</text>
-          </view>
-        </view>
-        <view
-          wx:if="{{ruleVersionHint || cycleLabel}}"
-          class="info-row info-row--split"
-        >
-          <view wx:if="{{ruleVersionHint}}" class="info-cell">
-            <text class="info-label">规则</text>
-            <text class="info-value">{{ruleVersionHint}}</text>
-          </view>
-          <view wx:if="{{cycleLabel}}" class="info-cell">
-            <text class="info-label">周期</text>
-            <text class="info-value">{{cycleLabel}}</text>
           </view>
         </view>
         <view class="info-row info-row--time">
           <text class="info-label">活动时间</text>
-          <text class="info-time-range">{{startAtLabel}} 至 {{endAtLabel || '不限'}}</text>
+          <text class="info-time-range">{{startAtLabel}} — {{endAtLabel || '不限'}}</text>
+          <view wx:if="{{canManage && (activity.status === 'PUBLISHED' || activity.status === 'DRAFT')}}" class="activity-inline-edit pressable" bindtap="openEdit" aria-role="button" aria-label="编辑活动">编辑</view>
         </view>
       </view>
-
-      <text wx:if="{{activity.description}}" class="profile-desc">{{activity.description}}</text>
-
-      <view
-        wx:if="{{showCompletion || (activity.groupId && checkinUserCount >= 0)}}"
-        class="stat-strip {{activity.description ? '' : 'stat-strip--tight'}}"
-      >
-        <text
-          wx:if="{{showCompletion}}"
-          class="stat-completion {{completionTone}}"
-        >{{completionLabel}}</text>
-        <text
-          wx:if="{{activity.groupId && checkinUserCount >= 0}}"
-          class="stat-checkin-count"
-        >{{checkinUserCount}} 人已打卡</text>
+      <view wx:if="{{activity.description || (targetProgressLabel && activity.status !== 'ENDED')}}" class="activity-overview-description">
+        <view class="activity-description-heading">
+          <text class="activity-description-label">活动描述</text>
+          <text wx:if="{{targetProgressLabel && activity.status !== 'ENDED'}}" class="info-progress activity-description-progress">{{targetProgressLabel}}</text>
+        </view>
+        <text wx:if="{{activity.description}}" class="activity-description-text">{{activity.description}}</text>
+      </view>
+      <view wx:if="{{showCompletion || (activity.groupId && checkinUserCount >= 0)}}" class="stat-strip">
+        <text wx:if="{{showCompletion}}" class="stat-completion {{completionTone}}">{{completionLabel}}</text>
+        <text wx:if="{{activity.groupId && checkinUserCount >= 0}}" class="stat-checkin-count">{{checkinUserCount}} 人已打卡</text>
       </view>
     </view>
 
     <view wx:if="{{overviewUrls.length}}" class="section-module card">
-      <view class="section-header">
-        <view class="section-heading">
-          <text class="section-title">任务概述</text>
-          <text class="section-sub">先看清今天要做什么</text>
-        </view>
-      </view>
+      <view class="section-header"><view class="section-heading"><text class="section-title">活动概述</text></view></view>
       <view class="overview-grid">
-        <image
-          wx:for="{{overviewUrls}}"
-          wx:key="*this"
-          class="overview-thumb pressable"
-          src="{{item}}"
-          mode="aspectFill"
-          data-url="{{item}}"
-          bindtap="previewOverview"
-        ></image>
+        <theme-image theme-id="{{appThemeId}}" kind="image" wx:for="{{overviewUrls}}" wx:key="*this" class="overview-thumb pressable" src="{{item}}" mode="aspectFill" data-url="{{item}}" bindtap="previewOverview"  />
       </view>
     </view>
 
     <view wx:if="{{showInviteOnlyGate && activity.type === 'CHECKIN'}}" class="action-module card action-module--gate">
       <text class="action-kicker">参与门槛</text>
       <text class="action-title">{{inviteOnlyGateTitle}}</text>
-      <text class="action-desc">请先通过活动邀请加入本任务；加入圈子不等于已加入本任务。</text>
-      <button
-        wx:if="{{canManage}}"
-        class="primary-button main-action pressable"
-        bindtap="createInvite"
-      >{{inviteOnlyGateCta}}</button>
-      <text wx:else class="unavailable-note">等待任务创建者邀请你加入后再打卡。</text>
+      <text class="action-desc">请先通过活动邀请加入本活动；加入圈子不等于已加入本活动。</text>
+      <button wx:if="{{canManage}}" class="primary-button main-action pressable" bindtap="createInvite">{{inviteOnlyGateCta}}</button>
+      <text wx:else class="unavailable-note">等待活动创建者邀请你加入后再打卡。</text>
     </view>
 
-    <view wx:if="{{showInviteOnlyGate && isSignin}}" class="action-module card action-module--gate">
-      <text class="action-kicker">参与门槛</text>
-      <text class="action-title">{{inviteOnlyGateTitle}}</text>
-      <text class="action-desc">请先通过活动邀请加入本任务后再签到。</text>
-      <button
-        wx:if="{{canManage}}"
-        class="primary-button main-action pressable"
-        bindtap="createInvite"
-      >{{inviteOnlyGateCta}}</button>
-      <text wx:else class="unavailable-note">等待任务创建者邀请你加入后再签到。</text>
+    <view wx:if="{{activity.type === 'CHECKIN' && activity.status === 'PUBLISHED'}}" class="section-module card checkin-action-module">
+      <text wx:if="{{checkinWindowHint}}" class="field-help">{{checkinWindowHint}}</text>
+      <button class="checkin-action pressable {{checkinDone ? 'checkin-action--done' : ''}}" disabled="{{busy || checkinActionDisabled}}" bindtap="openCheckin">{{checkinActionLabel}}</button>
     </view>
 
-    <view wx:if="{{activity.status === 'DRAFT' && canManage}}" class="action-module card">
-      <text class="action-title">继续完善活动</text>
-      <text class="action-desc">检查活动时间和规则，准备发布。</text>
-      <button class="outline-button main-action pressable" disabled="{{busy}}" bindtap="editDraft">编辑草稿</button>
-    </view>
-
-    <view
-      wx:if="{{(activity.status === 'PUBLISHED' && activity.type === 'CHECKIN') || canEditReminders}}"
-      class="section-module card"
-    >
-      <view class="link-list">
-        <view class="link-row pressable" bindtap="openReminderSheet">
-          <image class="link-icon" src="/assets/icons/bell.svg" mode="aspectFit" aria-hidden="true"></image>
-          <view class="link-copy">
-            <text class="link-title">提醒</text>
-            <text class="link-desc">个人提醒、未打卡提醒与系统推送</text>
-          </view>
-          <image class="link-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
-        </view>
+    <view wx:if="{{canManage && activity.status === 'PUBLISHED'}}" class="task-tools">
+      <view class="hero-invite pressable" bindtap="createInvite" aria-role="button" aria-label="邀请伙伴">
+        <image class="hero-invite-icon" src="{{appThemeIcons['invite']}}" mode="aspectFit" aria-hidden="true" /><text>邀请伙伴</text>
       </view>
     </view>
 
@@ -181,15 +88,7 @@
         <view class="section-heading">
           <text class="section-title">打卡动态</text>
         </view>
-        <view
-          wx:if="{{canManageMakeup}}"
-          class="feed-review pressable"
-          bindtap="openMakeupReview"
-          aria-role="button"
-          aria-label="补卡待审"
-        >
-          <image class="feed-review-icon" src="/assets/icons/makeup-review.svg" mode="aspectFit" aria-hidden="true"></image>
-        </view>
+
       </view>
 
       <view class="feed-tabs">
@@ -205,14 +104,17 @@
         >动态</view>
       </view>
       <text wx:if="{{viewOthersHint}}" class="feed-hint">{{viewOthersHint}}</text>
-      <text wx:if="{{feedBusinessDate && feedTab === 'today'}}" class="feed-date">业务日 {{feedBusinessDate}}</text>
 
       <view wx:if="{{feedLoading && !feedItems.length}}" class="inline-state">正在加载…</view>
       <view wx:elif="{{feedError}}" class="inline-state">
         <text class="inline-error">{{feedError}}</text>
         <button class="inline-retry pressable" bindtap="reloadFeed">重试</button>
       </view>
-      <view wx:elif="{{!feedItems.length}}" class="inline-state">{{feedEmptyText}}</view>
+      <view wx:elif="{{!feedItems.length}}" class="activity-feed-empty">
+        <view class="activity-feed-empty-icon"><image src="{{appThemeIcons['calendar']}}" mode="aspectFit" aria-hidden="true" /></view>
+        <text class="activity-feed-empty-title">{{feedEmptyText}}</text>
+        <text class="activity-feed-empty-hint">{{activity.status === 'ENDED' ? '切换动态，回顾伙伴们的打卡记录' : '每一次记录，都让成长更清晰'}}</text>
+      </view>
       <view wx:else class="feed-list">
         <view
           wx:for="{{feedItems}}"
@@ -224,8 +126,7 @@
           aria-label="查看打卡详情"
         >
           <view class="feed-avatar">
-            <image wx:if="{{item.avatarSrc}}" class="feed-avatar-image" src="{{item.avatarSrc}}" mode="aspectFill"></image>
-            <text wx:else class="feed-avatar-text">{{item.avatarInitial}}</text>
+            <theme-image theme-id="{{appThemeId}}" kind="avatar" class="feed-avatar-image" src="{{item.avatarSrc}}" mode="aspectFill" />
           </view>
           <view class="feed-row-main">
             <view class="feed-row-top">
@@ -238,7 +139,7 @@
               <text wx:if="{{item.mediaHint}}" class="feed-row-media">{{item.mediaHint}}</text>
             </view>
           </view>
-          <image class="feed-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
+          <image class="feed-chevron" src="{{appThemeIcons['chevron-right']}}" mode="aspectFit" aria-hidden="true"></image>
         </view>
         <button
           wx:if="{{feedHasMore}}"
@@ -260,12 +161,12 @@
       </view>
       <view class="link-list">
         <view class="link-row pressable" bindtap="openNudge">
-          <image class="link-icon" src="/assets/icons/bell.svg" mode="aspectFit" aria-hidden="true"></image>
+          <image class="link-icon" src="{{appThemeIcons['bell']}}" mode="aspectFit" aria-hidden="true"></image>
           <view class="link-copy">
             <text class="link-title">{{nudgeEntryTitle}}</text>
             <text class="link-desc">{{nudgeEntryDesc}}</text>
           </view>
-          <image class="link-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
+          <image class="link-chevron" src="{{appThemeIcons['chevron-right']}}" mode="aspectFit" aria-hidden="true"></image>
         </view>
       </view>
     </view>
@@ -281,108 +182,52 @@
       </view>
       <view class="link-list">
         <view class="link-row pressable" bindtap="openContentReports">
-          <image class="link-icon" src="/assets/icons/shield.svg" mode="aspectFit" aria-hidden="true"></image>
+          <image class="link-icon" src="{{appThemeIcons['shield']}}" mode="aspectFit" aria-hidden="true"></image>
           <view class="link-copy">
             <text class="link-title">举报审核</text>
-            <text class="link-desc">处理本任务举报；可屏蔽或驳回</text>
+            <text class="link-desc">处理本活动举报；可屏蔽或驳回</text>
           </view>
-          <image class="link-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
+          <image class="link-chevron" src="{{appThemeIcons['chevron-right']}}" mode="aspectFit" aria-hidden="true"></image>
         </view>
       </view>
     </view>
     -->
 
-    <view wx:if="{{activity.status === 'PUBLISHED' && isSignin && canCreateSession}}" class="section-module card">
-      <view class="section-header">
-        <view class="section-heading">
-          <text class="section-title">发起签到场次</text>
-          <text class="section-sub">设置本场时间，创建后可展示动态码</text>
-        </view>
-      </view>
-      <view class="session-form">
-        <view class="field field--first">
-          <text class="field-label">场次名称</text>
-          <input class="field-control" value="{{sessionTitle}}" maxlength="100" bindinput="onSessionTitle" />
-        </view>
-        <view class="field">
-          <text class="field-label">开始时间（本地）</text>
-          <input class="field-control" value="{{sessionStartsAt}}" placeholder="YYYY-MM-DD HH:mm" bindinput="onSessionStart" />
-        </view>
-        <view class="field">
-          <text class="field-label">结束时间（本地）</text>
-          <input class="field-control" value="{{sessionEndsAt}}" placeholder="YYYY-MM-DD HH:mm" bindinput="onSessionEnd" />
-        </view>
-        <button class="primary-button session-action pressable" disabled="{{busy}}" loading="{{busy}}" bindtap="createSession">创建签到场次</button>
-        <button wx:if="{{cachedSessionId}}" class="secondary-button session-action pressable" bindtap="openCachedSession">进入最近场次主持页</button>
-      </view>
-    </view>
-
-    <view
-      wx:if="{{activity.type === 'CHECKIN' && (activity.status === 'PUBLISHED' || activity.status === 'ENDED') && activity.capabilities.canSubmit}}"
-      class="section-module card"
-    >
-      <view class="section-header">
-        <view class="section-heading">
-          <text class="section-title">打卡相关</text>
-          <text class="section-sub">补卡申请</text>
-        </view>
-      </view>
-      <view class="link-list">
-        <view class="link-row pressable" bindtap="openMakeupApply">
-          <image class="link-icon" src="/assets/icons/calendar.svg" mode="aspectFit" aria-hidden="true"></image>
-          <view class="link-copy">
-            <text class="link-title">申请补卡</text>
-            <text class="link-desc">补交错过的打卡记录</text>
-          </view>
-          <image class="link-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
-        </view>
         <!-- 临时隐藏「数据汇总」入口，勿删
         <view wx:if="{{canManage}}" class="link-row pressable" bindtap="openSummary">
-          <image class="link-icon" src="/assets/icons/leaderboard.svg" mode="aspectFit" aria-hidden="true"></image>
+          <image class="link-icon" src="{{appThemeIcons['leaderboard']}}" mode="aspectFit" aria-hidden="true"></image>
           <view class="link-copy">
             <text class="link-title">数据汇总</text>
             <text class="link-desc">查看打卡完成与统计</text>
           </view>
-          <image class="link-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
+          <image class="link-chevron" src="{{appThemeIcons['chevron-right']}}" mode="aspectFit" aria-hidden="true"></image>
         </view>
         -->
-      </view>
-    </view>
 
     <text wx:if="{{notice}}" class="notice-banner">{{notice}}</text>
 
     <view
-      wx:if="{{canManage && nextAction}}"
+      wx:if="{{canManage && nextAction && nextAction !== 'end'}}"
       class="end-activity-action"
     >
       <button
-        class="end-activity-button pressable {{nextAction === 'end' ? 'is-danger' : 'is-neutral'}}"
+        class="end-activity-button pressable {{activity.status === 'DRAFT' ? 'activity-publish-button' : 'is-neutral'}}"
         loading="{{busy}}"
         disabled="{{busy}}"
         bindtap="confirmTransition"
       >{{nextActionLabel}}</button>
     </view>
 
-    <view class="page-end">
-      <view class="end-rule"></view>
-      <text class="end-text">易合打卡</text>
-    </view>
   </block>
 
-  <view
-    wx:if="{{showFeedSheet && feedSheetItem}}"
-    class="sheet-mask sheet-mask--show"
-    catchtouchmove="preventMove"
-    bindtap="closeFeedSheet"
-  >
+  <app-sheet visible="{{showFeedSheet && feedSheetItem}}" bindclose="closeFeedSheet">
     <view class="feed-sheet" catchtap="noop">
       <view class="feed-sheet-handle" aria-hidden="true"></view>
 
       <view class="feed-sheet-header">
         <view class="feed-sheet-heading">
           <view class="feed-avatar feed-avatar--sheet">
-            <image wx:if="{{feedSheetItem.avatarSrc}}" class="feed-avatar-image" src="{{feedSheetItem.avatarSrc}}" mode="aspectFill"></image>
-            <text wx:else class="feed-avatar-text">{{feedSheetItem.avatarInitial}}</text>
+            <theme-image theme-id="{{appThemeId}}" kind="avatar" class="feed-avatar-image" src="{{feedSheetItem.avatarSrc}}" mode="aspectFill" />
           </view>
           <view class="feed-head-copy">
             <text class="feed-name">{{feedSheetItem.displayName}}</text>
@@ -408,7 +253,7 @@
       <view class="feed-sheet-toolbar">
         <view class="feed-sheet-stats">
           <view
-            class="feed-stat pressable {{feedSheetItem.likedByMe ? 'feed-stat--liked' : ''}} {{feedSheetItem.likeBusy ? 'feed-stat--busy' : ''}}"
+            class="feed-stat feed-stat--like pressable {{feedSheetItem.likedByMe ? 'feed-stat--liked' : ''}} {{feedSheetItem.likeBusy ? 'feed-stat--busy' : ''}}"
             data-id="{{feedSheetItem.id}}"
             bindtap="toggleFeedLike"
             aria-role="button"
@@ -416,7 +261,7 @@
           >
             <image
               class="feed-stat-icon"
-              src="{{feedSheetItem.likedByMe ? '/assets/icons/heart-filled.svg' : '/assets/icons/heart.svg'}}"
+              src="{{feedSheetItem.likedByMe ? appThemeIcons['heart-filled'] : appThemeIcons['heart']}}"
               mode="aspectFit"
               aria-hidden="true"
             ></image>
@@ -432,7 +277,7 @@
           >
             <image
               class="feed-stat-icon"
-              src="/assets/icons/comment.svg"
+              src="{{appThemeIcons['comment']}}"
               mode="aspectFit"
               aria-hidden="true"
             ></image>
@@ -453,7 +298,7 @@
 
       <view wx:if="{{feedSheetItem.hasAudio}}" class="feed-sheet-voice">
         <view wx:if="{{feedSheetItem.loadingMedia && !feedSheetItem.audio}}" class="feed-voice-loading">加载录音…</view>
-        <audio-player
+        <audio-player theme-icons="{{appThemeIcons}}"
           wx:elif="{{feedSheetItem.audio}}"
           variant="voice"
           audio="{{feedSheetItem.audio}}"
@@ -467,7 +312,7 @@
           aria-label="听录音"
         >
           <view class="voice-bubble-tail" aria-hidden="true"></view>
-          <image class="voice-icon" src="/assets/icons/voice-wave.svg" mode="aspectFit" aria-hidden="true"></image>
+          <image class="voice-icon" src="{{appThemeIcons['voice-wave']}}" mode="aspectFit" aria-hidden="true"></image>
           <text class="voice-duration">录音</text>
         </view>
       </view>
@@ -487,71 +332,8 @@
         ></video>
       </view>
     </view>
-  </view>
+  </app-sheet>
 
-  <view
-    wx:if="{{showReminderSheet}}"
-    class="sheet-mask sheet-mask--show"
-    catchtouchmove="preventMove"
-    bindtap="closeReminderSheet"
-  >
-    <view class="feed-sheet reminder-sheet" catchtap="noop">
-      <view class="feed-sheet-handle" aria-hidden="true"></view>
-      <view class="feed-sheet-header">
-        <view class="feed-sheet-heading">
-          <text class="section-title">提醒</text>
-        </view>
-        <text class="feed-sheet-close pressable" bindtap="closeReminderSheet">关闭</text>
-      </view>
-
-      <view
-        wx:if="{{activity.status === 'PUBLISHED' && activity.type === 'CHECKIN'}}"
-        class="reminder-option pressable"
-        bindtap="openPersonalReminder"
-      >
-        <view class="reminder-option-copy">
-          <text class="switch-title">个人提醒</text>
-          <text class="switch-desc">{{personalSheetHelp}}</text>
-        </view>
-        <image class="link-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
-      </view>
-
-      <block wx:if="{{canEditReminders}}">
-        <view class="switch-row reminder-switch-row">
-          <view class="switch-copy">
-            <text class="switch-title">{{incompleteLabel}}</text>
-            <text class="switch-desc">{{incompleteHelp}}</text>
-          </view>
-          <switch
-            checked="{{incompleteReminderEnabled}}"
-            data-field="incompleteReminderEnabled"
-            disabled="{{reminderSaving || busy}}"
-            bindchange="onReminderSwitch"
-            color="#FF2D78"
-          />
-        </view>
-        <view class="switch-row reminder-switch-row">
-          <view class="switch-copy">
-            <text class="switch-title">{{systemPushLabel}}</text>
-            <text class="switch-desc">{{systemPushHelp}}</text>
-          </view>
-          <switch
-            checked="{{systemPushEnabled}}"
-            data-field="systemPushEnabled"
-            disabled="{{reminderSaving || busy}}"
-            bindchange="onReminderSwitch"
-            color="#FF2D78"
-          />
-        </view>
-        <text class="remind-note">{{reminderTriggerHint}}</text>
-        <text class="remind-note">{{deliveryNote}}</text>
-        <button
-          class="outline-button remind-save pressable"
-          loading="{{reminderSaving}}"
-          disabled="{{reminderSaving || busy}}"
-          bindtap="saveReminders"
-        >保存提醒设置</button>
-      </block>
-    </view>
-  </view>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>
+<app-overlay theme-icons="{{appThemeIcons}}" id="appOverlay" theme-style="{{appThemeStyle}}" />

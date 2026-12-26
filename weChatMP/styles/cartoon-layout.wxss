@@ -1,0 +1,329 @@
+/* 一起长大 layout only (.cartoon-theme--grow-together). Peach-soda keeps its own sheet. */
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .module-title,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .list-title,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .section-title,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .section-label,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .mine-title,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .recommend-title,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .menu-module-title { text-decoration:none; }
+
+/* Padded content modules. The light V4 skin intentionally removed this padding. */
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.account-page .info-module,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.account-page .phone-module,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.account-page .danger-module,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.member-checkins-page .list-module,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.board-page .board-card { padding:32rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.account-page .module-header,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.member-checkins-page .list-header { margin:0 0 24rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.account-page .module-title,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.member-checkins-page .list-title { font-size:32rpx; line-height:48rpx; font-weight:700; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.account-page .info-list { padding:0; margin:0; border:0; border-radius:0; background:transparent; box-shadow:none; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.account-page .info-row { padding:24rpx 0; min-height:88rpx; border-top:0; border-bottom:1rpx solid #E8DBBA; gap:24rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.account-page .info-row:last-child { border-bottom:0; padding-bottom:0; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.account-page .info-value { line-height:40rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.account-page .phone-hint { margin:0; font-size:25rpx; line-height:42rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.account-page .phone-actions { margin:28rpx 0 0; gap:20rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.account-page .phone-btn { flex:1; min-width:0; min-height:88rpx; height:auto; padding:20rpx 24rpx; border-radius:22rpx; line-height:44rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.account-page .phone-btn--ghost { border:1px solid #BDAA84; background:#FFFEF9; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.account-page .danger-heading { margin:0 0 24rpx; align-items:center; gap:20rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.account-page .danger-explainer { margin:0; padding:24rpx; border-radius:20rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.account-page .danger-explainer-body { margin-top:12rpx; line-height:40rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.account-page .blocker-list { margin-top:20rpx; padding:24rpx; border-radius:20rpx; }
+
+/* Record list: one outer card, rows separated by space and a quiet divider. */
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.member-checkins-page .checkin-list { gap:0; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.member-checkins-page .checkin-row { margin:0; padding:24rpx 0; gap:20rpx; border:0; border-bottom:1rpx solid #E8DBBA; border-radius:0; background:transparent; box-shadow:none; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.member-checkins-page .checkin-row:first-child { padding-top:0; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.member-checkins-page .checkin-row:last-child { border-bottom:0; padding-bottom:0; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.member-checkins-page .date-badge { width:84rpx; min-height:110rpx; border:0; border-radius:20rpx; background:#FFF5D7; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.member-checkins-page .checkin-summary { margin-top:10rpx; line-height:40rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.member-checkins-page .checkin-top { align-items:flex-start; gap:16rpx; }
+
+/* Create / edit cover: full-width preview, then a separate action row. */
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-create-page .cover-section,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-edit-page .cover-section { margin:32rpx 0; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-edit-page > .field.field--first { margin-top:32rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-create-page .cover-panel,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-edit-page .cover-panel {
+  display:flex; flex-direction:column; align-items:stretch; gap:24rpx; margin-top:20rpx;
+  padding:24rpx; border:1px solid #D9C89D; border-radius:28rpx; background:#FFFFFF; box-sizing:border-box;
+}
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-create-page .cover-preview-wrap,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-edit-page .cover-preview-wrap {
+  position:relative; width:100%; height:240rpx; flex:0 0 auto; padding:0; box-sizing:border-box;
+  --size-media-preview:100%; --radius-media-preview:20rpx;
+}
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-create-page .cover-preview,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-edit-page .cover-preview { width:100%; height:100%; border-radius:20rpx; background:#FFFBEB; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-create-page .cover-preview--he,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-edit-page .cover-preview--he { border:1px dashed #D9C89D; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-create-page .cover-side,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-edit-page .cover-side { display:block; width:100%; min-width:0; min-height:0; height:auto; flex:none; margin:0; padding:0; text-align:left; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-create-page .cover-actions,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-edit-page .cover-actions { display:flex; flex-direction:row; align-items:stretch; gap:16rpx; width:100%; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-create-page .cover-btn,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-edit-page .cover-btn {
+  display:flex; align-items:center; justify-content:center; flex:1; width:auto; min-width:0; min-height:88rpx; height:auto;
+  margin:0; padding:20rpx; border:1px solid #BDAA84; border-radius:20rpx; background:#FFF5D7; color:#55452B; font-size:26rpx; line-height:42rpx;
+}
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-create-page .cover-btn--muted,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-edit-page .cover-btn--muted { background:#FFFFFF; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-create-page .cover-size,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-edit-page .cover-size { display:block; width:100%; margin-top:16rpx; text-align:left; color:#655B4D; font-size:22rpx; line-height:36rpx; }
+
+/* Activity action: the rule is a paragraph inside a padded card, above the CTA. */
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.detail-page .checkin-action-module { padding:28rpx; background:#FFFFFF; border:1px solid #D9C89D; box-shadow:none; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.detail-page .checkin-action-module .field-help { display:block; margin:0 0 24rpx; padding:0; font-size:25rpx; line-height:42rpx; overflow-wrap:break-word; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.detail-page .checkin-action { margin:0; min-height:96rpx; }
+
+/* Plans: the collection is transparent; only each actual plan has a card. */
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.plan-list-page .plan-panel { padding:0; border:0; border-left:0; border-radius:0; background:transparent; box-shadow:none; overflow:visible; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.plan-list-page .plan-list { padding:4rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.plan-list-page .plan-row { display:flex; align-items:flex-start; min-height:224rpx; padding:28rpx; margin:0 0 24rpx; border:1px solid #D9C89D; border-radius:26rpx; background:#FFFFFF; box-shadow:0 3rpx 0 rgba(117,96,60,.05); }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.plan-list-page .plan-name-row { align-items:flex-start; gap:20rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.plan-list-page .plan-name { line-height:46rpx; white-space:normal; overflow-wrap:break-word; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.plan-list-page .status-pill { margin-top:4rpx; padding:5rpx 14rpx; font-size:20rpx; line-height:30rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.plan-list-page .plan-row-footer { margin-top:24rpx; padding-top:20rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.plan-list-page .overview-card { padding:0; border:0; background:transparent; box-shadow:none; }
+
+/* Record controls: generous touch targets with clear visual affordance. */
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.checkin-detail-page .section-header { display:flex; align-items:center; min-height:88rpx; height:auto; gap:20rpx; margin:28rpx 0 20rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.checkin-detail-page .record-tools { gap:12rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.checkin-detail-page .section-action { position:static; top:auto; right:auto; min-width:96rpx; min-height:88rpx; padding:0 20rpx; box-sizing:border-box; border:1px solid #D9C89D; border-radius:20rpx; background:#FFF5D7; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.checkin-detail-page .section-action-text { font-size:25rpx; line-height:40rpx; font-weight:600; }
+
+/* Ranking: the illustration already conveys the message; the card starts with the group. */
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.board-page .board-heading { padding:0 0 28rpx; margin:0 0 24rpx; border-bottom:1rpx solid #E8DBBA; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.board-page .board-title { margin:0; font-size:36rpx; line-height:54rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.board-page .board-caption { display:flex; flex-wrap:wrap; align-items:center; gap:16rpx; margin:16rpx 0 0; font-size:24rpx; line-height:40rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.board-page .board-locate { margin:0 0 0 auto; padding:16rpx 20rpx; min-height:80rpx; border:1px solid #D9C89D; border-radius:20rpx; background:#FFF5D7; font-size:24rpx; line-height:40rpx; justify-content:center; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.board-page .rank-rows { border:0; border-radius:20rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.board-page .rank-row { padding:24rpx 16rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.board-page .rank-load-hint { padding:24rpx 0 0; }
+
+/* Circle covers are individual rounded rectangles; their captions sit outside. */
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.circles-page .mine-item { border:0; background:transparent; box-shadow:none; overflow:visible; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.circles-page .mine-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:0 12rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.circles-page .mine-grid .mine-item { flex-direction:column; align-items:stretch; gap:0; min-height:0; padding:0; border:0; border-radius:0; background:transparent; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.circles-page .mine-grid .mine-cover-wrap { width:100%; height:0; flex:0 0 auto; padding:0 0 133.333333%; border:1px solid #D9C89D; border-radius:24rpx; box-sizing:border-box; overflow:hidden; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.circles-page .mine-grid .mine-cover { width:100%; height:100%; border:0; border-radius:22rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.circles-page .mine-grid .mine-name { width:100%; margin:12rpx 0 0; padding:0; text-align:left; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.circles-page .mine-grid .mine-name-text { display:block; white-space:nowrap; max-height:36rpx; overflow:hidden; text-overflow:ellipsis; font-size:24rpx; line-height:36rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.circles-page .mine-scroll { height:332rpx; padding:4rpx 0; box-sizing:border-box; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.circles-page .mine-item--scroll { display:inline-flex; vertical-align:top; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:0; width:calc((100% - 36rpx) / 4); min-width:0; height:auto; flex:0 0 calc((100% - 36rpx) / 4); margin:0; padding:0; box-sizing:border-box; white-space:normal; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.circles-page .mine-item--scroll + .mine-item--scroll { margin-left:12rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.circles-page .mine-item--scroll .mine-cover-wrap { flex:0 0 auto; width:100%; height:0; padding:0 0 133.333333%; border:1px solid #D9C89D; border-radius:24rpx; box-sizing:border-box; overflow:hidden; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.circles-page .mine-item--scroll .mine-cover { width:100%; height:100%; border:0; border-radius:22rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.circles-page .mine-item--scroll .mine-name { display:block; width:100%; margin:12rpx 0 0; padding:0; box-sizing:border-box; text-align:left; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.circles-page .mine-item--scroll .mine-name-text { display:block; white-space:nowrap; max-height:36rpx; overflow:hidden; text-overflow:ellipsis; font-size:24rpx; line-height:36rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.circles-page .mine-item--scroll .mine-meta { display:block; margin-top:6rpx; font-size:20rpx; line-height:30rpx; white-space:nowrap; }
+
+@media (max-width:360px) {
+  .page.v4-page.v4-light-page.cartoon-theme--grow-together.account-page .info-module,
+  .page.v4-page.v4-light-page.cartoon-theme--grow-together.account-page .phone-module,
+  .page.v4-page.v4-light-page.cartoon-theme--grow-together.account-page .danger-module,
+  .page.v4-page.v4-light-page.cartoon-theme--grow-together.member-checkins-page .list-module,
+  .page.v4-page.v4-light-page.cartoon-theme--grow-together.board-page .board-card { padding:28rpx; }
+}
+
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.circles-page .mine-grid .mine-meta { margin-top:6rpx; font-size:20rpx; line-height:30rpx; white-space:nowrap; }
+
+/* Settings and support: clear inset content and a single card hierarchy. */
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.notify-page .form-card,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.help-page .content-module,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.help-page .gate-card { padding:32rpx; margin-top:28rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.notify-page .card-head { margin:0 0 24rpx; padding:0; border:0; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.notify-page .section-label,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.help-page .module-title { display:block; font-size:32rpx; line-height:48rpx; font-weight:700; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.notify-page .status-block { margin:0; padding:24rpx; border:0; border-radius:20rpx; background:#FFF5D7; box-shadow:none; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.notify-page .status-label { font-size:24rpx; line-height:36rpx; color:#75674F; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.notify-page .status-text { margin-top:8rpx; font-size:40rpx; line-height:56rpx; font-weight:700; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.notify-page .action-row { margin-top:24rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.notify-page .soft-btn { height:88rpx; min-height:88rpx; line-height:88rpx; border-radius:20rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.notify-page .setting-row { margin:0; padding:0; border:0; background:transparent; box-shadow:none; gap:24rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.notify-page .setting-row switch { flex-shrink:0; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.notify-page .field-help { margin-top:12rpx; font-size:24rpx; line-height:38rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.notify-page .empty-hint { margin:0; padding:24rpx; border:0; border-radius:20rpx; background:#FFFBEE; font-size:24rpx; line-height:40rpx; box-shadow:none; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.notify-page .delivery-item,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.notify-page .rule-row { margin:0; padding:24rpx 0; border:0; border-bottom:1rpx solid #E8DBBA; border-radius:0; background:transparent; box-shadow:none; font-size:24rpx; line-height:40rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.notify-page .delivery-item:last-child,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.notify-page .rule-row:last-child { border-bottom:0; padding-bottom:0; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.legal-page .legal-module { padding:8rpx 32rpx; border-top:1px solid #554B3C; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.legal-page .legal-list { gap:0; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.legal-page .legal-row { min-height:136rpx; margin:0; padding:24rpx 0; border:0; border-bottom:1rpx solid #E8DBBA; border-radius:0; background:transparent; box-shadow:none; gap:24rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.legal-page .legal-row:last-child { border-bottom:0; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.help-page .module-header { align-items:center; margin:0 0 24rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.help-page .category-bar { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.help-page .category-bar .category-chip { width:100%; min-height:88rpx; padding:16rpx 12rpx; border:1px solid #E4D3AB; border-radius:20rpx; background:#FFFBEE; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.help-page .category-chip--on { background:#F6DD86; border-color:#A8915C; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.help-page .category-chip-label { font-size:25rpx; line-height:40rpx; letter-spacing:0; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.help-page .module-more { min-height:80rpx; padding:0 20rpx; border-radius:18rpx; background:#FFF5D7; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.help-page .module-state { padding:32rpx 20rpx; border-radius:20rpx; background:#FFFBEE; text-align:center; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.help-page .module-state-text { font-size:25rpx; line-height:42rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.help-page .gate-title { margin:0; font-size:30rpx; line-height:46rpx; font-weight:700; letter-spacing:0; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.help-page .support-actions { margin-top:24rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.help-page .support-contact { width:100%; margin:0; min-height:88rpx; padding:20rpx; line-height:44rpx; border:1px solid #BDAA84; border-radius:20rpx; background:#FFFFFF; font-size:26rpx; }
+
+/* Whole-route review: restore insets where V4 removed them before cartoon borders. */
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-detail-page .profile-module,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-detail-page .join-module,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-detail-page .tool-panel,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.search-page .result-module,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-members-page .list-panel,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.inbox-page .list-card,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.ops-page .content-module,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.ops-list .content-module,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.versions-page .selected-card,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.versions-page .timeline-list,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.member-checkin-detail-page .record-header,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.member-checkin-detail-page .section-module,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.checkin-detail-page .record-header,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.checkin-detail-page .restore-module,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.checkin-detail-page .section-module,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.plan-detail-page .edit-card,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.plan-detail-page .task-card,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.invite-page .detail-hero,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.invite-page .detail-card,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.profile-edit-page .form-card,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.personal-reminder-page .settings-card,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.plan-create-page .form-card,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-create-page .form-card,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-edit-page .form-card,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.create-page .form-card,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.submit-page .unified-card,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.submit-page .result-card,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.checkin-edit-page .compose-card,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.article-page .content-card,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.guide-page .guide-card,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.invite-create-page .form-card,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.invite-create-page .result-card { padding:32rpx; box-sizing:border-box; }
+
+/* Inside a framed module, rows use dividers rather than another card. */
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.profile-page .menu-row,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-members-page .member-row,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.search-page .result-row,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.inbox-page .inbox-row,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.ops-page .menu-row,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.plan-detail-page .task-row { margin:0; padding:24rpx 0; border:0; border-bottom:1rpx solid #E8DBBA; border-radius:0; background:transparent; box-shadow:none; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.profile-page .menu-row:last-child,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-members-page .member-row:last-child,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.search-page .result-row:last-child,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.inbox-page .inbox-row:last-child,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.ops-page .menu-row:last-child,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.plan-detail-page .task-row:last-child { border-bottom:0; }
+
+/* Stable text rhythm without changing media, preview, calendar or sheet geometry. */
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .module-heading,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .section-heading-main,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .profile-copy,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .task-main { min-width:0; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .module-title,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .section-title,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .section-label { overflow-wrap:break-word; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .field-label { display:block; margin-bottom:12rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .field-label-row .field-label,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .plan-field-heading .field-label { margin-bottom:0; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .field-help,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .field-note { line-height:40rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.ops-page .module-header,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.ops-list .module-header,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.search-page .result-header { margin:0 0 24rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.ops-list .item-row { margin:0; padding:28rpx 0; border:0; border-bottom:1rpx solid #E8DBBA; border-radius:0; background:transparent; box-shadow:none; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.ops-list .item-row:last-child { border-bottom:0; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.versions-page .version-row { margin:0; padding:24rpx 0; border:0; border-bottom:1rpx solid #E8DBBA; border-radius:0; background:transparent; box-shadow:none; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.versions-page .version-row:last-child { border-bottom:0; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.versions-page .version-row--active { background:#FFF5D7; border-radius:18rpx; padding:24rpx 16rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.personal-reminder-page .field-block { margin-top:28rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.personal-reminder-page .field-label-row { flex-wrap:wrap; gap:8rpx 16rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.personal-reminder-page .weekday-bar { gap:8rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.personal-reminder-page .weekday-chip { min-width:0; flex:1; padding:0; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.invite-page .detail-title,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.article-page .article-title { overflow-wrap:break-word; line-height:1.5; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.member-checkin-detail-page .section-header { display:flex; align-items:center; gap:20rpx; min-height:72rpx; margin:28rpx 0 20rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.member-checkin-detail-page .section-action { position:static; min-height:80rpx; padding:0 20rpx; border:1px solid #D9C89D; border-radius:20rpx; background:#FFF5D7; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.detail-page .profile-module { padding:32rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.detail-page .feed-section { padding:28rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.detail-page .feed-row { margin:0; border:0; border-bottom:1rpx solid #E8DBBA; border-radius:0; box-shadow:none; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.detail-page .feed-row:last-child { border-bottom:0; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.profile-edit-page .avatar-pick { padding:16rpx 0; border:0; border-bottom:1rpx solid #E8DBBA; border-radius:0; background:transparent; box-shadow:none; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.versions-page .selected-head { margin:0 0 28rpx; padding:0 0 24rpx; border:0; border-bottom:1rpx solid #E8DBBA; border-radius:0; background:transparent; box-shadow:none; }
+
+/* Cover editor: portrait preview (width:height 3:4), with actions alongside. */
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-create-page .cover-panel,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-edit-page .cover-panel { flex-direction:row; align-items:center; gap:28rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-create-page .cover-preview-wrap,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-edit-page .cover-preview-wrap { width:216rpx; height:288rpx; flex:0 0 216rpx; border-radius:24rpx; overflow:hidden; --size-media-preview:100%; --radius-media-preview:24rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-create-page .cover-preview,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-edit-page .cover-preview { width:100%; height:100%; border-radius:24rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-create-page .cover-side,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-edit-page .cover-side { flex:1; width:auto; min-width:0; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-create-page .cover-actions,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-edit-page .cover-actions { flex-direction:column; gap:16rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-create-page .cover-btn,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-edit-page .cover-btn { width:100%; flex:none; padding:16rpx 12rpx; min-height:80rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-create-page .cover-size,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-edit-page .cover-size { font-size:22rpx; line-height:36rpx; }
+/* Avatar editing is a full-width entry, with a separate trailing edit affordance. */
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.profile-edit-page .avatar-pick { height:144rpx; min-height:144rpx; gap:24rpx; padding:16rpx 0 28rpx; box-sizing:border-box; align-items:center; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.profile-edit-page .avatar-image { order:1; width:96rpx; height:96rpx; flex:0 0 96rpx; border:1px solid #E4D3AB; border-radius:28rpx; box-sizing:border-box; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.profile-edit-page .avatar-copy { order:2; min-width:0; flex:1; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.profile-edit-page .avatar-name { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; line-height:44rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.profile-edit-page .avatar-hint { display:block; margin-top:8rpx; font-size:24rpx; line-height:36rpx; color:#75674F; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.profile-edit-page .avatar-edit { position:static; order:3; flex:0 0 56rpx; width:56rpx; height:56rpx; border:0; border-radius:18rpx; background:#FFF5D7; box-shadow:none; }
+/* Search results: aligned cover and copy, with a distinct action beneath the copy. */
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.search-page .result-row { display:flex; flex-direction:column; align-items:stretch; gap:0; padding:28rpx 0; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.search-page .result-main { display:flex; width:100%; flex:none; align-items:flex-start; gap:24rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.search-page .result-cover-wrap { width:108rpx; height:144rpx; flex:0 0 108rpx; border-radius:20rpx; background:#FFF5D7; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.search-page .result-cover { width:100%; height:100%; border-radius:20rpx; background:#FFF5D7; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.search-page .result-body { min-height:144rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.search-page .result-name { font-size:28rpx; line-height:42rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.search-page .result-owner { margin-top:12rpx; padding-top:0; gap:8rpx; flex-wrap:nowrap; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.search-page .result-owner-name { flex:1; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.search-page .result-members { margin-left:8rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.search-page .result-actions { align-self:flex-end; margin:16rpx 0 0 132rpx; width:auto; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.search-page .result-chip { min-height:72rpx; padding:12rpx 28rpx; border-radius:18rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-edit-page .cover-edit { display:none; }
+
+/* Join policy: inline radio choices with a separate help line. */
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-create-page .setting-inline--policy { display:flex; align-items:center; gap:20rpx; flex-wrap:nowrap; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-create-page .setting-inline--policy .setting-copy { flex:0 0 auto; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-create-page .option-row { flex:0 0 auto; min-width:0; margin:0 0 0 auto; justify-content:flex-end; gap:16rpx; padding:0; border:0; border-radius:0; background:transparent; box-sizing:border-box; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-create-page .option-chip { display:flex; align-items:center; justify-content:flex-end; gap:8rpx; flex:0 0 auto; min-width:0; min-height:88rpx; padding:12rpx 0; border:0; border-radius:0; background:transparent; box-shadow:none; font-size:24rpx; line-height:36rpx; white-space:nowrap; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-create-page .option-chip--on { border:0; background:transparent; color:#55452B; font-weight:600; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-create-page .policy-help { margin:16rpx 0 0; font-size:23rpx; line-height:38rpx; }
+
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-create-page .option-chip::before { content:""; display:block; flex:0 0 30rpx; width:30rpx; height:30rpx; box-sizing:border-box; border:2rpx solid #BDAA84; border-radius:50%; background:#FFFFFF; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-create-page .option-chip--on::before { border-color:#806538; background:#806538; box-shadow:inset 0 0 0 6rpx #FFF5D7; }
+
+/* Likes follow the garden palette: quiet outline, butter-yellow selected mark. */
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .feed-action--like,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .stat-action--like,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .feed-stat--like { display:flex; align-items:center; justify-content:center; gap:10rpx; min-width:88rpx; min-height:64rpx; padding:8rpx 14rpx; box-sizing:border-box; border:1px solid transparent; border-radius:16rpx; background:transparent; color:#857A69; box-shadow:none; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .feed-action--liked,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .stat-action--liked,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .feed-stat--liked { border-color:transparent; background:transparent; color:#75603C; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .feed-action--like .feed-action-count,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .stat-action--like .stat-count,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .feed-stat--like .feed-stat-count,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .feed-stat--like .feed-stat-label { color:#857A69; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .feed-action--liked .feed-action-count,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .stat-action--liked .stat-count,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .feed-stat--liked .feed-stat-count,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .feed-stat--liked .feed-stat-label { color:#75603C; font-weight:600; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .feed-action--like .feed-action-icon,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .stat-action--like .stat-icon,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .feed-stat--like .feed-stat-icon { filter:none; opacity:1; }
+
+/* Version preview reads as a journal entry rather than a stack of field labels. */
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.versions-page .selected-card { padding:36rpx; border-left:1px solid #D9C89D; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.versions-page .selected-head { display:block; margin:0; padding:0 0 28rpx; border-bottom:1rpx dashed #E3D4AF; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.versions-page .selected-heading-copy { min-width:0; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.versions-page .journal-kicker { display:block; margin:0 0 16rpx; font-size:22rpx; line-height:34rpx; color:#887854; letter-spacing:2rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.versions-page .selected-title { font-size:36rpx; line-height:54rpx; font-weight:700; color:#3F372A; overflow-wrap:anywhere; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.versions-page .selected-time { margin-top:12rpx; font-size:23rpx; line-height:36rpx; color:#887D6A; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.versions-page .journal-body { margin:28rpx 0 0; padding:0; border:0; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.versions-page .journal-body .content { margin:0; font-size:29rpx; line-height:52rpx; color:#554D42; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.versions-page .detail-label { font-size:24rpx; line-height:38rpx; font-weight:600; color:#75674F; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.versions-page .journal-attachments { margin-top:36rpx; padding-top:24rpx; border-top:1rpx dashed #E3D4AF; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.versions-page .quiet-text { margin-top:8rpx; font-size:23rpx; line-height:38rpx; color:#938775; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.circles-page .hero-inbox { background:transparent; }

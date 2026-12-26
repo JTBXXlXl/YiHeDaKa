@@ -1,4 +1,6 @@
 {
   "navigationBarTitleText": "编辑圈子资料",
-  "usingComponents": {}
+  "usingComponents": {},
+  "navigationBarBackgroundColor": "#F7F8FC",
+  "backgroundColor": "#F7F8FC"
 }

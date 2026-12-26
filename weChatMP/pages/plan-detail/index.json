@@ -1,4 +1,7 @@
 {
   "navigationBarTitleText": "计划详情",
-  "usingComponents": {}
+  "onReachBottomDistance": 80,
+  "usingComponents": {},
+  "navigationBarBackgroundColor": "#F7F8FC",
+  "backgroundColor": "#F7F8FC"
 }

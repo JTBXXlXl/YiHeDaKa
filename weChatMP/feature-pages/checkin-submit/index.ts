@@ -1,3 +1,7 @@
+import { showToast } from '../../utils/ui-overlay';
+import { captureAccountCacheScope } from '../../utils/account-cache';
+import { runPostSuccess, tryAfterSuccess } from '../../utils/post-success';
+import { bindAccountPage, accountPageCurrent, type AccountPage } from '../../utils/account-page';
 import { activityService, Activity } from '../../services/activities';
 import {
   audioCopy,
@@ -21,10 +25,11 @@ import { LocationSnapshot } from '../../services/locations';
 import { newIdempotencyKey } from '../../utils/idempotency';
 import { newUuid } from '../../utils/uuid';
 import { ROUTES } from '../../constants/routes';
-import { authStore } from '../../stores/auth';
 import { harvestSubscribeQuota, mapReminderError, reminderCopy, requestSubscribeAndReport } from '../../services/reminders';
 
 Page({
+  committedCheckin: false,
+  accountPage: null as AccountPage | null,
   audioDirty: false,
   data: {
     activityId: '',
@@ -56,6 +61,7 @@ Page({
     viewOthersHint: '',
     text: '',
     batchId: '',
+    attachmentSummary: '',
     attachmentsReady: true,
     videoReady: true,
     audioReady: true,
@@ -115,6 +121,14 @@ Page({
   },
 
   onLoad(options: { activityId?: string; id?: string }) {
+    this.accountPage = bindAccountPage(this, {
+      activity: null, diaryTitle: '', text: '', location: null,
+      attachmentFileIds: [], videoFileIds: [], audioFileIds: [], attachmentItems: [], audioItems: [], attachmentSummary: '',
+      videoPreview: null, audioPreview: { visible: false, sub: '' }, importedAudioPath: '',
+      showRecorder: false, showVideo: false, batchId: '', resultId: '', resultDate: '',
+      canSubmit: false, submitted: false, idempotencyKey: '', loading: false, busy: false,
+      error: '登录身份已变更，请重新进入页面',
+    });
     const activityId = options.activityId || options.id || '';
     const now = new Date();
     this.setData({
@@ -125,6 +139,7 @@ Page({
   },
 
   onUnload() {
+    this.accountPage?.dispose();
     this.clearLeaveGuard();
   },
 
@@ -155,6 +170,8 @@ Page({
   },
 
   async bootstrap() {
+    const scope = this.accountPage ? this.accountPage.scope : captureAccountCacheScope();
+    if (!accountPageCurrent(this.accountPage, scope)) return;
     if (!this.data.activityId) {
       this.setData({ loading: false, error: '缺少活动 ID' });
       return;
@@ -165,8 +182,9 @@ Page({
         activityService.get(this.data.activityId),
         this.data.batchId ? Promise.resolve(this.data.batchId) : newUuid(),
       ]);
+      if (!accountPageCurrent(this.accountPage, scope)) return;
       const content = readContentRule(activity);
-      const draft = checkinDraftStore.load(this.data.activityId);
+      const draft = checkinDraftStore.load(this.data.activityId, scope);
       const audioEnabled = Boolean(content.audio?.enabled);
       this.setData({
         activity,
@@ -195,6 +213,7 @@ Page({
         //     ? '开启后，本圈有效成员可在动态中看到你的打卡'
         //     : '',
         text: draft?.text || '',
+        attachmentSummary: '',
         attachmentsReady: true,
         videoReady: true,
         audioReady: !audioEnabled || !content.audio?.required,
@@ -256,14 +275,16 @@ Page({
   },
 
   saveDraft() {
+    const scope = this.accountPage ? this.accountPage.scope : captureAccountCacheScope();
+    if (!accountPageCurrent(this.accountPage, scope)) return;
     if (this.data.busy || this.data.submitted || !this.data.activityId) return;
-    checkinDraftStore.save({
+    const saved = checkinDraftStore.save({
       activityId: this.data.activityId,
       title: this.data.diaryTitle,
       text: this.data.text,
       updatedAt: new Date().toISOString(),
-    });
-    wx.showToast({ title: '草稿已保存', icon: 'success' });
+    }, scope);
+    if (saved) showToast({ title: '草稿已保存', icon: 'success' });
   },
 
   pickImage() {
@@ -279,7 +300,7 @@ Page({
   toggleRecorder() {
     if (this.data.busy || this.data.submitted || !this.data.audioEnabled) return;
     if (!this.data.activityId) {
-      wx.showToast({ title: '暂时无法录音', icon: 'none' });
+      showToast({ title: '暂时无法录音', icon: 'none' });
       return;
     }
     this.setData({ showRecorder: !this.data.showRecorder });
@@ -293,6 +314,7 @@ Page({
   onAttachmentChange(event: WechatMiniprogram.CustomEvent) {
     const detail = event.detail as {
       ready: boolean;
+      summary?: string;
       uploadedFileIds?: string[];
       items?: Array<{
         localId: string;
@@ -306,6 +328,7 @@ Page({
     };
     const items = detail.items || [];
     this.setData({
+      attachmentSummary: detail.summary || '',
       attachmentsReady: detail.ready,
       attachmentFileIds: detail.uploadedFileIds || [],
       imageCount: items.filter((item) => item.category === 'IMAGE' && item.status !== 'canceled').length,
@@ -416,15 +439,19 @@ Page({
   },
 
   async onSubmit() {
-    if (this.data.busy || this.data.submitted || !this.data.canSubmit) return;
+    const scope = this.accountPage ? this.accountPage.scope : captureAccountCacheScope();
+    if (!accountPageCurrent(this.accountPage, scope)) return;
+    if (this.committedCheckin || this.data.busy || this.data.submitted || !this.data.canSubmit) return;
     this.refreshReady();
     if (!this.data.canSubmit) return;
     this.setData({ busy: true, notice: '' });
     try {
       await harvestSubscribeQuota();
+      if (!accountPageCurrent(this.accountPage, scope)) return;
       let key = this.data.idempotencyKey;
       if (!key) {
         key = await newIdempotencyKey('checkin');
+        if (!accountPageCurrent(this.accountPage, scope)) return;
         this.setData({ idempotencyKey: key });
       }
       const fileIds = [
@@ -454,60 +481,81 @@ Page({
         },
         key,
       );
-      checkinDraftStore.clear(this.data.activityId);
-      const userId = authStore.getState().user?.id;
-      checkinRecordStore.save({
-        id: result.id,
-        activityId: this.data.activityId,
-        activityTitle: this.data.activity.title,
-        versionId: result.versionId,
-        status: (result.status || 'VALID') as CheckinStatus,
-        submittedAt: result.submittedAt,
-        deletedAt: null,
-        isOwner: true,
-        isActivityOwner: this.data.activity.ownerId
-          ? this.data.activity.ownerId === userId
-          : Boolean(this.data.activity.capabilities.canManage),
-        title: this.data.diaryTitle.trim(),
-        text: this.data.text.trim(),
-        location: this.data.location,
-        fileIds,
-        versions: [
-          {
-            operation: 'SUBMIT',
-            versionId: result.versionId,
-            at: result.submittedAt || new Date().toISOString(),
-            textPreview: this.data.text.trim(),
-            hasLocation: Boolean(this.data.location),
-            fileCount: fileIds.length,
-          },
-        ],
-        updatedAt: new Date().toISOString(),
-      });
-      const priorTarget = readLastCheckinTargetDate(this.data.activityId);
-      const isRepeatSameDay = Boolean(priorTarget && priorTarget === result.targetDate);
-      const copy = checkinSuccessCopy({
-        bookTitle: null,
-        hasAudio: this.data.audioCount > 0,
-        isRepeatSameDay,
-      });
-      writeLastCheckinTargetDate(this.data.activityId, result.targetDate);
+      if (!accountPageCurrent(this.accountPage, scope)) return;
+      this.committedCheckin = true;
       this.audioDirty = false;
-      this.clearLeaveGuard();
+      tryAfterSuccess(() => this.setData({ submitted: true, canSubmit: false,
+        resultId: result.id, resultStatus: result.status, resultDate: result.targetDate,
+        resultTitle: '打卡已提交', resultSubtitle: '记录已保存', notice: '' }));
+      let isRepeatSameDay = false;
+      const warnings = await runPostSuccess([
+        { label: '本地草稿清理', run: () => checkinDraftStore.clear(this.data.activityId, scope) },
+        { label: '本地记录更新', run: () => {
+          const userId = scope?.userId;
+          return checkinRecordStore.save({
+            id: result.id,
+            activityId: this.data.activityId,
+            activityTitle: this.data.activity.title,
+            versionId: result.versionId,
+            status: (result.status || 'VALID') as CheckinStatus,
+            submittedAt: result.submittedAt,
+            deletedAt: null,
+            isOwner: true,
+            isActivityOwner: this.data.activity.ownerId
+              ? this.data.activity.ownerId === userId
+              : Boolean(this.data.activity.capabilities.canManage),
+            title: this.data.diaryTitle.trim(),
+            text: this.data.text.trim(),
+            location: this.data.location,
+            fileIds,
+            versions: [
+              {
+                operation: 'SUBMIT',
+                versionId: result.versionId,
+                at: result.submittedAt || new Date().toISOString(),
+                textPreview: this.data.text.trim(),
+                hasLocation: Boolean(this.data.location),
+                fileCount: fileIds.length,
+              },
+            ],
+            updatedAt: new Date().toISOString(),
+          }, scope);
+        } },
+        { label: '本地打卡日期更新', run: () => {
+          const priorTarget = readLastCheckinTargetDate(this.data.activityId, scope);
+          isRepeatSameDay = Boolean(priorTarget && priorTarget === result.targetDate);
+          return writeLastCheckinTargetDate(this.data.activityId, result.targetDate, scope);
+        } },
+        { label: '离开提示清理', run: () => this.clearLeaveGuard() },
+        { label: '成功页面更新', run: () => {
+          const copy = checkinSuccessCopy({
+            bookTitle: null,
+            hasAudio: this.data.audioCount > 0,
+            isRepeatSameDay,
+          });
 
-      this.setData({
-        submitted: true,
-        canSubmit: false,
-        resultId: result.id,
-        resultStatus: result.status,
-        resultDate: result.targetDate,
-        resultTitle: copy.title,
-        resultSubtitle: copy.subtitle,
-        notice: '',
-        readyHint: copy.subtitle,
-      });
-      wx.showToast({ title: copy.title, icon: 'success' });
+          this.setData({
+            submitted: true,
+            canSubmit: false,
+            resultId: result.id,
+            resultStatus: result.status,
+            resultDate: result.targetDate,
+            resultTitle: copy.title,
+            resultSubtitle: copy.subtitle,
+            notice: '',
+            readyHint: copy.subtitle,
+          });
+          showToast({ title: copy.title, icon: 'success' });
+        } },
+      ], () => accountPageCurrent(this.accountPage, scope));
+      if (warnings.length && accountPageCurrent(this.accountPage, scope)) {
+        tryAfterSuccess(() => this.setData({ notice: `打卡已提交，${warnings.join('、')}未完成，请查看记录确认` }));
+      }
     } catch (error) {
+      if (this.committedCheckin) {
+        tryAfterSuccess(() => this.setData({ notice: '打卡已提交，页面更新未完成，请查看记录确认' }));
+        return;
+      }
       const network =
         error instanceof AppError && (error.code === 'TIMEOUT' || error.code === 'NETWORK_ERROR');
       const resetKeyCodes = [
@@ -539,11 +587,11 @@ Page({
     try {
       const result = await requestSubscribeAndReport();
       this.setData({ notice: result.message });
-      wx.showToast({ title: result.message, icon: 'none' });
+      showToast({ title: result.message, icon: 'none' });
     } catch (error) {
       const message = mapReminderError(error);
       this.setData({ notice: message });
-      wx.showToast({ title: message, icon: 'none' });
+      showToast({ title: message, icon: 'none' });
     } finally {
       this.setData({ reminderSubscribing: false });
     }

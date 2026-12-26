@@ -1,0 +1,802 @@
+{
+  "renderer": "WeChat DevTools native WXML/WXSS",
+  "mode": "Isolated renderer with byte-identical templates/styles and inert page handlers; not a business behavior test",
+  "pages": [
+    {
+      "route": "pages/circles/index",
+      "screenshot": "01-circles.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pageHeight": 985.8250122070312,
+      "cards": 2,
+      "horizontalOverflow": []
+    },
+    {
+      "route": "pages/profile/index",
+      "screenshot": "02-profile.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pageHeight": 844,
+      "cards": 2,
+      "horizontalOverflow": []
+    },
+    {
+      "route": "pages/themes/index",
+      "screenshot": "03-themes.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 880.6000366210938,
+      "cards": 0,
+      "horizontalOverflow": []
+    },
+    {
+      "route": "pages/profile-edit/index",
+      "screenshot": "04-profile-edit.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 1,
+      "horizontalOverflow": []
+    },
+    {
+      "route": "pages/login/index",
+      "screenshot": "05-login.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 708.6000366210938,
+      "cards": 0,
+      "horizontalOverflow": []
+    },
+    {
+      "route": "pages/account/index",
+      "screenshot": "06-account.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 786.7999877929688,
+      "cards": 3,
+      "horizontalOverflow": []
+    },
+    {
+      "route": "pages/notifications/index",
+      "screenshot": "07-notifications.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 769.4000244140625,
+      "cards": 4,
+      "horizontalOverflow": []
+    },
+    {
+      "route": "pages/personal-reminder/index",
+      "screenshot": "08-personal-reminder.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 1,
+      "horizontalOverflow": []
+    },
+    {
+      "route": "pages/inbox/index",
+      "screenshot": "09-inbox.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 0,
+      "horizontalOverflow": []
+    },
+    {
+      "route": "pages/help/index",
+      "screenshot": "10-help.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 2,
+      "horizontalOverflow": []
+    },
+    {
+      "route": "pages/help-article/index",
+      "screenshot": "11-help-article.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 0,
+      "horizontalOverflow": []
+    },
+    {
+      "route": "pages/onboarding-guide/index",
+      "screenshot": "12-onboarding-guide.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 0,
+      "horizontalOverflow": []
+    },
+    {
+      "route": "pages/platform-ops/index",
+      "screenshot": "13-platform-ops.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 2,
+      "horizontalOverflow": []
+    },
+    {
+      "route": "pages/platform-reports/index",
+      "screenshot": "14-platform-reports.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 1,
+      "horizontalOverflow": []
+    },
+    {
+      "route": "pages/platform-help/index",
+      "screenshot": "15-platform-help.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 1,
+      "horizontalOverflow": []
+    },
+    {
+      "route": "pages/group-create/index",
+      "screenshot": "16-group-create.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 1033.2000732421875,
+      "cards": 2,
+      "horizontalOverflow": []
+    },
+    {
+      "route": "pages/group-detail/index",
+      "screenshot": "17-group-detail.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 1020,
+      "cards": 2,
+      "horizontalOverflow": []
+    },
+    {
+      "route": "pages/group-search/index",
+      "screenshot": "18-group-search.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 1,
+      "horizontalOverflow": []
+    },
+    {
+      "route": "pages/my-circles/index",
+      "screenshot": "19-my-circles.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 0,
+      "horizontalOverflow": []
+    },
+    {
+      "route": "pages/group-edit/index",
+      "screenshot": "20-group-edit.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 873.7999877929688,
+      "cards": 1,
+      "horizontalOverflow": []
+    },
+    {
+      "route": "pages/plan-list/index",
+      "screenshot": "21-plan-list.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 831.4000244140625,
+      "cards": 2,
+      "horizontalOverflow": []
+    },
+    {
+      "route": "pages/group-members/index",
+      "screenshot": "22-group-members.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 1,
+      "horizontalOverflow": []
+    },
+    {
+      "route": "pages/plan-create/index",
+      "screenshot": "23-plan-create.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 1,
+      "horizontalOverflow": []
+    },
+    {
+      "route": "pages/plan-detail/index",
+      "screenshot": "24-plan-detail.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 3,
+      "horizontalOverflow": []
+    },
+    {
+      "route": "pages/activity-entry/index",
+      "screenshot": "25-activity-entry.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 1,
+      "horizontalOverflow": []
+    },
+    {
+      "route": "pages/invite/index",
+      "screenshot": "26-invite.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 1,
+      "horizontalOverflow": []
+    },
+    {
+      "route": "pages/invite-create/index",
+      "screenshot": "27-invite-create.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 1,
+      "horizontalOverflow": []
+    },
+    {
+      "route": "pages/checkin-versions/index",
+      "screenshot": "28-checkin-versions.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 899.5,
+      "cards": 2,
+      "horizontalOverflow": []
+    },
+    {
+      "route": "pages/legal/index",
+      "screenshot": "29-legal.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 1,
+      "horizontalOverflow": []
+    },
+    {
+      "route": "pages/service-agreement/index",
+      "screenshot": "30-service-agreement.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 1,
+      "horizontalOverflow": []
+    },
+    {
+      "route": "pages/privacy-policy/index",
+      "screenshot": "31-privacy-policy.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 1,
+      "horizontalOverflow": []
+    },
+    {
+      "route": "pages/completion-leaderboard/index",
+      "screenshot": "32-completion-leaderboard.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 0,
+      "horizontalOverflow": []
+    },
+    {
+      "route": "pages/member-checkins/index",
+      "screenshot": "33-member-checkins.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 1,
+      "horizontalOverflow": []
+    },
+    {
+      "route": "pages/member-checkin-detail/index",
+      "screenshot": "34-member-checkin-detail.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 2,
+      "horizontalOverflow": []
+    },
+    {
+      "route": "feature-pages/activity-create/index",
+      "screenshot": "35-activity-create.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 879.8375244140625,
+      "cards": 2,
+      "horizontalOverflow": []
+    },
+    {
+      "route": "feature-pages/activity-detail/index",
+      "screenshot": "36-activity-detail.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 1215.800048828125,
+      "cards": 3,
+      "horizontalOverflow": []
+    },
+    {
+      "route": "feature-pages/checkin-detail/index",
+      "screenshot": "37-checkin-detail.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 3,
+      "horizontalOverflow": []
+    },
+    {
+      "route": "feature-pages/checkin-submit/index",
+      "screenshot": "38-checkin-submit.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 1,
+      "horizontalOverflow": []
+    },
+    {
+      "route": "feature-pages/checkin-edit/index",
+      "screenshot": "39-checkin-edit.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 1,
+      "horizontalOverflow": []
+    }
+  ],
+  "variants": [
+    {
+      "route": "pages/account/index",
+      "screenshot": "06-account-bottom.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 786.7999877929688,
+      "cards": 3,
+      "horizontalOverflow": [],
+      "state": "long page bottom"
+    },
+    {
+      "route": "pages/group-create/index",
+      "screenshot": "16-group-create-bottom.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 1033.2000732421875,
+      "cards": 2,
+      "horizontalOverflow": [],
+      "state": "long page bottom"
+    },
+    {
+      "route": "pages/group-detail/index",
+      "screenshot": "17-group-detail-bottom.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 1020,
+      "cards": 2,
+      "horizontalOverflow": [],
+      "state": "long page bottom"
+    },
+    {
+      "route": "pages/group-edit/index",
+      "screenshot": "20-group-edit-bottom.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 873.7999877929688,
+      "cards": 1,
+      "horizontalOverflow": [],
+      "state": "long page bottom"
+    },
+    {
+      "route": "pages/invite-create/index",
+      "screenshot": "27-invite-create-bottom.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 1,
+      "horizontalOverflow": [],
+      "state": "long page bottom"
+    },
+    {
+      "route": "pages/checkin-versions/index",
+      "screenshot": "28-checkin-versions-bottom.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 899.5,
+      "cards": 2,
+      "horizontalOverflow": [],
+      "state": "long page bottom"
+    },
+    {
+      "route": "pages/service-agreement/index",
+      "screenshot": "30-service-agreement-bottom.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 1,
+      "horizontalOverflow": [],
+      "state": "long page bottom"
+    },
+    {
+      "route": "pages/privacy-policy/index",
+      "screenshot": "31-privacy-policy-bottom.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 1,
+      "horizontalOverflow": [],
+      "state": "long page bottom"
+    },
+    {
+      "route": "feature-pages/activity-create/index",
+      "screenshot": "35-activity-create-bottom.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 879.8375244140625,
+      "cards": 2,
+      "horizontalOverflow": [],
+      "state": "long page bottom"
+    },
+    {
+      "route": "feature-pages/activity-detail/index",
+      "screenshot": "36-activity-detail-bottom.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 1215.800048828125,
+      "cards": 3,
+      "horizontalOverflow": [],
+      "state": "long page bottom"
+    },
+    {
+      "route": "feature-pages/checkin-submit/index",
+      "screenshot": "38-checkin-submit-bottom.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 1,
+      "horizontalOverflow": [],
+      "state": "long page bottom"
+    },
+    {
+      "route": "feature-pages/checkin-edit/index",
+      "screenshot": "39-checkin-edit-bottom.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 1,
+      "horizontalOverflow": [],
+      "state": "long page bottom"
+    },
+    {
+      "route": "pages/group-members/index",
+      "screenshot": "members-applications.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 1,
+      "horizontalOverflow": [],
+      "state": "members-applications"
+    },
+    {
+      "route": "pages/inbox/index",
+      "screenshot": "inbox-selection.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 0,
+      "horizontalOverflow": [],
+      "state": "inbox-selection"
+    },
+    {
+      "route": "pages/invite-create/index",
+      "screenshot": "invite-result.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 886.2000122070312,
+      "cards": 3,
+      "horizontalOverflow": [],
+      "state": "invite-result"
+    },
+    {
+      "route": "pages/invite-create/index",
+      "screenshot": "invite-picker.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 1,
+      "horizontalOverflow": [],
+      "state": "invite-picker"
+    },
+    {
+      "route": "feature-pages/checkin-detail/index",
+      "screenshot": "checkin-comments.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 3,
+      "horizontalOverflow": [],
+      "state": "checkin-comments"
+    },
+    {
+      "route": "pages/account/index",
+      "screenshot": "account-error.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 2,
+      "horizontalOverflow": [],
+      "state": "account-error"
+    },
+    {
+      "route": "pages/themes/index",
+      "screenshot": "03-themes-bottom.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 880.6000366210938,
+      "cards": 0,
+      "horizontalOverflow": [],
+      "state": "long page bottom"
+    },
+    {
+      "route": "pages/plan-detail/index",
+      "screenshot": "24-plan-detail-bottom.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 3,
+      "horizontalOverflow": [],
+      "state": "long page bottom"
+    },
+    {
+      "route": "pages/plan-create/index",
+      "screenshot": "plan-calendar.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 1,
+      "horizontalOverflow": [],
+      "state": "plan-calendar"
+    },
+    {
+      "route": "pages/plan-detail/index",
+      "screenshot": "plan-edit.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 2,
+      "horizontalOverflow": [],
+      "state": "plan-edit"
+    },
+    {
+      "route": "pages/group-search/index",
+      "screenshot": "search-empty.png",
+      "viewport": {
+        "width": 390,
+        "height": 753
+      },
+      "pageHeight": 753.6000366210938,
+      "cards": 1,
+      "horizontalOverflow": [],
+      "state": "search-empty"
+    },
+    {
+      "route": "pages/circles/index",
+      "screenshot": "circles-one.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pageHeight": 985.8125,
+      "cards": 2,
+      "horizontalOverflow": [],
+      "state": "circles-one"
+    },
+    {
+      "route": "pages/circles/index",
+      "screenshot": "circles-two.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pageHeight": 985.8125,
+      "cards": 2,
+      "horizontalOverflow": [],
+      "state": "circles-two"
+    },
+    {
+      "route": "pages/circles/index",
+      "screenshot": "circles-four.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pageHeight": 949.0625,
+      "cards": 2,
+      "horizontalOverflow": [],
+      "state": "circles-four"
+    },
+    {
+      "route": "pages/circles/index",
+      "screenshot": "circles-scroll.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pageHeight": 969.2000122070312,
+      "cards": 2,
+      "horizontalOverflow": [],
+      "state": "circles-scroll"
+    }
+  ],
+  "comparisons": [
+    {
+      "route": "pages/profile/index",
+      "screenshot": "grow-together-profile.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pageHeight": 1066.3125,
+      "cards": 2,
+      "horizontalOverflow": [],
+      "themeId": "grow-together"
+    },
+    {
+      "route": "pages/profile/index",
+      "screenshot": "mint-profile.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pageHeight": 844,
+      "cards": 2,
+      "horizontalOverflow": [],
+      "themeId": "mint"
+    },
+    {
+      "route": "pages/profile/index",
+      "screenshot": "rose-profile.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pageHeight": 844,
+      "cards": 2,
+      "horizontalOverflow": [],
+      "themeId": "rose"
+    }
+  ],
+  "exceptions": [],
+  "blockedRequests": 0,
+  "finished": true
+}

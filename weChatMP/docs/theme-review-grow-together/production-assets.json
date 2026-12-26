@@ -1,0 +1,37 @@
+{
+  "generator": "built-in image_gen",
+  "scenes": [
+    {
+      "id": "garden",
+      "source": "C:\\Users\\93478\\.codex\\generated_images\\01a2a66e-5dff-7590-94ac-a06560fef003\\exec-51209e64-eabf-4565-8785-02eb80a672e6.png"
+    },
+    {
+      "id": "cozy",
+      "source": "C:\\Users\\93478\\.codex\\generated_images\\01a2a66e-5dff-7590-94ac-a06560fef003\\exec-28b959fa-32ae-4594-8ede-fbb86e0dcc8c.png"
+    },
+    {
+      "id": "journal",
+      "source": "C:\\Users\\93478\\.codex\\generated_images\\01a2a66e-5dff-7590-94ac-a06560fef003\\exec-f0b28421-77cd-4efc-81f9-28b7a420edd0.png"
+    },
+    {
+      "id": "desk",
+      "source": "C:\\Users\\93478\\.codex\\generated_images\\01a2a66e-5dff-7590-94ac-a06560fef003\\exec-7c281725-016a-4292-b994-4442f844bb94.png"
+    },
+    {
+      "id": "post",
+      "source": "C:\\Users\\93478\\.codex\\generated_images\\01a2a66e-5dff-7590-94ac-a06560fef003\\exec-05f10e43-dcd9-4cd7-8c8c-596dc7c47e06.png"
+    },
+    {
+      "id": "guide",
+      "source": "C:\\Users\\93478\\.codex\\generated_images\\01a2a66e-5dff-7590-94ac-a06560fef003\\exec-5fd7593a-66d6-4983-a946-78b447a78bbe.png"
+    },
+    {
+      "id": "celebrate",
+      "source": "C:\\Users\\93478\\.codex\\generated_images\\01a2a66e-5dff-7590-94ac-a06560fef003\\exec-a63bbbcd-418f-4b79-ab6f-11994a6892e6.png"
+    },
+    {
+      "id": "shield",
+      "source": "C:\\Users\\93478\\.codex\\generated_images\\01a2a66e-5dff-7590-94ac-a06560fef003\\exec-184251ac-3651-4586-800b-d0ecc9260a88.png"
+    }
+  ]
+}

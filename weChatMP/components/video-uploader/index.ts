@@ -1,6 +1,9 @@
-import { AppError } from '../../services/http';
+import { DEFAULT_THEME_ICONS } from '../../constants/theme-icons';
+import { hideLoading, showLoading, showToast } from '../../utils/ui-overlay';
+import { AppError, assertCurrentSession } from '../../services/http';
 import {
   DEFAULT_UPLOAD_LIMITS,
+  CreateUploadSessionInput,
   VIDEO_PART_SIZE_BYTES,
   classifyUploadFile,
   expectedPartCount,
@@ -13,6 +16,7 @@ import { createOssVideoPartUploader } from '../../utils/oss-put';
 import { newIdempotencyKey } from '../../utils/idempotency';
 import { compressForUpload } from '../../utils/media-compress';
 import { newUuid } from '../../utils/uuid';
+import { authStore } from '../../stores/auth';
 
 type VideoStatus = 'idle' | 'queued' | 'creating' | 'uploading' | 'assembling' | 'completing' | 'uploaded' | 'failed' | 'canceled';
 
@@ -34,6 +38,11 @@ interface VideoItem {
   sessionId: string;
   fileId: string;
   idempotencyKey: string;
+  requestSnapshot?: CreateUploadSessionInput | null;
+  transferComplete?: boolean;
+  assemblyComplete?: boolean;
+  localAssembly?: boolean;
+  sessionVersion?: number | null;
 }
 
 const statusLabels: Record<VideoStatus, string> = {
@@ -66,6 +75,8 @@ const emptyItem = (): VideoItem => ({
   sessionId: '',
   fileId: '',
   idempotencyKey: '',
+  requestSnapshot: null, transferComplete: false, assemblyComplete: false,
+  localAssembly: false, sessionVersion: null,
 });
 
 function errorText(error: unknown): string {
@@ -74,6 +85,7 @@ function errorText(error: unknown): string {
 
 Component({
   properties: {
+    themeIcons: { type: Object, value: DEFAULT_THEME_ICONS },
     activityId: { type: String, value: '' },
     batchId: { type: String, value: '' },
     disabled: { type: Boolean, value: false },
@@ -164,13 +176,13 @@ Component({
         },
         fail: (error) => {
           if (/cancel/i.test(error.errMsg || '')) return;
-          wx.showToast({ title: '无法选择视频，请检查权限', icon: 'none' });
+          showToast({ title: '无法选择视频，请检查权限', icon: 'none' });
         },
       });
     },
 
     async compressThenEnqueue(file: WechatMiniprogram.MediaFile) {
-      wx.showLoading({ title: '压缩视频…', mask: true });
+      showLoading({ title: '压缩视频…', mask: true });
       try {
         const compressed = await compressForUpload({
           path: file.tempFilePath,
@@ -187,7 +199,7 @@ Component({
           thumbTempFilePath: file.thumbTempFilePath,
         });
       } finally {
-        wx.hideLoading();
+        hideLoading();
       }
     },
 
@@ -201,7 +213,7 @@ Component({
       const name = /\.(mp4|mov)$/i.test(rawName) ? rawName : `${rawName}.mp4`;
       const classified = classifyUploadFile(name);
       if (!classified || classified.category !== 'VIDEO') {
-        wx.showToast({ title: '仅支持 mp4/mov', icon: 'none' });
+        showToast({ title: '仅支持 mp4/mov', icon: 'none' });
         return;
       }
       const durationSec = Number(file.duration) || 0;
@@ -220,11 +232,12 @@ Component({
         },
       });
       if (error) {
-        wx.showToast({ title: error, icon: 'none' });
+        showToast({ title: error, icon: 'none' });
         return;
       }
       this.setData({ previewSrc: '', coverUrl: '' });
       this.setItem({
+        ...emptyItem(),
         localId: await newUuid(),
         tempPath: file.tempFilePath,
         thumbPath: file.thumbTempFilePath || '',
@@ -249,54 +262,73 @@ Component({
       const host = this.hostState();
       const current = this.data.item;
       if (!current.localId || current.status !== 'queued') return;
+      const version = current.sessionVersion ?? authStore.getSessionVersion();
+      const ensureActive = () => {
+        assertCurrentSession(version);
+        if (this.data.item.localId !== current.localId || this.data.item.status === 'canceled') {
+          throw new AppError('上传已取消', 'UPLOAD_CANCELED');
+        }
+      };
+      this.setItem({ status: 'creating', sessionVersion: version, error: '' });
       try {
+        ensureActive();
+        const requestSnapshot = current.requestSnapshot || {
+          activityId: this.properties.activityId,
+          batchId: this.data.ownedBatchId || this.properties.batchId,
+          category: 'VIDEO' as const, originalName: current.originalName,
+          mimeType: current.mimeType, sizeBytes: current.sizeBytes,
+        };
+        this.setItem({ requestSnapshot });
         let key = current.idempotencyKey;
         if (!key) {
           key = await newIdempotencyKey('video-upload');
+          ensureActive();
           this.setItem({ idempotencyKey: key });
         }
-        this.setItem({ status: 'creating', progress: 5, error: '' });
-        const session = await uploadService.createSession(
-          {
-            activityId: this.properties.activityId,
-            batchId: this.data.ownedBatchId || this.properties.batchId,
-            category: 'VIDEO',
-            originalName: current.originalName,
-            mimeType: current.mimeType,
-            sizeBytes: current.sizeBytes,
-          },
-          key,
-        );
-        if (!session.grant?.multipart) {
-          throw new AppError('服务端未返回视频分片凭证', 'UPLOAD_GRANT_INVALID');
+        let sessionId = current.sessionId;
+        if (!current.transferComplete) {
+          const session = await uploadService.createSession(requestSnapshot, key);
+          ensureActive();
+          sessionId = session.id;
+          this.setItem({ sessionId });
+          if (session.status === 'UPLOADED') {
+            this.setItem({ transferComplete: true, assemblyComplete: true });
+          } else {
+            if (session.status !== 'PENDING') throw new AppError('上传会话不可继续，请移除后重新选择', 'UPLOAD_EXPIRED');
+            if (!session.grant?.multipart) throw new AppError('服务端未返回视频分片凭证', 'UPLOAD_GRANT_INVALID');
+            if (Date.parse(session.expiresAt) <= Date.now()) throw new AppError('上传凭证已过期，请移除后重新选择', 'UPLOAD_EXPIRED');
+            if (session.grant.mode !== 'local' && session.grant.mode !== 'oss') {
+              throw new AppError('真实 COS 视频分片待云凭证联调；请使用本地模式', 'UPLOAD_COS_VIDEO_PENDING');
+            }
+            const partSize = session.grant.partSizeBytes || VIDEO_PART_SIZE_BYTES;
+            const partCount = session.grant.partCount || expectedPartCount(current.sizeBytes, partSize);
+            this.setItem({ status: 'uploading', progress: 10, localAssembly: session.grant.mode === 'local' });
+            const uploadInput = {
+              sessionId, filePath: current.tempPath, sizeBytes: current.sizeBytes,
+              partSizeBytes: partSize, partCount,
+              onProgress: (progress: number) => {
+                if (authStore.isCurrentSession(version) && this.data.item.localId === current.localId) this.setItem({ progress });
+              },
+            };
+            const uploader = session.grant.mode === 'oss'
+              ? createOssVideoPartUploader({ ...uploadInput, grant: session.grant, mimeType: current.mimeType })
+              : createLocalVideoPartUploader(uploadInput);
+            host.putAbort = uploader.abort;
+            await uploader.promise;
+            host.putAbort = null;
+            ensureActive();
+            this.setItem({ transferComplete: true });
+          }
         }
-        if (Date.parse(session.expiresAt) <= Date.now()) {
-          throw new AppError('上传凭证已过期，请重试', 'UPLOAD_EXPIRED');
+        if (this.data.item.localAssembly && !this.data.item.assemblyComplete) {
+          this.setItem({ status: 'assembling', progress: 90 });
+          await uploadService.assembleLocalVideo(sessionId);
+          ensureActive();
+          this.setItem({ assemblyComplete: true });
         }
-        if (session.grant.mode !== 'local' && session.grant.mode !== 'oss') {
-          throw new AppError('真实 COS 视频分片待云凭证联调；请使用本地模式', 'UPLOAD_COS_VIDEO_PENDING');
-        }
-        const partSize = session.grant.partSizeBytes || VIDEO_PART_SIZE_BYTES;
-        const partCount = session.grant.partCount || expectedPartCount(current.sizeBytes, partSize);
-        this.setItem({ sessionId: session.id, status: 'uploading', progress: 10 });
-        const uploadInput = {
-          sessionId: session.id,
-          filePath: current.tempPath,
-          sizeBytes: current.sizeBytes,
-          partSizeBytes: partSize,
-          partCount,
-          onProgress: (progress: number) => this.setItem({ progress }),
-        };
-        const uploader = session.grant.mode === 'oss'
-          ? createOssVideoPartUploader({ ...uploadInput, grant: session.grant, mimeType: current.mimeType })
-          : createLocalVideoPartUploader(uploadInput);
-        host.putAbort = uploader.abort;
-        await uploader.promise;
-        host.putAbort = null;
-        this.setItem({ status: 'assembling', progress: 90 });
-        if (session.grant.mode === 'local') await uploadService.assembleLocalVideo(session.id);
         this.setItem({ status: 'completing', progress: 95 });
-        const completed = await uploadService.complete(session.id);
+        const completed = await uploadService.complete(sessionId);
+        ensureActive();
         this.setItem({
           status: 'uploaded',
           progress: 100,
@@ -307,21 +339,14 @@ Component({
             : '上传完成，但 complete 未返回 fileId，无法绑定打卡与封面轮询。',
         });
       } catch (error) {
+        if (this.data.item.localId !== current.localId) return;
         host.putAbort = null;
         if (error instanceof AppError && error.code === 'UPLOAD_CANCELED') {
           this.setItem({ status: 'canceled', progress: 0, error: '' });
           return;
         }
-        const expired =
-          error instanceof AppError &&
-          (error.code === 'UPLOAD_EXPIRED' || /过期|凭证/.test(error.message));
-        this.setItem({
-          status: 'failed',
-          progress: 0,
-          error: errorText(error),
-          idempotencyKey: expired ? '' : this.data.item.idempotencyKey,
-          sessionId: expired ? '' : this.data.item.sessionId,
-        });
+        if (this.data.item.localId !== current.localId) return;
+        this.setItem({ status: 'failed', progress: 0, error: errorText(error) });
       }
     },
 

@@ -65,6 +65,7 @@
   font-size: 26rpx;
   font-weight: 600;
 }
+.book-create-page .cover-empty--overlay { position:absolute; top:0; right:0; bottom:0; left:0; justify-content:flex-end; background:linear-gradient(transparent 35%, var(--color-primary-soft)); }
 
 .book-create-page .cover-empty-hint {
   color: var(--color-text-secondary);

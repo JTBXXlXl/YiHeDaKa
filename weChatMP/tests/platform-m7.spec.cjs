@@ -5,7 +5,6 @@ const {
   buildPlatformMenus,
   canHandleTickets,
   canManageHelp,
-  canManagePlatformExports,
   canModerateReports,
   hasAnyPlatformRole,
   normalizePlatformRoles,
@@ -32,15 +31,14 @@ describe('M7-FE-04 platform ops menus', () => {
     );
     assert.deepEqual(
       buildPlatformMenus(['PLATFORM_MODERATOR']).map((row) => row.key),
-      ['reports', 'books'],
+      ['reports'],
     );
     assert.deepEqual(
       buildPlatformMenus(['PLATFORM_SUPER']).map((row) => row.key),
-      ['reports', 'books', 'help', 'exports'],
+      ['reports', 'help'],
     );
     assert.equal(canHandleTickets(['PLATFORM_MODERATOR']), false);
     assert.equal(canModerateReports(['PLATFORM_SUPPORT']), false);
     assert.equal(canManageHelp(['PLATFORM_SUPER']), true);
-    assert.equal(canManagePlatformExports(['PLATFORM_SUPPORT']), false);
   });
 });

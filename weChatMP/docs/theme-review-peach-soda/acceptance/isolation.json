@@ -1,0 +1,17 @@
+{
+  "registeredPages": 39,
+  "unchangedBusinessTemplates": 39,
+  "unchangedApplicationTypeScriptFiles": 164,
+  "unchangedOtherThemeFiles": 613,
+  "changedExistingPresentationFiles": [
+    "pages/login/index.wxml",
+    "pages/themes/index.wxml",
+    "styles/peach-soda-v3.wxss",
+    "custom-tab-bar/index.wxml",
+    "custom-tab-bar/index.wxss",
+    "assets/tab/group-peach-soda-selected.png",
+    "assets/tab/user-peach-soda-selected.png"
+  ],
+  "unexpectedChanges": [],
+  "finalHarnessMatchesSource": true
+}

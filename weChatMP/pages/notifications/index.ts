@@ -1,3 +1,4 @@
+import { showToast } from '../../utils/ui-overlay';
 import { ROUTES } from '../../constants/routes';
 import { activityService } from '../../services/activities';
 import {
@@ -68,9 +69,9 @@ Page({
       if (!activityTitle) {
         try {
           const activity = await activityService.get(rule.activityId);
-          activityTitle = activity.title || '打卡任务';
+          activityTitle = activity.title || '打卡活动';
         } catch {
-          activityTitle = '打卡任务';
+          activityTitle = '打卡活动';
         }
       }
       rules.push({
@@ -104,10 +105,10 @@ Page({
     try {
       const state = await reminderService.updatePreferences({ incompleteOptOut: next });
       await this.applyState(state);
-      wx.showToast({ title: next ? '已关闭未打卡提醒' : '已恢复未打卡提醒偏好', icon: 'none' });
+      showToast({ title: next ? '已关闭未打卡提醒' : '已恢复未打卡提醒偏好', icon: 'none' });
     } catch (error) {
       this.setData({ optOut: prev, error: mapReminderError(error) });
-      wx.showToast({ title: mapReminderError(error), icon: 'none' });
+      showToast({ title: mapReminderError(error), icon: 'none' });
     } finally {
       this.setData({ saving: false });
     }
@@ -126,15 +127,15 @@ Page({
         subscribeCta: accepted ? reminderCopy.subscribeRenewCta : reminderCopy.subscribeCta,
       });
       if (!accepted) {
-        wx.showToast({ title: reminderCopy.noQuota, icon: 'none' });
+        showToast({ title: reminderCopy.noQuota, icon: 'none' });
       } else {
-        wx.showToast({ title: result.message, icon: 'none' });
+        showToast({ title: result.message, icon: 'none' });
       }
       await this.load();
     } catch (error) {
       const message = mapReminderError(error);
       this.setData({ error: message });
-      wx.showToast({ title: message, icon: 'none' });
+      showToast({ title: message, icon: 'none' });
     } finally {
       this.setData({ subscribing: false });
     }

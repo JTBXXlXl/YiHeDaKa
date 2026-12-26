@@ -1,12 +1,7 @@
-<view class="page safe-bottom board-page">
-  <view class="hero">
-    <view class="hero-title-row">
-      <view class="hero-glyph" aria-hidden="true">
-        <text class="hero-glyph-char hero-glyph-char--top">排</text>
-        <text class="hero-glyph-char hero-glyph-char--bottom">行</text>
-      </view>
-    </view>
-  </view>
+<page-meta page-style="{{appThemeStyle}}" />
+<view class="page v4-page v4-light-page v4-secondary-page safe-bottom board-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" theme-id="{{appThemeId}}" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
 
   <view wx:if="{{loading}}" class="state-card">正在加载圈内排行…</view>
   <view wx:elif="{{error && !canView}}" class="state-card state-card--error">
@@ -17,13 +12,13 @@
 
   <block wx:else>
     <view class="board-card">
-      <view wx:if="{{myRank.visible}}" class="my-rank">
-        <view class="my-rank-copy">
-          <text class="my-rank-label">我的位置</text>
-          <text wx:if="{{myRank.rankLabel}}" class="my-rank-place">{{myRank.rankLabel}}</text>
-          <text wx:else class="my-rank-hint">{{myRank.hint}}</text>
+      <view class="board-heading">
+        <text wx:if="{{appThemeCategory !== 'cartoon'}}" class="board-eyebrow">一起坚持，一起成长</text>
+        <text class="board-title">{{group.name || '圈内排行'}}</text>
+        <view class="board-caption">
+          <text>累计有效打卡次数排名</text>
+          <button wx:if="{{isAuthenticated}}" class="board-locate pressable" bindtap="locateMyRank" loading="{{locating}}" disabled="{{locating}}">我的位置</button>
         </view>
-        <text wx:if="{{myRank.valueLabel}}" class="my-rank-value">{{myRank.valueLabel}}</text>
       </view>
 
       <view wx:if="{{listLoading && rows.length === 0}}" class="inline-state">
@@ -38,64 +33,53 @@
         <text class="inline-hint">完成圈内打卡后，排行会出现在这里。</text>
       </view>
       <view wx:else class="rank-list">
-        <view
-          wx:for="{{rows}}"
-          wx:key="rankKey"
-          class="rank-row {{item.rankTierClass}} {{item.isMe ? 'rank-row--me' : ''}}"
-        >
-          <view class="rank-badge {{item.rankTierClass}}">
-            <image
-              wx:if="{{item.rankMedalSrc}}"
-              class="rank-medal"
-              src="{{item.rankMedalSrc}}"
-              mode="aspectFit"
-              aria-hidden="true"
-            />
-            <text class="rank-num">{{item.rankLabel}}</text>
-          </view>
-          <view class="rank-avatar-wrap">
-            <image
-              wx:if="{{item.avatarUrl}}"
-              class="rank-avatar"
-              src="{{item.avatarUrl}}"
-              mode="aspectFill"
-            />
-            <view wx:else class="rank-avatar rank-avatar--empty">
-              <text class="rank-initial">{{item.nameInitial}}</text>
+        <view class="rank-rows" style="min-height: {{hasMore ? listMinHeight : 0}}rpx;">
+          <view
+            wx:for="{{rows}}"
+            wx:key="rankKey"
+            id="{{item.isMe ? 'my-rank-row' : ''}}"
+            class="rank-row {{item.rankTierClass}} {{item.isMe ? 'rank-row--me' : ''}}"
+          >
+            <view class="rank-avatar-wrap">
+              <theme-image theme-id="{{appThemeId}}" kind="avatar"
+                class="rank-avatar"
+                src="{{item.avatarUrl}}"
+                mode="aspectFill"
+               />
             </view>
-          </view>
-          <view class="rank-copy">
-            <view class="rank-name-row">
-              <text class="rank-name">{{item.displayName}}</text>
-              <text wx:if="{{item.isMe}}" class="rank-me-tag">我</text>
-              <text wx:if="{{item.tied}}" class="rank-tied">并列</text>
+            <view class="rank-copy">
+              <view class="rank-name-row">
+                <text class="rank-name">{{item.displayName}}</text>
+                <text wx:if="{{item.tied}}" class="rank-tied">并列</text>
+              </view>
             </view>
-          </view>
-          <view class="rank-value-wrap">
-            <text class="rank-value">{{item.valueNumber}}</text>
-            <text class="rank-unit">次</text>
+            <view class="rank-value-wrap">
+              <text class="rank-value">{{item.valueNumber}}</text>
+              <text class="rank-unit">次打卡</text>
+            </view>
+            <view class="rank-badge {{item.rankTierClass}}">
+              <image
+                wx:if="{{item.rankMedalSrc}}"
+                class="rank-medal"
+                src="/assets/icons/leaderboard-rank-{{item.rankLabel}}.svg"
+                mode="aspectFit"
+                aria-hidden="true"
+              />
+              <text aria-label="第{{item.rankLabel}}名" class="rank-num">{{item.rankLabel}}</text>
+            </view>
+
           </view>
         </view>
 
-        <view wx:if="{{page > 1 || hasMore}}" class="pager">
-          <button
-            class="pager-btn pressable"
-            disabled="{{listLoading || page <= 1}}"
-            bindtap="prevPage"
-          >上一页</button>
-          <text class="pager-meta">第 {{page}} 页</text>
-          <button
-            class="pager-btn pressable"
-            disabled="{{listLoading || !hasMore}}"
-            bindtap="nextPage"
-          >下一页</button>
+        <view class="rank-load-hint">
+          <text wx:if="{{loadingMore}}">正在加载…</text>
+          <text wx:elif="{{hasMore}}">上拉加载更多</text>
+          <text wx:else>已全部加载</text>
         </view>
       </view>
     </view>
 
-    <view class="page-end">
-      <view class="end-rule"></view>
-      <text class="end-text">易合打卡</text>
-    </view>
   </block>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>
+<app-overlay theme-icons="{{appThemeIcons}}" id="appOverlay" theme-style="{{appThemeStyle}}" />

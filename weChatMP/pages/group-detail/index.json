@@ -1,4 +1,5 @@
 {
   "navigationBarTitleText": "圈子详情",
-  "onReachBottomDistance": 120
+  "navigationBarBackgroundColor": "#F7F8FC",
+  "backgroundColor": "#F7F8FC"
 }

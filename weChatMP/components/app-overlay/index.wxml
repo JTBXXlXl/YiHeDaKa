@@ -1,0 +1,36 @@
+<page-container show="{{view.dialog || view.actions || view.backId ? true : false}}" overlay="{{false}}" duration="{{0}}" custom-style="height:0;background:transparent;" data-popup-id="{{view.dialog ? view.dialog.id : view.actions ? view.actions.id : view.backId}}" bindbeforeleave="onBackDismiss" />
+<root-portal>
+  <view wx:if="{{view.dialog}}" class="ui-overlay ui-overlay--modal" style="{{themeStyle}}" catchtouchmove="noop">
+    <view class="ui-dialog {{view.dialog.danger ? 'ui-dialog--danger' : ''}}" aria-role="dialog" aria-label="{{view.dialog.title}}">
+      <view class="ui-dialog-mark" aria-hidden="true"><image src="{{themeIcons[view.dialog.danger ? 'dialog-warning' : 'dialog-note']}}" mode="aspectFit" /></view>
+      <text class="ui-dialog-title">{{view.dialog.title}}</text>
+      <scroll-view wx:if="{{view.dialog.content}}" class="ui-dialog-scroll" scroll-y><text class="ui-dialog-copy">{{view.dialog.content}}</text></scroll-view>
+      <textarea wx:if="{{view.dialog.editable}}" class="ui-dialog-input" value="{{view.dialog.inputValue}}" placeholder="{{view.dialog.placeholder}}" maxlength="{{-1}}" focus="{{true}}" show-confirm-bar="{{false}}" bindinput="onInput" />
+      <view class="ui-dialog-actions">
+        <button wx:if="{{view.dialog.showCancel}}" class="ui-button ui-button--quiet" bindtap="onCancel">{{view.dialog.cancelText}}</button>
+        <button class="ui-button ui-button--confirm" bindtap="onConfirm">{{view.dialog.confirmText}}</button>
+      </view>
+    </view>
+  </view>
+  <view wx:if="{{view.actions}}" class="ui-overlay ui-overlay--sheet" style="{{themeStyle}}" bindtap="onCancelActions" catchtouchmove="noop">
+    <view class="ui-actions-sheet" catchtap="noop" aria-role="dialog" aria-label="{{view.actions.title}}">
+      <view class="ui-handle" />
+      <text class="ui-actions-title">{{view.actions.title}}</text>
+      <scroll-view class="ui-actions-list" scroll-y>
+        <view wx:for="{{view.actions.items}}" wx:key="index" class="ui-action" data-index="{{index}}" bindtap="onAction" aria-role="button">{{item}}</view>
+      </scroll-view>
+      <button class="ui-button ui-button--cancel" bindtap="onCancelActions">取消</button>
+    </view>
+  </view>
+  <view wx:if="{{view.loading}}" class="ui-loading-layer {{view.loading.mask ? 'ui-loading-layer--mask' : ''}}" style="{{themeStyle}}" catchtouchmove="noop">
+    <view class="ui-loading"><view class="ui-dots" aria-hidden="true"><view/><view/><view/></view><text>{{view.loading.title}}</text></view>
+  </view>
+  <view wx:if="{{view.toast}}" class="ui-toast-layer {{view.toast.mask ? 'ui-toast-layer--mask' : ''}}" style="{{themeStyle}}" catchtouchmove="noop">
+    <view class="ui-toast" aria-role="alert">
+      <image wx:if="{{view.toast.image}}" class="ui-toast-image" src="{{view.toast.image}}" mode="aspectFit" />
+      <view wx:elif="{{view.toast.icon === 'success'}}" class="ui-toast-check" aria-hidden="true">✓</view>
+      <view wx:elif="{{view.toast.icon === 'loading'}}" class="ui-dots" aria-hidden="true"><view/><view/><view/></view>
+      <text>{{view.toast.title}}</text>
+    </view>
+  </view>
+</root-portal>

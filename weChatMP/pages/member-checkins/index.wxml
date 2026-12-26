@@ -1,9 +1,7 @@
-<view class="page safe-bottom member-checkins-page">
-  <view class="hero">
-    <text class="hero-mark">DIARY</text>
-    <text class="hero-title">{{displayName}}</text>
-    <text class="hero-sub">{{subtitle}}</text>
-  </view>
+<page-meta page-style="{{appThemeStyle}}" />
+<view class="page v4-page v4-light-page v4-core-page safe-bottom member-checkins-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" theme-id="{{appThemeId}}" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
 
   <text wx:if="{{notice}}" class="notice notice--ok">{{notice}}</text>
 
@@ -11,7 +9,7 @@
     <view class="list-header">
       <view class="list-heading">
         <text class="list-title">打卡记录</text>
-        <text class="list-sub">{{listHint}}</text>
+        
       </view>
     </view>
 
@@ -49,7 +47,7 @@
             <text wx:for="{{item.flagList}}" wx:for-item="flag" wx:key="*this" class="flag-chip">{{flag}}</text>
           </view>
         </view>
-        <image class="chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
+        <image class="chevron" src="{{appThemeIcons['chevron-right']}}" mode="aspectFit" aria-hidden="true"></image>
       </view>
     </view>
 
@@ -64,8 +62,6 @@
     </view>
   </view>
 
-  <view class="page-end">
-    <view class="end-rule"></view>
-    <text class="end-text">易合打卡</text>
-  </view>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>
+<app-overlay theme-icons="{{appThemeIcons}}" id="appOverlay" theme-style="{{appThemeStyle}}" />

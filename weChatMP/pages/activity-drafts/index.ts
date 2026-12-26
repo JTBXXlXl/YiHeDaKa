@@ -35,9 +35,9 @@ Page({
     try {
       const result = await activityService.list(page, 'DRAFT');
       if (requestId !== this.listRequestId) return;
-      const mapped = result.items.map((item) => ({
+      const mapped = result.items.filter((item) => !(item.groupId && item.type === 'CHECKIN' && !item.planId)).map((item) => ({
         ...item,
-        typeLabel: item.type === 'CHECKIN' ? '打卡' : '签到',
+        typeLabel: '打卡',
       }));
       this.setData({
         drafts: page === 1 ? mapped : [...this.data.drafts, ...mapped],

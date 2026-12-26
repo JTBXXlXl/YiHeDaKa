@@ -12,7 +12,9 @@ import { rankMedalSrcOf, rankTierClassOf } from '../../services/leaderboard';
 import { resolveUserAvatarSrc } from '../../services/profile-media';
 import { authStore } from '../../stores/auth';
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 10;
+/** 与 .rank-row min-height 对齐，按单页条数占位 */
+const ROW_HEIGHT_RPX = 144;
 const METRIC = 'VALID_SUBMISSION_COUNT' as const;
 const PERIOD_TYPE = 'ALL' as const;
 const SCOPE_TYPE = 'GROUP' as const;
@@ -43,7 +45,12 @@ function nameInitial(name: string): string {
 
 Page({
   fetchSeq: 0,
+  rowCache: [] as RowView[],
+  nextPage: 1,
+  totalCached: 0,
+  locateSeq: 0,
   data: {
+    isAuthenticated: false,
     groupId: '',
     loading: true,
     error: '',
@@ -54,6 +61,9 @@ Page({
     page: 1,
     hasMore: false,
     listLoading: false,
+    loadingMore: false,
+    locating: false,
+    listMinHeight: PAGE_SIZE * ROW_HEIGHT_RPX,
     emptyText: completionLeaderboardCopy.empty,
     myRank: { visible: false, rankLabel: '', valueLabel: '', hint: '' } as MyRankView,
   },
@@ -63,8 +73,57 @@ Page({
   },
 
   onShow() {
+    this.setData({ isAuthenticated: authStore.getState().isAuthenticated });
     if (!this.data.groupId) return;
     void this.load();
+  },
+
+  onReachBottom() {
+    if (this.data.locating) return;
+    if (!this.data.canView || this.data.loading || this.data.loadingMore || this.data.listLoading) return;
+    if (!this.data.hasMore) return;
+    void this.fetchBoard(false);
+  },
+
+  onHide() {
+    this.locateSeq += 1;
+    this.setData({ locating: false });
+  },
+
+  async locateMyRank() {
+    if (this.data.locating) return;
+    if (!authStore.getState().isAuthenticated) {
+      wx.showToast({ title: '登录后可查看我的位置', icon: 'none' });
+      return;
+    }
+    if (this.data.listLoading || this.data.loadingMore) {
+      wx.showToast({ title: '榜单加载中，请稍后重试', icon: 'none' });
+      return;
+    }
+    const seq = ++this.locateSeq;
+    this.setData({ locating: true });
+    try {
+      while (!this.data.rows.some((row) => row.isMe) && this.data.hasMore) {
+        const page = this.nextPage;
+        await this.fetchBoard(false);
+        if (seq !== this.locateSeq) return;
+        if (this.data.error || this.nextPage <= page) {
+          wx.showToast({ title: '定位失败，请稍后重试', icon: 'none' });
+          return;
+        }
+      }
+      if (seq !== this.locateSeq) return;
+      if (!this.data.rows.some((row) => row.isMe)) {
+        wx.showToast({ title: '你还未进入当前榜单', icon: 'none' });
+        return;
+      }
+      wx.nextTick(() => {
+        if (seq !== this.locateSeq) return;
+        wx.pageScrollTo({ selector: '#my-rank-row', offsetTop: -24, duration: 300 });
+      });
+    } finally {
+      if (seq === this.locateSeq) this.setData({ locating: false });
+    }
   },
 
   async load() {
@@ -83,16 +142,23 @@ Page({
         heroSub: '',
       });
       if (!canView) {
+        this.rowCache = [];
+        this.nextPage = 1;
+        this.totalCached = 0;
         this.setData({
           error:
             group.status === 'DISSOLVED'
               ? completionLeaderboardCopy.dissolved
               : completionLeaderboardCopy.forbidden,
           rows: [],
+          hasMore: false,
         });
         return;
       }
-      await this.fetchBoard(1);
+      this.rowCache = [];
+      this.nextPage = 1;
+      this.totalCached = 0;
+      await this.fetchBoard(true);
     } catch (error) {
       this.setData({
         error: mapCompletionLeaderboardError(error, {
@@ -106,30 +172,41 @@ Page({
     }
   },
 
-  prevPage() {
-    if (this.data.page <= 1 || this.data.listLoading) return;
-    void this.fetchBoard(this.data.page - 1);
-  },
-
-  nextPage() {
-    if (!this.data.hasMore || this.data.listLoading) return;
-    void this.fetchBoard(this.data.page + 1);
-  },
-
-  async fetchBoard(page: number) {
+  async fetchBoard(reset: boolean) {
     if (!this.data.canView) return;
+    if (!reset && (this.data.loadingMore || this.data.listLoading || !this.data.hasMore)) return;
+
+    const page = reset ? 1 : this.nextPage;
+    const needed = page * PAGE_SIZE;
+    if (!reset && this.rowCache.length >= needed) {
+      this.nextPage = page + 1;
+      this.setData({
+        rows: this.rowCache.slice(0, needed),
+        page,
+        hasMore: needed < this.totalCached,
+      });
+      return;
+    }
+
     const seq = ++this.fetchSeq;
-    this.setData({ listLoading: true, error: page === 1 ? '' : this.data.error });
+    this.setData({
+      listLoading: reset && this.rowCache.length === 0,
+      loadingMore: !reset,
+      error: reset ? '' : this.data.error,
+    });
     try {
       const guest = !authStore.getState().isAuthenticated;
-      const result = await (guest ? completionLeaderboardService.publicList : completionLeaderboardService.list)(this.data.groupId, {
-        scopeType: SCOPE_TYPE,
-        scopeId: this.data.groupId,
-        metric: METRIC,
-        periodType: PERIOD_TYPE,
-        page,
-        pageSize: PAGE_SIZE,
-      });
+      const result = await (guest ? completionLeaderboardService.publicList : completionLeaderboardService.list)(
+        this.data.groupId,
+        {
+          scopeType: SCOPE_TYPE,
+          scopeId: this.data.groupId,
+          metric: METRIC,
+          periodType: PERIOD_TYPE,
+          page,
+          pageSize: PAGE_SIZE,
+        },
+      );
       if (seq !== this.fetchSeq) return;
 
       const selfId = authStore.getState().user?.id;
@@ -142,7 +219,7 @@ Page({
             : '';
           return {
             ...item,
-            rankKey: `${page}-${index}`,
+            rankKey: `${item.userId || item.rank}-${page}-${index}`,
             avatarUrl: avatarUrl || null,
             displayName,
             nameInitial: nameInitial(displayName),
@@ -156,42 +233,63 @@ Page({
         }),
       );
       if (seq !== this.fetchSeq) return;
-      const mine = guest ? null : findMyEntry(result.items, selfId);
-      const myRank: MyRankView = mine
-        ? {
-            visible: !guest,
-            rankLabel: `第 ${mine.rank} 名`,
-            valueLabel: formatCompletionLeaderboardValue(METRIC, mine.value),
-            hint: mine.tied ? '与他人并列' : '',
-          }
-        : {
-            visible: !guest,
-            rankLabel: '',
-            valueLabel: '',
-            hint: completionLeaderboardCopy.myMissing,
-          };
 
-      this.setData({
-        rows,
-        page: result.page,
-        hasMore: result.page * result.pageSize < result.total,
+      if (reset) {
+        this.rowCache = rows;
+      } else {
+        const seen = new Set(this.rowCache.map((item) => item.userId || item.rankKey));
+        for (const row of rows) {
+          const key = row.userId || row.rankKey;
+          if (!seen.has(key)) {
+            seen.add(key);
+            this.rowCache.push(row);
+          }
+        }
+      }
+      this.totalCached = Number(result.total) || this.rowCache.length;
+      this.nextPage = page + 1;
+
+      const patch: Record<string, unknown> = {
+        rows: this.rowCache.slice(),
+        page,
+        hasMore: this.rowCache.length < this.totalCached,
         emptyText: completionLeaderboardCopy.empty,
         error: '',
-        myRank,
-      });
+      };
+
+      if (reset) {
+        const mine = guest ? null : findMyEntry(result.items, selfId);
+        patch.myRank = mine
+          ? {
+              visible: !guest,
+              rankLabel: `第 ${mine.rank} 名`,
+              valueLabel: formatCompletionLeaderboardValue(METRIC, mine.value),
+              hint: mine.tied ? '与他人并列' : '',
+            }
+          : {
+              visible: !guest,
+              rankLabel: '',
+              valueLabel: '',
+              hint: completionLeaderboardCopy.myMissing,
+            };
+      }
+
+      this.setData(patch);
     } catch (error) {
       if (seq !== this.fetchSeq) return;
       this.setData({
-        rows: page === 1 ? [] : this.data.rows,
+        rows: reset ? [] : this.data.rows,
         error: mapCompletionLeaderboardError(error, {
           groupDissolved: this.data.group?.status === 'DISSOLVED',
           metric: METRIC,
           scopeType: SCOPE_TYPE,
         }),
-        myRank: { visible: false, rankLabel: '', valueLabel: '', hint: '' },
+        myRank: reset
+          ? { visible: false, rankLabel: '', valueLabel: '', hint: '' }
+          : this.data.myRank,
       });
     } finally {
-      if (seq === this.fetchSeq) this.setData({ listLoading: false });
+      if (seq === this.fetchSeq) this.setData({ listLoading: false, loadingMore: false });
     }
   },
 });

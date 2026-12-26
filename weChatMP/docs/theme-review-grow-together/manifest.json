@@ -1,0 +1,290 @@
+{
+  "theme": "一起长大",
+  "status": "待用户确认，未接入应用",
+  "scope": "app.json 当前注册34个主包页面和5个分包页面，共39页；未注册的历史页面不属于本次上线主题范围。",
+  "palette": {
+    "paper": "#FFFBEB",
+    "ink": "#29251F",
+    "butter": "#F5D985",
+    "coral": "#E99483",
+    "sage": "#B8CCA0",
+    "blue": "#B8CDE1"
+  },
+  "generator": "built-in image_gen",
+  "basePrompt": "Use case: ui-mockup. Create ONE high fidelity full-screen portrait WeChat mini program UI screenshot, 1080x2340 proportion, straight-on flat UI, no phone hardware, no surrounding presentation. Product 易合打卡, Chinese learning/check-in community. Theme 一起长大: warm cream #FFFBEB paper background, crisp slightly wobbly dark ink #29251F outlines 2px, butter yellow #F5D985, coral #E99483, sage #B8CCA0, powder blue #B8CDE1, white rounded cards. Strong visual affinity to supplied handdrawn app references but ORIGINAL mascot: round white little bear with small circular ears, sage sprout on head, blue overalls, accompanied by small yellow chick; do not copy reference bunny or blonde girl. Rich bespoke cartoon illustrations, edge-peeking mascots, flowers, plants, stationery, washi tape, dotted trails; sophisticated cute flat handdrawn illustration, no 3D or gradients. Generous clear readable Chinese UI text, dark sans-serif body, bold warm headings, coral handdrawn underline. Real functional UI dominates with decorations in header, corners, footer away from text. Real WeChat top status bar and upper right capsule. Maintain usable touch targets and safe areas. This is design preview, sample data. Only 圈子 and 我的 main pages have TWO tabbar entries 圈子/我的, other pages back navigation without tabbar. Each page visually distinct within same system. Render exactly one page, no collage. Page specification: ",
+  "pages": [
+    {
+      "id": "01-circles",
+      "route": "pages/circles/index",
+      "title": "圈子",
+      "prompt": "Main page, heading 圈子 subtitle 在这里，遇见同好; illustrated picnic reading club banner 让坚持有个伴 with bear and chick and other round woodland buddies. Search bar 搜索圈子; 我的圈子 + 新建圈子; two cards 晨光共读营 28人 圈主 and 每日英语角 16人 成员, illustrated covers and sage tags; 推荐圈子 cards; tiny stickers and grass footer; 圈子 tab selected.",
+      "image": "01-circles.png"
+    },
+    {
+      "id": "02-profile",
+      "route": "pages/profile/index",
+      "title": "我的",
+      "prompt": "Main page 我的, bear avatar user 小禾, subtitle 每一天，都有小进步; edit profile arrow; illustrated big cream personal header, bear gardening with chick. Functional menu cards 我的圈子, 打卡与消息提醒, 站内信, 切换主题, 账号与安全, 设置与帮助; 分享 and 审核与内容维护 lower row, 退出登录. Do not add fake membership or stats. 我的 tab selected.",
+      "image": "02-profile.png"
+    },
+    {
+      "id": "03-themes",
+      "route": "pages/themes/index",
+      "title": "切换主题",
+      "prompt": "Theme selector header 切换主题, large illustrated theme preview card 一起长大 with mini card 每一天，都有小进步 / 本周进度 / 去打卡, tiny bear peeking. Selected theme tile 一起长大 plus 12 pastel circular color swatches (not 12 new cartoon themes) under 精选配色; 原版 V4 option. Bottom button 应用「一起长大」. Washi and palette doodles.",
+      "image": "03-themes.png"
+    },
+    {
+      "id": "04-profile-edit",
+      "route": "pages/profile-edit/index",
+      "title": "个人信息",
+      "prompt": "Editable profile 个人信息 with large circular bear sample avatar and 更换头像, white ink outlined form 用户名 小禾 and 个人描述 每天读一点，成长一点. Wide button 保存资料. Original bear holding a mirror and chick holding pencil in lower illustration, stationery stickers.",
+      "image": "04-profile-edit.png"
+    },
+    {
+      "id": "05-login",
+      "route": "pages/login/index",
+      "title": "登录",
+      "prompt": "Welcome branding 易合打卡 / 让坚持有个伴; large bespoke illustration bear and chick reading in a sunny cottage garden, books, foliage, paper stars, flowers. Single 微信快捷登录 butter button, secondary 暂不登录. Unchecked consent checkbox 已阅读并同意《服务协议》《隐私政策》 with clear text. No phone or QQ login. Bottom tiny flower divider.",
+      "image": "05-login.png"
+    },
+    {
+      "id": "06-account",
+      "route": "pages/account/index",
+      "title": "账号与安全",
+      "prompt": "Account screen 账号与安全, shield-hugging bear header. 账号信息 card: 账号状态 正常, 手机号 未绑定, explanatory 手机号只用于需要联系或身份核验的功能，普通打卡无需绑定; 绑定微信手机号 button. Lower separated 账号注销 / 谨慎操作 card with muted outlined 注销账号, tiny warning leaf and generous space.",
+      "image": "06-account.png"
+    },
+    {
+      "id": "07-notifications",
+      "route": "pages/notifications/index",
+      "title": "打卡与消息提醒",
+      "prompt": "Reminder settings title 打卡与消息提醒, bear delivering envelope illustration. 微信提醒 card 可用次数 3次 and 获取提醒 button if appropriate show neutral 订阅提醒; 我的个人提醒 arrow with 每晚20:30; 最近发送 list two reminders 今天20:30 and 昨天20:30. Bell, envelope, flower stickers, avoid guaranteeing delivery.",
+      "image": "07-notifications.png"
+    },
+    {
+      "id": "08-personal-reminder",
+      "route": "pages/personal-reminder/index",
+      "title": "个人打卡提醒",
+      "prompt": "个人打卡提醒 header illustrated bear holding alarm clock. Card 启用个人提醒 toggle on. 提醒时刻 large 20:30. 提醒日 seven day chips 周一 to 周日 with weekdays sage selected. Button 保存提醒设置 and small 删除规则. Tiny bedtime stars, moon, potted plant around margins.",
+      "image": "08-personal-reminder.png"
+    },
+    {
+      "id": "09-inbox",
+      "route": "pages/inbox/index",
+      "title": "站内信",
+      "prompt": "站内信 header bear post office mailbox. 未读 2 · 已读 8; actions 多选 全部已读. List cards 入圈申请已通过 今天09:20 unread coral dot; 活动邀请 今天08:30 unread; 打卡提醒 昨天20:30 read; 评论通知 昨天18:12 read. Each separate semantic paper envelope doodle, no unnecessary fake tabs. Cozy mail footer.",
+      "image": "09-inbox.png"
+    },
+    {
+      "id": "10-help",
+      "route": "pages/help/index",
+      "title": "帮助中心",
+      "prompt": "帮助中心 header bear librarian chick asking question, search field 搜索你遇到的问题 and 搜索 button. 问题分类 four clear tiles 圈子与成员 计划与活动 打卡与附件 账号与隐私. 常见问题 list 如何加入圈子？ 如何提交打卡？ 如何修改打卡记录？ Bottom 联系小程序客服 button. Book and question mark stickers.",
+      "image": "10-help.png"
+    },
+    {
+      "id": "11-help-article",
+      "route": "pages/help-article/index",
+      "title": "帮助详情",
+      "prompt": "帮助详情, article heading 如何提交打卡？ breadcrumb 帮助中心. White paper card numbered steps 1 进入圈子活动 2 点击提交打卡 3 填写内容并上传附件 4 确认提交; short readable explanatory Chinese paragraphs, small bear demonstration illustration in lower section, paperclip top margin. Return 帮助中心 link.",
+      "image": "11-help-article.png"
+    },
+    {
+      "id": "12-onboarding",
+      "route": "pages/onboarding-guide/index",
+      "title": "新手引导",
+      "prompt": "新手引导 title 让坚持，从这里开始. Four illustrated steps in connected winding sprout path: 加入圈子 → 查看计划 → 参与活动 → 提交打卡. Bear and chick doing each task, handwritten step numbers in butter circles. Bottom 我知道了 button. No demographics onboarding questions. Plenty of readable space.",
+      "image": "12-onboarding.png"
+    },
+    {
+      "id": "13-platform-ops",
+      "route": "pages/platform-ops/index",
+      "title": "平台运营",
+      "prompt": "平台运营 screen with reserved administrator badge 当前角色 平台管理员. Calm bear wearing sage apron at tidy desk header. 运营入口 two practical large cards 内容举报 待处理8条 and 帮助内容 文章管理. Lower notice 按权限显示可用入口. Fewer decorations near management controls, little sprout stamps.",
+      "image": "13-platform-ops.png"
+    },
+    {
+      "id": "14-platform-reports",
+      "route": "pages/platform-reports/index",
+      "title": "内容举报",
+      "prompt": "内容举报 / 审核队列, small bear shield header. Three review queue cards with sample report 原因：不适当内容 / 来源：晨光共读营 / 今天09:15, content short quote and two distinct buttons 屏蔽 coral and 驳回 outline. Other cards 重复信息, 其他问题. Serious readable moderation, minimal corner plant and paperclip.",
+      "image": "14-platform-reports.png"
+    },
+    {
+      "id": "15-platform-help",
+      "route": "pages/platform-help/index",
+      "title": "帮助内容",
+      "prompt": "帮助内容 / 文章列表, header bear organizing index cards. Rows 如何加入圈子 已发布, 打卡附件上传说明 草稿, 账号与隐私 已发布. Context row buttons 发布 / 草稿 / 下架 appropriate per item. Ink outlined white sheets, sage status labels, tiny pencil footer. No unimplemented editor controls.",
+      "image": "15-platform-help.png"
+    },
+    {
+      "id": "16-group-create",
+      "route": "pages/group-create/index",
+      "title": "创建圈子",
+      "prompt": "创建圈子 page bear planting a seedling header. Fields 圈子名称 晨光共读营, 圈子简介 每天阅读20分钟，一起记录成长, 标签（可选） 阅读 共学, 封面（可选） illustrated garden thumbnail + 选择图片/清除. 加入方式 申请审核, 开放成员列表 toggle. Bottom 创建圈子. Little sprout and washi details.",
+      "image": "16-group-create.png"
+    },
+    {
+      "id": "17-group-detail",
+      "route": "pages/group-detail/index",
+      "title": "圈子详情",
+      "prompt": "圈子详情 illustrated wide reading garden cover 晨光共读营, 圈主 小禾 · 28人, description 每天阅读20分钟，一起记录成长; 编辑 action. Four icon shortcuts 排行 成员 计划 圈内打卡. 今日 / 动态 segmented, one checkin feed card 小满 今天08:30 晨读第7天 with photo-style cartoon book thumbnail. Bottom tiny 退出圈子. Bear peeking over cover and chick with book.",
+      "image": "17-group-detail.png"
+    },
+    {
+      "id": "18-group-search",
+      "route": "pages/group-search/index",
+      "title": "搜索圈子",
+      "prompt": "搜索圈子 header original bear magnifying glass, big search input 阅读 and 搜索 action. 搜索结果 list 晨光共读营 28人 阅读 共学 申请加入; 每晚一本书 42人 阅读 直接加入; 周末读书会 18人 交流 申请加入. Distinct illustrated garden book covers, no fabricated popularity metrics.",
+      "image": "18-group-search.png"
+    },
+    {
+      "id": "19-my-circles",
+      "route": "pages/my-circles/index",
+      "title": "我的圈子",
+      "prompt": "我的圈子 title, top 新建圈子 button, search 搜索圈子. Three cards 晨光共读营 28位成员 · 圈主; 每日英语角 16位成员 · 成员; 写作小花园 12位成员 · 成员 with original illustrated cover thumbnails, arrow, sage and coral stamps. Footer 已全部加载 · 3个圈子 and bear carrying basket of books.",
+      "image": "19-my-circles.png"
+    },
+    {
+      "id": "20-group-edit",
+      "route": "pages/group-edit/index",
+      "title": "编辑圈子资料",
+      "prompt": "编辑圈子资料 title bear pencil small header; fields 圈子名称 晨光共读营, 圈子简介 每天阅读20分钟，一起记录成长, 标签（可选） 阅读 共学, 圈子封面 with garden image and 更换封面/清除, note 支持相册或拍照. Bottom 保存资料. Distinct from creation: current existing cover, pencil and paper clip details.",
+      "image": "20-group-edit.png"
+    },
+    {
+      "id": "21-plan-list",
+      "route": "pages/plan-list/index",
+      "title": "圈子计划",
+      "prompt": "圈子计划 header bear notebook, three small summary blocks 全部计划 3 / 进行中 2 / 计划内活动 5. 全部计划 heading 添加计划 button. Cards 21天晨读计划 进行中 2个活动 12.01—12.21; 英语积累计划 进行中 2个活动; 写作练习计划 已结束 1个活动. Each 查看计划. Notebook spines and sticky notes, no task checkboxes.",
+      "image": "21-plan-list.png"
+    },
+    {
+      "id": "22-group-members",
+      "route": "pages/group-members/index",
+      "title": "圈子成员",
+      "prompt": "圈子成员 / 晨光共读营 28人 header group portrait of bears and chicks. Top 管理 入圈申请 邀请入圈 controls. Member list bear avatars 小禾 圈主 / 小满 成员 / 阿团 成员 / 星星 成员, 查看打卡 on each. Soft small notification badge 入圈申请 2. Original paper crown on owner avatar only.",
+      "image": "22-group-members.png"
+    },
+    {
+      "id": "23-plan-create",
+      "route": "pages/plan-create/index",
+      "title": "创建计划",
+      "prompt": "创建计划 header bear opening blank journal. Form 计划名称 21天晨读计划; 时间范围 2026.12.01 — 2026.12.21; 目标说明 每天读20分钟，分享一句喜欢的话. Simple form with labeled fields and prominent 创建并发布 button. Small calendar pencil washi and sprout corners, no invented task system.",
+      "image": "23-plan-create.png"
+    },
+    {
+      "id": "24-plan-detail",
+      "route": "pages/plan-detail/index",
+      "title": "计划详情",
+      "prompt": "计划详情 large illustrated notebook header 21天晨读计划 with 进行中 tag, date 12.01—12.21, 编辑资料. 目标说明 每天读20分钟，分享一句喜欢的话. 计划内活动 + 新建活动. Two activity cards 晨读20分钟 and 每日好句摘抄 with date and ongoing status, arrows. Bear on book stack bottom; no checklist marking completion.",
+      "image": "24-plan-detail.png"
+    },
+    {
+      "id": "25-activity-entry",
+      "route": "pages/activity-entry/index",
+      "title": "创建活动",
+      "prompt": "创建活动 choice entry, heading 定下目标，开始打卡. Large friendly original bear and chick preparing notebook on desk in upper half. Single large outlined actionable card 直接创建 with pencil illustration, subtitle 定下目标，开始打卡 and chevron. Lots of intentional cream space, little plants and butterfly footer. No templates or additional routes.",
+      "image": "25-activity-entry.png"
+    },
+    {
+      "id": "26-invite",
+      "route": "pages/invite/index",
+      "title": "加入邀请",
+      "prompt": "加入邀请 title warm illustrated welcome arch bear and chick waving. Main invitation card 小禾邀请你加入 / 晨光共读营 / 每天阅读20分钟，一起记录成长. Details 加入方式 申请审核 当前状态 可加入. Primary 申请加入圈子 button, secondary 查看圈子. Tiny note 通过审核后即可参与圈内活动. Confetti flowers, no auto-join.",
+      "image": "26-invite.png"
+    },
+    {
+      "id": "27-invite-create",
+      "route": "pages/invite-create/index",
+      "title": "创建邀请",
+      "prompt": "创建邀请 title bear with letter. Settings three fields 有效天数 7天 / 最多使用次数 20次 / 分享方式 邀请海报; 创建邀请 or 重新生成 button. Result section shows illustration poster 晨光共读营 一起阅读，一起成长 with visibly labeled 小程序码占位 region no fake valid code. Buttons 保存海报到相册 and 发送给好友; tiny link 复制链接. Clear hierarchy, flowers stationery.",
+      "image": "27-invite-create.png"
+    },
+    {
+      "id": "28-checkin-versions",
+      "route": "pages/checkin-versions/index",
+      "title": "打卡记录",
+      "prompt": "打卡记录 versions history page, small bear turning pages. 当前查看 第3条. Paper card 变更原因 修改文字 / 标题 晨读第7天 / 正文 今天读到一段喜欢的话，慢慢来，也会到达。 / 录音 00:38 / 附件 2个 small book thumbnails / 位置 城市图书馆. 全部历史记录 timeline 第3条 当前查看, 第2条 修改附件, 第1条 首次提交. Date stamps, numbered paper tabs.",
+      "image": "28-checkin-versions.png"
+    },
+    {
+      "id": "29-legal",
+      "route": "pages/legal/index",
+      "title": "隐私与协议",
+      "prompt": "隐私与协议 title, original bear holding shield and chick with document header illustration. Exactly two large navigable rows 服务协议 and 隐私政策 with simple illustrated document/lock icons. Cream clear background, dotted border and tiny plants in lower empty area, readable restrained layout.",
+      "image": "29-legal.png"
+    },
+    {
+      "id": "30-service-agreement",
+      "route": "pages/service-agreement/index",
+      "title": "服务协议",
+      "prompt": "服务协议 reading screen. Update and effective date lines 更新日期：2026年12月1日 / 生效日期：2026年12月1日 as sample. White paper document panel with clearly typeset sample section headings 一、服务说明 二、账号使用 三、内容规范 and short Chinese placeholder agreement paragraphs. Tiny bear with document only above panel, minimal decoration, large comfortable line height. Do not claim exact legal copy.",
+      "image": "30-service-agreement.png"
+    },
+    {
+      "id": "31-privacy-policy",
+      "route": "pages/privacy-policy/index",
+      "title": "隐私政策",
+      "prompt": "隐私政策 reading screen. 更新日期：2026年12月1日 / 生效日期：2026年12月1日 sample. White paper document with sample headings 一、信息收集 二、信息使用 三、你的权利 and short readable sample paragraphs. Small original bear holding lock and leaf only at top. Restrained clear scrolling reading design, no big illustrations behind text.",
+      "image": "31-privacy-policy.png"
+    },
+    {
+      "id": "32-completion-leaderboard",
+      "route": "pages/completion-leaderboard/index",
+      "title": "圈内排行",
+      "prompt": "圈内排行 / 晨光共读营 / 一起坚持，一起成长. Illustrated bear chick award ceremony with tiny trophy, three podium avatar circles 小满 28次 / 阿团 26次 / 星星 24次, not cash rewards. Subtitle 累计有效打卡次数排名. List 4 小禾 21次 5 豆豆 18次. Bottom highlighted 我的位置 第4名 21次打卡. Butter coral sage and laurel doodles.",
+      "image": "32-completion-leaderboard.png"
+    },
+    {
+      "id": "33-member-checkins",
+      "route": "pages/member-checkins/index",
+      "title": "成员打卡",
+      "prompt": "成员打卡 heading profile 小满 / 打卡记录 with bear sample avatar. Chronological feed cards 晨读第7天 今天08:30 / 晨读第6天 昨天08:15 / 好句摘抄 12月22日, two thumbnail book illustrations and small audio label where relevant. Original little bear footprints along side, notebook page divider, no invented streak metrics.",
+      "image": "33-member-checkins.png"
+    },
+    {
+      "id": "34-member-checkin-detail",
+      "route": "pages/member-checkin-detail/index",
+      "title": "打卡详情",
+      "prompt": "打卡详情 read-only member detail. Avatar 小满 · 第2版 · 提交时间 今天08:30; 地点 城市图书馆. 打卡内容 晨读第7天 with readable sample paragraph 今天读到一段喜欢的话，慢慢来，也会到达。朗读录音 player 00:38; 图片 two book and leaf thumbnails; 附件 晨读笔记.pdf. Tiny bear reader corner and paperclips, no own edit buttons.",
+      "image": "34-member-checkin-detail.png"
+    },
+    {
+      "id": "35-activity-create",
+      "route": "feature-pages/activity-create/index",
+      "title": "创建活动",
+      "prompt": "创建活动 long form screenshot first viewport. Small bear writing banner, orderly numbered sections 01 基本信息 with 活动名称 晨读20分钟 所属计划 21天晨读计划; 02 活动规则 with 活动日期 12.01—12.21 共21天 daily time 06:00—22:00 可上传附件 图片 文件 音频 可打卡次数 1次; 03 参与与互动 圈内打卡 toggle and 打卡互动 toggle. Small below-fold hint 04 打卡提醒 / 05 绑定书本. Bottom anchored 发布活动 sample action; rich stationery at margins without crowding controls.",
+      "image": "35-activity-create.png"
+    },
+    {
+      "id": "36-activity-detail",
+      "route": "feature-pages/activity-detail/index",
+      "title": "活动详情",
+      "prompt": "活动详情 header reading garden art 晨读20分钟 进行中, 参与模式 圈内打卡, 活动时间 12.01—12.21, 编辑. 活动描述 每天阅读20分钟，留下今天的收获. 8人已打卡; 邀请伙伴 button. 今日/动态 feed card 小满 晨读第7天, modest like comment controls. Main bottom 去打卡 button. Bear sitting on a stack of books, chick book ribbon, doodled grass.",
+      "image": "36-activity-detail.png"
+    },
+    {
+      "id": "37-checkin-detail",
+      "route": "feature-pages/checkin-detail/index",
+      "title": "打卡记录",
+      "prompt": "打卡记录 own detail with avatar 小禾 提交于 今天08:30. 打卡内容 晨读第7天; 编辑 and 历史 small controls; readable paragraph 今天读到一段喜欢的话，慢慢来，也会到达。录音 player 00:38, 图片 two book thumbnails, 附件 晨读笔记.pdf. 评论与点评 one 圈主点评 坚持得很好，继续加油！; bottom comment field 发表评论... . Original bear peeking at paper corner.",
+      "image": "37-checkin-detail.png"
+    },
+    {
+      "id": "38-checkin-submit",
+      "route": "feature-pages/checkin-submit/index",
+      "title": "提交打卡",
+      "prompt": "提交打卡 compose screen, bear and chick at sunny desk header with pencil stars. Context 晨读20分钟. Fields 打卡标题 晨读第7天; 打卡描述 必填 large textarea 今天读到了...; illustrated attachment tiles 图片 文件 音频, recorder control 录制音频; 位置凭证 城市图书馆. Bottom 保存草稿 secondary and 提交打卡 primary. Distinct ink ruled paper form and original sticker corners.",
+      "image": "38-checkin-submit.png"
+    },
+    {
+      "id": "39-checkin-edit",
+      "route": "feature-pages/checkin-edit/index",
+      "title": "编辑打卡",
+      "prompt": "编辑打卡 existing filled editor with bear eraser tiny header. Fields 打卡标题 晨读第7天; 打卡描述 今天读到一段喜欢的话，慢慢来，也会到达。Existing attachments 2个 two book thumbnails, note 上传新附件将替换为新文件; attachment add controls. Small 清空文字 / 清空附件 actions; bottom 保存新版本 prominent and 查看已保存记录 secondary. Warm notebook stationery but keep editing content clear.",
+      "image": "39-checkin-edit.png"
+    }
+  ]
+}

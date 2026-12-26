@@ -1,3 +1,4 @@
+import { showModal, showToast } from '../../utils/ui-overlay';
 import {
   defaultPersonalRule,
   hasAcceptedSubscription,
@@ -41,7 +42,7 @@ Page({
   onLoad(options: { activityId?: string }) {
     const activityId = String(options.activityId || '').trim();
     if (!activityId) {
-      this.setData({ loading: false, error: '缺少任务 ID' });
+      this.setData({ loading: false, error: '缺少活动 ID' });
       return;
     }
     this.setData({ activityId });
@@ -63,7 +64,7 @@ Page({
       const subscribed = hasAcceptedSubscription(me || undefined);
       this.setData({
         loading: false,
-        activityTitle: activity.title || '打卡任务',
+        activityTitle: activity.title || '打卡活动',
         subscribed,
         subscriptionText: subscriptionStatusLabel(me || undefined),
         enabled: current.enabled !== false,
@@ -153,7 +154,7 @@ Page({
         : grantAccepted
           ? reminderCopy.personalSavedWithGrant
           : reminderCopy.personalSavedNeedGrant;
-      wx.showToast({ title, icon: 'none' });
+      showToast({ title, icon: 'none' });
     } catch (error) {
       this.setData({ error: mapReminderError(error) });
     } finally {
@@ -164,7 +165,7 @@ Page({
   async removeRule() {
     if (!this.data.hasRule || this.data.deleting || !this.data.activityId) return;
     const confirm = await new Promise<boolean>((resolve) => {
-      wx.showModal({
+      showModal({
         title: '删除个人提醒',
         content: '删除后可重新设置。确定删除？',
         success: (res) => resolve(Boolean(res.confirm)),
@@ -179,7 +180,7 @@ Page({
         ...defaultPersonalRule(this.data.activityId, DEFAULT_TIMEZONE),
         weekdayOptions: WEEKDAY_OPTIONS.map((item) => ({ ...item, selected: false })),
       });
-      wx.showToast({ title: reminderCopy.personalDeleted, icon: 'none' });
+      showToast({ title: reminderCopy.personalDeleted, icon: 'none' });
     } catch (error) {
       this.setData({ error: mapReminderError(error) });
     } finally {

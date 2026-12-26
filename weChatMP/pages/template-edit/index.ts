@@ -21,7 +21,7 @@ Page({
     editReady: false,
     scopeLabels: ['个人模板', '圈子模板'],
     scopeIndex: 0,
-    typeLabels: ['学习打卡', '一键签到'],
+    typeLabels: ['学习打卡'],
     typeIndex: 0,
     categoryLabels: [] as string[],
     categoryIndex: 0,
@@ -30,7 +30,7 @@ Page({
     titleTemplate: '',
     groupId: '',
     timezone: 'Asia/Shanghai',
-    frequencyLabels: ['每日', '每周', '自定义日期'],
+    frequencyLabels: ['每日'],
     frequencyIndex: 0,
     weekdaysText: '',
     customDatesText: '',
@@ -85,10 +85,7 @@ Page({
         titleTemplate: template.titleTemplate,
         groupId: template.groupId || '',
         timezone: template.ruleSnapshot?.timezone || 'Asia/Shanghai',
-        frequencyIndex: Math.max(
-          0,
-          (['DAILY', 'WEEKLY', 'CUSTOM'] as readonly string[]).indexOf(rules.frequencyType),
-        ),
+        frequencyIndex: 0,
         weekdaysText: (rules.weekdays || []).join(','),
         customDatesText: (rules.customDates || []).join(','),
         dailyStartTime: rules.dailyStartTime || '',
@@ -110,13 +107,11 @@ Page({
   retryLoad() { if (this.data.editingId) void this.loadTemplate(this.data.editingId); },
   scopeChange(event: WechatMiniprogram.PickerChange) { this.setData({ scopeIndex: Number(event.detail.value) }); this.pendingKey = ''; },
   categoryChange(event: WechatMiniprogram.PickerChange) { this.setData({ categoryIndex: Number(event.detail.value) }); this.pendingKey = ''; },
-  typeChange(event: WechatMiniprogram.PickerChange) {
-    const typeIndex = Number(event.detail.value);
-    const type = typeIndex === 0 ? 'CHECKIN' : 'SIGNIN';
-    const rules = defaultRules(type);
+  typeChange(_event: WechatMiniprogram.PickerChange) {
+    const rules = defaultRules('CHECKIN');
     this.existingRules = null;
     this.setData({
-      typeIndex,
+      typeIndex: 0,
       textEnabled: rules.contentRule.text.enabled,
       imageEnabled: rules.contentRule.image.enabled,
       fileEnabled: rules.contentRule.file.enabled,
@@ -153,34 +148,23 @@ Page({
     this.pendingKey = '';
   },
 
-  buildRules(type: 'CHECKIN' | 'SIGNIN'): ActivityRules {
+  buildRules(_type: 'CHECKIN' = 'CHECKIN'): ActivityRules {
     const rules = this.existingRules
       ? JSON.parse(JSON.stringify(this.existingRules)) as ActivityRules
-      : defaultTemplateRules(type);
-    rules.frequencyType = (['DAILY', 'WEEKLY', 'CUSTOM'] as const)[this.data.frequencyIndex];
+      : defaultTemplateRules('CHECKIN');
+    rules.frequencyType = 'DAILY';
     delete rules.weekdays;
     delete rules.customDates;
     delete rules.dailyStartTime;
     delete rules.dailyEndTime;
-    if (rules.frequencyType === 'WEEKLY') {
-      rules.weekdays = this.data.weekdaysText.split(',').map((item) => Number(item.trim())).filter((item) => !Number.isNaN(item));
-    }
-    if (rules.frequencyType === 'CUSTOM') {
-      rules.customDates = this.data.customDatesText.split(',').map((item) => item.trim()).filter(Boolean);
-    }
     if (this.data.dailyStartTime) rules.dailyStartTime = this.data.dailyStartTime;
     if (this.data.dailyEndTime) rules.dailyEndTime = this.data.dailyEndTime;
     rules.allowViewOthers = this.data.allowViewOthers;
-    if (type === 'CHECKIN') {
-      rules.dailySubmissionLimit = Number(this.data.limitText);
-      rules.contentRule.text.enabled = this.data.textEnabled;
-      rules.contentRule.image.enabled = this.data.imageEnabled;
-      rules.contentRule.file.enabled = this.data.fileEnabled;
-      rules.contentRule.minimumContentTypes = Number(this.data.minimumText);
-    } else {
-      rules.dailySubmissionLimit = 1;
-      rules.contentRule = defaultRules('SIGNIN').contentRule;
-    }
+    rules.dailySubmissionLimit = Number(this.data.limitText);
+    rules.contentRule.text.enabled = this.data.textEnabled;
+    rules.contentRule.image.enabled = this.data.imageEnabled;
+    rules.contentRule.file.enabled = this.data.fileEnabled;
+    rules.contentRule.minimumContentTypes = Number(this.data.minimumText);
     return rules;
   },
 
@@ -191,7 +175,7 @@ Page({
       return;
     }
     const scope: TemplateScope = this.data.scopeIndex === 1 ? 'GROUP' : 'PERSONAL';
-    const type = this.data.typeIndex === 0 ? 'CHECKIN' : 'SIGNIN';
+    const type: 'CHECKIN' = 'CHECKIN';
     const category = this.categories[this.data.categoryIndex];
     const rules = this.buildRules(type);
     const input: CreateTemplateInput = {
@@ -212,7 +196,7 @@ Page({
       title: input.titleTemplate,
       description: input.description,
       timezone: input.timezone || 'Asia/Shanghai',
-      startAt: new Date().toISOString(),
+      targetCheckinDays: 7,
       rules,
     });
     if (ruleError) { this.setData({ error: ruleError }); return; }

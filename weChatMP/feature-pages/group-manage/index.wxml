@@ -1,4 +1,6 @@
-<view class="page safe-bottom manage-page">
+<view class="page safe-bottom manage-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
   <view class="hero">
     <text class="hero-mark">MANAGE</text>
     <view class="hero-title-row">
@@ -44,7 +46,7 @@
         </view>
         <view class="hub-tile {{canManage ? 'pressable' : 'hub-tile--disabled'}}" bindtap="openPlans" aria-role="button" aria-disabled="{{!canManage}}">
           <image class="hub-icon" src="/assets/icons/calendar.svg" mode="aspectFit" aria-hidden="true"></image>
-          <text class="hub-title">计划与任务</text>
+          <text class="hub-title">计划与活动</text>
         </view>
         <view class="hub-tile pressable" data-key="{{isOwner ? 'dissolve' : 'leave'}}" bindtap="onOwnAction" aria-role="button">
           <text class="hub-exit-icon" aria-hidden="true">↗</text>
@@ -203,4 +205,5 @@
       </view>
     </view>
   </view>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>

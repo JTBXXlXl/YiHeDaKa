@@ -1,3 +1,4 @@
+import { showToast } from './ui-overlay';
 import type { LocationSnapshot } from '../services/locations';
 import { AppError } from '../services/http';
 
@@ -23,6 +24,6 @@ export function openPreciseLocation(snapshot: {
   name?: string | null;
   address?: string | null;
 }): void {
-  wx.showToast({ title: '定位功能暂未开放', icon: 'none' });
+  showToast({ title: '定位功能暂未开放', icon: 'none' });
   void snapshot;
 }

@@ -72,18 +72,18 @@ describe('template center contract', () => {
   it('lists with filters and creates activities with idempotency key', async () => {
     calls.length = 0;
     await templateService.categories();
-    await templateService.list({ scope: 'OFFICIAL', page: 2, activityType: 'SIGNIN' });
+    await templateService.list({ scope: 'OFFICIAL', page: 2, activityType: 'CHECKIN' });
     assert.ok(calls[0].url.endsWith('/template-categories'));
     assert.ok(calls[1].url.includes('/activity-templates?'));
     assert.ok(calls[1].url.includes('scope=OFFICIAL'));
-    assert.ok(calls[1].url.includes('activityType=SIGNIN'));
+    assert.ok(calls[1].url.includes('activityType=CHECKIN'));
     assert.ok(calls[1].url.includes('page=2'));
 
     calls.length = 0;
-    await templateService.createActivity('tpl-1', { title: '每日阅读' }, 'template-use-12345678');
+    await templateService.createActivity('tpl-1', { title: '每日阅读', targetCheckinDays: 7 }, 'template-use-12345678');
     assert.ok(calls[0].url.endsWith('/activity-templates/tpl-1/create-activity'));
     assert.equal(calls[0].header['Idempotency-Key'], 'template-use-12345678');
-    assert.deepEqual(calls[0].data, { title: '每日阅读' });
+    assert.deepEqual(calls[0].data, { title: '每日阅读', targetCheckinDays: 7 });
   });
 
   it('creates and updates templates through approved routes', async () => {
@@ -102,5 +102,16 @@ describe('template center contract', () => {
     await templateService.update('tpl-1', { name: '新名称' });
     assert.ok(calls[0].url.endsWith('/activity-templates/tpl-1/update'));
     assert.equal(calls[0].method, 'POST');
+  });
+
+  it('omits retired frequency fields when saving a template and keeps daily time windows', async () => {
+    calls.length = 0;
+    const rules = { frequencyType: 'WEEKLY', weekdays: [1], monthDays: [1], customDates: ['2026-12-21'],
+      dailyStartTime: '08:00', dailyEndTime: '22:00', dailySubmissionLimit: 1,
+      allowViewOthers: false, contentRule: { text: { enabled: true }, minimumContentTypes: 1 } };
+    await templateService.update('tpl-1', { rules });
+    assert.deepEqual(calls[0].data.rules, { dailyStartTime: '08:00', dailyEndTime: '22:00',
+      dailySubmissionLimit: 1, allowViewOthers: false, contentRule: rules.contentRule });
+    assert.equal(rules.frequencyType, 'WEEKLY');
   });
 });

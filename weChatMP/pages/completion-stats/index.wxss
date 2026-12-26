@@ -17,7 +17,6 @@
 .range-row .picker { flex: 1; font-size: 24rpx; }
 .member-action { min-height: 72rpx; margin: 0; padding: 0 20rpx; display: flex; align-items: center; color: var(--color-primary); background: var(--color-primary-soft); border-radius: var(--radius-sm); font-size: 24rpx; }
 .member-action::after { border: 0; }
-.export-btn { width: calc(100% - 32rpx); margin: 8rpx 16rpx 0; }
 .notice { display: block; margin: 16rpx 8rpx 0; padding: 16rpx 20rpx; color: var(--color-text-secondary); background: var(--color-primary-soft); border-radius: var(--radius-sm); font-size: 23rpx; line-height: 1.45; }
 .notice--error { color: var(--color-danger); background: #fff5f4; }
 .totals-card, .rows-card { margin-top: 24rpx; padding: 24rpx 28rpx; }

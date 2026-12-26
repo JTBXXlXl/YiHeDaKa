@@ -1,9 +1,7 @@
-<view class="page safe-bottom account-page">
-  <view class="hero">
-    <text class="hero-mark">SAFE</text>
-    <text class="hero-title">安然自守</text>
-    <text class="hero-sub">管理登录状态与联系方式，普通打卡不必绑定手机号。</text>
-  </view>
+<page-meta page-style="{{appThemeStyle}}" />
+<view class="page v4-page v4-light-page v4-secondary-page safe-bottom account-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" theme-id="{{appThemeId}}" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
 
   <view wx:if="{{loading}}" class="info-module card">
     <view class="module-state">
@@ -23,9 +21,8 @@
       <view class="module-header">
         <view class="module-heading">
           <text class="module-title">账号信息</text>
-          <text class="module-sub">此刻的登录状态</text>
+          
         </view>
-        <text class="status-pill {{statusTone}}">{{statusText}}</text>
       </view>
 
       <view class="info-list">
@@ -48,9 +45,7 @@
       <view class="module-header">
         <view class="module-heading">
           <text class="module-title">手机号管理</text>
-          <text class="module-sub">仅用于联系或身份核验</text>
         </view>
-        <text class="status-pill {{bound ? 'status-pill--ok' : 'status-pill--warn'}}">{{bound ? '已绑定' : '未绑定'}}</text>
       </view>
 
       <text class="phone-hint">手机号只用于需要联系或身份核验的功能。普通打卡无需绑定。</text>
@@ -102,7 +97,7 @@
       </view>
       <view class="danger-explainer">
         <text class="danger-explainer-title">注销后，账号无法恢复</text>
-        <text class="danger-explainer-body">{{deletionHint}}与退出登录不同，注销后再次登录将创建新账号。</text>
+        <text class="danger-explainer-body">{{deletionHint}}注销后再次登录将创建新账号。</text>
       </view>
       <view wx:if="{{deletionLoading}}" class="module-state">
         <text class="module-state-text">正在检查可否注销…</text>
@@ -125,8 +120,6 @@
       <text wx:if="{{deletionNotice}}" class="notice notice--error">{{deletionNotice}}</text>
   </view>
 
-  <view class="page-end">
-    <view class="end-rule"></view>
-    <text class="end-text">易合打卡</text>
-  </view>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>
+<app-overlay theme-icons="{{appThemeIcons}}" id="appOverlay" theme-style="{{appThemeStyle}}" />

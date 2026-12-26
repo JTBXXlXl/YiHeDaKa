@@ -1,8 +1,10 @@
-<view class="page safe-bottom nudge-page">
+<view class="page safe-bottom nudge-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
   <view class="hero">
     <text class="hero-mark">NUDGE</text>
     <text class="hero-title">{{pageTitle}}</text>
-    <text class="hero-sub">{{activityTitle || '打卡任务'}}</text>
+    <text class="hero-sub">{{activityTitle || '打卡活动'}}</text>
   </view>
 
   <view wx:if="{{loading}}" class="state-card">正在读取未完成名单…</view>
@@ -75,11 +77,11 @@
 
     <view wx:if="{{items.length}}" class="list-card">
       <view wx:for="{{items}}" wx:key="userId" class="member-row">
-        <image
+        <theme-image theme-id="{{appThemeId}}" kind="avatar"
           class="avatar"
-          src="{{item.avatarUrl || '/assets/icons/user.svg'}}"
+          src="{{item.avatarUrl}}"
           mode="aspectFill"
-        ></image>
+         />
         <view class="member-copy">
           <text class="member-name">{{item.displayName}}</text>
           <text class="member-meta">今日已催 {{item.sentToday}} 次</text>
@@ -105,4 +107,5 @@
       </view>
     </view>
   </block>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>

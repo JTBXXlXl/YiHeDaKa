@@ -2,7 +2,7 @@
 .tool-btn {
   margin: 0;
   min-height: 80rpx;
-  color: var(--color-primary);
+  color: var(--color-primary-strong);
   background: var(--color-primary-soft);
   border: 2rpx solid var(--color-primary-border);
   border-radius: 16rpx;
@@ -29,7 +29,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--color-primary);
+  color: var(--color-primary-strong);
   font-size: 22rpx;
 }
 .meta { flex: 1; min-width: 0; }
@@ -51,7 +51,25 @@
 }
 .progress-bar { height: 100%; background: var(--color-primary); }
 .error { display: block; margin-top: 8rpx; color: var(--color-danger); font-size: 22rpx; }
-.actions { display: flex; flex-direction: column; gap: 8rpx; flex: 0 0 auto; }
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  flex: 0 0 auto;
+}
+.icon-btn {
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.action-icon {
+  width: 32rpx;
+  height: 32rpx;
+}
 .mini-btn {
   margin: 0;
   min-height: 56rpx;
@@ -61,6 +79,23 @@
   border-radius: 12rpx;
   font-size: 22rpx;
 }
-.mini-btn.danger { color: var(--color-danger); }
 .preview { width: 100%; margin-top: 20rpx; border-radius: 16rpx; background: #000; }
 .cover { width: 100%; margin-top: 16rpx; border-radius: 16rpx; }
+
+/* V4: consistent controls, upload states and touch areas. */
+.tool-btn { min-height: 88rpx; border-radius: 24rpx; }
+.tool-btn[disabled] { color: var(--color-text-tertiary); background: var(--color-disabled); border-color: var(--color-border); }
+.item { padding: 24rpx; border-radius: 28rpx; border-width: 1px; }
+.thumb, .file-icon { border-radius: 20rpx; }
+.hint, .sub, .error { font-size: 24rpx; line-height: 1.6; }
+.icon-btn { width: 88rpx; height: 88rpx; border-radius: 24rpx; }
+.action-icon { width: 36rpx; height: 36rpx; }
+.actions { gap: 0; }
+.progress-bar { transition: width var(--motion-feedback, 0ms) ease; }
+@media (prefers-reduced-motion: reduce) { .progress-bar { transition: none; } }
+
+/* Compact, consistent previews; file names and upload state remain outside the image. */
+.uploader .item .thumb { display:block; width:144rpx; height:144rpx; min-width:144rpx; flex:0 0 144rpx; border-radius:20rpx; overflow:hidden; background:var(--color-media-surface, #f5f3f9); }
+.uploader .tool-btn, .uploader .mini-btn { color:var(--color-button-text, #7452a5); background:#fff; border:1px solid var(--color-upload-border, #c9b9df); border-radius:24rpx; }
+.uploader .tool-btn:active, .uploader .mini-btn:active { background:var(--color-button-pressed, #f4effb); }
+.uploader .tool-btn[disabled], .uploader .mini-btn[disabled] { color:var(--color-text-tertiary); background:var(--color-disabled); border-color:transparent; }

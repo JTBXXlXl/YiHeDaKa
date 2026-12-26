@@ -13,11 +13,18 @@ const {
 } = require('../.test-build/services/activities.js');
 
 describe('activity rules and capabilities', () => {
-  const base = { type: 'CHECKIN', title: '每日阅读', timezone: 'Asia/Shanghai', startAt: '2026-11-14T09:00:00+08:00', rules: defaultRules('CHECKIN') };
-  it('converges checkin and signin content rules', () => {
+  const base = {
+    type: 'CHECKIN',
+    title: '每日阅读',
+    timezone: 'Asia/Shanghai',
+    targetCheckinDays: 7,
+    startAt: '2026-11-14T09:00:00+08:00',
+    endAt: '2026-11-20T18:00:00+08:00',
+    rules: defaultRules('CHECKIN'),
+  };
+  it('accepts checkin rules and rejects signin as unsupported', () => {
     assert.equal(validateActivity(base), '');
-    assert.equal(validateActivity({ ...base, type: 'SIGNIN', rules: defaultRules('SIGNIN') }), '');
-    assert.match(validateActivity({ ...base, type: 'SIGNIN' }), /签到不能要求内容/);
+    assert.match(validateActivity({ ...base, type: 'SIGNIN', rules: defaultRules('SIGNIN') }), /不再支持签到/);
     assert.match(validateActivity({ ...base, rules: { ...base.rules, contentRule: defaultRules('SIGNIN').contentRule } }), /至少启用/);
   });
   it('accepts reading audio contentRule and counts audio as enabled type', () => {
@@ -61,7 +68,7 @@ describe('activity rules and capabilities', () => {
           },
         },
       }),
-      /签到不能要求内容/,
+      /不再支持签到/,
     );
   });
   it('rejects invalid dates, frequency and daily limits', () => {
@@ -69,7 +76,14 @@ describe('activity rules and capabilities', () => {
     assert.match(validateActivity({ ...base, rules: { ...base.rules, frequencyType: 'WEEKLY', weekdays: [8] } }), /星期/);
     assert.match(validateActivity({ ...base, rules: { ...base.rules, dailySubmissionLimit: 11 } }), /1–10/);
     assert.match(validateActivity({ ...base, rules: { ...base.rules, frequencyType: 'CUSTOM' } }), /自定义频率需要日期/);
-    assert.equal(validateActivity({ ...base, rules: { ...base.rules, frequencyType: 'CUSTOM', customDates: ['2026-11-16'] } }), '');
+    assert.equal(
+      validateActivity({
+        ...base,
+        targetCheckinDays: 1,
+        rules: { ...base.rules, frequencyType: 'CUSTOM', customDates: ['2026-11-16'] },
+      }),
+      '',
+    );
     assert.equal(validateActivity({ ...base, timezone: undefined }), '');
     assert.equal(validateActivity({ ...base, timezone: 'Asia/Shanghai' }), '');
   });
@@ -81,7 +95,8 @@ describe('activity rules and capabilities', () => {
     assert.deepEqual(allowedTransitions({ ...activity, capabilities: { ...activity.capabilities, canManage: false } }), []);
   });
   it('validates target checkin days and formats progress/version copy for M12-FE-04', () => {
-    assert.equal(validateTargetCheckinDays(null), '');
+    assert.match(validateTargetCheckinDays(null), /不可清空/);
+    assert.equal(validateTargetCheckinDays(undefined), '');
     assert.equal(validateTargetCheckinDays(30), '');
     assert.match(validateTargetCheckinDays(0), /1–366/);
     assert.match(validateTargetCheckinDays(400), /1–366/);
@@ -92,8 +107,14 @@ describe('activity rules and capabilities', () => {
     assert.match(formatRuleVersionHint(2, '2026-11-18T01:00:00.000Z'), /规则版本 v2/);
     assert.match(validateActivity({ ...base, targetCheckinDays: 400 }), /1–366/);
     assert.match(
-      validateActivity({ ...base, type: 'SIGNIN', rules: defaultRules('SIGNIN'), targetCheckinDays: 3 }),
-      /签到/,
+      validateActivity({
+        type: 'SIGNIN',
+        title: '签到活动',
+        timezone: 'Asia/Shanghai',
+        targetCheckinDays: 3,
+        rules: defaultRules('SIGNIN'),
+      }),
+      /不再支持签到/,
     );
   });
 

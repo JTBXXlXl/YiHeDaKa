@@ -1,0 +1,24 @@
+{
+  "endedAt": "2026-12-21T05:39:48.144Z",
+  "groupId": "1f55d744-89c2-43e3-beab-71009fb21d7f",
+  "results": [
+    {
+      "name": "服务协议",
+      "url": "/pages/service-agreement/index",
+      "actual": "pages/service-agreement/index",
+      "status": "PASS"
+    },
+    {
+      "name": "圈子编辑",
+      "url": "/pages/group-edit/index?id=1f55d744-89c2-43e3-beab-71009fb21d7f",
+      "actual": "pages/group-edit/index",
+      "status": "PASS"
+    },
+    {
+      "name": "圈子任务",
+      "url": "/pages/group-tasks/index?groupId=1f55d744-89c2-43e3-beab-71009fb21d7f",
+      "actual": "pages/plan-list/index",
+      "status": "FAIL"
+    }
+  ]
+}

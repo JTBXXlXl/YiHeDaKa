@@ -1,14 +1,18 @@
-<view class="page safe-bottom my-books-page">
+<view class="page safe-bottom my-books-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
   <view class="toolbar">
     <view class="search-box card">
-      <input
-        class="search-input"
-        value="{{titleQuery}}"
-        placeholder="搜索书名"
-        bindinput="onTitle"
-        confirm-type="search"
-        bindconfirm="search"
-      />
+      <view class="search-field">
+        <input
+          class="search-input"
+          value="{{titleQuery}}"
+          placeholder="搜索书名"
+          bindinput="onTitle"
+          confirm-type="search"
+          bindconfirm="search"
+        />
+      </view>
       <view class="search-action pressable" bindtap="search" aria-role="button" aria-label="搜索">
         <text class="search-action-text">搜索</text>
       </view>
@@ -44,13 +48,11 @@
         bindtap="openDetail"
       >
         <view class="book-cover {{item.coverLocalPath ? '' : 'book-cover--empty'}}">
-          <image
-            wx:if="{{item.coverLocalPath}}"
+          <theme-image theme-id="{{appThemeId}}" kind="book"
             class="book-cover-image"
             src="{{item.coverLocalPath}}"
             mode="aspectFill"
-          />
-          <text wx:else class="book-cover-placeholder">书</text>
+           />
         </view>
 
         <view class="book-body">
@@ -77,4 +79,5 @@
   </view>
 
   <text wx:if="{{notice}}" class="notice notice--error">{{notice}}</text>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>

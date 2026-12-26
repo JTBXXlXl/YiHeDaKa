@@ -1,4 +1,5 @@
-import { request } from './http';
+import { request, AppError } from './http';
+import { authStore } from '../stores/auth';
 
 export type GroupRole = 'OWNER' | 'ADMIN' | 'MEMBER';
 export type GroupMembershipAction = 'enter' | 'join' | 'apply' | 'pending' | 'none';
@@ -23,6 +24,8 @@ export interface Group {
   ownerNickname?: string | null;
   ownerAvatarUrl?: string | null;
   applicationStatus?: string | null;
+  /** 仅当前用户尚未过期的待审申请 ID；游客为 null。 */
+  applicationId?: string | null;
 }
 
 export interface GroupMember {
@@ -143,6 +146,14 @@ export function validateManagementReason(reason: string, required = false): stri
 
 export function canManageGroup(group: Group): boolean {
   return group.myRole === 'OWNER' || group.myRole === 'ADMIN';
+}
+
+/** Match the existing removal endpoint: only other ordinary, current members. */
+export function canRemoveGroupMember(group: Group, member: GroupMember, currentUserId: string): boolean {
+  return Boolean(currentUserId && member.userId && currentUserId !== member.userId) &&
+    canManageGroup(group) && (!group.status || group.status === 'ACTIVE') &&
+    (!group.myMemberStatus || group.myMemberStatus === 'ACTIVE') &&
+    member.role === 'MEMBER' && (member.status === 'ACTIVE' || member.status === 'DISABLED');
 }
 
 export function canViewMembers(group: Group): boolean {
@@ -269,16 +280,34 @@ export const groupService = {
       method: 'POST',
       showErrorToast: false,
     }),
-  /** 幂等 apply 取申请 id 后撤销（列表契约未下发 applicationId）。 */
-  withdrawPending: async (id: string) => {
-    const current = await groupService.apply(id);
-    if (!current.id) throw new Error('缺少申请 ID');
-    if (current.status !== 'PENDING') return current;
-    return request<GroupApplication>({
-      path: groupPath(id, `/applications/${encodeURIComponent(current.id)}/withdraw`),
+  /** 撤回只能消费既有申请；查询失败或旧后端缺 ID 时绝不调用 apply。 */
+  withdrawPending: async (id: string, knownApplicationId?: string | null) => {
+    const version = authStore.getSessionVersion();
+    if (!authStore.getState().isAuthenticated) throw new AppError('请先登录', 'SESSION_INVALID');
+    const assertSession = () => {
+      if (!authStore.isCurrentSession(version)) throw new AppError('登录身份已变更，请重新操作', 'SESSION_CHANGED');
+    };
+    let applicationId = typeof knownApplicationId === 'string' ? knownApplicationId.trim() : '';
+    if (!applicationId) {
+      const current = await groupService.get(id);
+      assertSession();
+      if (current.myRole || current.applicationStatus !== 'PENDING') {
+        throw new AppError('申请状态已变化，请刷新后重试', 'CONFLICT');
+      }
+      applicationId = typeof current.applicationId === 'string' ? current.applicationId.trim() : '';
+    }
+    if (!applicationId) throw new AppError('未获取到待审申请 ID，请刷新后重试', 'INVALID_RESPONSE');
+    assertSession();
+    const result = await request<{ id: string; status: string }>({
+      path: groupPath(id, `/applications/${encodeURIComponent(applicationId)}/withdraw`),
       method: 'POST',
       showErrorToast: false,
     });
+    assertSession();
+    if (!result || result.id !== applicationId || result.status !== 'WITHDRAWN') {
+      throw new AppError('撤销结果无法确认，请刷新申请状态', 'INVALID_RESPONSE');
+    }
+    return result;
   },
   removeMember: (id: string, userId: string, reason?: string) =>
     request<GroupManagementResult, { reason?: string }>({

@@ -7,6 +7,7 @@ import {
   templateService,
 } from '../../services/templates';
 import { newIdempotencyKey } from '../../utils/idempotency';
+import { validateTargetCheckinDays } from '../../services/activities';
 
 function ruleSummary(template: ActivityTemplate): string {
   const snapshot = template.ruleSnapshot;
@@ -35,8 +36,7 @@ Page({
     ruleSummary: '',
     canMaintain: false,
     title: '',
-    startAt: '',
-    endAt: '',
+    targetDaysText: '7',
     groupId: '',
   },
 
@@ -58,7 +58,7 @@ Page({
       this.setData({
         template,
         scopeLabel: templateScopeLabel(template.scope),
-        typeLabel: template.activityType === 'CHECKIN' ? '学习打卡' : '一键签到',
+        typeLabel: '学习打卡',
         ruleSummary: ruleSummary(template),
         canMaintain: canMaintainTemplate(template.scope) && template.status === 'ACTIVE',
         title: template.titleTemplate,
@@ -72,8 +72,7 @@ Page({
   },
 
   titleInput(event: WechatMiniprogram.Input) { this.setData({ title: event.detail.value }); this.pendingKey = ''; },
-  startInput(event: WechatMiniprogram.Input) { this.setData({ startAt: event.detail.value }); this.pendingKey = ''; },
-  endInput(event: WechatMiniprogram.Input) { this.setData({ endAt: event.detail.value }); this.pendingKey = ''; },
+  targetDaysInput(event: WechatMiniprogram.Input) { this.setData({ targetDaysText: event.detail.value }); this.pendingKey = ''; },
   groupInput(event: WechatMiniprogram.Input) { this.setData({ groupId: event.detail.value }); this.pendingKey = ''; },
 
   editTemplate() {
@@ -108,21 +107,17 @@ Page({
       this.setData({ error: '活动标题需为 2–100 个字' });
       return;
     }
-    if (this.data.startAt.trim() && !/(?:Z|[+-]\d{2}:\d{2})$/.test(this.data.startAt.trim())) {
-      this.setData({ error: '开始时间需含时区偏移' });
-      return;
-    }
-    if (this.data.endAt.trim() && !/(?:Z|[+-]\d{2}:\d{2})$/.test(this.data.endAt.trim())) {
-      this.setData({ error: '结束时间需含时区偏移' });
+    const targetCheckinDays = Number(this.data.targetDaysText);
+    const daysError = validateTargetCheckinDays(targetCheckinDays);
+    if (daysError) {
+      this.setData({ error: daysError });
       return;
     }
     this.setData({ busy: true, error: '' });
     try {
       if (!this.pendingKey) this.pendingKey = await newIdempotencyKey('template-use');
-      const input: { title?: string; startAt?: string; endAt?: string; groupId?: string } = {};
+      const input: { title?: string; targetCheckinDays: number; groupId?: string } = { targetCheckinDays };
       if (title) input.title = title;
-      if (this.data.startAt.trim()) input.startAt = this.data.startAt.trim();
-      if (this.data.endAt.trim()) input.endAt = this.data.endAt.trim();
       if (this.data.groupId.trim()) input.groupId = this.data.groupId.trim();
       const activity = await templateService.createActivity(this.data.id, input, this.pendingKey);
       this.pendingKey = '';

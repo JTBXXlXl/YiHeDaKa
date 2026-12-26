@@ -1,19 +1,19 @@
-<view class="page safe-bottom plan-list-page">
-  <view class="plan-heading">
-    <view class="page-title">{{groupName || '一起推进的阅读节奏'}}</view>
+<page-meta page-style="{{appThemeStyle}}" />
+<view class="page v4-page v4-light-page v4-core-page safe-bottom plan-list-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" theme-id="{{appThemeId}}" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
+  <view class="plan-summary">
+  <view wx:if="{{groupName}}" class="plan-heading">
+    <view class="page-title">{{groupName}}</view>
   </view>
 
   <view wx:if="{{items.length > 0}}" class="overview-section">
-    <view class="section-heading">
-      <text class="section-label">计划概览</text>
-    </view>
     <view class="card overview-card">
       <view class="overview-today">
         <view class="overview-metric">
-          <text class="overview-metric-label">全部</text>
+          <text class="overview-metric-label">全部计划</text>
           <view class="overview-metric-value">
             <text class="overview-metric-number">{{total}}</text>
-            <text class="overview-metric-unit">个</text>
           </view>
         </view>
         <view class="overview-vdivider" aria-hidden="true"></view>
@@ -21,19 +21,19 @@
           <text class="overview-metric-label">进行中</text>
           <view class="overview-metric-value">
             <text class="overview-metric-number">{{publishedCount}}</text>
-            <text class="overview-metric-unit">个</text>
           </view>
         </view>
         <view class="overview-vdivider" aria-hidden="true"></view>
         <view class="overview-metric">
-          <text class="overview-metric-label">任务</text>
+          <text class="overview-metric-label">计划内活动</text>
           <view class="overview-metric-value">
             <text class="overview-metric-number">{{taskTotal}}</text>
-            <text class="overview-metric-unit">项</text>
           </view>
         </view>
       </view>
     </view>
+  </view>
+
   </view>
 
   <view class="list-section">
@@ -46,13 +46,12 @@
         aria-role="button"
         aria-label="添加计划"
       >
-        <image class="section-add-icon" src="/assets/icons/add.svg" mode="aspectFit" aria-hidden="true"></image>
         <text class="section-add-label">添加计划</text>
       </view>
     </view>
 
     <view wx:if="{{loading && items.length === 0}}" class="card state-card">
-      <image class="state-icon" src="/assets/icons/calendar.svg" mode="aspectFit" aria-hidden="true"></image>
+      <image class="state-icon" src="{{appThemeIcons['calendar']}}" mode="aspectFit" aria-hidden="true"></image>
       <text class="state-title">正在整理打卡计划…</text>
       <text class="state-desc">请稍候。</text>
     </view>
@@ -64,35 +63,48 @@
     </view>
 
     <view wx:elif="{{items.length === 0}}" class="card state-card">
-      <image class="state-icon" src="/assets/icons/calendar.svg" mode="aspectFit" aria-hidden="true"></image>
+      <image class="state-icon" src="{{appThemeIcons['calendar']}}" mode="aspectFit" aria-hidden="true"></image>
       <text class="state-title">还没有打卡计划</text>
-      <text class="state-desc">可先创建计划，或直接创建独立任务。</text>
-      <button wx:if="{{canManage}}" class="primary-button state-action pressable" bindtap="createPlan">添加计划</button>
+      <text class="state-desc">先创建计划，再在计划内添加活动。</text>
     </view>
 
     <view wx:else class="card plan-panel">
-      <view
-        wx:for="{{items}}"
-        wx:key="id"
-        class="plan-row pressable"
-        data-id="{{item.id}}"
-        bindtap="openPlan"
-        aria-role="button"
+      <scroll-view
+        class="plan-scroll"
+        style="height: {{items.length < 5 ? items.length * (appThemeCategory === 'cartoon' ? 256 : 228) + 80 : scrollHeight}}rpx;"
+        scroll-y
+        enhanced
+        show-scrollbar
+        lower-threshold="80"
+        bindscrolltolower="onPlanScrollToLower"
       >
-        <view class="plan-main">
-          <text class="plan-name">{{item.name}}</text>
-          <text class="plan-meta">{{item.rangeText}} · {{item.taskCount}} 个任务</text>
+        <view class="plan-list">
+          <view
+            wx:for="{{items}}"
+            wx:key="id"
+            class="plan-row pressable"
+            data-id="{{item.id}}"
+            bindtap="openPlan"
+            aria-role="button"
+          >
+            <view class="plan-main">
+              <view class="plan-name-row">
+                <text class="plan-name">{{item.name}}</text>
+                <view class="status-pill status-pill--{{item.statusTone}}">{{item.statusLabel}}</view>
+              </view>
+              <text class="plan-meta">{{item.rangeText}}</text>
+              <view class="plan-row-footer"><text>{{item.taskCount}} 个活动</text><text class="plan-view-label">查看计划</text></view>
+            </view>
+          </view>
         </view>
-        <view class="status-pill status-pill--{{item.statusTone}}">{{item.statusLabel}}</view>
-        <image class="plan-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
-      </view>
+        <view class="plan-load-footer">
+          <text wx:if="{{loadingMore}}" class="plan-load-hint">正在加载…</text>
+          <text wx:elif="{{hasMore}}" class="plan-load-hint">上拉加载更多</text>
+          <text wx:else class="plan-load-hint">已全部加载</text>
+        </view>
+      </scroll-view>
     </view>
-
-    <button
-      wx:if="{{hasMore}}"
-      class="secondary-button more-btn pressable"
-      disabled="{{loading}}"
-      bindtap="more"
-    >加载更多</button>
   </view>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>
+<app-overlay theme-icons="{{appThemeIcons}}" id="appOverlay" theme-style="{{appThemeStyle}}" />

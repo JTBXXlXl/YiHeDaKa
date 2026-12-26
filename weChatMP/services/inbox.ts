@@ -92,7 +92,7 @@ export function mapInboxError(error: unknown): string {
 }
 
 export const inboxService = {
-  list(page = 1, pageSize = 20) {
+  list(page = 1, pageSize = 8) {
     return request<InboxListResult>({
       path: '/inbox',
       method: 'GET',

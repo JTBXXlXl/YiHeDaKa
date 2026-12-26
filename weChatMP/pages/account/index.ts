@@ -1,3 +1,4 @@
+import { showModal, showToast } from '../../utils/ui-overlay';
 import { authStore } from '../../stores/auth';
 import { phoneService, PhoneBinding } from '../../services/phone';
 import { AppError } from '../../services/http';
@@ -47,9 +48,7 @@ function formatBoundAt(raw: string): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, '0');
   const d = String(date.getDate()).padStart(2, '0');
-  const hh = String(date.getHours()).padStart(2, '0');
-  const mm = String(date.getMinutes()).padStart(2, '0');
-  return `${y}-${m}-${d} ${hh}:${mm}`;
+  return `${y}年${m}月${d}日`;
 }
 
 Page({
@@ -129,7 +128,7 @@ Page({
   confirmDeleteAccount() {
     if (this.deletionConfirmOpen || this.data.busy || this.data.deletionBusy || this.data.deletionLoading || !this.data.canDelete) return;
     this.deletionConfirmOpen = true;
-    wx.showModal({
+    showModal({
       title: accountDeletionCopy.confirmTitle,
       content: accountDeletionCopy.confirmBody,
       confirmText: accountDeletionCopy.confirmButton,
@@ -148,7 +147,7 @@ Page({
       await accountDeletionService.delete();
       clearPlatformRolesCache();
       authStore.clearSession();
-      wx.showToast({ title: accountDeletionCopy.successToast, icon: 'none' });
+      showToast({ title: accountDeletionCopy.successToast, icon: 'none' });
       wx.switchTab({ url: ROUTES.circles });
     } catch (error) {
       const notice = mapAccountDeletionError(error);
@@ -212,7 +211,7 @@ Page({
 
   confirmUnbind() {
     if (this.data.busy) return;
-    wx.showModal({
+    showModal({
       title: '解绑手机号',
       content: '解绑后，需要手机号的功能可能无法使用。确认解绑？',
       success: ({ confirm }) => {

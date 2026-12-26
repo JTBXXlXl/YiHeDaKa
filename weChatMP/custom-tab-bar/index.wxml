@@ -1,0 +1,20 @@
+<view class="tabbar tabbar--{{themeId}} {{peachMode ? 'tabbar--peach' : 'tabbar--plain'}}" style="--tab-selected-color:{{selectedColor}};" aria-role="tablist">
+  <view
+    wx:for="{{list}}"
+    wx:key="pagePath"
+    class="tab {{selected === index ? 'tab--active' : ''}} {{peachMode && selected === index ? 'tab--peach-active' : ''}}"
+    data-index="{{index}}"
+    bindtap="onSwitch"
+    aria-role="tab"
+    aria-selected="{{selected === index}}"
+    aria-label="{{item.text}}"
+  >
+    <view class="tab-pill" wx:if="{{peachMode && selected === index}}" aria-hidden="true"></view>
+    <image
+      class="tab-icon {{peachMode && selected === index ? 'tab-icon--pop' : ''}}"
+      src="{{selected === index ? item.selectedIconPath : item.iconPath}}"
+      mode="aspectFit"
+    />
+    <text class="tab-text">{{item.text}}</text>
+  </view>
+</view>

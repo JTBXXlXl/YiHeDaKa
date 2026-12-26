@@ -2,5 +2,7 @@
   "navigationBarTitleText": "打卡详情",
   "usingComponents": {
     "audio-player": "/components/audio-player/index"
-  }
+  },
+  "navigationBarBackgroundColor": "#F7F8FC",
+  "backgroundColor": "#F7F8FC"
 }

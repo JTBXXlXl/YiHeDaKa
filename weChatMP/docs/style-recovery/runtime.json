@@ -1,0 +1,11 @@
+{
+  "controllerMode": "Actual production page/controller/component JavaScript, not inert handlers. Network and storage isolated.",
+  "status": {
+    "route": "pages/circles/index",
+    "theme": "peach-soda",
+    "themeClass": "cartoon-theme cartoon-theme--peach-soda",
+    "themeVariables": true,
+    "reviewSetter": true
+  },
+  "exceptions": []
+}

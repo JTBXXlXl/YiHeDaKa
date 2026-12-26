@@ -1,8 +1,12 @@
-<view class="page safe-bottom inbox-page">
+<page-meta page-style="{{appThemeStyle}}" />
+<view class="page v4-page v4-light-page v4-secondary-page safe-bottom inbox-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" theme-id="{{appThemeId}}" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
   <view wx:if="{{!loading && !error && total > 0}}" class="inbox-actions">
-    <view class="inbox-text-action pressable {{deleting ? 'inbox-text-action--disabled' : ''}}" aria-role="button" aria-label="{{selecting ? '取消多选' : '多选站内信'}}" bindtap="toggleSelectionMode">{{selecting ? '取消' : '多选'}}</view>
+    <text class="inbox-stats">未读 {{unreadCount}} · 已读 {{readCount}}</text>
     <view class="inbox-actions-right">
-      <text class="inbox-stats">未读 {{unreadCount}} · 已读 {{readCount}}</text>
+      <view class="inbox-text-action pressable {{deleting ? 'inbox-text-action--disabled' : ''}}" aria-role="button" aria-label="{{selecting ? '取消多选' : '多选站内信'}}" bindtap="toggleSelectionMode">{{selecting ? '取消多选' : '多选'}}</view>
+      <view class="inbox-toolbar-divider" aria-hidden="true"></view>
       <view class="inbox-text-action pressable {{actionBusy || unreadCount === 0 ? 'inbox-text-action--disabled' : ''}}" aria-role="button" aria-label="全部已读" bindtap="markAllRead">全部已读</view>
     </view>
   </view>
@@ -32,19 +36,19 @@
           <text wx:if="{{item.summary}}" class="inbox-summary">{{item.summary}}</text>
           <text class="inbox-meta">{{item.timeLabel}}{{item.unread ? ' · 未读' : ''}}{{!item.canOpen ? ' · 无详情入口' : ''}}</text>
         </view>
-        <image wx:if="{{item.canOpen && !selecting}}" class="inbox-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
+        <image wx:if="{{item.canOpen && !selecting}}" class="inbox-chevron" src="{{appThemeIcons['chevron-right']}}" mode="aspectFit" aria-hidden="true"></image>
+      </view>
+      <view class="inbox-load-footer">
+        <text wx:if="{{loadingMore}}" class="inbox-load-hint">正在加载…</text>
+        <text wx:elif="{{loadMoreError}}" class="inbox-load-hint inbox-load-hint--error" bindtap="retryLoadMore">{{loadMoreError}}，点此重试</text>
+        <text wx:elif="{{hasMore}}" class="inbox-load-hint">上拉加载更多</text>
+        <text wx:else class="inbox-load-hint">已全部加载</text>
       </view>
     </view>
-    <text wx:if="{{loadMoreError}}" class="load-more-error">{{loadMoreError}}</text>
-    <button
-      wx:if="{{hasMore}}"
-      class="secondary-button more-btn pressable"
-      loading="{{loadingMore}}"
-      disabled="{{loadingMore}}"
-      bindtap="loadMore"
-    >{{loadMoreError ? '重试加载更多' : '加载更多'}}</button>
     <view wx:if="{{selecting}}" class="bulk-actions">
       <button class="bulk-delete-btn pressable" loading="{{deleting}}" disabled="{{deleting || selectedIds.length === 0}}" bindtap="deleteSelected">删除选中（{{selectedIds.length}}）</button>
     </view>
   </block>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>
+<app-overlay theme-icons="{{appThemeIcons}}" id="appOverlay" theme-style="{{appThemeStyle}}" />

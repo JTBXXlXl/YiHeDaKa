@@ -11,7 +11,6 @@ const pages = [
   ['评论与点评', '/pages/checkin-detail/index?checkinId=demo'],
   ['创建计划', '/pages/plan-create/index?groupId=demo'],
   ['创建计划任务', '/pages/activity-create/index?groupId=demo&planId=demo'],
-  ['创建独立任务', '/pages/activity-create/index?groupId=demo'],
   ['打卡提交', '/pages/checkin-submit/index?activityId=demo'],
 ];
 (async () => {

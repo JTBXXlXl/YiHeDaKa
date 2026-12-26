@@ -1,0 +1,171 @@
+{
+  "method": "TypeScript first compiled to CommonJS ES2018, then DevTools bundled Analyzer. Any buildError or dependency error fails analysis. Prepared bytes minify only JS whitespace/comments with UglifyJS; CSS/WXML/assets remain raw. This is a local build estimate, not an official upload receipt.",
+  "reportedUploadBeforeKiB": 2662,
+  "limitBytes": 2097152,
+  "beforeMainSourceBytes": 3208326,
+  "afterMainSourceBytes": 2243240,
+  "savedMainSourceBytes": 965086,
+  "afterMainPreparedBytes": 2074007,
+  "localPreparedBudgetPass": true,
+  "registeredPages": 39,
+  "dependencyErrors": 0,
+  "buildErrors": 0,
+  "packages": {
+    "main": 2243240,
+    "pages/themes": 16712,
+    "pages/profile-edit": 23081,
+    "pages/plan-list": 20743,
+    "pages/plan-detail": 55509,
+    "pages/plan-create": 22194,
+    "pages/personal-reminder": 18336,
+    "pages/member-checkins": 17174,
+    "pages/member-checkin-detail": 24503,
+    "pages/invite-create": 33520,
+    "pages/inbox": 17985,
+    "pages/help": 18781,
+    "pages/group-search": 21297,
+    "pages/group-members": 44993,
+    "pages/group-edit": 20554,
+    "pages/group-detail": 61514,
+    "pages/group-create": 20031,
+    "pages/completion-leaderboard": 19479,
+    "pages/account": 20907,
+    "feature-pages": 452957
+  },
+  "preparedPackages": {
+    "main": 2074007,
+    "pages/themes": 16059,
+    "pages/profile-edit": 18510,
+    "pages/plan-list": 18828,
+    "pages/plan-detail": 50291,
+    "pages/plan-create": 20574,
+    "pages/personal-reminder": 15941,
+    "pages/member-checkins": 14961,
+    "pages/member-checkin-detail": 20967,
+    "pages/invite-create": 28682,
+    "pages/inbox": 14357,
+    "pages/help": 17676,
+    "pages/group-search": 18738,
+    "pages/group-members": 38858,
+    "pages/group-edit": 18230,
+    "pages/group-detail": 54335,
+    "pages/group-create": 18359,
+    "pages/completion-leaderboard": 15403,
+    "pages/account": 18254,
+    "feature-pages": 378059
+  },
+  "largestMainFiles": [
+    {
+      "path": "assets/brand-logo.png",
+      "package": "main",
+      "kind": "asset",
+      "bytes": 64318,
+      "preparedBytes": 64318
+    },
+    {
+      "path": "assets/cartoon/cozy.jpg",
+      "package": "main",
+      "kind": "asset",
+      "bytes": 64012,
+      "preparedBytes": 64012
+    },
+    {
+      "path": "styles/peach-soda-v3.wxss",
+      "package": "main",
+      "kind": "code",
+      "bytes": 56206,
+      "preparedBytes": 56206
+    },
+    {
+      "path": "styles/v4-secondary.wxss",
+      "package": "main",
+      "kind": "code",
+      "bytes": 52382,
+      "preparedBytes": 52382
+    },
+    {
+      "path": "assets/cartoon/garden.jpg",
+      "package": "main",
+      "kind": "asset",
+      "bytes": 52244,
+      "preparedBytes": 52244
+    },
+    {
+      "path": "assets/cartoon/journal.jpg",
+      "package": "main",
+      "kind": "asset",
+      "bytes": 49929,
+      "preparedBytes": 49929
+    },
+    {
+      "path": "assets/cartoon/guide.jpg",
+      "package": "main",
+      "kind": "asset",
+      "bytes": 48240,
+      "preparedBytes": 48240
+    },
+    {
+      "path": "assets/cartoon/post.jpg",
+      "package": "main",
+      "kind": "asset",
+      "bytes": 43889,
+      "preparedBytes": 43889
+    },
+    {
+      "path": "assets/cartoon/celebrate.jpg",
+      "package": "main",
+      "kind": "asset",
+      "bytes": 42775,
+      "preparedBytes": 42775
+    },
+    {
+      "path": "assets/cartoon/desk.jpg",
+      "package": "main",
+      "kind": "asset",
+      "bytes": 40724,
+      "preparedBytes": 40724
+    },
+    {
+      "path": "styles/cartoon-layout.wxss",
+      "package": "main",
+      "kind": "code",
+      "bytes": 39277,
+      "preparedBytes": 39277
+    },
+    {
+      "path": "assets/cartoon/shield.jpg",
+      "package": "main",
+      "kind": "asset",
+      "bytes": 37519,
+      "preparedBytes": 37519
+    },
+    {
+      "path": "components/audio-recorder/index.js",
+      "package": "main",
+      "kind": "code",
+      "bytes": 35539,
+      "preparedBytes": 20849
+    },
+    {
+      "path": "services/books.js",
+      "package": "main",
+      "kind": "code",
+      "bytes": 27193,
+      "preparedBytes": 20089
+    },
+    {
+      "path": "pages/circles/index.wxss",
+      "package": "main",
+      "kind": "code",
+      "bytes": 22793,
+      "preparedBytes": 22793
+    },
+    {
+      "path": "styles/v4-core.wxss",
+      "package": "main",
+      "kind": "code",
+      "bytes": 22479,
+      "preparedBytes": 22479
+    }
+  ]
+}

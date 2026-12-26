@@ -16,6 +16,7 @@ import { harvestSubscribeQuota } from '../../services/reminders';
 
 interface ListItem extends NudgeCandidate {
   displayName: string;
+  avatarInitial: string;
   reasonLabel: string;
   nextHint: string;
 }
@@ -33,9 +34,11 @@ interface HistoryRow {
 }
 
 function toListItem(row: NudgeCandidate): ListItem {
+  const displayName = candidateDisplayName(row);
   return {
     ...row,
-    displayName: candidateDisplayName(row),
+    displayName,
+    avatarInitial: Array.from(displayName.trim())[0] || '成',
     reasonLabel: row.canSend ? '' : nudgeReasonLabel(row.reason),
     nextHint: row.canSend ? '' : formatNextAllowedAt(row.nextAllowedAt),
   };
@@ -79,7 +82,7 @@ Page({
   onLoad(options: { activityId?: string }) {
     const activityId = String(options.activityId || '').trim();
     if (!activityId) {
-      this.setData({ loading: false, error: '缺少任务 ID' });
+      this.setData({ loading: false, error: '缺少活动 ID' });
       return;
     }
     this.setData({ activityId });
@@ -106,7 +109,7 @@ Page({
         this.setData({
           loading: false,
           error: nudgeCopy.forbidden,
-          activityTitle: activity.title || '打卡任务',
+          activityTitle: activity.title || '打卡活动',
         });
         return;
       }
@@ -121,7 +124,7 @@ Page({
       });
       this.setData({
         loading: false,
-        activityTitle: activity.title || '打卡任务',
+        activityTitle: activity.title || '打卡活动',
         businessDate: candidates.businessDate || '',
         total: candidates.total || 0,
         sendableCount: candidates.sendableCount || 0,

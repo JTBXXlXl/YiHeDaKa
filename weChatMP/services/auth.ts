@@ -1,6 +1,8 @@
 import { authStore, CurrentUser } from '../stores/auth';
-import { isTerminalAuthError, request } from './http';
+import { AppError, assertCurrentSession, isTerminalAuthError, request, revokeSessionWithoutRefresh } from './http';
 import { resetOnboardingPromptSession } from '../utils/onboarding';
+import { applyAccountTheme, applySessionTheme, pendingAccountTheme } from './themes';
+import { getThemeRevision } from '../utils/theme';
 
 interface LoginResponse {
   accessToken: string;
@@ -19,7 +21,8 @@ function getWeChatCode(): Promise<string> {
   });
 }
 
-async function loginWithCode(code: string): Promise<CurrentUser> {
+async function loginWithCode(code: string, version: number): Promise<CurrentUser> {
+  assertCurrentSession(version);
   const session = await request<LoginResponse, { code: string }>({
     path: '/auth/wechat-login',
     method: 'POST',
@@ -27,23 +30,37 @@ async function loginWithCode(code: string): Promise<CurrentUser> {
     skipAuthRefresh: true,
     showErrorToast: false,
   });
+  assertCurrentSession(version);
   authStore.setSession(session.accessToken, session.refreshToken, session.user, session.accessExpiresAt, session.refreshExpiresAt);
-  return session.user;
+  const signedInVersion = authStore.getSessionVersion();
+  await applySessionTheme(session.user, true);
+  assertCurrentSession(signedInVersion);
+  return authStore.getState().user || session.user;
 }
 
 export async function login(): Promise<CurrentUser> {
-  return loginWithCode(await getWeChatCode());
+  const version = authStore.getSessionVersion();
+  return loginWithCode(await getWeChatCode(), version);
 }
 
 export async function restoreSession(): Promise<CurrentUser | null> {
   authStore.restore();
+  const version = authStore.getSessionVersion();
   if (!authStore.getState().isAuthenticated) return null;
+  const cachedUser = authStore.getState().user;
+  applyAccountTheme(pendingAccountTheme(cachedUser?.id) || cachedUser?.themeId);
+  const themeRevision = getThemeRevision();
   try {
     const user = await request<CurrentUser>({ path: '/auth/me', showErrorToast: false });
-    const state = authStore.getState();
-    authStore.setSession(state.accessToken, state.refreshToken, user, state.accessExpiresAt, state.refreshExpiresAt);
-    return user;
+    assertCurrentSession(version);
+    const resolvedUser = themeRevision === getThemeRevision() ? user : { ...user, themeId: authStore.getState().user?.themeId };
+    if (!authStore.updateUser(version, resolvedUser)) throw new AppError('会话身份不一致', 'SESSION_INVALID');
+    // A startup read that started before a user's theme save must not revert that choice.
+    if (themeRevision === getThemeRevision()) await applySessionTheme(user);
+    assertCurrentSession(version);
+    return authStore.getState().user || resolvedUser;
   } catch (error) {
+    if (!authStore.isCurrentSession(version)) return null;
     if (!isTerminalAuthError(error)) {
       return authStore.getState().user;
     }
@@ -53,14 +70,21 @@ export async function restoreSession(): Promise<CurrentUser | null> {
 }
 
 export async function logout(): Promise<void> {
+  const version = authStore.getSessionVersion();
   try {
     if (authStore.getState().isAuthenticated) {
       await request({ path: '/auth/logout', method: 'POST', showErrorToast: false });
     }
   } catch (error) {
+    if (isTerminalAuthError(error) && !authStore.isCurrentSession(version) && !authStore.getState().isAuthenticated) {
+      resetOnboardingPromptSession();
+      return;
+    }
+    assertCurrentSession(version);
     // 暂时性故障保留凭证，允许用户重试服务端撤销。
     if (!isTerminalAuthError(error)) throw error;
   }
+  assertCurrentSession(version);
   authStore.clearSession();
   resetOnboardingPromptSession();
 }
@@ -69,13 +93,7 @@ export async function logout(): Promise<void> {
 export function logoutImmediately(): Promise<void> {
   const accessToken = authStore.getState().accessToken;
   const response = accessToken
-    ? request<void>({
-        path: '/auth/logout',
-        method: 'POST',
-        header: { Authorization: `Bearer ${accessToken}` },
-        skipAuthRefresh: true,
-        showErrorToast: false,
-      })
+    ? revokeSessionWithoutRefresh(accessToken)
     : Promise.resolve();
   authStore.clearSession();
   resetOnboardingPromptSession();

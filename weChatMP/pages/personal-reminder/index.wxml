@@ -1,12 +1,15 @@
-<view class="page safe-bottom personal-reminder-page">
+<page-meta page-style="{{appThemeStyle}}" />
+<view class="page v4-page v4-light-page v4-secondary-page safe-bottom personal-reminder-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" theme-id="{{appThemeId}}" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
   <view wx:if="{{loading}}" class="card state-card">
     <text class="state-title">正在读取个人提醒…</text>
     <text class="state-desc">请稍候。</text>
   </view>
 
   <block wx:else>
-    <view class="page-heading">
-      <view class="page-title">{{activityTitle || '个人打卡提醒'}}</view>
+    <view wx:if="{{activityTitle}}" class="page-heading">
+      <view class="page-title">{{activityTitle}}</view>
     </view>
 
     <view wx:if="{{error}}" class="notice-banner">{{error}}</view>
@@ -17,17 +20,12 @@
           <view class="switch-copy">
             <text class="switch-title">启用个人提醒</text>
           </view>
-          <switch checked="{{enabled}}" bindchange="onEnabledChange" color="#FF2D78" />
+          <switch checked="{{enabled}}" bindchange="onEnabledChange" color="{{appThemeControl}}" />
         </view>
 
         <view class="field-block">
           <text class="field-label">提醒时刻</text>
-          <picker mode="time" value="{{remindTime}}" bindchange="onTimeChange">
-            <view class="picker-control pressable">
-              <text class="picker-value">{{remindTime}}</text>
-              <text class="picker-chevron" aria-hidden="true">›</text>
-            </view>
-          </picker>
+          <app-time-picker id="reminderTime" value="{{remindTime}}" bindchange="onTimeChange" />
         </view>
 
         <view class="field-block">
@@ -71,4 +69,6 @@
       >删除规则</button>
     </view>
   </block>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>
+<app-overlay theme-icons="{{appThemeIcons}}" id="appOverlay" theme-style="{{appThemeStyle}}" />

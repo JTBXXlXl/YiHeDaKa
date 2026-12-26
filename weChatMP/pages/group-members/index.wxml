@@ -1,27 +1,31 @@
-<view class="page safe-bottom group-members-page">
-  <view class="page-heading">
-    <view class="heading-copy">
-      <view class="page-title">圈子成员</view>
+<page-meta page-style="{{appThemeStyle}}" />
+<view class="page v4-page v4-light-page v4-secondary-page safe-bottom group-members-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" theme-id="{{appThemeId}}" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
+  <view class="page-heading members-heading">
+    <view class="members-heading-copy">
+      <text class="members-group-name">{{groupName || '圈子成员'}}</text>
+      <text class="members-group-count">{{memberCount}} 人</text>
     </view>
     <view wx:if="{{canManage}}" class="heading-aside">
       <view
         class="add-entry pressable {{showAddMenu ? 'add-entry--open' : ''}}"
         bindtap="toggleAddMenu"
         aria-role="button"
-        aria-label="更多操作"
+        aria-label="管理成员"
       >
-        <image class="add-entry-icon" src="/assets/icons/add-circle.svg" mode="aspectFit" aria-hidden="true"></image>
+        <text class="members-manage-label">管理</text>
         <view wx:if="{{applicationsTotal > 0}}" class="entry-badge">{{applicationsTotal > 99 ? '99+' : applicationsTotal}}</view>
       </view>
-      <view wx:if="{{showAddMenu}}" class="add-menu-mask" catchtouchmove="preventMove" bindtap="closeAddMenu"></view>
-      <view wx:if="{{showAddMenu}}" class="add-menu" catchtap="noop">
+      <app-sheet visible="{{showAddMenu}}" placement="popover" bindclose="closeAddMenu">
+      <view class="add-menu" style="{{addMenuStyle}}" catchtap="noop">
         <view
           class="add-menu-item pressable"
           bindtap="openApplicationsSheet"
           aria-role="button"
           aria-label="入圈申请"
         >
-          <image class="add-menu-icon" src="/assets/icons/join-apply.svg" mode="aspectFit" aria-hidden="true"></image>
+          <image class="add-menu-icon" src="{{appThemeIcons['join-apply']}}" mode="aspectFit" aria-hidden="true"></image>
           <text class="add-menu-label">入圈申请</text>
           <view wx:if="{{applicationsTotal > 0}}" class="add-menu-badge">{{applicationsTotal > 99 ? '99+' : applicationsTotal}}</view>
         </view>
@@ -32,16 +36,17 @@
           aria-role="button"
           aria-label="邀请入圈"
         >
-          <image class="add-menu-icon" src="/assets/icons/invite.svg" mode="aspectFit" aria-hidden="true"></image>
+          <image class="add-menu-icon" src="{{appThemeIcons['invite']}}" mode="aspectFit" aria-hidden="true"></image>
           <text class="add-menu-label">邀请入圈</text>
         </view>
       </view>
+      </app-sheet>
     </view>
   </view>
 
   <view class="list-section">
     <view wx:if="{{loading && items.length === 0}}" class="card state-card">
-      <image class="state-icon" src="/assets/icons/members.svg" mode="aspectFit" aria-hidden="true"></image>
+      <image class="state-icon" src="{{appThemeIcons['members']}}" mode="aspectFit" aria-hidden="true"></image>
       <text class="state-title">正在整理圈子成员…</text>
       <text class="state-desc">请稍候。</text>
     </view>
@@ -53,39 +58,41 @@
     </view>
 
     <view wx:elif="{{items.length === 0}}" class="card state-card">
-      <image class="state-icon" src="/assets/icons/members.svg" mode="aspectFit" aria-hidden="true"></image>
+      <image class="state-icon" src="{{appThemeIcons['members']}}" mode="aspectFit" aria-hidden="true"></image>
       <text class="state-title">暂无可查看的成员</text>
       <text class="state-desc">成员目录可能尚未开启，或圈子里还没有人。</text>
     </view>
 
     <view wx:else class="card list-panel">
-      <view
-        wx:for="{{items}}"
-        wx:key="userId"
-        class="member-row {{canManage ? 'pressable' : ''}}"
-        data-userid="{{item.userId}}"
-        data-nickname="{{item.displayName}}"
-        bindtap="openMemberCheckins"
-        aria-role="{{canManage ? 'button' : ''}}"
-      >
-        <view class="member-avatar">
-          <image
-            wx:if="{{item.avatarSrc}}"
-            class="member-avatar-image"
-            src="{{item.avatarSrc}}"
-            mode="aspectFill"
-          />
-          <text wx:else class="member-avatar-text">{{item.avatarInitial}}</text>
+      <view class="member-list" style="min-height: {{hasMore ? listMinHeight : 0}}rpx;">
+        <view
+          wx:for="{{items}}"
+          wx:key="userId"
+          class="member-row {{canManage ? 'pressable' : ''}}"
+          data-userid="{{item.userId}}"
+          data-nickname="{{item.displayName}}"
+          bindtap="openMemberCheckins"
+          aria-role="{{canManage ? 'button' : ''}}"
+        >
+          <view class="member-avatar">
+            <theme-image theme-id="{{appThemeId}}" kind="avatar"
+              class="member-avatar-image"
+              src="{{item.avatarSrc}}"
+              mode="aspectFill"
+             />
+          </view>
+          <view class="member-copy">
+            <text class="member-name">{{item.displayName}}</text>
+            <text class="member-role {{item.role === 'OWNER' ? 'member-role--owner' : ''}}">{{item.roleLabel}}</text>
+          </view>
+          <button wx:if="{{canManage}}" class="member-more pressable" data-userid="{{item.userId}}" catchtap="openMemberActions" disabled="{{busy}}" aria-label="{{item.displayName}}的更多操作">
+            <image class="member-more-icon" src="{{appThemeIcons['more-vertical']}}" mode="aspectFit" aria-hidden="true" />
+          </button>
         </view>
-        <view class="member-copy">
-          <text class="member-name">{{item.displayName}}</text>
-          <text wx:if="{{canManage}}" class="member-hint">查看打卡</text>
-        </view>
-        <text class="member-role">{{item.roleLabel}}</text>
       </view>
-      <view wx:if="{{loading && hasMore}}" class="list-footer">正在加载更多…</view>
+      <view wx:if="{{loadingMore}}" class="list-footer">正在加载更多…</view>
       <view wx:elif="{{error && items.length}}" class="list-footer list-footer--error">{{error}}</view>
-      <view wx:elif="{{memberCount > 0}}" class="list-count">共 {{memberCount}} 位成员</view>
+      <view wx:elif="{{hasMore}}" class="list-footer">上拉加载更多</view>
     </view>
   </view>
 
@@ -93,67 +100,91 @@
     <text class="end-bubble-text">已经到底了</text>
   </view>
 
-  <view
-    wx:if="{{showApplicationsSheet}}"
-    class="sheet-mask"
-    catchtouchmove="preventMove"
-    bindtap="closeApplicationsSheet"
-  >
+  <app-sheet visible="{{showApplicationsSheet}}" bindclose="closeApplicationsSheet">
     <view class="app-sheet" catchtap="noop">
+      <view class="app-sheet-handle" aria-hidden="true"></view>
       <view class="app-sheet-header">
         <view class="app-sheet-heading">
-          <text class="section-label">待审核申请</text>
+          <text class="app-sheet-title">待审核申请</text>
           <text wx:if="{{applicationsTotal}}" class="app-sheet-count">{{applicationsTotal}} 项</text>
         </view>
         <text class="app-sheet-close pressable" bindtap="closeApplicationsSheet">关闭</text>
       </view>
 
-      <view wx:if="{{applicationsLoading && !applications.length}}" class="card state-card sheet-empty">
-        <text class="state-title">正在加载申请…</text>
-        <text class="state-desc">请稍候。</text>
+      <view wx:if="{{applicationsLoading && !applications.length}}" class="app-state">
+        <text class="app-state-title">正在加载申请…</text>
+        <text class="app-state-desc">请稍候</text>
       </view>
 
-      <view wx:elif="{{applicationsError && !applications.length}}" class="card state-card sheet-empty">
-        <text class="state-title">申请暂时无法加载</text>
-        <text class="state-desc state-desc--error">{{applicationsError}}</text>
-        <button class="secondary-button state-action pressable" bindtap="reloadApplications">重新加载</button>
+      <view wx:elif="{{applicationsError && !applications.length}}" class="app-state">
+        <text class="app-state-title">申请暂时无法加载</text>
+        <text class="app-state-desc app-state-desc--error">{{applicationsError}}</text>
+        <view class="app-state-action pressable" bindtap="reloadApplications">重新加载</view>
       </view>
 
-      <view wx:elif="{{applications.length === 0}}" class="card state-card sheet-empty">
-        <image class="state-icon" src="/assets/icons/join-apply.svg" mode="aspectFit" aria-hidden="true"></image>
-        <text class="state-title">目前没有待审核申请</text>
-        <text class="state-desc">有人申请加入时，会显示在这里。</text>
+      <view wx:elif="{{applications.length === 0}}" class="app-state">
+        <image class="app-state-icon" src="{{appThemeIcons['join-apply']}}" mode="aspectFit" aria-hidden="true"></image>
+        <text class="app-state-title">目前没有待审核申请</text>
+        <text class="app-state-desc">有人申请加入时，会显示在这里</text>
       </view>
 
-      <view wx:else class="card sheet-list">
-        <view wx:for="{{applications}}" wx:key="id" class="request-row">
-          <view class="request-copy">
-            <text class="request-name">{{item.displayName}}</text>
-            <text class="request-hint">申请加入圈子</text>
+      <scroll-view wx:else class="app-list" scroll-y enhanced show-scrollbar="{{false}}">
+        <view
+          wx:for="{{applications}}"
+          wx:key="id"
+          class="app-card"
+        >
+          <view class="app-card-person">
+            <view class="app-avatar">
+              <theme-image theme-id="{{appThemeId}}" kind="avatar"
+                class="app-avatar-image"
+                src="{{item.avatarSrc}}"
+                mode="aspectFill"
+               />
+            </view>
+            <view class="app-meta">
+              <text class="app-name">{{item.displayName}}</text>
+              <text class="app-hint">申请加入圈子</text>
+            </view>
           </view>
-          <button
-            class="review-button pressable"
-            data-id="{{item.id}}"
-            data-decision="approve"
-            disabled="{{busy}}"
-            bindtap="review"
-          >通过</button>
-          <button
-            class="review-button review-button--plain pressable"
-            data-id="{{item.id}}"
-            data-decision="reject"
-            disabled="{{busy}}"
-            bindtap="review"
-          >拒绝</button>
+          <view class="app-actions">
+            <view
+              class="app-action app-action--reject {{busy ? 'app-action--disabled' : 'pressable'}}"
+              data-id="{{item.id}}"
+              data-decision="reject"
+              bindtap="review"
+            >拒绝</view>
+            <view
+              class="app-action app-action--approve {{busy ? 'app-action--disabled' : 'pressable'}}"
+              data-id="{{item.id}}"
+              data-decision="approve"
+              bindtap="review"
+            >通过</view>
+          </view>
         </view>
-        <button
+        <view
           wx:if="{{applicationsHasMore}}"
-          class="secondary-button more-btn pressable"
-          disabled="{{applicationsLoading || busy}}"
+          class="app-more {{applicationsLoading || busy ? 'app-action--disabled' : 'pressable'}}"
           bindtap="moreApplications"
-        >加载更多申请</button>
+        >{{applicationsLoading ? '加载中…' : '加载更多申请'}}</view>
         <text wx:if="{{applicationsError}}" class="sheet-error">{{applicationsError}}</text>
-      </view>
+      </scroll-view>
     </view>
-  </view>
+  </app-sheet>
+  <app-sheet visible="{{showMemberActions}}" bindclose="closeMemberActions">
+    <view class="member-menu" catchtap="noop">
+      <view class="member-menu-handle" />
+      <view class="member-menu-header">
+        <theme-image class="member-menu-avatar" theme-id="{{appThemeId}}" kind="avatar" src="{{memberActionTarget.avatarSrc}}" />
+        <view class="member-menu-copy"><text class="member-menu-name">{{memberActionTarget.displayName}}</text><text class="member-menu-role">{{memberActionTarget.roleLabel}}</text></view>
+      </view>
+      <button class="member-menu-action pressable" bindtap="viewSelectedMember">
+        <image class="member-menu-icon" src="{{appThemeIcons['calendar']}}" mode="aspectFit" aria-hidden="true" /><text>查看打卡记录</text><image class="member-menu-chevron" src="{{appThemeIcons['chevron-right']}}" mode="aspectFit" aria-hidden="true" />
+      </button>
+      <button wx:if="{{memberActionTarget.canRemove}}" class="member-menu-action member-menu-action--danger pressable" bindtap="removeSelectedMember" disabled="{{busy}}">移出圈子</button>
+      <button class="member-menu-cancel pressable" bindtap="closeMemberActions">取消</button>
+    </view>
+  </app-sheet>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>
+<app-overlay theme-icons="{{appThemeIcons}}" id="appOverlay" theme-style="{{appThemeStyle}}" />

@@ -1,0 +1,11 @@
+{
+  "bootstrapped": true,
+  "testHookPresent": false,
+  "pages": [
+    {
+      "route": "pages/circles/index",
+      "theme": "lemon",
+      "themeVariables": true
+    }
+  ]
+}

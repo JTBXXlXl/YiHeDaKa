@@ -6,8 +6,32 @@
   margin-bottom: 20rpx; padding: 28rpx; border-radius: 20rpx;
   background: var(--color-surface); border: 2rpx solid var(--color-border);
 }
-.error-banner { color: var(--color-danger, #c62828); font-size: 24rpx; }
+.error-banner { color: var(--color-danger, #af354b); font-size: 24rpx; }
 .content {
   color: var(--color-text); font-size: 28rpx; line-height: 1.7;
   white-space: pre-wrap; word-break: break-word;
+}
+
+/* V4 page layout: business bindings remain in the WXML. */
+.article-header {
+  margin-bottom: 28rpx;
+  padding-bottom: 28rpx;
+  border-bottom: 1px solid var(--color-border);
+}
+.article-label {
+  display: inline-block;
+  padding: 6rpx 16rpx;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
+  font-size: 22rpx;
+  line-height: 32rpx;
+}
+.article-title {
+  display: block;
+  margin-top: 20rpx;
+  color: var(--color-text);
+  font-size: 34rpx;
+  font-weight: 600;
+  line-height: 50rpx;
 }

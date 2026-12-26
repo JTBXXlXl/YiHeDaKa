@@ -1,0 +1,81 @@
+{
+  "pages/circles/index": {
+    "category": "cartoon",
+    "errorState": false,
+    "renderedCards": 2,
+    "screenshot": "circles.png"
+  },
+  "pages/profile/index": {
+    "category": "cartoon",
+    "errorState": false,
+    "renderedCards": 1,
+    "screenshot": "profile.png"
+  },
+  "pages/profile-edit/index": {
+    "category": "cartoon",
+    "errorState": false,
+    "renderedCards": 1,
+    "screenshot": "profile-edit.png"
+  },
+  "pages/personal-reminder/index": {
+    "category": "cartoon",
+    "errorState": false,
+    "renderedCards": 1,
+    "screenshot": "personal-reminder.png"
+  },
+  "pages/group-detail/index": {
+    "category": "cartoon",
+    "errorState": false,
+    "renderedCards": 2,
+    "screenshot": "group-detail.png"
+  },
+  "pages/group-members/index": {
+    "category": "cartoon",
+    "errorState": false,
+    "renderedCards": 1,
+    "screenshot": "group-members.png"
+  },
+  "pages/plan-detail/index": {
+    "category": "cartoon",
+    "errorState": false,
+    "renderedCards": 2,
+    "screenshot": "plan-detail.png"
+  },
+  "feature-pages/activity-create/index": {
+    "category": "cartoon",
+    "errorState": false,
+    "renderedCards": 2,
+    "screenshot": "activity-create.png"
+  },
+  "pages/invite-create/index": {
+    "category": "cartoon",
+    "errorState": false,
+    "renderedCards": 1,
+    "screenshot": "invite-create.png"
+  },
+  "pages/checkin-versions/index": {
+    "category": "cartoon",
+    "errorState": false,
+    "renderedCards": 2,
+    "screenshot": "checkin-versions.png"
+  },
+  "pages/group-search/index": {
+    "error": ""
+  },
+  "pages/group-edit/index": {
+    "category": "cartoon",
+    "errorState": false,
+    "renderedCards": 1,
+    "screenshot": "group-edit.png",
+    "cover": {
+      "width": 112,
+      "height": 149
+    }
+  },
+  "pages/group-create/index": {
+    "category": "cartoon",
+    "errorState": false,
+    "renderedCards": 2,
+    "screenshot": "group-create.png"
+  }
+}

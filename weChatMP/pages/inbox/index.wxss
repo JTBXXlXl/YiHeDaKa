@@ -30,7 +30,7 @@
   justify-content: center;
   height: 64rpx;
   padding: 0 5rpx;
-  color: var(--color-brand, #ff2d78);
+  color: var(--color-brand, #BDA6F2);
   font-size: 26rpx;
   line-height: 1.4;
 }
@@ -53,8 +53,8 @@
 }
 
 .inbox-checkbox--checked {
-  border-color: var(--color-brand, #ff2d78);
-  background: var(--color-brand, #ff2d78);
+  border-color: var(--color-brand, #BDA6F2);
+  background: var(--color-brand, #BDA6F2);
 }
 
 .bulk-actions {
@@ -64,7 +64,7 @@
 .bulk-delete-btn {
   width: 100%;
   color: #fff;
-  background: #e53935;
+  background: #af354b;
   border-radius: 16rpx;
   font-size: 28rpx;
 }
@@ -84,7 +84,7 @@
 }
 
 .error-banner {
-  color: var(--color-danger, #c62828);
+  color: var(--color-danger, #af354b);
   font-size: 24rpx;
 }
 
@@ -92,11 +92,18 @@
   margin-top: 16rpx;
 }
 
-.load-more-error {
-  display: block;
-  margin: 12rpx 0;
-  color: var(--color-danger, #c62828);
-  font-size: 24rpx;
+.inbox-load-footer {
+  padding: 8rpx 0 4rpx;
+  text-align: center;
+}
+
+.inbox-load-hint {
+  color: var(--color-text-tertiary);
+  font-size: 22rpx;
+}
+
+.inbox-load-hint--error {
+  color: var(--color-danger, #af354b);
 }
 
 .state-card.empty {
@@ -109,12 +116,10 @@
   align-items: center;
   gap: 16rpx;
   padding: 20rpx 0;
-  border-bottom: 2rpx solid var(--color-border);
 }
 
-.inbox-row:last-child {
-  border-bottom: none;
-  padding-bottom: 0;
+.inbox-row + .inbox-row {
+  border-top: 2rpx solid var(--color-border);
 }
 
 .inbox-row:first-child {
@@ -122,7 +127,7 @@
 }
 
 .inbox-row--unread .inbox-kind {
-  color: var(--color-brand, #ff2d78);
+  color: var(--color-brand, #BDA6F2);
 }
 
 .inbox-copy {
@@ -157,6 +162,49 @@
   flex-shrink: 0;
 }
 
-.more-btn {
-  margin-top: 8rpx;
+
+/* V4 page layout: business bindings remain in the WXML. */
+
+/* A quiet inline toolbar keeps focus on the messages. */
+.v4-page.page.v4-secondary-page.inbox-page .inbox-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4rpx 16rpx;
+  margin: 0 0 20rpx;
+  min-height: 72rpx;
 }
+.v4-page.page.v4-secondary-page.inbox-page .inbox-actions .inbox-stats {
+  flex: 0 1 auto;
+  color: var(--color-text-secondary);
+  font-size: 22rpx;
+  line-height: 34rpx;
+}
+.v4-page.page.v4-secondary-page.inbox-page .inbox-actions-right {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  margin-left: auto;
+  gap: 8rpx;
+}
+.v4-page.page.v4-secondary-page.inbox-page .inbox-text-action {
+  width: auto;
+  min-width: 72rpx;
+  min-height: 72rpx;
+  padding: 0 12rpx;
+  border: 0;
+  border-radius: 12rpx;
+  background: transparent;
+  color: var(--color-primary-strong);
+  font-size: 24rpx;
+  line-height: 36rpx;
+  font-weight: 500;
+}
+.v4-page.page.v4-secondary-page.inbox-page .inbox-actions-right .inbox-text-action:last-child { padding-right: 0; }
+.v4-page.page.v4-secondary-page.inbox-page .inbox-toolbar-divider {
+  flex: 0 0 1px;
+  width: 1px;
+  height: 22rpx;
+  background: var(--color-border);
+}
+.v4-page.page.v4-secondary-page.inbox-page .inbox-text-action--disabled { color: var(--color-text-tertiary); opacity: .6; }

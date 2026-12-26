@@ -1,0 +1,3215 @@
+{
+  "scope": "Local decoding/structure checks; not a device rendering claim.",
+  "files": [
+    {
+      "file": "assets/brand-logo.png",
+      "check": "raster fully decoded",
+      "width": 400,
+      "height": 400
+    },
+    {
+      "file": "assets/cartoon/celebrate.jpg",
+      "check": "raster fully decoded",
+      "width": 1080,
+      "height": 360
+    },
+    {
+      "file": "assets/cartoon/cozy.jpg",
+      "check": "raster fully decoded",
+      "width": 1080,
+      "height": 360
+    },
+    {
+      "file": "assets/cartoon/desk.jpg",
+      "check": "raster fully decoded",
+      "width": 1080,
+      "height": 360
+    },
+    {
+      "file": "assets/cartoon/garden.jpg",
+      "check": "raster fully decoded",
+      "width": 1080,
+      "height": 360
+    },
+    {
+      "file": "assets/cartoon/guide.jpg",
+      "check": "raster fully decoded",
+      "width": 1080,
+      "height": 360
+    },
+    {
+      "file": "assets/cartoon/journal.jpg",
+      "check": "raster fully decoded",
+      "width": 1080,
+      "height": 360
+    },
+    {
+      "file": "assets/cartoon/post.jpg",
+      "check": "raster fully decoded",
+      "width": 1080,
+      "height": 360
+    },
+    {
+      "file": "assets/cartoon/shield.jpg",
+      "check": "raster fully decoded",
+      "width": 1080,
+      "height": 360
+    },
+    {
+      "file": "assets/cartoon/trail.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/activity.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/add-circle.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/add.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/application-review.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/audio-wave.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/bell.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/book.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/calendar.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/cancel-x.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/checkin-review.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/chevron-down.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/chevron-right.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/comment.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/compose-file.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/compose-image.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/compose-mic.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/dialog-note.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/dialog-warning.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/edit-circle.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/edit-pen.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/edit-profile.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/file-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/group-create.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/group-search.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/group.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/heart-filled.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/heart.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/help.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/home.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/image-delete.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/inbox-bell.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/invite.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/join-apply.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/leaderboard-rank-1.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/leaderboard-rank-2.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/leaderboard-rank-3.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/leaderboard.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/lock.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/media-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/members.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/mood-bloom.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/mood-lamp.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/mood-page.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/more-vertical.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/plan.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/rank-medal-1.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/rank-medal-2.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/rank-medal-3.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/retry.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/review.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/search.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/share.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/shield.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/task.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/thumb-up.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/trash.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/user.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/video-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/voice-wave.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/icons/zoom-in.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/login/apricot.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/login/coral.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/login/grow-together.png",
+      "check": "raster fully decoded",
+      "width": 480,
+      "height": 480
+    },
+    {
+      "file": "assets/login/iris.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/login/lavender.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/login/lemon.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/login/lilac.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/login/mint.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/login/oat.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/login/rose.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/login/sage.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/login/sky.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/login/teal.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/peach-soda/reader.png",
+      "check": "raster fully decoded",
+      "width": 480,
+      "height": 320
+    },
+    {
+      "file": "assets/peach-soda/stickers/bow.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/peach-soda/stickers/bubble.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/peach-soda/stickers/heart.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/peach-soda/stickers/peach.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/peach-soda/stickers/star.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/tab/group-apricot-selected.png",
+      "check": "raster fully decoded",
+      "width": 81,
+      "height": 81
+    },
+    {
+      "file": "assets/tab/group-coral-selected.png",
+      "check": "raster fully decoded",
+      "width": 81,
+      "height": 81
+    },
+    {
+      "file": "assets/tab/group-grow-together-neutral.png",
+      "check": "raster fully decoded",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "file": "assets/tab/group-grow-together-selected.png",
+      "check": "raster fully decoded",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "file": "assets/tab/group-iris-selected.png",
+      "check": "raster fully decoded",
+      "width": 81,
+      "height": 81
+    },
+    {
+      "file": "assets/tab/group-lemon-selected.png",
+      "check": "raster fully decoded",
+      "width": 81,
+      "height": 81
+    },
+    {
+      "file": "assets/tab/group-lilac-selected.png",
+      "check": "raster fully decoded",
+      "width": 81,
+      "height": 81
+    },
+    {
+      "file": "assets/tab/group-mint-selected.png",
+      "check": "raster fully decoded",
+      "width": 81,
+      "height": 81
+    },
+    {
+      "file": "assets/tab/group-oat-selected.png",
+      "check": "raster fully decoded",
+      "width": 81,
+      "height": 81
+    },
+    {
+      "file": "assets/tab/group-peach-soda-neutral.png",
+      "check": "raster fully decoded",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "file": "assets/tab/group-peach-soda-selected.png",
+      "check": "raster fully decoded",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "file": "assets/tab/group-rose-selected.png",
+      "check": "raster fully decoded",
+      "width": 81,
+      "height": 81
+    },
+    {
+      "file": "assets/tab/group-sage-selected.png",
+      "check": "raster fully decoded",
+      "width": 81,
+      "height": 81
+    },
+    {
+      "file": "assets/tab/group-sky-selected.png",
+      "check": "raster fully decoded",
+      "width": 81,
+      "height": 81
+    },
+    {
+      "file": "assets/tab/group-teal-selected.png",
+      "check": "raster fully decoded",
+      "width": 81,
+      "height": 81
+    },
+    {
+      "file": "assets/tab/group-v4-neutral.png",
+      "check": "raster fully decoded",
+      "width": 81,
+      "height": 81
+    },
+    {
+      "file": "assets/tab/group-v4-selected.png",
+      "check": "raster fully decoded",
+      "width": 81,
+      "height": 81
+    },
+    {
+      "file": "assets/tab/user-apricot-selected.png",
+      "check": "raster fully decoded",
+      "width": 81,
+      "height": 81
+    },
+    {
+      "file": "assets/tab/user-coral-selected.png",
+      "check": "raster fully decoded",
+      "width": 81,
+      "height": 81
+    },
+    {
+      "file": "assets/tab/user-grow-together-neutral.png",
+      "check": "raster fully decoded",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "file": "assets/tab/user-grow-together-selected.png",
+      "check": "raster fully decoded",
+      "width": 96,
+      "height": 96
+    },
+    {
+      "file": "assets/tab/user-iris-selected.png",
+      "check": "raster fully decoded",
+      "width": 81,
+      "height": 81
+    },
+    {
+      "file": "assets/tab/user-lemon-selected.png",
+      "check": "raster fully decoded",
+      "width": 81,
+      "height": 81
+    },
+    {
+      "file": "assets/tab/user-lilac-selected.png",
+      "check": "raster fully decoded",
+      "width": 81,
+      "height": 81
+    },
+    {
+      "file": "assets/tab/user-mint-selected.png",
+      "check": "raster fully decoded",
+      "width": 81,
+      "height": 81
+    },
+    {
+      "file": "assets/tab/user-oat-selected.png",
+      "check": "raster fully decoded",
+      "width": 81,
+      "height": 81
+    },
+    {
+      "file": "assets/tab/user-peach-soda-neutral.png",
+      "check": "raster fully decoded",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "file": "assets/tab/user-peach-soda-selected.png",
+      "check": "raster fully decoded",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "file": "assets/tab/user-rose-selected.png",
+      "check": "raster fully decoded",
+      "width": 81,
+      "height": 81
+    },
+    {
+      "file": "assets/tab/user-sage-selected.png",
+      "check": "raster fully decoded",
+      "width": 81,
+      "height": 81
+    },
+    {
+      "file": "assets/tab/user-sky-selected.png",
+      "check": "raster fully decoded",
+      "width": 81,
+      "height": 81
+    },
+    {
+      "file": "assets/tab/user-teal-selected.png",
+      "check": "raster fully decoded",
+      "width": 81,
+      "height": 81
+    },
+    {
+      "file": "assets/tab/user-v4-neutral.png",
+      "check": "raster fully decoded",
+      "width": 81,
+      "height": 81
+    },
+    {
+      "file": "assets/tab/user-v4-selected.png",
+      "check": "raster fully decoded",
+      "width": 81,
+      "height": 81
+    },
+    {
+      "file": "assets/theme-icons/apricot/activity.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/add-circle.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/add.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/audio-wave.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/bell.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/book.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/calendar.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/checkin-review.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/comment.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/compose-file.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/compose-image.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/compose-mic.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/dialog-note.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/edit-circle.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/edit-pen.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/edit-profile.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/file-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/group-create.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/group-search.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/group.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/heart-filled.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/heart.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/help.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/home.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/image-delete.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/inbox-bell.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/invite.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/join-apply.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/leaderboard.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/lock.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/media-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/members.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/mood-bloom.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/mood-lamp.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/mood-page.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/plan.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/review.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/search.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/share.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/shield.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/task.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/thumb-up.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/user.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/video-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/voice-wave.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/apricot/zoom-in.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/activity.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/add-circle.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/add.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/audio-wave.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/bell.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/book.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/calendar.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/checkin-review.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/comment.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/compose-file.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/compose-image.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/compose-mic.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/dialog-note.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/edit-circle.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/edit-pen.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/edit-profile.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/file-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/group-create.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/group-search.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/group.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/heart-filled.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/heart.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/help.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/home.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/image-delete.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/inbox-bell.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/invite.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/join-apply.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/leaderboard.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/lock.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/media-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/members.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/mood-bloom.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/mood-lamp.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/mood-page.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/plan.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/review.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/search.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/share.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/shield.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/task.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/thumb-up.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/user.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/video-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/voice-wave.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/coral/zoom-in.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/activity.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/add-circle.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/add.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/audio-wave.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/bell.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/book.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/calendar.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/checkin-review.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/comment.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/compose-file.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/compose-image.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/compose-mic.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/dialog-note.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/edit-circle.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/edit-pen.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/edit-profile.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/file-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/group-create.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/group-search.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/group.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/heart-filled.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/heart.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/help.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/home.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/image-delete.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/inbox-bell.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/invite.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/join-apply.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/leaderboard.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/lock.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/media-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/members.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/mood-bloom.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/mood-lamp.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/mood-page.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/plan.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/review.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/search.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/share.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/shield.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/task.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/thumb-up.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/user.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/video-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/voice-wave.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/grow-together/zoom-in.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/activity.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/add-circle.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/add.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/audio-wave.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/bell.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/book.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/calendar.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/checkin-review.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/comment.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/compose-file.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/compose-image.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/compose-mic.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/dialog-note.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/edit-circle.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/edit-pen.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/edit-profile.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/file-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/group-create.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/group-search.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/group.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/heart-filled.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/heart.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/help.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/home.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/image-delete.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/inbox-bell.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/invite.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/join-apply.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/leaderboard.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/lock.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/media-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/members.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/mood-bloom.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/mood-lamp.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/mood-page.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/plan.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/review.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/search.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/share.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/shield.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/task.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/thumb-up.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/user.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/video-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/voice-wave.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/iris/zoom-in.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/activity.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/add-circle.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/add.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/audio-wave.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/bell.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/book.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/calendar.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/checkin-review.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/comment.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/compose-file.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/compose-image.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/compose-mic.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/dialog-note.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/edit-circle.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/edit-pen.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/edit-profile.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/file-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/group-create.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/group-search.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/group.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/heart-filled.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/heart.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/help.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/home.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/image-delete.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/inbox-bell.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/invite.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/join-apply.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/leaderboard.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/lock.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/media-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/members.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/mood-bloom.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/mood-lamp.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/mood-page.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/plan.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/review.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/search.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/share.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/shield.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/task.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/thumb-up.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/user.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/video-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/voice-wave.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lemon/zoom-in.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/activity.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/add-circle.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/add.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/audio-wave.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/bell.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/book.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/calendar.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/checkin-review.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/comment.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/compose-file.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/compose-image.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/compose-mic.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/dialog-note.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/edit-circle.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/edit-pen.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/edit-profile.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/file-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/group-create.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/group-search.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/group.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/heart-filled.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/heart.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/help.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/home.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/image-delete.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/inbox-bell.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/invite.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/join-apply.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/leaderboard.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/lock.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/media-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/members.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/mood-bloom.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/mood-lamp.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/mood-page.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/plan.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/review.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/search.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/share.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/shield.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/task.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/thumb-up.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/user.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/video-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/voice-wave.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/lilac/zoom-in.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/activity.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/add-circle.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/add.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/audio-wave.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/bell.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/book.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/calendar.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/checkin-review.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/comment.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/compose-file.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/compose-image.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/compose-mic.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/dialog-note.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/edit-circle.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/edit-pen.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/edit-profile.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/file-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/group-create.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/group-search.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/group.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/heart-filled.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/heart.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/help.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/home.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/image-delete.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/inbox-bell.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/invite.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/join-apply.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/leaderboard.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/lock.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/media-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/members.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/mood-bloom.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/mood-lamp.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/mood-page.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/plan.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/review.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/search.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/share.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/shield.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/task.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/thumb-up.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/user.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/video-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/voice-wave.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/mint/zoom-in.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/activity.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/add-circle.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/add.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/audio-wave.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/bell.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/book.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/calendar.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/checkin-review.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/comment.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/compose-file.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/compose-image.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/compose-mic.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/dialog-note.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/edit-circle.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/edit-pen.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/edit-profile.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/file-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/group-create.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/group-search.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/group.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/heart-filled.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/heart.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/help.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/home.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/image-delete.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/inbox-bell.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/invite.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/join-apply.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/leaderboard.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/lock.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/media-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/members.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/mood-bloom.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/mood-lamp.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/mood-page.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/plan.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/review.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/search.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/share.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/shield.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/task.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/thumb-up.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/user.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/video-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/voice-wave.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/oat/zoom-in.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/activity.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/add-circle.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/add.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/audio-wave.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/bell.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/book.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/calendar.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/checkin-review.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/comment.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/compose-file.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/compose-image.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/compose-mic.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/dialog-note.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/edit-circle.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/edit-pen.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/edit-profile.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/file-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/group-create.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/group-search.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/group.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/heart-filled.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/heart.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/help.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/home.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/image-delete.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/inbox-bell.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/invite.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/join-apply.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/leaderboard.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/lock.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/media-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/members.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/mood-bloom.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/mood-lamp.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/mood-page.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/plan.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/review.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/search.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/share.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/shield.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/task.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/thumb-up.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/user.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/video-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/voice-wave.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/peach-soda/zoom-in.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/activity.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/add-circle.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/add.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/audio-wave.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/bell.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/book.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/calendar.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/checkin-review.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/comment.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/compose-file.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/compose-image.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/compose-mic.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/dialog-note.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/edit-circle.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/edit-pen.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/edit-profile.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/file-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/group-create.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/group-search.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/group.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/heart-filled.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/heart.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/help.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/home.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/image-delete.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/inbox-bell.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/invite.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/join-apply.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/leaderboard.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/lock.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/media-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/members.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/mood-bloom.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/mood-lamp.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/mood-page.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/plan.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/review.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/search.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/share.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/shield.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/task.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/thumb-up.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/user.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/video-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/voice-wave.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/rose/zoom-in.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/activity.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/add-circle.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/add.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/audio-wave.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/bell.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/book.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/calendar.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/checkin-review.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/comment.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/compose-file.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/compose-image.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/compose-mic.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/dialog-note.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/edit-circle.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/edit-pen.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/edit-profile.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/file-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/group-create.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/group-search.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/group.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/heart-filled.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/heart.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/help.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/home.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/image-delete.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/inbox-bell.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/invite.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/join-apply.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/leaderboard.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/lock.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/media-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/members.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/mood-bloom.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/mood-lamp.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/mood-page.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/plan.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/review.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/search.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/share.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/shield.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/task.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/thumb-up.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/user.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/video-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/voice-wave.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sage/zoom-in.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/activity.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/add-circle.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/add.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/audio-wave.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/bell.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/book.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/calendar.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/checkin-review.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/comment.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/compose-file.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/compose-image.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/compose-mic.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/dialog-note.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/edit-circle.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/edit-pen.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/edit-profile.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/file-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/group-create.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/group-search.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/group.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/heart-filled.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/heart.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/help.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/home.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/image-delete.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/inbox-bell.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/invite.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/join-apply.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/leaderboard.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/lock.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/media-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/members.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/mood-bloom.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/mood-lamp.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/mood-page.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/plan.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/review.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/search.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/share.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/shield.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/task.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/thumb-up.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/user.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/video-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/voice-wave.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/sky/zoom-in.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/activity.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/add-circle.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/add.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/audio-wave.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/bell.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/book.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/calendar.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/checkin-review.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/comment.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/compose-file.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/compose-image.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/compose-mic.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/dialog-note.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/edit-circle.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/edit-pen.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/edit-profile.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/file-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/group-create.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/group-search.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/group.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/heart-filled.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/heart.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/help.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/home.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/image-delete.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/inbox-bell.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/invite.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/join-apply.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/leaderboard.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/lock.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/media-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/members.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/mood-bloom.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/mood-lamp.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/mood-page.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/plan.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/review.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/search.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/share.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/shield.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/task.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/thumb-up.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/user.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/video-placeholder.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/voice-wave.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-icons/teal/zoom-in.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/apricot/avatar.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/apricot/book.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/apricot/cover.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/apricot/image.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/coral/avatar.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/coral/book.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/coral/cover.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/coral/image.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/grow-together/avatar.jpg",
+      "check": "raster fully decoded",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "file": "assets/theme-placeholders/grow-together/book.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/grow-together/cover.jpg",
+      "check": "raster fully decoded",
+      "width": 480,
+      "height": 480
+    },
+    {
+      "file": "assets/theme-placeholders/grow-together/image.jpg",
+      "check": "raster fully decoded",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "file": "assets/theme-placeholders/iris/avatar.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/iris/book.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/iris/cover.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/iris/image.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/lavender/avatar.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/lavender/book.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/lavender/cover.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/lavender/image.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/lemon/avatar.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/lemon/book.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/lemon/cover.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/lemon/image.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/lilac/avatar.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/lilac/book.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/lilac/cover.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/lilac/image.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/mint/avatar.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/mint/book.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/mint/cover.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/mint/image.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/oat/avatar.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/oat/book.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/oat/cover.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/oat/image.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/peach-soda/avatar.jpg",
+      "check": "raster fully decoded",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "file": "assets/theme-placeholders/peach-soda/book.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/peach-soda/cover.jpg",
+      "check": "raster fully decoded",
+      "width": 480,
+      "height": 320
+    },
+    {
+      "file": "assets/theme-placeholders/peach-soda/image.jpg",
+      "check": "raster fully decoded",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "file": "assets/theme-placeholders/rose/avatar.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/rose/book.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/rose/cover.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/rose/image.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/sage/avatar.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/sage/book.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/sage/cover.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/sage/image.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/sky/avatar.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/sky/book.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/sky/cover.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/sky/image.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/teal/avatar.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/teal/book.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/teal/cover.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    },
+    {
+      "file": "assets/theme-placeholders/teal/image.svg",
+      "check": "SVG XML, dimensions and internal references valid"
+    }
+  ]
+}

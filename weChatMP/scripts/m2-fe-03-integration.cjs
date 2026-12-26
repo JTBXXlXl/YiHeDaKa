@@ -10,7 +10,6 @@ const {
   idem,
   isoIn,
   checkinRules,
-  signinRules,
   createReporter,
   ensureHealth,
   createGroup,
@@ -56,7 +55,7 @@ async function main() {
   }
 
   let checkinId = '';
-  let signinId = '';
+  let groupDraftId = '';
   const createKey = idem('fe03-checkin');
   try {
     const checkinBody = {
@@ -98,22 +97,6 @@ async function main() {
     assert(conflict.status === 409, `conflict expected 409 got ${conflict.status}`);
     r.pass('create-idempotent-conflict', conflict.json.code);
 
-    const signin = await api('/activities', {
-      method: 'POST',
-      token: owner.accessToken,
-      headers: { 'Idempotency-Key': idem('fe03-signin') },
-      body: {
-        type: 'SIGNIN',
-        title: 'FE03签到草稿',
-        timezone: 'Asia/Shanghai',
-        startAt: isoIn(1),
-        rules: signinRules(),
-      },
-    });
-    assert(signin.status === 201, `signin ${signin.status} ${JSON.stringify(signin.json)}`);
-    signinId = signin.json.data.id;
-    r.pass('create-signin-draft', signinId);
-
     const groupDraft = await api('/activities', {
       method: 'POST',
       token: owner.accessToken,
@@ -128,7 +111,8 @@ async function main() {
       },
     });
     assert(groupDraft.status === 201, `group draft ${groupDraft.status} ${JSON.stringify(groupDraft.json)}`);
-    r.pass('create-group-draft', groupDraft.json.data.id);
+    groupDraftId = groupDraft.json.data.id;
+    r.pass('create-group-draft', groupDraftId);
   } catch (error) {
     r.fail('create-activities', error.message);
   }
@@ -213,7 +197,7 @@ async function main() {
     assert(archive.json.data.status === 'ARCHIVED', `status=${archive.json.data.status}`);
     r.pass('archive', archive.json.data.status);
 
-    const forbidden = await api(`/activities/${signinId}/publish`, {
+    const forbidden = await api(`/activities/${groupDraftId || checkinId}/publish`, {
       method: 'POST',
       token: outsider.accessToken,
     });

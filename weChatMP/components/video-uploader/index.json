@@ -1,4 +1,6 @@
 {
   "component": true,
-  "usingComponents": {}
+  "usingComponents": {
+    "media-preview": "/components/media-preview/index"
+  }
 }

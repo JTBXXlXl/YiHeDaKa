@@ -1,0 +1,5 @@
+{
+  "route": "pages/login/index",
+  "theme": "grow-together",
+  "art": "/assets/login/grow-together.png"
+}

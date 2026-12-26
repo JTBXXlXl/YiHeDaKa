@@ -1,3 +1,4 @@
+import { showToast } from '../../utils/ui-overlay';
 import { ROUTES } from '../../constants/routes';
 import {
   helpService,
@@ -48,7 +49,7 @@ Page({
     try {
       const roles = await loadPlatformRoles();
       if (!canManageHelp(roles)) {
-        wx.showToast({ title: platformCopy.noPermission, icon: 'none' });
+        showToast({ title: platformCopy.noPermission, icon: 'none' });
         wx.navigateBack({ fail: () => wx.redirectTo({ url: ROUTES.platformOps }) });
         return;
       }
@@ -83,7 +84,7 @@ Page({
     try {
       await helpService.patchManageArticle(id, { status });
       await this.load();
-      wx.showToast({ title: '已更新', icon: 'success' });
+      showToast({ title: '已更新', icon: 'success' });
     } catch (error) {
       this.setData({ error: mapHelpError(error) || mapPlatformError(error) });
     } finally {

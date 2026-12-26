@@ -1,13 +1,11 @@
-<view class="page safe-bottom profile-page">
+<page-meta page-style="{{appThemeStyle}}" />
+<view class="page v4-page v4-light-page v4-secondary-page safe-bottom profile-page {{appThemeClass}}">
   <view class="custom-nav" style="padding-top: {{statusBarHeight}}px; height: {{navHeight}}px;">
-    <view class="custom-nav-inner" style="height: {{navBarHeight}}px;"></view>
+    <view class="custom-nav-inner" style="height: {{navBarHeight}}px;"><text class="custom-nav-title">我的</text></view>
   </view>
   <view style="height: {{navHeight}}px;"></view>
+  <theme-scene id="appThemeScene" theme-id="{{appThemeId}}" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
 
-  <view class="hero">
-    <text class="hero-mark">MINE</text>
-    <text class="hero-sub">把温柔留给自己，把余温留给相逢。</text>
-  </view>
 
   <view
     class="identity-card {{isAuthenticated ? 'identity-card--tappable pressable' : ''}}"
@@ -17,22 +15,19 @@
     aria-label="{{isAuthenticated ? '编辑个人信息' : ''}}"
   >
     <view class="identity-row">
-      <image
-        wx:if="{{avatarUrl}}"
+      <theme-image theme-id="{{appThemeId}}" kind="avatar"
         class="avatar avatar--image"
         src="{{avatarUrl}}"
         mode="aspectFill"
-      />
-      <view wx:else class="avatar" aria-hidden="true">{{avatarInitial}}</view>
+       />
       <view class="identity-copy">
         <text class="identity-name">{{nickname}}</text>
-        <text class="identity-caption">{{identityCaption}}</text>
-        <text wx:if="{{avatarPending}}" class="identity-caption">头像审核中，仅自己可预览</text>
+        <text wx:if="{{identityCaption && identityCaption !== '易合打卡里，你的专属角落' && identityCaption !== '登录后，把日子轻轻安放'}}" class="identity-caption">{{identityCaption}}</text>
       </view>
       <image
         wx:if="{{isAuthenticated}}"
         class="identity-chevron"
-        src="/assets/icons/chevron-right.svg"
+        src="{{appThemeIcons['chevron-right']}}"
         mode="aspectFit"
         aria-hidden="true"
       />
@@ -40,23 +35,11 @@
     <button wx:if="{{!isAuthenticated}}" class="login-button pressable" catchtap="goToLogin">立即登录</button>
   </view>
 
-  <view class="mood-stack">
-    <view class="mood-card mood-card--lamp mood-card--flip">
-      <text class="mood-glyph mood-glyph--warm" aria-hidden="true">栖</text>
-      <image class="mood-art" src="/assets/icons/mood-lamp.svg" mode="aspectFit" aria-hidden="true"></image>
-      <view class="mood-copy">
-        <text class="mood-title">半窗闲意</text>
-        <text class="mood-line">风过无痕，心事自明。</text>
-        <text class="mood-aside">圈子里的相逢，也是一种安顿。</text>
-      </view>
-    </view>
-  </view>
-
   <view class="menu-module card">
     <view class="menu-header">
       <view class="menu-heading">
         <text class="menu-module-title">设置与帮助</text>
-        <text class="menu-module-sub">账号、帮助与隐私</text>
+
       </view>
     </view>
 
@@ -72,14 +55,24 @@
         bindtap="handleMenu"
       >
         <view class="menu-icon-wrap" aria-hidden="true">
-          <image class="menu-icon" src="/assets/icons/{{item.icon}}.svg" mode="aspectFit"></image>
+          <view wx:if="{{item.key === 'themes'}}" class="theme-menu-symbol"><view/><view/><view/><view/></view>
+          <image wx:else class="menu-icon" src="{{appThemeIcons[item.icon]}}" mode="aspectFit"></image>
         </view>
         <view class="menu-copy">
           <text class="menu-title">{{item.title}}</text>
           <text wx:if="{{item.desc}}" class="menu-desc">{{item.desc}}</text>
         </view>
-        <image class="menu-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
+        <image class="menu-chevron" src="{{appThemeIcons['chevron-right']}}" mode="aspectFit" aria-hidden="true"></image>
       </view>
+      <button class="menu-row share-button" open-type="share" hover-class="menu-row--pressed" aria-label="分享">
+        <view class="menu-icon-wrap" aria-hidden="true">
+          <image class="menu-icon" src="{{appThemeIcons['share']}}" mode="aspectFit"></image>
+        </view>
+        <view class="menu-copy">
+          <text class="menu-title">分享</text>
+        </view>
+        <image class="menu-chevron" src="{{appThemeIcons['chevron-right']}}" mode="aspectFit" aria-hidden="true"></image>
+      </button>
     </view>
   </view>
 
@@ -92,30 +85,18 @@
       bindtap="openPlatformOps"
     >
       <view class="menu-icon-wrap" aria-hidden="true">
-        <image class="menu-icon" src="/assets/icons/shield.svg" mode="aspectFit"></image>
+        <image class="menu-icon" src="{{appThemeIcons['shield']}}" mode="aspectFit"></image>
       </view>
       <view class="menu-copy">
         <text class="menu-title">{{platformOpsTitle}}</text>
         <text class="menu-desc">审核与内容维护</text>
       </view>
-      <image class="menu-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
-    </view>
-  </view>
-
-  <view class="mood-card mood-card--bloom mood-card--footer">
-    <text class="mood-glyph mood-glyph--soft" aria-hidden="true">柔</text>
-    <image class="mood-art" src="/assets/icons/mood-bloom.svg" mode="aspectFit" aria-hidden="true"></image>
-    <view class="mood-copy">
-      <text class="mood-title">柔光所至</text>
-      <text class="mood-line">愿你所到之处，都有温柔可依。</text>
-      <text class="mood-aside">不必赶路，花开有时，心亦有栖。</text>
+      <image class="menu-chevron" src="{{appThemeIcons['chevron-right']}}" mode="aspectFit" aria-hidden="true"></image>
     </view>
   </view>
 
   <button wx:if="{{isAuthenticated}}" class="logout-button pressable" bindtap="handleLogout">退出登录</button>
 
-  <view class="page-end">
-    <view class="end-rule"></view>
-    <text class="end-text">易合打卡</text>
-  </view>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>
+<app-overlay theme-icons="{{appThemeIcons}}" id="appOverlay" theme-style="{{appThemeStyle}}" />

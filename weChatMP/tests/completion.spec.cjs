@@ -7,7 +7,6 @@ const {
   completionStateLabel,
   completionProgressLabel,
   completionToneClass,
-  validateGroupCompletionRule,
   mapCompletionError,
 } = require('../.test-build/services/completion.js');
 const { AppError } = require('../.test-build/services/http.js');
@@ -28,10 +27,12 @@ describe('completion helpers (M14-FE-01)', () => {
   });
 
   it('labels four states without implying circle completion by default', () => {
-    assert.equal(completionStateLabel('COMPLETED', 'TASK'), '今日已完成');
+    assert.equal(completionStateLabel('COMPLETED', 'TASK'), '已打卡');
+    assert.equal(completionStateLabel('INCOMPLETE', 'TASK'), '未打卡');
     assert.equal(completionStateLabel('INCOMPLETE', 'PLAN'), '今日未完成');
     assert.equal(completionStateLabel('NOT_REQUIRED', 'PLAN'), '今日无打卡要求');
-    assert.equal(completionStateLabel('NOT_CONFIGURED', 'GROUP'), '未配置圈子完成规则');
+    assert.equal(completionStateLabel('NOT_REQUIRED', 'TASK'), '今日无打卡要求');
+    assert.equal(completionStateLabel('NOT_CONFIGURED', 'GROUP'), '暂无圈子完成总态');
   });
 
   it('formats remaining required tasks and task day copy', () => {
@@ -63,23 +64,25 @@ describe('completion helpers (M14-FE-01)', () => {
         completedTaskCount: 0,
         validSubmissionCount: 0,
       }),
-      /圈主启用规则/,
+      /自愿参与/,
+    );
+    assert.equal(
+      completionProgressLabel({
+        state: 'NOT_REQUIRED',
+        scopeType: 'PLAN',
+        requiredTaskCount: 0,
+        completedTaskCount: 0,
+        validSubmissionCount: 0,
+      }),
+      '',
     );
   });
 
-  it('validates group rule and maps errors', () => {
-    assert.equal(
-      validateGroupCompletionRule({ enabled: true, timezone: 'Asia/Shanghai', taskIds: ['a'] }),
-      '',
-    );
-    assert.match(
-      validateGroupCompletionRule({ enabled: true, timezone: 'Asia/Shanghai', taskIds: [] }),
-      /至少选择/,
-    );
+  it('maps completion errors without circle-rule configure copy', () => {
     assert.equal(completionToneClass('COMPLETED'), 'completion--done');
     assert.equal(
       mapCompletionError(new AppError('forbidden', 'FORBIDDEN')),
-      '仅圈主可配置圈子完成规则',
+      '暂无权限查看完成状态',
     );
   });
 });

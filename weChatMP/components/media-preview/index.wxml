@@ -1,0 +1,9 @@
+<view class="media-frame custom-class media-frame--{{status}}" aria-label="{{status === 'error' ? '预览暂不可用' : label || (kind === 'video' ? '视频预览' : kind === 'file' ? '文件附件' : '图片预览')}}">
+  <view wx:if="{{status !== 'ready'}}" class="media-fallback">
+    <image wx:if="{{kind === 'video' || kind === 'file'}}" class="media-glyph" src="{{themeIcons[kind === 'video' ? 'video-placeholder' : 'file-placeholder']}}" mode="aspectFit" aria-hidden="true" />
+    <image wx:else class="media-art" src="{{fallbackSrc}}" mode="{{kind === 'cover' ? 'aspectFill' : 'aspectFit'}}" aria-hidden="true" />
+    <text wx:if="{{label || status === 'error'}}" class="media-caption">{{label || '暂不可用'}}</text>
+    <view wx:if="{{status === 'loading'}}" class="media-loading" />
+  </view>
+  <image wx:if="{{renderSrc && status !== 'error'}}" class="media-image {{status === 'ready' ? 'media-image--ready' : ''}}" src="{{renderSrc}}" data-src="{{renderSrc}}" mode="{{mode}}" bindload="loaded" binderror="failed" />
+</view>

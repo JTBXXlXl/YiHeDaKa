@@ -8,7 +8,7 @@ const categoryNames: Array<[string, string]> = [
   ['GETTING_STARTED', '开始使用'],
   ['CREATE_ACTIVITY', '圈子与活动'],
   ['CHECKIN_FILES', '打卡与附件'],
-  ['REMINDER_MAKEUP', '通知与补卡'],
+  ['REMINDER_MAKEUP', '打卡提醒'],
   ['PRIVACY_ACCOUNT', '账号与隐私'],
   ['FAQ', '常见问题'],
 ];
@@ -32,7 +32,6 @@ const entries: HelpEntry[] = [
   { code: 'CHECKIN_VIEW', categoryCode: 'CHECKIN_FILES', title: '为什么看不到其他人的打卡或附件？', content: '活动的互看规则和成员身份会影响可见范围。即使能看到打卡，某些附件或录音也可能有单独的访问限制。\n如果是自己的附件无法打开，先刷新记录；仍有问题时联系小程序客服。', keywords: ['看不到', '权限', '附件', '录音'] },
   { code: 'REMINDER_SET', categoryCode: 'REMINDER_MAKEUP', title: '如何设置个人打卡提醒？', content: '从已发布的打卡活动详情进入「个人提醒」，设置提醒时刻和星期后保存；保存时会申请一次一次性订阅额度。加入活动、打卡、签到等操作也会自动申请。也可从「我的」→「打卡与消息提醒」查看规则和剩余次数。', keywords: ['提醒', '个人提醒', '星期'] },
   { code: 'REMINDER_MISSING', categoryCode: 'REMINDER_MAKEUP', title: '开启提醒后为什么没收到微信通知？', content: '请检查提醒是否启用、选择的星期和时刻、是否还有一次性订阅可用次数，以及是否设置了当天已打卡跳过。活动结束、退出圈子或失去参与资格时，也可能不再提醒。\n从「我的」→「打卡与消息提醒」可查看额度与最近发送情况；次数用完后，在加入或打卡时再次允许订阅即可。通知实际投递还受微信平台影响。', keywords: ['收不到', '提醒', '授权', '通知'] },
-  { code: 'MAKEUP_APPLY', categoryCode: 'REMINDER_MAKEUP', title: '错过打卡后怎样补卡？', content: '只有活动允许补卡时才能申请。进入对应活动的补卡流程，选择需补的日期并提交申请；审核通过后，再按页面提示补交打卡。\n扫码签到与补卡是不同流程，不能用签到二维码代替补卡。', keywords: ['补卡', '申请', '审核', '扫码'] },
   { code: 'ACCOUNT_PHONE', categoryCode: 'PRIVACY_ACCOUNT', title: '普通打卡必须绑定手机号吗？', content: '不必。在「我的」→「账号与安全」可查看绑定状态，按需绑定、换绑或解绑微信手机号。手机号只用于需要联系或身份核验的功能；普通打卡无需绑定。\n如解绑受到当前身份或活动规则限制，页面会显示原因。', keywords: ['手机号', '绑定', '解绑', '换绑'] },
   { code: 'ACCOUNT_DELETE', categoryCode: 'PRIVACY_ACCOUNT', title: '退出登录和注销账号有什么区别？', content: '退出登录只结束当前登录状态，之后可重新登录。账号注销会立即生效且不可恢复；再次用同一微信登录会创建新账号，不会合并旧数据。\n从「我的」→「账号与安全」申请注销。提交前会检查是否存在需要先处理的圈子或平台职责，具体阻碍原因以页面提示为准。', keywords: ['退出登录', '注销', '恢复'] },
   { code: 'ACCOUNT_LOCATION', categoryCode: 'PRIVACY_ACCOUNT', title: '为什么打卡要获取位置？', content: '仅在活动规则要求位置时，打卡流程才会请求位置权限。请先确认活动要求，再按微信授权提示操作；如果拒绝授权，可能无法完成该项活动的打卡。\n普通不要求位置的活动，无需为打卡提供位置。', keywords: ['位置', '定位', '授权', '隐私'] },

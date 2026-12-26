@@ -1,4 +1,6 @@
-<view class="page safe-bottom global-board-page">
+<view class="page safe-bottom global-board-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
   <view class="board-hero">
     <view class="board-hero-top">
       <image class="board-hero-icon" src="/assets/icons/leaderboard.svg" mode="aspectFit" aria-hidden="true"></image>
@@ -103,4 +105,5 @@
       bindtap="locateMe"
     >定位到我</button>
   </view>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>

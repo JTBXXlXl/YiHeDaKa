@@ -1,27 +1,56 @@
 page {
-  /* 女性向鲜艳玫瑰主色系 */
-  --color-primary: #ff2d78;
-  --color-primary-strong: #e0105c;
-  --color-primary-soft: #ffe0ec;
-  --color-primary-border: #ffbfd4;
-  --color-accent: #ff8a3d;
-  --color-accent-soft: #fff0e6;
-  --color-cyan: #c084fc;
-  --color-cyan-soft: #f5ebff;
-  --color-success: #2f9e7a;
-  --color-danger: #e11d48;
-  --color-text: #3b1f2b;
-  --color-text-secondary: #8b5a6b;
-  --color-text-tertiary: #b07a8c;
-  --color-background: #fcfaf6;
+  /* V4 · 晴紫 × 青柚；未识别动态偏好时使用静态反馈。 */
+  --color-primary: #BDA6F2;
+  --color-on-primary: #382a55;
+  --color-button-text: #7452a5;
+  --color-button-border: #ad94ce;
+  --color-button-surface: #ffffff;
+  --color-popup-mask: rgba(37,32,52,.24);
+  --color-media-surface: #f5f3f9;
+  --color-media-border: #e5dfed;
+  --color-media-caption: #736b80;
+  --font-overlay-title: 34rpx;
+  --line-overlay-title: 52rpx;
+  --size-media-preview: 144rpx;
+  --size-media-glyph: 44rpx;
+  --radius-media-preview: 20rpx;
+  --color-primary-pressed: #ae91e8;
+  --color-primary-control: #9a7ad0;
+  --color-primary-strong: #6042c7;
+  --color-primary-soft: #f2edff;
+  --color-primary-border: #dacdf8;
+  --color-accent: #dff29a;
+  --color-accent-soft: #eff6e9;
+  --color-cyan: #6042c7;
+  --color-cyan-soft: #f2edff;
+  --color-success: #246746;
+  --color-success-soft: #eff6e9;
+  --color-danger: #af354b;
+  --color-danger-soft: #fff0f2;
+  --color-warning: #815c16;
+  --color-warning-soft: #fff4d9;
+  --color-text: #25263b;
+  --color-text-secondary: #62657a;
+  --color-text-tertiary: #777b8e;
+  --color-background: #f7f8fc;
   --color-surface: #ffffff;
-  --color-surface-muted: #f7f3ec;
-  --color-border: #f9c2d0;
-  --color-disabled: #f0a8bd;
-  --shadow-card: 0 10rpx 28rpx rgba(255, 45, 120, 0.08);
-  --radius-sm: 20rpx;
-  --radius-md: 28rpx;
-  --radius-lg: 36rpx;
+  --color-surface-muted: #f7f8fc;
+  --color-border: #e2e5ef;
+  --color-control-border: #85899e;
+  --color-disabled: #eaecf2;
+  --shadow-card: none;
+  --radius-sm: 24rpx;
+  --radius-md: 32rpx;
+  --radius-lg: 38rpx;
   --radius-pill: 999rpx;
-  --space-page: 32rpx;
+  --space-page: 40rpx;
+  --motion-press: 0ms;
+  --motion-enter: 0ms;
+  --motion-feedback: 0ms;
+}
+@media (prefers-reduced-motion: no-preference) {
+  page { --motion-press: 180ms; --motion-enter: 220ms; --motion-feedback: 240ms; }
+}
+@media (prefers-reduced-motion: reduce) {
+  page { --motion-press: 0ms; --motion-enter: 0ms; --motion-feedback: 0ms; }
 }

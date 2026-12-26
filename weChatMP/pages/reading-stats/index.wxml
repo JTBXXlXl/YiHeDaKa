@@ -1,4 +1,6 @@
-<view class="page safe-bottom reading-stats-page">
+<view class="page safe-bottom reading-stats-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
   <view class="page-heading">
     <text class="eyebrow">{{scopeLabel}}</text>
     <view class="page-title">{{title}}</view>
@@ -48,4 +50,5 @@
       <image class="link-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
     </view>
   </block>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>

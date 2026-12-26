@@ -1,4 +1,6 @@
+import { showToast } from '../../utils/ui-overlay';
 import { ROUTES } from '../../constants/routes';
+import { runPostSuccess, navigateAfterSuccess, tryAfterSuccess } from '../../utils/post-success';
 import { authStore } from '../../stores/auth';
 import { AppError } from '../../services/http';
 import { contentSafetyDraftService, savedSafetyDraftId } from '../../services/content-safety-drafts';
@@ -28,12 +30,16 @@ function errorText(error: unknown): string {
 }
 
 Page({
+  editGeneration: 0,
+  savedVersion: null as number | null,
   previewSeq: 0,
   data: {
     loading: true,
     submitting: false,
     uploading: false,
     error: '',
+    successNotice: '',
+    saveCompleted: false,
     nickname: '',
     bio: '',
     bioLength: 0,
@@ -135,17 +141,20 @@ Page({
   },
 
   onNicknameInput(event: WechatMiniprogram.Input) {
+    if (event.detail.value !== this.data.nickname) this.startNewEdit();
     this.setData({ error: '' });
     this.syncCanSave({ nickname: event.detail.value });
   },
 
   onNicknameBlur(event: WechatMiniprogram.Input) {
     const nickname = (event.detail.value || '').trim();
+    if (nickname !== this.data.nickname) this.startNewEdit();
     this.syncCanSave({ nickname });
   },
 
   onBioInput(event: WechatMiniprogram.TextareaInput) {
     const bio = event.detail.value || '';
+    if (bio !== this.data.bio) this.startNewEdit();
     this.setData({
       bio,
       bioLength: Array.from(bio).length,
@@ -158,6 +167,7 @@ Page({
     const detail = event.detail as { avatarUrl?: string };
     const path = (detail.avatarUrl || '').trim();
     if (!path) return;
+    this.startNewEdit();
     this.setData({
       avatarLocalPath: path,
       avatarPreview: path,
@@ -180,6 +190,13 @@ Page({
 
   async submit() {
     if (this.data.submitting || this.data.uploading) return;
+    if (this.savedVersion !== null) {
+      this.returnAfterSave();
+      return;
+    }
+    const version = authStore.getSessionVersion();
+    const generation = this.editGeneration;
+    const current = () => authStore.isCurrentSession(version) && this.editGeneration === generation;
     const nickname = (this.data.nickname || '').trim();
     const bio = (this.data.bio || '').trim();
     const invalid = validateProfileDraft({ nickname, bio });
@@ -202,6 +219,7 @@ Page({
           path: this.data.avatarLocalPath,
           sizeBytes: this.data.avatarSizeBytes || 1,
         });
+        if (!current()) return;
         // 落库存 fileId；短链只有约 60 秒，不能写入资料
         localPreview = this.data.avatarLocalPath;
         uploadedFileId = uploaded.fileId;
@@ -209,32 +227,54 @@ Page({
         this.setData({ uploading: false });
       }
       let profile;
-      if (this.data.safetyDraftId) {
+      const fromSafetyDraft = Boolean(this.data.safetyDraftId);
+      if (fromSafetyDraft) {
         await contentSafetyDraftService.updateProfile(this.data.safetyDraftId, payload);
+        if (!current()) return;
         profile = await contentSafetyDraftService.retryProfile(this.data.safetyDraftId);
-        await userProfileService.get();
       } else {
         profile = await userProfileService.update(payload);
       }
-      this.setData({ safetyDraftId: '' });
+      if (!current()) return;
+      this.savedVersion = version;
+      tryAfterSuccess(() => this.setData({ safetyDraftId: '', saveCompleted: true,
+        avatarLocalPath: '', successNotice: '资料已保存', error: '' }));
       const userId = authStore.getState().user?.id || '';
-      if (uploadedFileId && !profile.avatarUrl) {
-        const file = await fileService.metadata(uploadedFileId);
-        if (file.auditStatus !== 'PENDING') {
-          throw new AppError('头像暂未展示，请稍后重试', 'AVATAR_NOT_VISIBLE');
-        }
-        setPendingAvatar(userId, uploadedFileId, localPreview);
-        this.setData({ avatarLocalPath: '', avatarPreview: localPreview });
-        wx.showToast({ title: '已保存，头像审核中', icon: 'none' });
-      } else {
-        clearPendingAvatar(userId);
-        this.setData({ avatarLocalPath: '', avatarPreview: localPreview || this.data.avatarPreview });
-        wx.showToast({ title: '已保存', icon: 'success' });
-      }
-      setTimeout(() => {
-        wx.navigateBack({ delta: 1 });
-      }, 400);
+      let avatarPending = false;
+      const warnings = await runPostSuccess([
+        ...(fromSafetyDraft ? [{ label: '资料刷新', run: async () => {
+          const refreshed = await userProfileService.get();
+          return !refreshed.localSyncFailed;
+        } }] : []),
+        { label: '本地资料同步', run: () => !profile.localSyncFailed },
+        { label: '头像状态更新', run: async () => {
+          if (uploadedFileId && !profile.avatarUrl) {
+            const file = await fileService.metadata(uploadedFileId);
+            if (!current()) return;
+            if (file.auditStatus !== 'PENDING') {
+              throw new AppError('头像暂未展示，请稍后重试', 'AVATAR_NOT_VISIBLE');
+            }
+            avatarPending = true;
+            setPendingAvatar(userId, uploadedFileId, localPreview);
+            this.setData({ avatarLocalPath: '', avatarPreview: localPreview });
+          } else {
+            clearPendingAvatar(userId);
+            this.setData({ avatarLocalPath: '', avatarPreview: localPreview || this.data.avatarPreview });
+          }
+        } },
+      ], current);
+      if (!current()) return;
+      const notice = warnings.length ? `资料已保存，${warnings.join('、')}未完成，请返回资料页刷新确认`
+        : avatarPending ? '资料已保存，头像审核中' : '资料已保存';
+      tryAfterSuccess(() => this.setData({ successNotice: notice, error: '' }));
+      tryAfterSuccess(() => showToast({ title: avatarPending ? '已保存，头像审核中' : '已保存', icon: avatarPending ? 'none' : 'success' }));
+      if (!warnings.length) this.returnAfterSave();
     } catch (error) {
+      if (!current()) return;
+      if (this.savedVersion !== null) {
+        tryAfterSuccess(() => this.setData({ error: '', successNotice: '资料已保存，页面更新未完成，请返回资料页确认' }));
+        return;
+      }
       const draftId = savedSafetyDraftId(error) || this.data.safetyDraftId;
       this.setData({
         error: `${errorText(error)}${draftId ? '；修改稿已保存 7 天，可直接修改后重试' : ''}`,
@@ -244,5 +284,19 @@ Page({
     } finally {
       this.setData({ submitting: false, uploading: false });
     }
+  },
+
+  startNewEdit() {
+    this.editGeneration++;
+    this.savedVersion = null;
+    this.setData({ saveCompleted: false, successNotice: '' });
+  },
+
+  returnAfterSave() {
+    const version = this.savedVersion;
+    if (version === null || !authStore.isCurrentSession(version)) return;
+    navigateAfterSuccess(fail => wx.navigateBack({ delta: 1, fail }),
+      () => this.setData({ successNotice: `${this.data.successNotice || '资料已保存'}；返回未完成，可再次点击返回` }),
+      () => this.savedVersion === version && authStore.isCurrentSession(version));
   },
 });

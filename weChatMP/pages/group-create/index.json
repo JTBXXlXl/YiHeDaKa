@@ -1,1 +1,5 @@
-{"navigationBarTitleText":"创建圈子"}
+{
+  "navigationBarTitleText": "创建圈子",
+  "navigationBarBackgroundColor": "#F7F8FC",
+  "backgroundColor": "#F7F8FC"
+}

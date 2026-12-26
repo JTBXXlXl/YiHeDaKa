@@ -67,15 +67,14 @@ export function buildHomeStatCards(input: { maxStreak: number }): HomeStatCard[]
 }
 
 export function toTodayItem(activity: Activity, status: 'pending' | 'done'): HomeTodayItem {
-  const isSignin = activity.type === 'SIGNIN';
   return {
     id: activity.id,
     title: activity.title,
     type: activity.type,
     status,
     statusLabel: status === 'done' ? '已完成' : '待完成',
-    meta: `${isSignin ? '签到' : '打卡'} · ${activity.timezone || 'Asia/Shanghai'}`,
-    actionLabel: status === 'done' ? '查看' : isSignin ? '去签到' : '去打卡',
+    meta: `打卡 · ${activity.timezone || 'Asia/Shanghai'}`,
+    actionLabel: status === 'done' ? '查看' : '去打卡',
   };
 }
 
@@ -99,7 +98,9 @@ export async function loadHomeDashboard(now = new Date()): Promise<HomeDashboard
     activityService.list(1, 'PUBLISHED'),
   ]);
 
-  const ongoing = (activityPage.items || []).filter((item) => item.status === 'PUBLISHED');
+  const ongoing = (activityPage.items || []).filter((item) =>
+    item.status === 'PUBLISHED' && !(item.groupId && item.type === 'CHECKIN' && !item.planId),
+  );
   const checkins = ongoing.filter((item) => item.type === 'CHECKIN').slice(0, MAX_TODAY_ACTIVITY_LOOKUPS);
 
   const classified = await Promise.all(

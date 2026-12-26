@@ -1,24 +1,11 @@
-<view class="page safe-bottom plan-create-page">
-  <view class="hero">
-    <text class="hero-mark">PLAN</text>
-    <view class="hero-title-row">
-      <text class="hero-title">立一份约</text>
-      <view class="hero-glyph" aria-hidden="true">
-        <text class="hero-glyph-char hero-glyph-char--top">计</text>
-        <text class="hero-glyph-char hero-glyph-char--bottom">划</text>
-      </view>
-    </view>
-    <text class="hero-sub">把日子轻轻排开，一起往前读。</text>
-  </view>
+<page-meta page-style="{{appThemeStyle}}" />
+<view class="page v4-page v4-light-page v4-core-page safe-bottom plan-create-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" theme-id="{{appThemeId}}" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
 
   <view class="form-card form-card--identity">
-    <view class="card-head">
-      <text class="card-glyph" aria-hidden="true">约</text>
-      <text class="card-kicker">PLAN NAME</text>
-      <text class="card-lead">先给计划一个名字，再写下想一起完成的事。</text>
-    </view>
 
-    <view class="field field--first">
+    <view class="field field--first name-row">
       <text class="field-label">计划名称</text>
       <input
         class="field-control"
@@ -27,10 +14,29 @@
         placeholder="例如：十一月共读计划"
         bindinput="nameInput"
       />
+      <text class="field-counter">{{name.length}} / 60</text>
+    </view>
+
+    <view class="date-range-row">
+      <text class="field-label date-range-label">时间范围</text>
+      <view class="date-range-pickers">
+        <view class="date-range-field">
+          <view class="field-control picker-control date-range-control pressable" data-target="start" bindtap="openCalendar" aria-role="button" aria-label="选择开始日期">
+            <text class="picker-value">{{startDateText}}</text>
+          </view>
+        </view>
+        <text class="date-range-separator">—</text>
+        <view class="date-range-field">
+          <view class="field-control picker-control date-range-control date-range-control--end pressable" data-target="end" bindtap="openCalendar" aria-role="button" aria-label="选择结束日期">
+            <text class="picker-value {{endDate ? '' : 'picker-value--empty'}}">{{endDateText || '不设置结束日'}}</text>
+            <text wx:if="{{endDate}}" class="date-clear" catchtap="clearEndDate" aria-role="button" aria-label="清空结束日期">清空</text>
+          </view>
+        </view>
+      </view>
     </view>
 
     <view class="field">
-      <text class="field-label">目标说明（可选）</text>
+      <text class="field-label">目标说明</text>
       <textarea
         class="field-control description-control"
         value="{{goal}}"
@@ -38,40 +44,7 @@
         placeholder="说明本计划要达成什么"
         bindinput="goalInput"
       />
-      <text class="field-help">最多 500 字 · 计划非必选，也可先创建独立任务</text>
-    </view>
-  </view>
-
-  <view class="form-card form-card--schedule">
-    <view class="card-head">
-      <text class="card-glyph card-glyph--soft" aria-hidden="true">期</text>
-      <text class="card-kicker">SCHEDULE</text>
-      <text class="card-lead">选定开始的日子；结束日可以先留白。</text>
-    </view>
-
-    <view class="field field--first">
-      <text class="field-label">开始日期</text>
-      <picker mode="date" value="{{startDate}}" bindchange="onStartDate">
-        <view class="field-control picker-control pressable">
-          <text class="picker-value">{{startDate}}</text>
-          <text class="picker-hint">选择</text>
-        </view>
-      </picker>
-    </view>
-
-    <view class="field">
-      <text class="field-label">结束日期（可选）</text>
-      <picker mode="date" value="{{endDate || startDate}}" bindchange="onEndDate">
-        <view class="field-control picker-control pressable">
-          <text class="picker-value {{endDate ? '' : 'picker-value--empty'}}">{{endDate || '不设置结束日'}}</text>
-          <text class="picker-hint">选择</text>
-        </view>
-      </picker>
-      <view wx:if="{{endDate}}" class="clear-row">
-        <view class="clear-chip pressable" bindtap="clearEndDate" aria-role="button">
-          <text class="clear-chip-label">清除结束日期</text>
-        </view>
-      </view>
+      <text class="field-counter">{{goal.length}} / 500</text>
     </view>
   </view>
 
@@ -82,12 +55,32 @@
       loading="{{submitting}}"
       disabled="{{submitting}}"
       bindtap="submit"
-    >{{submitting ? '创建中…' : '创建草稿计划'}}</button>
-    <text class="submit-aside">发布计划不会自动发布下属任务。</text>
+    >{{submitting ? '发布中…' : '创建并发布'}}</button>
   </view>
 
-  <view class="page-end">
-    <view class="end-rule"></view>
-    <text class="end-text">易合打卡</text>
-  </view>
+  <app-sheet visible="{{showCalendar}}" bindclose="closeCalendar">
+    <view class="calendar-sheet" catchtap="noop">
+      <view class="calendar-handle"></view>
+      <view class="calendar-header">
+        <text class="calendar-title">{{dateTarget === 'start' ? '选择开始日期' : '选择结束日期'}}</text>
+        <view class="calendar-close" bindtap="closeCalendar" aria-role="button" aria-label="关闭">关闭</view>
+      </view>
+      <view class="calendar-navigation">
+        <view class="calendar-arrow" data-step="-1" bindtap="changeMonth" aria-role="button" aria-label="上个月">‹</view>
+        <text>{{calendarYear}}年{{calendarMonth}}月</text>
+        <view class="calendar-arrow" data-step="1" bindtap="changeMonth" aria-role="button" aria-label="下个月">›</view>
+      </view>
+      <view class="calendar-grid">
+        <text wx:for="{{weekdays}}" wx:key="*this" class="calendar-weekday">{{item}}</text>
+      </view>
+      <view class="calendar-grid">
+        <view wx:for="{{calendarDays}}" wx:key="key" class="calendar-cell" data-date="{{item.date}}" bindtap="selectDate">
+          <text class="calendar-day {{item.date && item.date === draftDate ? 'calendar-day--selected' : ''}}">{{item.day}}</text>
+        </view>
+      </view>
+    </view>
+  </app-sheet>
+
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>
+<app-overlay theme-icons="{{appThemeIcons}}" id="appOverlay" theme-style="{{appThemeStyle}}" />

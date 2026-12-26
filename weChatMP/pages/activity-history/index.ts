@@ -22,7 +22,7 @@ function statusLabelOf(status: ActivityStatus): string {
 function toRow(item: Activity): ActivityRow {
   return {
     ...item,
-    typeLabel: item.type === 'CHECKIN' ? '打卡' : '签到',
+    typeLabel: '打卡',
     statusLabel: statusLabelOf(item.status),
   };
 }

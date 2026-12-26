@@ -1,3 +1,11 @@
+import {
+  beginPageRequest,
+  invalidatePageRequests,
+  pausePageRequests,
+  resumePageRequests,
+  disposePageRequests,
+  pageRequestsActive,
+} from '../../utils/page-requests';
 import { activityService, type Activity } from '../../services/activities';
 import {
   canViewCompletionStats,
@@ -11,7 +19,6 @@ import {
   type CompletionStatsPeriod,
   type CompletionStatsScope,
 } from '../../services/completion-statistics';
-import { ROUTES } from '../../constants/routes';
 import { groupService, type Group, type GroupMember } from '../../services/groups';
 import {
   groupMemberCategoryService,
@@ -43,6 +50,12 @@ interface TotalsView {
 }
 
 Page({
+  onHide() {
+    pausePageRequests(this);
+  },
+  onUnload() {
+    disposePageRequests(this);
+  },
   data: {
     groupId: '',
     loading: true,
@@ -62,7 +75,7 @@ Page({
     scopeTabs: [
       { key: 'GROUP', label: '圈子' },
       { key: 'PLAN', label: '计划' },
-      { key: 'TASK', label: '任务' },
+      { key: 'TASK', label: '活动' },
     ],
     periodTabs: [
       { key: 'DAY', label: '按日' },
@@ -91,6 +104,8 @@ Page({
   },
 
   onLoad(options: { groupId?: string; id?: string }) {
+    resumePageRequests(this);
+    if (!pageRequestsActive(this)) return;
     const range = defaultSummaryRange();
     this.setData({
       groupId: options.groupId || options.id || '',
@@ -100,6 +115,15 @@ Page({
   },
 
   onShow() {
+    resumePageRequests(this);
+    if (!pageRequestsActive(this)) return;
+    this.setData({
+      loading: false,
+      loadingMore: false,
+      querying: false,
+      feedLoading: false,
+      interactionLoading: false,
+    });
     if (this.data.groupId) void this.load();
   },
 
@@ -108,17 +132,25 @@ Page({
   },
 
   async load() {
+    if (!pageRequestsActive(this)) return;
+    invalidatePageRequests(this, ['stats-query', 'stats-filters']);
+    this.setData({ querying: false });
     if (!this.data.groupId) {
       this.setData({ loading: false, error: '缺少圈子 ID' });
       return;
     }
+    const ticket = beginPageRequest(this, 'stats-load', () => this.data.groupId);
     this.setData({ loading: true, error: '' });
     try {
       const group = await groupService.get(this.data.groupId);
+      if (!ticket.current()) return;
       const canView = canViewCompletionStats(group);
       this.setData({ group, canView });
       if (!canView) {
         this.setData({
+          rows: [],
+          totals: null,
+          hasMore: false,
           error:
             group.status === 'DISSOLVED'
               ? completionStatsCopy.dissolved
@@ -127,17 +159,25 @@ Page({
         return;
       }
       await this.loadFilters();
+      if (!ticket.current()) return;
       await this.query(1);
+      if (!ticket.current()) return;
     } catch (error) {
+      if (!ticket.current()) return;
       this.setData({
-        error: mapCompletionStatsError(error, { dissolved: this.data.group?.status === 'DISSOLVED' }),
+        error: mapCompletionStatsError(error, {
+          dissolved: this.data.group?.status === 'DISSOLVED',
+        }),
       });
     } finally {
+      if (!ticket.current()) return;
       this.setData({ loading: false });
     }
   },
 
   async loadFilters() {
+    if (!pageRequestsActive(this)) return;
+    const ticket = beginPageRequest(this, 'stats-filters', () => this.data.groupId);
     const [plansRes, tasksRes, membersRes, categories] = await Promise.all([
       planService.list(this.data.groupId, 1, 50).catch(() => ({ items: [] as Plan[] })),
       activityService
@@ -148,11 +188,14 @@ Page({
       })),
       groupMemberCategoryService.list(this.data.groupId).catch(() => [] as MemberCategory[]),
     ]);
+    if (!ticket.current()) return;
     const plans = (plansRes.items || [])
       .filter((item) => item.status === 'PUBLISHED' || item.status === 'ENDED')
       .map((item) => ({ id: item.id, title: item.name || item.id }));
     const tasks = (tasksRes.items || [])
-      .filter((item) => item.type === 'CHECKIN' && item.status !== 'DRAFT' && item.status !== 'ARCHIVED')
+      .filter(
+        (item) => item.type === 'CHECKIN' && item.status !== 'DRAFT' && item.status !== 'ARCHIVED',
+      )
       .map((item) => ({ id: item.id, title: item.title || item.id }));
     const members: Option[] = [
       { id: '', title: '全部成员' },
@@ -165,6 +208,14 @@ Page({
       { id: '', title: '全部分组' },
       ...categories.map((item) => ({ id: item.id, title: item.name })),
     ];
+    const memberIndex = Math.max(
+      0,
+      members.findIndex((item) => item.id === this.data.memberId),
+    );
+    const categoryIndex = Math.max(
+      0,
+      cats.findIndex((item) => item.id === this.data.categoryId),
+    );
     this.setData({
       plans,
       tasks,
@@ -172,8 +223,10 @@ Page({
       categories: cats,
       memberOptions: members,
       categoryOptions: cats,
-      memberIndex: 0,
-      categoryIndex: 0,
+      memberIndex,
+      memberId: members[memberIndex].id,
+      categoryIndex,
+      categoryId: cats[categoryIndex].id,
     });
     this.applyScope(this.data.scopeType, this.data.scopeId, plans, tasks);
   },
@@ -246,15 +299,22 @@ Page({
   },
 
   onFrom(event: WechatMiniprogram.PickerChange) {
+    this.invalidateQuery();
     this.setData({ from: String(event.detail.value || '') });
   },
 
   onTo(event: WechatMiniprogram.PickerChange) {
+    this.invalidateQuery();
     this.setData({ to: String(event.detail.value || '') });
   },
 
   applyRange() {
     void this.query(1);
+  },
+
+  invalidateQuery() {
+    invalidatePageRequests(this, ['stats-query']);
+    this.setData({ querying: false, rows: [], totals: null, hasMore: false });
   },
 
   toBucketView(item: CompletionStatsBucket): BucketView {
@@ -270,7 +330,20 @@ Page({
   },
 
   async query(page: number) {
-    if (!this.data.canView || this.data.querying) return;
+    if (!pageRequestsActive(this)) return;
+    if (!this.data.canView || (page > 1 && this.data.querying)) return;
+    const ticket = beginPageRequest(this, 'stats-query', () => [
+      this.data.groupId,
+      this.data.scopeType,
+      this.data.scopeId,
+      this.data.periodType,
+      this.data.from,
+      this.data.to,
+      this.data.memberId,
+      this.data.categoryId,
+      this.data.canView,
+    ]);
+    if (page === 1) this.setData({ rows: [], totals: null, hasMore: false });
     this.setData({ querying: true, error: page === 1 ? '' : this.data.error });
     try {
       const result = await completionStatisticsService.query(this.data.groupId, {
@@ -284,6 +357,7 @@ Page({
         page,
         pageSize: 50,
       });
+      if (!ticket.current()) return;
       const rows = (result.items || []).map((item) => this.toBucketView(item));
       this.setData({
         rows: page === 1 ? rows : [...this.data.rows, ...rows],
@@ -302,6 +376,7 @@ Page({
         emptyText: completionStatsCopy.empty,
       });
     } catch (error) {
+      if (!ticket.current()) return;
       this.setData({
         error: mapCompletionStatsError(error, {
           dissolved: this.data.group?.status === 'DISSOLVED',
@@ -310,6 +385,7 @@ Page({
         totals: page === 1 ? null : this.data.totals,
       });
     } finally {
+      if (!ticket.current()) return;
       this.setData({ querying: false });
     }
   },
@@ -319,21 +395,4 @@ Page({
     void this.query(this.data.page + 1);
   },
 
-  openExport() {
-    if (!this.data.canView) return;
-    const parts = [
-      `groupId=${encodeURIComponent(this.data.groupId)}`,
-      `exportType=GROUP_COMPLETION`,
-      `scopeType=${encodeURIComponent(this.data.scopeType)}`,
-      `periodType=${encodeURIComponent(this.data.periodType)}`,
-      `from=${encodeURIComponent(this.data.from)}`,
-      `to=${encodeURIComponent(this.data.to)}`,
-    ];
-    if (this.data.scopeType !== 'GROUP' && this.data.scopeId) {
-      parts.push(`scopeId=${encodeURIComponent(this.data.scopeId)}`);
-    }
-    if (this.data.memberId) parts.push(`memberId=${encodeURIComponent(this.data.memberId)}`);
-    if (this.data.categoryId) parts.push(`categoryId=${encodeURIComponent(this.data.categoryId)}`);
-    wx.navigateTo({ url: `${ROUTES.export}?${parts.join('&')}` });
-  },
 });

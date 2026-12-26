@@ -1,62 +1,26 @@
-<view class="page safe-bottom guide-page">
-  <view class="hero">
-    <text class="hero-mark">GUIDE · {{stepIndex + 1}}/{{steps.length}}</text>
-    <text class="hero-title">轻轻开始</text>
-    <text class="hero-sub">几页说明，把用法折得很轻。</text>
-  </view>
+<page-meta page-style="{{appThemeStyle}}" />
+<view class="page v4-page v4-light-page v4-secondary-page guide-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" theme-id="{{appThemeId}}" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
 
-  <view class="mood-card mood-card--{{currentMood}} mood-card--featured">
-    <text class="mood-glyph mood-glyph--{{currentMoodTone}}" aria-hidden="true">{{currentGlyph}}</text>
-    <image class="mood-art" src="{{currentArt}}" mode="aspectFit" aria-hidden="true"></image>
-    <view class="mood-copy">
-      <text class="mood-kicker">第 {{current.step}} 步</text>
-      <text class="mood-title">{{current.title}}</text>
-      <text class="mood-line">{{current.body}}</text>
+
+  <view class="guide-card">
+
+    <view class="guide-content">
+
+      <text class="step-title">{{current.title}}</text>
+      <text class="step-body">{{current.body}}</text>
+      <view class="step-meta"><text class="step-count">0{{stepIndex + 1}}<text class="step-total"> / 0{{steps.length}}</text></text></view>
+    </view>
+    <view class="progress-bar" aria-label="第 {{stepIndex + 1}} 步，共 {{steps.length}} 步">
+      <view wx:for="{{steps}}" wx:key="step" class="progress-dot {{index === stepIndex ? 'progress-dot--on' : ''}} {{index < stepIndex ? 'progress-dot--done' : ''}}"></view>
     </view>
   </view>
-
-  <view class="progress-bar" aria-label="引导进度">
-    <view
-      wx:for="{{steps}}"
-      wx:key="step"
-      class="progress-chip {{index === stepIndex ? 'progress-chip--on' : ''}} {{index < stepIndex ? 'progress-chip--done' : ''}}"
-    >
-      <text class="progress-chip-label">{{item.step}}</text>
-    </view>
-  </view>
-
-  <view wx:if="{{error}}" class="notice-banner">{{error}}</view>
-
+  <view wx:if="{{error}}" class="notice-banner" aria-role="alert">{{error}}</view>
   <view class="action-stack">
-    <button
-      class="primary-button pressable action-btn"
-      bindtap="onNext"
-      loading="{{saving}}"
-      disabled="{{saving}}"
-    >{{isLast ? doneLabel : nextLabel}}</button>
-    <view
-      class="skip-chip pressable {{saving ? 'skip-chip--disabled' : ''}}"
-      bindtap="onSkip"
-      aria-role="button"
-      aria-label="{{skipLabel}}"
-    >
-      <text class="skip-chip-label">{{skipLabel}}</text>
-    </view>
+    <button class="guide-primary" hover-class="guide-primary--pressed" bindtap="onNext" loading="{{saving}}" disabled="{{saving}}"><text>{{isLast ? doneLabel : nextLabel}}</text></button>
+    <button class="guide-skip" hover-class="guide-skip--pressed" bindtap="onSkip" disabled="{{saving}}">{{skipLabel}}</button>
   </view>
 
-  <view class="mood-stack">
-    <view class="mood-card mood-card--verse mood-card--compact">
-      <text class="mood-glyph" aria-hidden="true">页</text>
-      <image class="mood-art mood-art--sm" src="/assets/icons/mood-page.svg" mode="aspectFit" aria-hidden="true"></image>
-      <view class="mood-copy">
-        <text class="mood-title">纸上的开始</text>
-        <text class="mood-aside">随时可跳过；需要时再到帮助中心。</text>
-      </view>
-    </view>
-  </view>
-
-  <view class="page-end">
-    <view class="end-rule"></view>
-    <text class="end-text">易合打卡</text>
-  </view>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>
+<app-overlay theme-icons="{{appThemeIcons}}" id="appOverlay" theme-style="{{appThemeStyle}}" />

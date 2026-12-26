@@ -1,17 +1,9 @@
-<view class="page safe-bottom legal-page">
-  <view class="hero">
-    <text class="hero-mark">LEGAL</text>
-    <text class="hero-title">安心约定</text>
-    <text class="hero-sub">把规则说清楚，把信任安放妥当。</text>
-  </view>
+<page-meta page-style="{{appThemeStyle}}" />
+<view class="page v4-page v4-light-page v4-secondary-page safe-bottom legal-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" theme-id="{{appThemeId}}" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
 
   <view class="legal-module card">
-    <view class="legal-header">
-      <view class="legal-heading">
-        <text class="legal-module-title">隐私与协议</text>
-        <text class="legal-module-sub">登录前请先了解相关约定</text>
-      </view>
-    </view>
 
     <view class="legal-list">
       <view
@@ -22,13 +14,12 @@
         aria-label="服务协议"
       >
         <view class="legal-icon-wrap" aria-hidden="true">
-          <image class="legal-icon" src="/assets/icons/shield.svg" mode="aspectFit"></image>
+          <image class="legal-icon" src="{{appThemeIcons['shield']}}" mode="aspectFit"></image>
         </view>
         <view class="legal-copy">
           <text class="legal-title">服务协议</text>
-          <text class="legal-desc">用户权利义务、打卡规范与争议解决</text>
         </view>
-        <image class="legal-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
+        <image class="legal-chevron" src="{{appThemeIcons['chevron-right']}}" mode="aspectFit" aria-hidden="true"></image>
       </view>
 
       <view
@@ -39,30 +30,16 @@
         aria-label="隐私政策"
       >
         <view class="legal-icon-wrap" aria-hidden="true">
-          <image class="legal-icon" src="/assets/icons/lock.svg" mode="aspectFit"></image>
+          <image class="legal-icon" src="{{appThemeIcons['lock']}}" mode="aspectFit"></image>
         </view>
         <view class="legal-copy">
           <text class="legal-title">隐私政策</text>
-          <text class="legal-desc">个人信息收集、使用与权利保障说明</text>
         </view>
-        <image class="legal-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
+        <image class="legal-chevron" src="{{appThemeIcons['chevron-right']}}" mode="aspectFit" aria-hidden="true"></image>
       </view>
     </view>
   </view>
 
-  <view class="mood-card mood-card--verse">
-    <text class="mood-glyph" aria-hidden="true">信</text>
-    <image class="mood-art" src="/assets/icons/mood-lamp.svg" mode="aspectFit" aria-hidden="true"></image>
-    <view class="mood-copy">
-      <text class="mood-title">静心可知</text>
-      <text class="mood-line">条款虽细，</text>
-      <text class="mood-line">心意却明。</text>
-      <text class="mood-aside">易合打卡愿与你温柔相守。</text>
-    </view>
-  </view>
-
-  <view class="page-end">
-    <view class="end-rule"></view>
-    <text class="end-text">易合打卡</text>
-  </view>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>
+<app-overlay theme-icons="{{appThemeIcons}}" id="appOverlay" theme-style="{{appThemeStyle}}" />

@@ -1,1 +1,114 @@
 @import "../group-leaderboard/index.wxss";
+
+/* V4 page layout: business bindings remain in the WXML. */
+
+.v4-page.page.v4-secondary-page.board-page .board-heading {
+  padding: 8rpx 4rpx 32rpx;
+}
+.v4-page.page.v4-secondary-page.board-page .board-eyebrow {
+  display: block;
+  color: var(--color-primary-strong);
+  font-size: 22rpx;
+  line-height: 34rpx;
+  letter-spacing: 2rpx;
+}
+.v4-page.page.v4-secondary-page.board-page .board-title {
+  display: block;
+  margin-top: 12rpx;
+  color: var(--color-text);
+  font-size: 40rpx;
+  font-weight: 600;
+  line-height: 56rpx;
+  overflow-wrap: break-word;
+}
+.v4-page.page.v4-secondary-page.board-page .board-caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-top: 20rpx;
+  color: var(--color-text-secondary);
+  font-size: 22rpx;
+  line-height: 34rpx;
+}
+.v4-page.page.v4-secondary-page.board-page .rank-rows {
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 32rpx;
+  background: var(--color-surface);
+  overflow: hidden;
+}
+.v4-page.page.v4-secondary-page.board-page .rank-row {
+  margin: 0;
+  padding: 24rpx 28rpx;
+  min-height: 144rpx;
+  gap: 20rpx;
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 0;
+  background: transparent;
+}
+.v4-page.page.v4-secondary-page.board-page .rank-row:last-child { border-bottom: 0; }
+.v4-page.page.v4-secondary-page.board-page .rank-row--me {
+  background: var(--color-primary-soft);
+  border-radius: 0;
+  border-bottom-color: transparent;
+}
+.v4-page.page.v4-secondary-page.board-page .rank-avatar-wrap,
+.v4-page.page.v4-secondary-page.board-page .rank-avatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 26rpx;
+}
+.v4-page.page.v4-secondary-page.board-page .rank-avatar--empty { background: var(--color-primary-soft); }
+.v4-page.page.v4-secondary-page.board-page .rank-initial { color: var(--color-primary-strong); font-size: 30rpx; }
+.v4-page.page.v4-secondary-page.board-page .rank-name-row { flex-wrap: wrap; gap: 6rpx 10rpx; }
+.v4-page.page.v4-secondary-page.board-page .rank-name { width: 100%; font-size: 26rpx; line-height: 38rpx; }
+.v4-page.page.v4-secondary-page.board-page .rank-me-tag,
+.v4-page.page.v4-secondary-page.board-page .rank-tied { font-size: 18rpx; line-height: 26rpx; }
+.v4-page.page.v4-secondary-page.board-page .rank-value-wrap {
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0;
+  margin: 0;
+}
+.v4-page.page.v4-secondary-page.board-page .rank-value { color: var(--color-text); font-size: 34rpx; font-weight: 600; line-height: 44rpx; }
+.v4-page.page.v4-secondary-page.board-page .rank-unit { color: var(--color-text-secondary); font-size: 20rpx; line-height: 30rpx; }
+.v4-page.page.v4-secondary-page.board-page .rank-badge {
+  width: 64rpx;
+  min-width: 64rpx;
+  height: 72rpx;
+  border-radius: 0;
+  background: transparent;
+}
+.v4-page.page.v4-secondary-page.board-page .rank-num { color: var(--color-text-secondary); font-size: 28rpx; font-weight: 600; }
+.v4-page.page.v4-secondary-page.board-page .rank-badge.rank-tier-1 .rank-num,
+.v4-page.page.v4-secondary-page.board-page .rank-badge.rank-tier-2 .rank-num,
+.v4-page.page.v4-secondary-page.board-page .rank-badge.rank-tier-3 .rank-num { margin-top: -16rpx; font-size: 26rpx; }
+.v4-page.page.v4-secondary-page.board-page .rank-badge.rank-tier-1 .rank-num { color: #90691f; }
+.v4-page.page.v4-secondary-page.board-page .rank-badge.rank-tier-2 .rank-num { color: #626f85; }
+.v4-page.page.v4-secondary-page.board-page .rank-badge.rank-tier-3 .rank-num { color: #986147; }
+.v4-page.page.v4-secondary-page.board-page .rank-load-hint { padding-top: 28rpx; margin-top: 0; border: 0; font-size: 22rpx; }
+
+.v4-page.page.v4-secondary-page.board-page .board-caption { align-items: center; margin-right: -4rpx; }
+.v4-page.page.v4-secondary-page.board-page .board-locate {
+  flex: 0 0 auto;
+  width: auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  text-align: right;
+  margin: -12rpx 0 -12rpx auto;
+  padding: 12rpx 0 12rpx 16rpx;
+  min-height: 64rpx;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  color: var(--color-primary-strong);
+  font-size: 22rpx;
+  line-height: 40rpx;
+  font-weight: 500;
+}
+.v4-page.page.v4-secondary-page.board-page .board-locate::after { border: 0; }
+.v4-page.page.v4-secondary-page.board-page .board-locate[disabled] { color: var(--color-text-tertiary); }

@@ -63,12 +63,12 @@ async function main() {
     const emptyItems = emptyQ.json.data.items || [];
     assert(emptyItems.length === 0, 'empty q must return empty list');
 
-    const makeup = await api(
-      `/help/articles?q=${encodeURIComponent('补卡')}&page=1&pageSize=20`,
+    const reminder = await api(
+      `/help/articles?q=${encodeURIComponent('提醒')}&page=1&pageSize=20`,
       { token },
     );
-    assert(okEnvelope(makeup.json), `q=补卡: ${JSON.stringify(makeup.json)}`);
-    assert((makeup.json.data.items || []).length > 0, '补卡 search should hit FAQ');
+    assert(okEnvelope(reminder.json), `q=提醒: ${JSON.stringify(reminder.json)}`);
+    assert((reminder.json.data.items || []).length > 0, '提醒 search should hit FAQ');
 
     const subscribe = await api(
       `/help/articles?q=${encodeURIComponent('订阅')}&page=1&pageSize=20`,

@@ -1,4 +1,6 @@
-<view class="page safe-bottom activity-drafts-page">
+<view class="page safe-bottom activity-drafts-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
   <view class="page-heading">
     <view class="page-title">从草稿中创建</view>
     <view class="page-subtitle">继续完善已保存的草稿，编辑后即可发布。</view>
@@ -31,4 +33,5 @@
     action-text="直接创建"
     bind:action="goCreateDirect"
   ></empty-state>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>

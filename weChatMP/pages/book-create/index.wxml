@@ -1,4 +1,6 @@
-<view class="page safe-bottom book-create-page">
+<view class="page safe-bottom book-create-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
   <view class="page-heading">
     <text class="eyebrow">{{scopeHint}}</text>
     <view class="page-title">新建书本</view>
@@ -7,8 +9,8 @@
 
   <view class="hero-card card">
     <view class="cover-stage {{coverPath ? 'cover-stage--filled' : ''}}" bindtap="chooseCover">
-      <image wx:if="{{coverPath}}" class="cover-image" src="{{coverPath}}" mode="aspectFill" />
-      <view wx:else class="cover-empty">
+      <theme-image theme-id="{{appThemeId}}" kind="book" class="cover-image" src="{{coverPath}}" mode="aspectFill"  />
+      <view wx:if="{{!coverPath}}" class="cover-empty cover-empty--overlay">
         <view class="cover-plus">+</view>
         <text class="cover-empty-title">添加封面</text>
         <text class="cover-empty-hint">PNG · JPEG · WebP</text>
@@ -114,4 +116,5 @@
       bindtap="submit"
     >{{submitting ? '正在创建…' : '创建书本'}}</button>
   </view>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>

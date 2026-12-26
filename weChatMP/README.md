@@ -29,6 +29,15 @@ npm test           # 状态管理和请求异常分支测试
 npm run check      # 依次执行类型检查和全部单元测试
 ```
 
+后端契约变更后的本地 HTTP 回归：PowerShell 中设置
+`$env:EASYHE_API='http://127.0.0.1:3001/api/v1'`，再运行
+`npm run integrate:backend-contract`。该脚本调用编译后的前端服务，经 `wx.request`
+适配器发送真实 HTTP 请求，覆盖登录、圈子/邀请、计划、任务、打卡、模板、上传会话、
+统计及站内信；会创建带「联调」名称的本地测试数据。只能指定 localhost API。
+内容审核使用 sandbox 时，结果仅证明接口兼容，不代表微信 live 审核、媒体实际传输或真机页面通过。
+旧 `integrate:m*` 脚本中仍有旧起止时间/频率 DTO，不能作为新天数契约的全量验收入口。
+本项目不再定义签到、独立任务与数据导出。
+
 微信原生小程序的最终构建与页面渲染需在微信开发者工具中执行；仓库内检查不会冒充开发者工具或真机验证结果。
 本卡的开发者工具与真机验证项见 `docs/M1-FE-01-manual-test.md`。
 
@@ -84,10 +93,6 @@ M4-FE-02 已接入打卡编辑/删除/恢复/作废与本地版本轨迹；完�
 
 M4-FE-03 已接入打卡日历史、活动筛选、记录详情与版本回溯；见 `docs/M4-FE-03-integration.md`。
 
-M4-FE-04 已接入签到场次创建、一键签到、动态二维码、扫码、发起人进度（WebSocket + 轮询降级）与成员列表；**本机 HTTP 联调通过**（`npm run integrate:m4-fe-04` → 9/10，1 SOFT：WS），见 `docs/M4-FE-04-integration.md`。
-
-M4-FE-05 已接入补卡规则配置、申请/状态、待审批、审批/驳回与补交入口；**本机 HTTP 联调通过**（`npm run integrate:m4-fe-05` → 9/9），见 `docs/M4-FE-05-integration.md`。
-
 M5-FE-01 已接入历史月视图（月历三态、指标、活动筛选、日期下钻）；契约用 `/statistics/calendar/month`，见 `docs/M5-FE-01-integration.md`。
 
 M5-FE-02 已接入历史年视图（12 月概览、年度指标、活跃月份、年→月下钻）；本机联调 `npm run integrate:m5-fe-02`，见 `docs/M5-FE-02-integration.md`。
@@ -95,8 +100,6 @@ M5-FE-02 已接入历史年视图（12 月概览、年度指标、活跃月份�
 M5-FE-05 已接入首页数据看板（今日待完成/已完成、最长连续、本月打卡、进行中活动与创建/加入入口）；**本机 HTTP 联调通过**（`npm run integrate:m5-fe-05` → 11/11），见 `docs/M5-FE-05-integration.md`。
 
 M5-FE-03 已接入发起人汇总页（概览/成员/日期/文本复制/预设）与圈子活动横向汇总；**本机 HTTP 联调通过**（`npm run integrate:m5-fe-03` → 28/28），见 `docs/M5-FE-03-integration.md`。
-
-M5-FE-04 已接入异步 Excel 导出（配置、敏感字段二次确认、任务轮询/取消/过期与下载）；本机联调 `npm run integrate:m5-fe-04`，见 `docs/M5-FE-04-integration.md`。
 
 M9-FE-01 已接入个人/圈子分流建书、选择页、圈子书架与活动绑书（角色门禁、空态、幂等加书/绑书；书本文件上传可不带 activityId）；**本机 HTTP 联调通过**（`npm run integrate:m9-fe-01` → 8/8），见 `docs/M9-FE-01-integration.md`。
 
@@ -120,23 +123,23 @@ M12-FE-01 已接入圈子详情多任务列表（`groupId` 分页、进入任务
 
 M12-FE-02 已接入圈子搜索/我的圈子、圈封面标签与圈主资料、任务封面概述媒体与打卡人数；**本机 HTTP 联调通过**（`npm run integrate:m12-fe-02` → 9/9），真机项见 `docs/M12-FE-02-integration.md`。
 
-M12-FE-03 已接入打卡计划（列表/创建/详情、圈内计划与独立任务分区、创建任务可选 planId/必做）；**本机 HTTP 联调通过**（`npm run integrate:m12-fe-03` → 9/9），真机项见 `docs/M12-FE-03-integration.md`。
+M12-FE-03 已接入打卡计划（列表/创建/详情、圈内计划任务；创建任务须归属计划）；**本机 HTTP 联调通过**（`npm run integrate:m12-fe-03` → 9/9），真机项见 `docs/M12-FE-03-integration.md`。
 
 M12-FE-04 已接入任务目标打卡天数与规则版本提示（发布后可改资料/目标、冻结规则不误提交）；**本机 HTTP 联调通过**（`npm run integrate:m12-fe-04` → 9/9），真机项见 `docs/M12-FE-04-integration.md`。
 
-M13-FE-01 已接入打卡日记标题（提交/编辑/补卡必填 1–40 字；详情/历史/版本展示；旧记录占位「打卡」）；**本机 HTTP 联调通过**（`npm run integrate:m13-fe-01` → 9/9），真机项见 `docs/M13-FE-01-integration.md`。
+M13-FE-01 已接入打卡日记标题（提交/编辑必填 1–40 字；详情/历史/版本展示；旧记录占位「打卡」）；**本机 HTTP 联调通过**（`npm run integrate:m13-fe-01` → 9/9），真机项见 `docs/M13-FE-01-integration.md`。
 
 M13-FE-02 已接入任务详情「今日｜动态」列表（头像昵称、模糊时间、媒体标记、分页、互看提示）与音视频受控播放（切条/离页暂停）；**本机 HTTP 联调通过**（`npm run integrate:m13-fe-02` → 10/10），真机项见 `docs/M13-FE-02-integration.md`。
 
 M13-FE-03 已接入打卡赞/评/点评（详情读写、失败回滚、动态快捷点赞；点评仅圈主/管理员）；**本机 HTTP 联调通过**（`npm run integrate:m13-fe-03` → 10/10），真机项见 `docs/M13-FE-03-integration.md`。
 
-M14-FE-01 已接入任务/计划/圈子今日完成态（四态文案、计划必做进度、圈未配置隐藏总态、OWNER 规则次日生效）；**本机 HTTP 联调通过**（`npm run integrate:m14-fe-01` → 8/8），真机项见 `docs/M14-FE-01-integration.md`。
+M14-FE-01 已接入任务/计划/圈子今日完成态（四态文案、计划进度、圈未配置隐藏总态；本项目不再定义圈内完成规则）；**本机 HTTP 联调通过**（`npm run integrate:m14-fe-01`），真机项见 `docs/M14-FE-01-integration.md`。
 
 M14-FE-02 已接入圈主管理台（资料/邀请/计划入口、申请审核、成员搜索筛选、分组、细粒度授权、打卡点评入口）；**本机 HTTP 联调通过**（`npm run integrate:m14-fe-02` → 9/9），真机项见 `docs/M14-FE-02-integration.md`。
 
 M14-FE-03 已接入完成榜 v2（圈子/计划/任务范围、有效次数/累计/连续、周/月/累计、个人定位；与 M10 旧榜入口分离）；**本机 HTTP 联调通过**（`npm run integrate:m14-fe-03` → 8/8），真机项见 `docs/M14-FE-03-integration.md`。
 
-M14-FE-04 已接入圈主完成统计（范围/周期/成员/分组筛选）与 `GROUP_COMPLETION` 导出（复用导出页创建/轮询/下载）；**本机 HTTP 联调通过**（`npm run integrate:m14-fe-04` → 8/8），真机项见 `docs/M14-FE-04-integration.md`。
+M14-FE-04 已接入圈主完成统计（范围/周期/成员/分组筛选）；本项目不再提供数据导出；真机项见 `docs/M14-FE-04-integration.md`。
 
 M15-FE-01 已接入提醒双开关、订阅授权上报与个人 opt-out（创建/详情/提交成功/我的）；**本机 HTTP 联调通过**（`npm run integrate:m15-fe-01`），真机项见 `docs/M15-FE-01-integration.md`。
 
@@ -158,7 +161,7 @@ M7-FE-02 已接入意见反馈、截图上传、我的工单与详情会话（�
 
 M7-FE-03 已领取：微信客服入口与上下文确认页（仅非敏感白名单），UI 按「圈子」主题重设；真机客服可达记 M7-QA，见 `docs/M7-FE-03-integration.md`。
 
-M7-FE-04 已接入平台运营壳、角色菜单与工单/审核/帮助/导出子页（对齐 BE-03 staff），UI 按「圈子」主题重设；**本机 HTTP 联调通过**（`npm run integrate:m7-fe-04` → 8/9，公开书列表 soft），见 `docs/M7-FE-04-integration.md`。
+M7-FE-04 已接入平台运营壳、角色菜单与工单/审核/帮助子页（对齐 BE-03 staff），UI 按「圈子」主题重设；**本机 HTTP 联调通过**（`npm run integrate:m7-fe-04` → 8/9，公开书列表 soft），见 `docs/M7-FE-04-integration.md`。
 
 M12–M16 / M6 / M7-FE-01/02/04 本机 HTTP 已多卡绿；真机与各 QA 待汇合。
 

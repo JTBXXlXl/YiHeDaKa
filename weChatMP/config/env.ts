@@ -14,35 +14,34 @@ export interface EnvironmentConfig {
   customerServiceUrl: string;
 }
 
-/** 上传后的体验版 / 正式版统一走服务器 */
-const SERVER_API_BASE = 'https://yhdk.yihetiancheng.top/api/v1';
+/**
+ * 体验版 / 正式版 / 审核环境统一 API。
+ * 公众平台「request 合法域名」配置：https://yhdk.yihetiancheng.top
+ */
+export const SERVER_API_HOST = 'yhdk.yihetiancheng.top';
+export const SERVER_API_BASE = `https://${SERVER_API_HOST}/api/v1`;
 
-/** 开发者工具默认本机 API（模拟器） */
-const LOCAL_API_BASE = 'http://127.0.0.1:3000/api/v1';
+/**
+ * 封面/头像等 downloadFile 合法域名（公众平台「downloadFile 合法域名」）。
+ * 与线上 OSS 一致；漏配会导致图片失败，但一般不会导致「推荐圈子网络错误」。
+ */
+export const WECHAT_DOWNLOAD_LEGAL_HOSTS = [
+  'yh-yhdk-wechatpm.oss-cn-hangzhou.aliyuncs.com',
+] as const;
 
 /** 公众平台「我的模板」签到提醒（一次性）；注意 hrelaIfE 中间是大写 I，不是小写 l */
 const REMINDER_TEMPLATE_ID = '6Ab91SL96FSvMNWSKuQhuUCxhrelaIfE8rfrvDHbC78';
 
-/**
- * 仅 develop 使用。
- * 拒绝把线上 HTTPS 误填进 localApiOverride，避免真机调试却打到未部署的服务器接口。
- */
-function resolveDevApiBase(): string {
-  const raw = String(localApiOverride || '').trim();
-  if (!raw) return LOCAL_API_BASE;
-  if (/^https:\/\//i.test(raw) || /yihetiancheng\.top/i.test(raw)) {
-    // eslint-disable-next-line no-console
-    console.warn('[env] localApiOverride 指向线上地址，已忽略，改用本机', raw);
-    return LOCAL_API_BASE;
-  }
-  return raw.replace(/\/$/, '');
+function resolveLocalApiBase(): string {
+  const value = String(localApiOverride || '').trim();
+  return value ? value.replace(/\/+$/, '') : 'http://127.0.0.1:3000/api/v1';
 }
 
 const ENVIRONMENTS: Record<AppEnvironment, EnvironmentConfig> = {
-  // 微信开发者工具、开发版真机调试
+  // 仅明确识别为 develop 时，在 resolveConfig 中使用本机地址。
   development: {
     name: 'development',
-    apiBaseUrl: resolveDevApiBase(),
+    apiBaseUrl: SERVER_API_BASE,
     requestTimeout: 12000,
     enableDebugLog: true,
     reminderTemplateId: REMINDER_TEMPLATE_ID,
@@ -59,7 +58,7 @@ const ENVIRONMENTS: Record<AppEnvironment, EnvironmentConfig> = {
     customerServiceCorpId: '',
     customerServiceUrl: '',
   },
-  // 正式版（envVersion=release）
+  // 正式版（envVersion=release）+ 审核等未知版本
   production: {
     name: 'production',
     apiBaseUrl: SERVER_API_BASE,
@@ -72,26 +71,30 @@ const ENVIRONMENTS: Record<AppEnvironment, EnvironmentConfig> = {
 };
 
 /**
- * 按微信运行环境自动切换，无需改代码再上传：
- * - develop → 本机后端
- * - trial   → 服务器
- * - release → 服务器
+ * 按微信运行环境自动切换：
+ * 仅 develop 使用本机后端；trial / release / 未知 / 异常使用线上后端。
  */
 function resolveEnvironment(): AppEnvironment {
   try {
     const { envVersion } = wx.getAccountInfoSync().miniProgram;
-    if (envVersion === 'release') return 'production';
+    if (envVersion === 'develop') return 'development';
     if (envVersion === 'trial') return 'test';
-    // develop 及其它未知版本一律本机联调
-    return 'development';
+    return 'production';
   } catch (_error) {
-    return 'development';
+    return 'production';
   }
 }
 
-export const env = ENVIRONMENTS[resolveEnvironment()];
+function resolveConfig(): EnvironmentConfig {
+  const name = resolveEnvironment();
+  const config = ENVIRONMENTS[name];
+  return name === 'development' ? { ...config, apiBaseUrl: resolveLocalApiBase() } : config;
+}
 
-if (env.enableDebugLog) {
+export const env = resolveConfig();
+
+if (env.enableDebugLog || env.name !== 'development') {
   // eslint-disable-next-line no-console
   console.info('[env]', env.name, env.apiBaseUrl);
 }
+

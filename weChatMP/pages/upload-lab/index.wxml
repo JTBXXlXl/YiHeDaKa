@@ -1,4 +1,6 @@
-<view class="page safe-bottom">
+<view class="page safe-bottom {{appThemeClass}}">
+  <theme-scene id="appThemeScene" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
   <view class="page-title">附件上传联调</view>
   <view class="page-subtitle">图片/文件与视频分片上传。需已发布 CHECKIN 活动的有效成员；本地模式可验视频分片。</view>
 
@@ -25,4 +27,5 @@
   <view wx:else class="card panel">
     <view class="hint">填写活动 ID 后显示上传组件。</view>
   </view>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>

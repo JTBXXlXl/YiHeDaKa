@@ -1,3 +1,11 @@
+import {
+  beginPageRequest,
+  invalidatePageRequests,
+  pausePageRequests,
+  resumePageRequests,
+  disposePageRequests,
+  pageRequestsActive,
+} from '../../utils/page-requests';
 import { ROUTES } from '../../constants/routes';
 import {
   copyTextToClipboard,
@@ -41,6 +49,21 @@ const MEMBER_SORTS: SummarySort[] = [
 ];
 
 Page({
+  onHide() {
+    pausePageRequests(this);
+  },
+  onUnload() {
+    disposePageRequests(this);
+  },
+  onShow() {
+    const hidden = !pageRequestsActive(this);
+    resumePageRequests(this);
+    if (!pageRequestsActive(this)) return;
+    if (hidden) {
+      this.setData({ loading: false, loadingMore: false, busy: false });
+      void this.reload();
+    }
+  },
   data: {
     scopeType: 'ACTIVITY' as SummaryScope,
     scopeId: '',
@@ -75,6 +98,8 @@ Page({
   },
 
   onLoad(options: { activityId?: string; groupId?: string }) {
+    resumePageRequests(this);
+    if (!pageRequestsActive(this)) return;
     const range = defaultSummaryRange();
     if (options.groupId) {
       this.setData({
@@ -135,10 +160,12 @@ Page({
   },
 
   onFrom(event: WechatMiniprogram.PickerChange) {
+    this.invalidateSummary();
     this.setData({ from: String(event.detail.value || '') });
   },
 
   onTo(event: WechatMiniprogram.PickerChange) {
+    this.invalidateSummary();
     this.setData({ to: String(event.detail.value || '') });
   },
 
@@ -158,10 +185,14 @@ Page({
   },
 
   onTextDate(event: WechatMiniprogram.PickerChange) {
+    invalidatePageRequests(this, ['summary-text']);
+    this.setData({ busy: false, textResult: '', textMeta: '' });
     this.setData({ textDate: String(event.detail.value || '') });
   },
 
   onMaxNames(event: WechatMiniprogram.Input) {
+    invalidatePageRequests(this, ['summary-text']);
+    this.setData({ busy: false, textResult: '', textMeta: '' });
     this.setData({ maxNames: event.detail.value });
   },
 
@@ -170,22 +201,48 @@ Page({
   },
 
   async reload() {
+    if (!pageRequestsActive(this)) return;
+    invalidatePageRequests(this, ['summary-data', 'summary-more', 'summary-text']);
+    this.setData({ loadingMore: false, busy: false, textResult: '', textMeta: '' });
     const invalid = validateSummaryRange(this.data.from, this.data.to);
     if (invalid) {
       this.setData({ error: invalid, loading: false });
       return;
     }
-    this.setData({ loading: true, error: '' });
+    const ticket = beginPageRequest(this, 'summary-reload', () => [
+      this.data.scopeType,
+      this.data.scopeId,
+      this.data.tab,
+      this.data.from,
+      this.data.to,
+      this.data.incompleteOnly,
+      this.data.includeMaskedPhone,
+      this.data.memberSortIndex,
+    ]);
+    this.setData({
+      loading: true,
+      error: '',
+      metrics: [],
+      memberItems: [],
+      dateItems: [],
+      activityItems: [],
+      memberHasMore: false,
+      dateHasMore: false,
+      activityHasMore: false,
+    });
     try {
       if (this.data.scopeType === 'GROUP') {
         if (this.data.tab === 'presets') await this.loadPresets();
         else await this.loadActivities(true);
+        if (!ticket.current()) return;
       } else if (this.data.tab === 'overview') await this.loadOverview();
       else if (this.data.tab === 'members') await this.loadMembers(true);
       else if (this.data.tab === 'dates') await this.loadDates(true);
       else if (this.data.tab === 'text') this.setData({ textResult: '', textMeta: '' });
       else if (this.data.tab === 'presets') await this.loadPresets();
+      if (!ticket.current()) return;
     } catch (error) {
+      if (!ticket.current()) return;
       const message = mapSummaryError(error);
       if (this.data.includeMaskedPhone && /敏感字段/.test(message)) {
         this.setData({ includeMaskedPhone: false, error: message });
@@ -193,22 +250,70 @@ Page({
         this.setData({ error: message });
       }
     } finally {
+      if (!ticket.current()) return;
       this.setData({ loading: false });
     }
   },
 
+  invalidateSummary() {
+    invalidatePageRequests(this, [
+      'summary-reload',
+      'summary-data',
+      'summary-more',
+      'summary-text',
+    ]);
+    this.setData({
+      loading: false,
+      loadingMore: false,
+      busy: false,
+      metrics: [],
+      memberItems: [],
+      dateItems: [],
+      activityItems: [],
+      memberHasMore: false,
+      dateHasMore: false,
+      activityHasMore: false,
+      textResult: '',
+      textMeta: '',
+    });
+  },
+
   async loadOverview() {
+    if (!pageRequestsActive(this)) return;
+    const ticket = beginPageRequest(this, 'summary-data', () => [
+      this.data.scopeType,
+      this.data.scopeId,
+      this.data.tab,
+      this.data.from,
+      this.data.to,
+      this.data.incompleteOnly,
+      this.data.includeMaskedPhone,
+      this.data.memberSortIndex,
+    ]);
     const overview = await summaryService.overview(this.data.scopeId, this.rangeQuery());
+    if (!ticket.current()) return;
     this.setData({ metrics: summarizeOverviewMetrics(overview) });
   },
 
   async loadMembers(reset: boolean) {
+    if (!pageRequestsActive(this)) return;
     const page = reset ? 1 : this.data.memberPage + 1;
+    const ticket = beginPageRequest(this, 'summary-data', () => [
+      this.data.scopeType,
+      this.data.scopeId,
+      this.data.tab,
+      this.data.from,
+      this.data.to,
+      this.data.incompleteOnly,
+      this.data.includeMaskedPhone,
+      this.data.memberSortIndex,
+    ]);
     const result = await summaryService.byMember(this.data.scopeId, {
       ...this.rangeQuery(),
       page,
       pageSize: 20,
     });
+    if (!ticket.current()) return;
     const mapped: MemberView[] = result.items.map((item) => ({
       ...item,
       rateLabel: formatCompletionRate(item.completionRate),
@@ -224,7 +329,18 @@ Page({
   },
 
   async loadDates(reset: boolean) {
+    if (!pageRequestsActive(this)) return;
     const page = reset ? 1 : this.data.datePage + 1;
+    const ticket = beginPageRequest(this, 'summary-data', () => [
+      this.data.scopeType,
+      this.data.scopeId,
+      this.data.tab,
+      this.data.from,
+      this.data.to,
+      this.data.incompleteOnly,
+      this.data.includeMaskedPhone,
+      this.data.memberSortIndex,
+    ]);
     const result = await summaryService.byDate(this.data.scopeId, {
       from: this.data.from,
       to: this.data.to,
@@ -233,6 +349,7 @@ Page({
       pageSize: 20,
       sort: 'DATE_DESC',
     });
+    if (!ticket.current()) return;
     const mapped: DateView[] = result.items.map((item) => ({
       ...item,
       rateLabel: formatCompletionRate(item.completionRate),
@@ -246,13 +363,25 @@ Page({
   },
 
   async loadActivities(reset: boolean) {
+    if (!pageRequestsActive(this)) return;
     const page = reset ? 1 : this.data.activityPage + 1;
+    const ticket = beginPageRequest(this, 'summary-data', () => [
+      this.data.scopeType,
+      this.data.scopeId,
+      this.data.tab,
+      this.data.from,
+      this.data.to,
+      this.data.incompleteOnly,
+      this.data.includeMaskedPhone,
+      this.data.memberSortIndex,
+    ]);
     const result = await summaryService.byActivity(this.data.scopeId, {
       from: this.data.from,
       to: this.data.to,
       page,
       pageSize: 20,
     });
+    if (!ticket.current()) return;
     const mapped: ActivityView[] = result.items.map((item) => ({
       ...item,
       rateLabel: formatCompletionRate(item.completionRate),
@@ -266,95 +395,178 @@ Page({
   },
 
   async loadPresets() {
+    if (!pageRequestsActive(this)) return;
+    const ticket = beginPageRequest(this, 'summary-data', () => [
+      this.data.scopeType,
+      this.data.scopeId,
+      this.data.tab,
+      this.data.from,
+      this.data.to,
+      this.data.incompleteOnly,
+      this.data.includeMaskedPhone,
+      this.data.memberSortIndex,
+    ]);
     const result = await summaryService.listPresets({
       scopeType: this.data.scopeType,
       scopeId: this.data.scopeId,
       page: 1,
       pageSize: 50,
     });
+    if (!ticket.current()) return;
     this.setData({ presets: result.items || [] });
   },
 
   async loadMoreMembers() {
+    if (!pageRequestsActive(this)) return;
     if (!this.data.memberHasMore || this.data.loadingMore) return;
+    const ticket = beginPageRequest(this, 'summary-more', () => [
+      this.data.scopeType,
+      this.data.scopeId,
+      this.data.tab,
+      this.data.from,
+      this.data.to,
+      this.data.incompleteOnly,
+      this.data.includeMaskedPhone,
+      this.data.memberSortIndex,
+    ]);
     this.setData({ loadingMore: true, error: '' });
     try {
       await this.loadMembers(false);
+      if (!ticket.current()) return;
     } catch (error) {
+      if (!ticket.current()) return;
       this.setData({ error: mapSummaryError(error) });
     } finally {
+      if (!ticket.current()) return;
       this.setData({ loadingMore: false });
     }
   },
 
   async loadMoreDates() {
+    if (!pageRequestsActive(this)) return;
     if (!this.data.dateHasMore || this.data.loadingMore) return;
+    const ticket = beginPageRequest(this, 'summary-more', () => [
+      this.data.scopeType,
+      this.data.scopeId,
+      this.data.tab,
+      this.data.from,
+      this.data.to,
+      this.data.incompleteOnly,
+      this.data.includeMaskedPhone,
+      this.data.memberSortIndex,
+    ]);
     this.setData({ loadingMore: true, error: '' });
     try {
       await this.loadDates(false);
+      if (!ticket.current()) return;
     } catch (error) {
+      if (!ticket.current()) return;
       this.setData({ error: mapSummaryError(error) });
     } finally {
+      if (!ticket.current()) return;
       this.setData({ loadingMore: false });
     }
   },
 
   async loadMoreActivities() {
+    if (!pageRequestsActive(this)) return;
     if (!this.data.activityHasMore || this.data.loadingMore) return;
+    const ticket = beginPageRequest(this, 'summary-more', () => [
+      this.data.scopeType,
+      this.data.scopeId,
+      this.data.tab,
+      this.data.from,
+      this.data.to,
+      this.data.incompleteOnly,
+      this.data.includeMaskedPhone,
+      this.data.memberSortIndex,
+    ]);
     this.setData({ loadingMore: true, error: '' });
     try {
       await this.loadActivities(false);
+      if (!ticket.current()) return;
     } catch (error) {
+      if (!ticket.current()) return;
       this.setData({ error: mapSummaryError(error) });
     } finally {
+      if (!ticket.current()) return;
       this.setData({ loadingMore: false });
     }
   },
 
   async generateText() {
+    if (!pageRequestsActive(this)) return;
     if (this.data.busy || this.data.scopeType !== 'ACTIVITY') return;
     const maxNames = Number(this.data.maxNames);
     if (!Number.isInteger(maxNames) || maxNames < 1 || maxNames > 30) {
       this.setData({ error: '最多显示人数须为 1–30' });
       return;
     }
+    const ticket = beginPageRequest(this, 'summary-text', () => [
+      this.data.scopeId,
+      this.data.tab,
+      this.data.textDate,
+      this.data.maxNames,
+    ]);
     this.setData({ busy: true, error: '' });
     try {
       const result = await summaryService.text(this.data.scopeId, {
         date: this.data.textDate,
         maxNames,
       });
+      if (!ticket.current()) return;
       this.setData({
         textResult: result.text,
         textMeta: `未完成 ${result.incompleteCount} 人，省略 ${result.omittedCount} 人`,
       });
     } catch (error) {
+      if (!ticket.current()) return;
       this.setData({ error: mapSummaryError(error) });
     } finally {
+      if (!ticket.current()) return;
       this.setData({ busy: false });
     }
   },
 
   async copyText() {
+    if (!pageRequestsActive(this)) return;
     if (!this.data.textResult || this.data.busy) return;
+    const ticket = beginPageRequest(this, 'summary-copy', () => [
+      this.data.scopeId,
+      this.data.textResult,
+    ]);
     this.setData({ busy: true, error: '' });
     try {
       await copyTextToClipboard(this.data.textResult);
+      if (!ticket.current()) return;
       wx.showToast({ title: '已复制', icon: 'success' });
     } catch {
+      if (!ticket.current()) return;
       this.setData({ error: '复制失败，请检查剪贴板权限后重试' });
     } finally {
+      if (!ticket.current()) return;
       this.setData({ busy: false });
     }
   },
 
   async savePreset() {
+    if (!pageRequestsActive(this)) return;
     if (this.data.busy) return;
     const name = this.data.presetName.trim();
     if (!name) {
       this.setData({ error: '请填写预设名称' });
       return;
     }
+    const ticket = beginPageRequest(this, 'summary-save', () => [
+      this.data.scopeType,
+      this.data.scopeId,
+      this.data.tab,
+      this.data.from,
+      this.data.to,
+      this.data.incompleteOnly,
+      this.data.includeMaskedPhone,
+      this.data.memberSortIndex,
+    ]);
     this.setData({ busy: true, error: '' });
     try {
       const dimension =
@@ -379,11 +591,15 @@ Page({
             ? 'DATE_DESC'
             : MEMBER_SORTS[this.data.memberSortIndex],
       });
+      if (!ticket.current()) return;
       wx.showToast({ title: '预设已保存', icon: 'success' });
       await this.loadPresets();
+      if (!ticket.current()) return;
     } catch (error) {
+      if (!ticket.current()) return;
       this.setData({ error: mapSummaryError(error) });
     } finally {
+      if (!ticket.current()) return;
       this.setData({ busy: false });
     }
   },
@@ -418,12 +634,4 @@ Page({
     wx.navigateTo({ url: `${ROUTES.activityDetail}?id=${encodeURIComponent(id)}` });
   },
 
-  openExport() {
-    if (!this.data.scopeId) return;
-    const query =
-      this.data.scopeType === 'GROUP'
-        ? `groupId=${encodeURIComponent(this.data.scopeId)}`
-        : `activityId=${encodeURIComponent(this.data.scopeId)}`;
-    wx.navigateTo({ url: `${ROUTES.export}?${query}` });
-  },
 });

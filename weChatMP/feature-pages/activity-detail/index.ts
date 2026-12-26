@@ -1,26 +1,25 @@
+import { showModal, showToast } from '../../utils/ui-overlay';
+import {
+  beginPageRequest,
+  invalidatePageRequests,
+  pausePageRequests,
+  resumePageRequests,
+  disposePageRequests,
+  pageRequestsActive,
+} from '../../utils/page-requests';
 import {
   activityService,
   Activity,
   allowedTransitions,
-  formatRuleVersionHint,
   interactionCopy,
   isInviteOnlyParticipation,
   openToMembersCopy,
   participationModeLabel,
 } from '../../services/activities';
-import { canConfigureMakeup } from '../../services/makeup';
 import { AppError } from '../../services/http';
 import { COVER_PLACEHOLDER, pickAvatarRaw, resolvePreviewUrl } from '../../services/profile-media';
 import { fileService } from '../../services/files';
 import { absoluteAccessUrl } from '../../services/checkin-history';
-import {
-  canCreateSigninSession,
-  canOneTapSignin,
-  mapSigninError,
-  signinService,
-  signinSessionCache,
-  validateCreateSession,
-} from '../../services/signin';
 import {
   backfillFeedAvatarUrls,
   checkinFeedService,
@@ -56,15 +55,11 @@ import {
   canEditActivityReminders,
   defaultReminderSettings,
   harvestSubscribeQuota,
-  mapReminderError,
   reminderCopy,
   reminderService,
   reminderTriggerHint,
-  requestSubscribeAndReport,
-  type ActivityReminderSettings,
 } from '../../services/reminders';
 import { canNudgeActivity, nudgeCopy } from '../../services/nudges';
-import { newIdempotencyKey } from '../../utils/idempotency';
 import { ROUTES } from '../../constants/routes';
 
 const FEED_PAGE_SIZE = 20;
@@ -83,55 +78,43 @@ function toLocalInputValue(date: Date): string {
 }
 
 /**
- * 按活动时区还原创建时选择的「年月日 时:分」，不展示 ISO 的 T。
- * 创建页固定写入 Asia/Shanghai（+08:00），详情展示必须同区，避免设备时区把时间改偏。
+ * 按活动时区展示「年月日」（不展示时分；服务端推导的时刻对用户无意义）。
  */
-function formatDisplayDateTime(value?: string | null, timeZone = 'Asia/Shanghai'): string {
+function formatDisplayDate(value?: string | null, timeZone = 'Asia/Shanghai'): string {
   if (!value) return '';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) {
-    return String(value).replace('T', ' ').replace(/\.\d{3}Z$/, '').replace(/Z$/, '');
+    return String(value)
+      .replace('T', ' ')
+      .replace(/\.\d{3}Z$/, '')
+      .replace(/Z$/, '')
+      .replace(/\s+\d{1,2}:\d{2}.*$/, '');
   }
   const pad = (n: number) => String(n).padStart(2, '0');
-  const formatParts = (year: string, month: string, day: string, hour: string, minute: string) =>
-    `${year}年${Number(month)}月${Number(day)}日 ${hour}:${minute}`;
+  const formatParts = (year: string, month: string, day: string) =>
+    `${year}年${Number(month)}月${Number(day)}日`;
   try {
     const parts = new Intl.DateTimeFormat('en-CA', {
       timeZone,
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      hourCycle: 'h23',
     }).formatToParts(date);
     const map = Object.fromEntries(parts.map((part) => [part.type, part.value]));
-    if (map.year && map.month && map.day && map.hour && map.minute) {
-      return formatParts(map.year, map.month, map.day, map.hour, map.minute);
+    if (map.year && map.month && map.day) {
+      return formatParts(map.year, map.month, map.day);
     }
   } catch {
     // fall through
   }
-  // Intl 不可用时：按东八区偏移还原（与创建页 toOffsetIso 一致）
   const shifted = new Date(date.getTime() + 8 * 60 * 60 * 1000);
   return formatParts(
     String(shifted.getUTCFullYear()),
     pad(shifted.getUTCMonth() + 1),
     pad(shifted.getUTCDate()),
-    pad(shifted.getUTCHours()),
-    pad(shifted.getUTCMinutes()),
   );
 }
 
-function localInputToIso(value: string): string {
-  const trimmed = (value || '').trim();
-  if (!trimmed) return '';
-  // 展示用空格分隔；解析时转回可被 Date.parse 识别的本地时间
-  const normalized = trimmed.includes('T') ? trimmed : trimmed.replace(' ', 'T');
-  const parsed = Date.parse(normalized);
-  if (!Number.isFinite(parsed)) return '';
-  return new Date(parsed).toISOString();
-}
 
 function activityStatusLabel(status?: string): string {
   if (status === 'DRAFT') return '草稿';
@@ -149,16 +132,8 @@ function activityStatusHint(status?: string): string {
   return '';
 }
 
-function activityTypeLabel(type?: string): string {
-  return type === 'SIGNIN' ? '签到活动' : '打卡活动';
-}
-
-function activityFrequencyLabel(frequencyType?: string): string {
-  if (!frequencyType) return '';
-  if (frequencyType === 'DAILY') return '每日';
-  if (frequencyType === 'WEEKLY') return '每周';
-  if (frequencyType === 'MONTHLY') return '每月';
-  return '自定义日期';
+function activityTypeLabel(_type?: string): string {
+  return '打卡活动';
 }
 
 function activityLocalYmd(iso?: string | null): string {
@@ -185,40 +160,12 @@ function remainingDaysUntilEnd(endAt?: string | null): number | null {
   return diff;
 }
 
-/** 用「距离活动结束还剩 N 天」替换原「目标 N 天」表述 */
+/** 仅展示距结束剩余天数；不展示「已完成 N 天」 */
 function buildActivityProgressLabel(activity: Activity): string {
   const remaining = remainingDaysUntilEnd(activity.endAt);
-  const remainingText =
-    remaining == null
-      ? ''
-      : remaining < 0
-        ? '活动已结束'
-        : `距离活动结束还剩 ${remaining} 天`;
-
-  const target = activity.targetCheckinDays;
-  const done = Math.max(0, Number(activity.targetCheckinCompletedDays) || 0);
-  const hasTarget = target != null && Number.isInteger(target) && target >= 1;
-
-  if (hasTarget) {
-    if (done >= (target as number)) {
-      return remainingText ? `目标已达成 · ${remainingText}` : `目标已达成 · ${target} 天`;
-    }
-    const doneText = `已完成 ${done} 天`;
-    if (remainingText) return `${remainingText} · ${doneText}`;
-    return `目标 ${target} 天 · ${doneText}`;
-  }
-
-  return remainingText;
-}
-
-function buildDailyCheckinLabel(activity: Activity): string {
-  if (activity.type !== 'CHECKIN') return '';
-  const dailyLimit = activity.rules?.dailySubmissionLimit != null ? activity.rules.dailySubmissionLimit : 1;
-  return `${dailyLimit}次`;
-}
-
-function buildCycleLabel(activity: Activity): string {
-  return activityFrequencyLabel(activity.rules?.frequencyType);
+  if (remaining == null) return '';
+  if (remaining < 0) return '活动已结束';
+  return `距离活动结束还剩 ${remaining} 天`;
 }
 
 function buildNextActionHint(action: Action | ''): string {
@@ -228,13 +175,47 @@ function buildNextActionHint(action: Action | ''): string {
   return '';
 }
 
+/** 打卡主按钮：达上限 / 今日已完成 →「已打卡」，不再误导为「去打卡」。 */
+function buildCheckinAction(input: {
+  activity: Activity;
+  completionState?: string;
+  todaySubmissionCount?: number;
+}): { checkinActionLabel: string; checkinActionDisabled: boolean; checkinDone: boolean } {
+  const { activity } = input;
+  if (activity.expired || activity.status === 'ENDED') {
+    return {
+      checkinActionLabel: activity.expired ? '活动已过期' : '活动已结束',
+      checkinActionDisabled: true,
+      checkinDone: false,
+    };
+  }
+  if (activity.status !== 'PUBLISHED' || activity.type !== 'CHECKIN') {
+    return { checkinActionLabel: '当前不可打卡', checkinActionDisabled: true, checkinDone: false };
+  }
+  const limit = Math.max(1, Number(activity.rules?.dailySubmissionLimit) || 1);
+  const submissions = Math.max(0, Number(input.todaySubmissionCount) || 0);
+  const state = String(input.completionState || '').toUpperCase();
+  const atLimit = submissions >= limit;
+  const completed = state === 'COMPLETED';
+  if (atLimit || (completed && limit <= 1)) {
+    return { checkinActionLabel: '已打卡', checkinActionDisabled: true, checkinDone: true };
+  }
+  if (!activity.capabilities?.canSubmit) {
+    if (completed || submissions > 0) {
+      return { checkinActionLabel: '已打卡', checkinActionDisabled: true, checkinDone: true };
+    }
+    return { checkinActionLabel: '当前不可打卡', checkinActionDisabled: true, checkinDone: false };
+  }
+  return { checkinActionLabel: '去打卡', checkinActionDisabled: false, checkinDone: false };
+}
+
 function participationUi(activity: Activity) {
   const inviteOnly = isInviteOnlyParticipation(activity);
   const canSubmit = Boolean(activity.capabilities?.canSubmit);
   const canManage = Boolean(activity.capabilities?.canManage);
   const published = activity.status === 'PUBLISHED';
   const showInviteOnlyGate =
-    published && inviteOnly && !canSubmit && (activity.type === 'CHECKIN' || activity.type === 'SIGNIN');
+    published && inviteOnly && !canSubmit && activity.type === 'CHECKIN';
   return {
     participationModeLabel: participationModeLabel(activity),
     inviteOnly,
@@ -250,7 +231,6 @@ function participationUi(activity: Activity) {
 }
 
 Page({
-  createKey: '',
   data: {
     id: '',
     loading: true,
@@ -260,15 +240,13 @@ Page({
     activity: {} as Activity,
     startAtLabel: '',
     endAtLabel: '',
-    dailyCheckinLabel: '',
-    cycleLabel: '',
     canManage: false,
-    canManageMakeup: false,
     nextAction: '' as Action | '',
     nextActionLabel: '',
     nextActionHint: '',
     statusLabel: '',
     statusHint: '',
+    checkinWindowHint: '',
     typeLabel: '打卡活动',
     frequencyLabel: '',
     participationModeLabel: '',
@@ -279,24 +257,21 @@ Page({
     inviteLinkDesc: openToMembersCopy.inviteLinkDescOpen as string,
     inviteOnlyGateTitle: openToMembersCopy.gateEmpty as string,
     inviteOnlyGateCta: openToMembersCopy.manageInviteCta as string,
-    isSignin: false,
-    canCreateSession: false,
-    canJoinSignin: false,
-    cachedSessionId: '',
-    sessionTitle: '本场签到',
-    sessionStartsAt: '',
-    sessionEndsAt: '',
     coverUrl: COVER_PLACEHOLDER,
     hasCover: false,
     overviewUrls: [] as string[],
     checkinUserCount: 0,
     targetProgressLabel: '',
-    ruleVersionHint: '',
     showCompletion: false,
     completionLabel: '',
     completionProgress: '',
     completionTone: '',
     completionDate: '',
+    completionState: '',
+    todaySubmissionCount: 0,
+    checkinActionLabel: '去打卡',
+    checkinActionDisabled: true,
+    checkinDone: false,
     feedTab: 'today' as FeedTab,
     feedItems: [] as FeedItemView[],
     feedPage: 0,
@@ -337,6 +312,8 @@ Page({
   },
 
   onLoad(options: { id?: string }) {
+    resumePageRequests(this);
+    if (!pageRequestsActive(this)) return;
     const now = new Date();
     const end = new Date(now.getTime() + 60 * 60 * 1000);
     this.setData({
@@ -348,27 +325,20 @@ Page({
   },
 
   onShow() {
+    resumePageRequests(this);
+    if (!pageRequestsActive(this)) return;
+    this.setData({ loading: false, feedLoading: false, busy: false, interactionSaving: false });
     if (this.data.id) void this.load();
   },
 
   onHide() {
+    pausePageRequests(this);
     this.stopFeedPlayback();
   },
 
   onUnload() {
+    disposePageRequests(this);
     this.stopFeedPlayback();
-  },
-
-  onSessionTitle(event: WechatMiniprogram.Input) {
-    this.setData({ sessionTitle: event.detail.value });
-  },
-
-  onSessionStart(event: WechatMiniprogram.Input) {
-    this.setData({ sessionStartsAt: event.detail.value });
-  },
-
-  onSessionEnd(event: WechatMiniprogram.Input) {
-    this.setData({ sessionEndsAt: event.detail.value });
   },
 
   editDraft() {
@@ -378,7 +348,9 @@ Page({
 
   editPublished() {
     if (!this.data.canManage || this.data.activity.status !== 'PUBLISHED') return;
-    wx.navigateTo({ url: `${ROUTES.activityCreate}?id=${encodeURIComponent(this.data.id)}` });
+    wx.navigateTo({
+      url: `${ROUTES.activityCreate}?id=${encodeURIComponent(this.data.id)}&showEnd=1`,
+    });
   },
 
   openEdit() {
@@ -401,25 +373,6 @@ Page({
     }
   },
 
-  openReminderSheet() {
-    const canPersonal =
-      this.data.activity.status === 'PUBLISHED' && this.data.activity.type === 'CHECKIN';
-    if (!canPersonal && !this.data.canEditReminders) return;
-    this.setData({ showReminderSheet: true });
-  },
-
-  closeReminderSheet() {
-    this.setData({ showReminderSheet: false });
-  },
-
-  openPersonalReminder() {
-    if (this.data.activity.status !== 'PUBLISHED' || this.data.activity.type !== 'CHECKIN') return;
-    this.setData({ showReminderSheet: false });
-    wx.navigateTo({
-      url: `${ROUTES.personalReminder}?activityId=${encodeURIComponent(this.data.id)}`,
-    });
-  },
-
   openNudge() {
     if (!this.data.canNudge) return;
     wx.navigateTo({
@@ -435,9 +388,13 @@ Page({
   },
 
   async onInteractionSwitch(event: WechatMiniprogram.SwitchChange) {
+    if (!pageRequestsActive(this)) return;
     if (!this.data.canEditInteraction || this.data.interactionSaving || !this.data.activity) return;
+    if (this.data.busy) return;
+    invalidatePageRequests(this, ['activity', 'completion', 'feed', 'reminders']);
     const next = Boolean(event.detail.value);
     const prev = this.data.interactionEnabled;
+    const ticket = beginPageRequest(this, 'interaction-write', () => this.data.id);
     this.setData({ interactionEnabled: next, interactionSaving: true, notice: '' });
     try {
       const activity = this.data.activity;
@@ -446,22 +403,25 @@ Page({
         description: activity.description || '',
         coverFileId: activity.coverFileId ?? null,
         overviewMediaFileIds: activity.overviewMediaFileIds || [],
-        targetCheckinDays: activity.targetCheckinDays ?? null,
+        ...(activity.targetCheckinDays != null
+          ? { targetCheckinDays: activity.targetCheckinDays }
+          : {}),
         interactionEnabled: next,
         ...(activity.groupId ? { openToMembers: activity.openToMembers !== false } : {}),
       });
-      this.setData({
-        activity: saved,
-        interactionEnabled: saved.interactionEnabled !== false,
-        notice: next ? '已允许成员互动' : interactionCopy.closed,
-      });
-      wx.showToast({ title: '已保存', icon: 'success' });
+      if (!ticket.current()) return;
+      invalidatePageRequests(this, ['activity', 'completion', 'feed', 'reminders']);
+      this.applyActivity(saved);
+      this.setData({ notice: next ? '已允许成员互动' : interactionCopy.closed });
+      showToast({ title: '已保存', icon: 'success' });
     } catch (error) {
+      if (!ticket.current()) return;
       this.setData({
         interactionEnabled: prev,
         notice: error instanceof AppError ? error.message : '互动开关保存失败',
       });
     } finally {
+      if (!ticket.current()) return;
       this.setData({ interactionSaving: false });
     }
   },
@@ -475,48 +435,26 @@ Page({
   openLocationLab() {
     // if (this.data.activity.status !== 'PUBLISHED' || this.data.activity.type !== 'CHECKIN') return;
     // wx.navigateTo({ url: ROUTES.locationLab });
-    wx.showToast({ title: '定位功能暂未开放', icon: 'none' });
+    showToast({ title: '定位功能暂未开放', icon: 'none' });
   },
 
   openCheckin() {
     if (
       this.data.activity.status !== 'PUBLISHED' ||
       this.data.activity.type !== 'CHECKIN' ||
-      !this.data.activity.capabilities.canSubmit
+      this.data.checkinActionDisabled ||
+      this.data.checkinDone
     ) {
       return;
     }
+    if (!this.data.activity.capabilities.canSubmit) return;
     wx.navigateTo({
       url: `${ROUTES.checkinSubmit}?activityId=${encodeURIComponent(this.data.id)}`,
     });
   },
 
-  openMakeupApply() {
-    if (
-      !(this.data.activity.status === 'PUBLISHED' || this.data.activity.status === 'ENDED') ||
-      this.data.activity.type !== 'CHECKIN' ||
-      !this.data.activity.capabilities.canSubmit
-    ) {
-      return;
-    }
-    wx.navigateTo({
-      url: `${ROUTES.makeupApply}?activityId=${encodeURIComponent(this.data.id)}`,
-    });
-  },
 
-  openMakeupRule() {
-    if (!canConfigureMakeup(this.data.activity)) return;
-    wx.navigateTo({
-      url: `${ROUTES.makeupRule}?activityId=${encodeURIComponent(this.data.id)}`,
-    });
-  },
 
-  openMakeupReview() {
-    if (!canConfigureMakeup(this.data.activity)) return;
-    wx.navigateTo({
-      url: `${ROUTES.makeupRequests}?mode=activity&activityId=${encodeURIComponent(this.data.id)}`,
-    });
-  },
 
   openSummary() {
     if (
@@ -531,73 +469,36 @@ Page({
     });
   },
 
-  openCachedSession() {
-    if (!this.data.cachedSessionId) return;
-    wx.navigateTo({
-      url: `${ROUTES.signinHost}?sessionId=${encodeURIComponent(this.data.cachedSessionId)}&activityId=${encodeURIComponent(this.data.id)}&title=${encodeURIComponent(this.data.activity.title || '')}`,
-    });
-  },
-
-  openJoinSignin() {
-    if (!this.data.canJoinSignin) return;
-    const sessionQuery = this.data.cachedSessionId
-      ? `&sessionId=${encodeURIComponent(this.data.cachedSessionId)}`
-      : '';
-    wx.navigateTo({
-      url: `${ROUTES.signinJoin}?activityId=${encodeURIComponent(this.data.id)}${sessionQuery}`,
-    });
-  },
-
-  async createSession() {
-    if (this.data.busy || !this.data.canCreateSession) return;
-    const startsAt = localInputToIso(this.data.sessionStartsAt);
-    const endsAt = localInputToIso(this.data.sessionEndsAt);
-    const input = {
-      title: this.data.sessionTitle.trim() || '本场签到',
-      startsAt,
-      endsAt,
-    };
-    const invalid = validateCreateSession(input);
-    if (invalid) {
-      this.setData({ notice: invalid });
-      return;
-    }
-    this.setData({ busy: true, notice: '' });
-    try {
-      await harvestSubscribeQuota();
-      if (!this.createKey) this.createKey = await newIdempotencyKey('signin-session');
-      const session = await signinService.createSession(this.data.id, input, this.createKey);
-      this.createKey = '';
-      signinSessionCache.save(this.data.id, session.id);
-      this.setData({ cachedSessionId: session.id });
-      wx.navigateTo({
-        url: `${ROUTES.signinHost}?sessionId=${encodeURIComponent(session.id)}&activityId=${encodeURIComponent(this.data.id)}&title=${encodeURIComponent(session.title)}`,
-      });
-    } catch (error) {
-      this.setData({ notice: mapSigninError(error) });
-      const msg = mapSigninError(error);
-      if (!/超时|网络/.test(msg)) this.createKey = '';
-    } finally {
-      this.setData({ busy: false });
-    }
-  },
-
-  async loadReminders(activity: Activity) {
-    if (!canEditActivityReminders(activity, authStore.getState().user?.id)) {
-      this.setData({
-        systemPushEnabled: false,
-        incompleteReminderEnabled: false,
-      });
-      return;
-    }
+  /** 详情页已去掉提醒开关：创建者进入时确保未打卡提醒与系统推送为开启。 */
+  async ensureRemindersEnabled(activity: Activity) {
+    if (!pageRequestsActive(this)) return;
+    if (!canEditActivityReminders(activity, authStore.getState().user?.id)) return;
+    const defaults = defaultReminderSettings();
+    const ticket = beginPageRequest(this, 'reminders', () => [
+      this.data.id,
+      this.data.activity.status,
+    ]);
     try {
       const settings = await reminderService.getActivitySettings(activity.id);
+      if (!ticket.current()) return;
+      if (
+        Boolean(settings.systemPushEnabled) === defaults.systemPushEnabled &&
+        Boolean(settings.incompleteReminderEnabled) === defaults.incompleteReminderEnabled
+      ) {
+        this.setData({
+          systemPushEnabled: defaults.systemPushEnabled,
+          incompleteReminderEnabled: defaults.incompleteReminderEnabled,
+        });
+        return;
+      }
+      const saved = await reminderService.updateActivitySettings(activity.id, defaults);
+      if (!ticket.current()) return;
       this.setData({
-        systemPushEnabled: Boolean(settings.systemPushEnabled),
-        incompleteReminderEnabled: Boolean(settings.incompleteReminderEnabled),
+        systemPushEnabled: saved.systemPushEnabled,
+        incompleteReminderEnabled: saved.incompleteReminderEnabled,
       });
     } catch {
-      const defaults = defaultReminderSettings();
+      if (!ticket.current()) return;
       this.setData({
         systemPushEnabled: defaults.systemPushEnabled,
         incompleteReminderEnabled: defaults.incompleteReminderEnabled,
@@ -605,169 +506,170 @@ Page({
     }
   },
 
-  onReminderSwitch(event: WechatMiniprogram.SwitchChange) {
-    const field = (event.currentTarget.dataset as { field?: string }).field;
-    if (field !== 'systemPushEnabled' && field !== 'incompleteReminderEnabled') return;
-    this.setData({ [field]: Boolean(event.detail.value) } as Partial<WechatMiniprogram.IAnyObject>);
-  },
-
-  async saveReminders() {
-    if (!this.data.canEditReminders || this.data.reminderSaving) return;
-    const body: ActivityReminderSettings = {
-      systemPushEnabled: this.data.systemPushEnabled,
-      incompleteReminderEnabled: this.data.incompleteReminderEnabled,
-    };
-    this.setData({ reminderSaving: true, notice: '' });
-    try {
-      const saved = await reminderService.updateActivitySettings(this.data.id, body);
-      this.setData({
-        systemPushEnabled: saved.systemPushEnabled,
-        incompleteReminderEnabled: saved.incompleteReminderEnabled,
-        notice: reminderCopy.switchSaved,
-      });
-      wx.showToast({ title: reminderCopy.switchSaved, icon: 'none' });
-    } catch (error) {
-      const message = mapReminderError(error);
-      this.setData({ notice: message });
-      wx.showToast({ title: message, icon: 'none' });
-    } finally {
-      this.setData({ reminderSaving: false });
-    }
-  },
-
-  async onSubscribeReminder() {
-    if (this.data.reminderSubscribing) return;
-    this.setData({ reminderSubscribing: true, notice: '' });
-    try {
-      const result = await requestSubscribeAndReport();
-      this.setData({ notice: result.message });
-      wx.showToast({ title: result.message, icon: 'none' });
-    } catch (error) {
-      const message = mapReminderError(error);
-      this.setData({ notice: message });
-      wx.showToast({ title: message, icon: 'none' });
-    } finally {
-      this.setData({ reminderSubscribing: false });
-    }
-  },
-
   async load() {
+    if (!pageRequestsActive(this)) return;
+    invalidatePageRequests(this, ['completion', 'feed', 'reminders', 'interaction-write']);
     if (!this.data.id) {
       this.setData({ loading: false, error: '缺少活动 ID' });
       return;
     }
+    const ticket = beginPageRequest(this, 'activity', () => this.data.id);
     this.setData({ loading: true, error: '' });
     try {
       const activity = await activityService.get(this.data.id);
-      const nextAction = (allowedTransitions(activity)[0] || '') as Action | '';
+      if (!ticket.current()) return;
       const coverUrl = await resolvePreviewUrl(activity.coverFileId);
+      if (!ticket.current()) return;
       const overviewIds = activity.overviewMediaFileIds || [];
       const overviewUrls: string[] = [];
       for (const fileId of overviewIds.slice(0, 11)) {
         try {
           // 本地替身返回 /api/v1/files/local/...，不能直接给 <image>
           const src = await resolvePreviewUrl(fileId);
+          if (!ticket.current()) return;
           if (src && src !== COVER_PLACEHOLDER) overviewUrls.push(src);
         } catch {
+          if (!ticket.current()) return;
           // 单条失败不阻断详情
         }
       }
-      this.setData({
-        activity,
-        startAtLabel: formatDisplayDateTime(activity.startAt, activity.timezone || 'Asia/Shanghai'),
-        endAtLabel: formatDisplayDateTime(activity.endAt, activity.timezone || 'Asia/Shanghai'),
-        dailyCheckinLabel: buildDailyCheckinLabel(activity),
-        cycleLabel: buildCycleLabel(activity),
-        canManage: activity.capabilities.canManage,
-        canManageMakeup: canConfigureMakeup(activity),
-        nextAction,
-        nextActionLabel: nextAction ? labels[nextAction] : '',
-        nextActionHint: buildNextActionHint(nextAction),
-        statusLabel: activityStatusLabel(activity.status),
-        statusHint: activityStatusHint(activity.status),
-        typeLabel: activityTypeLabel(activity.type),
-        frequencyLabel: activityFrequencyLabel(activity.rules?.frequencyType),
-        ...participationUi(activity),
-        isSignin: activity.type === 'SIGNIN',
-        canCreateSession: canCreateSigninSession(activity),
-        canJoinSignin: canOneTapSignin(activity),
-        cachedSessionId: signinSessionCache.load(this.data.id),
-        coverUrl,
-        hasCover: Boolean(activity.coverFileId),
-        overviewUrls,
-        checkinUserCount: activity.checkinUserCount || 0,
-        targetProgressLabel: buildActivityProgressLabel(activity),
-        ruleVersionHint: formatRuleVersionHint(activity.ruleVersion),
-        viewOthersHint: viewOthersClosedHint({
-          isGroupActivity: Boolean(activity.groupId),
-          allowViewOthers: Boolean(activity.rules?.allowViewOthers),
-        }),
-        canEditReminders: canEditActivityReminders(activity, authStore.getState().user?.id),
-        canNudge: canNudgeActivity(activity, authStore.getState().user?.id),
-        canEditInteraction:
-          activity.type === 'CHECKIN' &&
-          activity.status === 'PUBLISHED' &&
-          activity.ownerId === authStore.getState().user?.id,
-        canReviewReports:
-          activity.type === 'CHECKIN' &&
-          activity.status === 'PUBLISHED' &&
-          (activity.ownerId === authStore.getState().user?.id ||
-            Boolean(activity.capabilities?.canManage)),
-        interactionEnabled: activity.interactionEnabled !== false,
-        showSubscribeReminder:
-          activity.type === 'CHECKIN' &&
-          activity.status === 'PUBLISHED' &&
-          Boolean(activity.capabilities.canSubmit),
-        reminderTriggerHint: reminderTriggerHint(activity.rules),
-      });
-      void this.loadReminders(activity);
-      if (
-        activity.type === 'CHECKIN' &&
-        (activity.status === 'PUBLISHED' || activity.status === 'ENDED')
-      ) {
-        void this.loadCompletion();
-        void this.loadFeed(true);
-      } else {
-        this.stopFeedPlayback();
-        this.setData({
-          showCompletion: false,
-          completionLabel: '',
-          completionProgress: '',
-          feedItems: [],
-          feedPage: 0,
-          feedTotal: 0,
-          feedHasMore: false,
-          feedError: '',
-          feedBusinessDate: '',
-        });
-      }
+      this.applyActivity(activity, coverUrl, overviewUrls);
+      void this.ensureRemindersEnabled(activity);
     } catch (error) {
+      if (!ticket.current()) return;
       this.setData({
+        canManage: false,
+        canEditInteraction: false,
+        canReviewReports: false,
+        canEditReminders: false,
+        canNudge: false,
+        showSubscribeReminder: false,
+        nextAction: '',
+        feedItems: [],
+        showCompletion: false,
         error: error instanceof AppError ? error.message : '加载失败，请检查网络后重试',
       });
     } finally {
+      if (!ticket.current()) return;
       this.setData({ loading: false });
     }
   },
 
+
+  applyActivity(activity: Activity, coverUrl?: string, overviewUrls?: string[]) {
+    invalidatePageRequests(this, ['completion', 'feed']);
+    const nextAction = (allowedTransitions(activity)[0] || '') as Action | '';
+    this.setData({
+      interactionSaving: false,
+      activity,
+      startAtLabel: formatDisplayDate(activity.startAt, activity.timezone || 'Asia/Shanghai'),
+      endAtLabel: formatDisplayDate(activity.endAt, activity.timezone || 'Asia/Shanghai'),
+      canManage: activity.capabilities.canManage,
+      nextAction,
+      nextActionLabel: nextAction ? labels[nextAction] : '',
+      nextActionHint: buildNextActionHint(nextAction),
+      statusLabel: activity.expired ? '已过期' : activityStatusLabel(activity.status),
+      checkinWindowHint: activity.expired
+        ? '活动已结束，暂无法打卡'
+        : `请在活动有效日期内打卡，最多 ${activity.rules?.dailySubmissionLimit || 1} 次。`,
+      statusHint: activityStatusHint(activity.status),
+      typeLabel: activityTypeLabel(activity.type),
+      ...participationUi(activity),
+      coverUrl: coverUrl ?? this.data.coverUrl,
+      hasCover: Boolean(activity.coverFileId),
+      overviewUrls: overviewUrls ?? this.data.overviewUrls,
+      checkinUserCount: activity.checkinUserCount || 0,
+      targetProgressLabel: buildActivityProgressLabel(activity),
+      viewOthersHint: viewOthersClosedHint({
+        isGroupActivity: Boolean(activity.groupId),
+        allowViewOthers: Boolean(activity.rules?.allowViewOthers),
+      }),
+      canEditReminders: canEditActivityReminders(activity, authStore.getState().user?.id),
+      canNudge: canNudgeActivity(activity, authStore.getState().user?.id),
+      canEditInteraction:
+        activity.type === 'CHECKIN' &&
+        activity.status === 'PUBLISHED' &&
+        activity.ownerId === authStore.getState().user?.id,
+      canReviewReports:
+        activity.type === 'CHECKIN' &&
+        activity.status === 'PUBLISHED' &&
+        (activity.ownerId === authStore.getState().user?.id ||
+          Boolean(activity.capabilities?.canManage)),
+      interactionEnabled: activity.interactionEnabled !== false,
+      showSubscribeReminder:
+        activity.type === 'CHECKIN' &&
+        activity.status === 'PUBLISHED' &&
+        Boolean(activity.capabilities.canSubmit),
+      reminderTriggerHint: reminderTriggerHint(activity.rules),
+      ...buildCheckinAction({
+        activity,
+        completionState: this.data.completionState,
+        todaySubmissionCount: this.data.todaySubmissionCount,
+      }),
+    });
+
+    if (
+      activity.type === 'CHECKIN' &&
+      (activity.status === 'PUBLISHED' || activity.status === 'ENDED')
+    ) {
+      void this.loadCompletion();
+      void this.loadFeed(true);
+    } else {
+      this.stopFeedPlayback();
+      this.setData({
+        showCompletion: false,
+        completionLabel: '',
+        completionProgress: '',
+        completionState: '',
+        todaySubmissionCount: 0,
+        ...buildCheckinAction({ activity }),
+        feedItems: [],
+        feedPage: 0,
+        feedTotal: 0,
+        feedHasMore: false,
+        feedError: '',
+        feedBusinessDate: '',
+      });
+    }
+  },
+
   async loadCompletion() {
+    if (!pageRequestsActive(this)) return;
     if (!this.data.id || this.data.activity.type !== 'CHECKIN') return;
+    const ticket = beginPageRequest(this, 'completion', () => [
+      this.data.id,
+      this.data.activity.status,
+    ]);
     try {
       const status = await completionService.activity(this.data.id);
+      if (!ticket.current()) return;
+      const completionState = status.state || '';
+      const todaySubmissionCount = Math.max(0, Number(status.validSubmissionCount) || 0);
       this.setData({
         showCompletion: shouldShowCompletionBadge(status.state),
         completionLabel: completionStateLabel(status.state, 'TASK'),
         completionProgress: completionProgressLabel(status),
         completionTone: completionToneClass(status.state),
         completionDate: status.businessDate || '',
+        completionState,
+        todaySubmissionCount,
+        ...buildCheckinAction({
+          activity: this.data.activity,
+          completionState,
+          todaySubmissionCount,
+        }),
       });
     } catch (error) {
+      if (!ticket.current()) return;
       this.setData({
         showCompletion: false,
         completionLabel: '',
         completionProgress: mapCompletionError(error),
         completionTone: 'completion--muted',
         completionDate: '',
+        completionState: '',
+        todaySubmissionCount: 0,
+        ...buildCheckinAction({ activity: this.data.activity }),
       });
     }
   },
@@ -869,15 +771,22 @@ Page({
   },
 
   async buildAvatarByUserId(): Promise<Record<string, string>> {
+    if (!pageRequestsActive(this)) return {};
+    const ticket = beginPageRequest(this, 'feed-avatars', () => [
+      this.data.id,
+      this.data.activity.groupId,
+    ]);
     const map: Record<string, string> = {
-      ...(((this as { avatarByUserId?: Record<string, string> }).avatarByUserId) || {}),
+      ...((this as { avatarByUserId?: Record<string, string> }).avatarByUserId || {}),
     };
     const myId = authStore.getState().user?.id || '';
     let myAvatar = (authStore.getState().user?.avatarUrl || '').trim();
     try {
       const profile = await userProfileService.get();
+      if (!ticket.current()) return {};
       myAvatar = (profile.avatarUrl || '').trim() || myAvatar;
     } catch {
+      if (!ticket.current()) return {};
       // ignore
     }
     if (myId && myAvatar) map[myId] = myAvatar;
@@ -885,12 +794,15 @@ Page({
     if (groupId) {
       try {
         const members = await groupService.members(groupId, 1, { pageSize: 100 });
+        if (!ticket.current()) return {};
         (members.items || []).forEach((member) => {
           const avatar =
-            pickAvatarRaw(member as unknown as Record<string, unknown>) || (member.avatarUrl || '').trim();
+            pickAvatarRaw(member as unknown as Record<string, unknown>) ||
+            (member.avatarUrl || '').trim();
           if (member.userId && avatar) map[member.userId] = avatar;
         });
       } catch {
+        if (!ticket.current()) return {};
         // ignore
       }
     }
@@ -899,6 +811,7 @@ Page({
   },
 
   async loadFeed(reset: boolean) {
+    if (!pageRequestsActive(this)) return;
     if (!this.data.id) return;
     if (this.data.feedLoading && !reset) return;
     const page = reset ? 1 : this.data.feedPage + 1;
@@ -907,17 +820,25 @@ Page({
     const activityId = this.data.id;
     const seq = ((this as { feedSeq?: number }).feedSeq || 0) + 1;
     (this as { feedSeq?: number }).feedSeq = seq;
+    const ticket = beginPageRequest(this, 'feed', () => [
+      this.data.id,
+      this.data.feedTab,
+      this.data.activity.status,
+    ]);
     this.setData({ feedLoading: true, feedError: reset ? '' : this.data.feedError });
     try {
       const [result, avatarByUserId] = await Promise.all([
         checkinFeedService.list(activityId, tab, page, FEED_PAGE_SIZE),
         this.buildAvatarByUserId(),
       ]);
+      if (!ticket.current()) return;
       if ((this as { feedSeq?: number }).feedSeq !== seq) return;
       const merged = mergeFeedPages(reset ? [] : this.data.feedItems, result.items || [], page);
       const withAvatars = backfillFeedAvatarUrls(merged, avatarByUserId);
       const withResolvedAvatars = await resolveFeedAvatars(withAvatars);
+      if (!ticket.current()) return;
       const feedItems = await hydrateFeedLikeStates(withResolvedAvatars);
+      if (!ticket.current()) return;
       if ((this as { feedSeq?: number }).feedSeq !== seq) return;
       this.setData({
         feedItems,
@@ -929,6 +850,7 @@ Page({
         feedError: '',
       });
     } catch (error) {
+      if (!ticket.current()) return;
       if ((this as { feedSeq?: number }).feedSeq !== seq) return;
       if (reset) {
         this.setData({
@@ -942,6 +864,7 @@ Page({
         this.setData({ feedError: mapFeedError(error) });
       }
     } finally {
+      if (!ticket.current()) return;
       if ((this as { feedSeq?: number }).feedSeq === seq) {
         this.setData({ feedLoading: false });
       }
@@ -949,11 +872,17 @@ Page({
   },
 
   async ensureFeedAudio(id: string) {
+    if (!pageRequestsActive(this)) return;
+    const ticket = beginPageRequest(this, 'feed-audio', () => [
+      this.data.id,
+      this.data.activity.status,
+    ]);
     const current = this.data.feedItems.find((row) => row.id === id);
     if (!current || current.audio || current.loadingMedia) return;
     this.patchFeedItem(id, { loadingMedia: true, playError: '' });
     try {
       const detail = await checkinHistoryService.detail(id);
+      if (!ticket.current()) return;
       const audio = detail.version?.audio || null;
       if (!audio?.fileId || audio.canPlay === false) {
         this.patchFeedItem(id, { loadingMedia: false, playError: '暂时无法播放' });
@@ -962,17 +891,26 @@ Page({
       this.patchFeedItem(id, { audio, loadingMedia: false, playError: '', videoUrl: '' });
       this.setData({ activePlayId: id });
     } catch (error) {
+      if (!ticket.current()) return;
       this.patchFeedItem(id, { loadingMedia: false, playError: mapPlayError(error) });
     }
   },
 
   async playFeedAudio(event: WechatMiniprogram.TouchEvent) {
+    if (!pageRequestsActive(this)) return;
+    const ticket = beginPageRequest(this, 'play-audio', () => this.data.id);
     const id = event.currentTarget.dataset.id as string;
     if (!id) return;
     await this.ensureFeedAudio(id);
+    if (!ticket.current()) return;
   },
 
   async playFeedVideo(event: WechatMiniprogram.TouchEvent) {
+    if (!pageRequestsActive(this)) return;
+    const ticket = beginPageRequest(this, 'play-video', () => [
+      this.data.id,
+      this.data.activity.status,
+    ]);
     const id = event.currentTarget.dataset.id as string;
     if (!id) return;
     const current = this.data.feedItems.find((row) => row.id === id);
@@ -982,6 +920,7 @@ Page({
     this.patchFeedItem(id, { loadingMedia: true, playError: '' });
     try {
       const detail = await checkinHistoryService.detail(id);
+      if (!ticket.current()) return;
       const video = (detail.version?.files || []).find(
         (file) => file.category === 'VIDEO' || /^video\//i.test(file.mimeType || ''),
       );
@@ -990,6 +929,7 @@ Page({
         return;
       }
       const access = await fileService.access(video.id, 'PREVIEW');
+      if (!ticket.current()) return;
       const videoUrl = absoluteAccessUrl(access.url || '');
       if (!videoUrl) {
         this.patchFeedItem(id, { loadingMedia: false, playError: '暂时无法播放' });
@@ -1003,6 +943,7 @@ Page({
       });
       this.setData({ activePlayId: id });
     } catch (error) {
+      if (!ticket.current()) return;
       this.patchFeedItem(id, { loadingMedia: false, playError: mapPlayError(error) });
     }
   },
@@ -1014,6 +955,8 @@ Page({
   },
 
   async toggleFeedLike(event: WechatMiniprogram.TouchEvent) {
+    if (!pageRequestsActive(this)) return;
+    const ticket = beginPageRequest(this, 'feed-like', () => this.data.id);
     const id = event.currentTarget.dataset.id as string;
     if (!id) return;
     const current = this.data.feedItems.find((row) => row.id === id);
@@ -1028,6 +971,7 @@ Page({
     try {
       // feed 不返回 likedByMe：先读摘要再切换，避免误点赞
       const snapshot = await checkinInteractionService.detail(id);
+      if (!ticket.current()) return;
       const nextLiked = !snapshot.likedByMe;
       const optimisticCount = Math.max(0, (snapshot.likeCount || 0) + (nextLiked ? 1 : -1));
       this.patchFeedItem(id, {
@@ -1040,6 +984,7 @@ Page({
       const result = nextLiked
         ? await checkinInteractionService.like(id)
         : await checkinInteractionService.unlike(id);
+      if (!ticket.current()) return;
       const likeCount = result.likeCount;
       const liked = Boolean(result.liked);
       this.patchFeedItem(id, {
@@ -1052,6 +997,7 @@ Page({
         playError: '',
       });
     } catch (error) {
+      if (!ticket.current()) return;
       this.patchFeedItem(id, {
         likeBusy: false,
         likedByMe: prev.likedByMe,
@@ -1074,7 +1020,12 @@ Page({
     if (!action || this.data.busy) return;
     // 在确认弹窗前采集额度，保住点击手势链
     await harvestSubscribeQuota();
-    wx.showModal({
+    // 发布直接执行；结束/归档仍二次确认
+    if (action === 'publish') {
+      void this.transition(action);
+      return;
+    }
+    showModal({
       title: labels[action],
       content: warnings[action],
       success: ({ confirm }) => {
@@ -1084,36 +1035,22 @@ Page({
   },
 
   async transition(action: Action) {
+    if (!pageRequestsActive(this)) return;
     if (this.data.busy) return;
+    invalidatePageRequests(this, ['activity', 'completion', 'feed', 'reminders', 'interaction-write']);
+    const ticket = beginPageRequest(this, 'transition', () => this.data.id);
     this.setData({ busy: true, notice: '' });
     try {
       const activity = await activityService.transition(this.data.id, action);
-      const nextAction = (allowedTransitions(activity)[0] || '') as Action | '';
-      this.setData({
-        activity,
-        startAtLabel: formatDisplayDateTime(activity.startAt, activity.timezone || 'Asia/Shanghai'),
-        endAtLabel: formatDisplayDateTime(activity.endAt, activity.timezone || 'Asia/Shanghai'),
-        dailyCheckinLabel: buildDailyCheckinLabel(activity),
-        cycleLabel: buildCycleLabel(activity),
-        canManage: activity.capabilities.canManage,
-        canManageMakeup: canConfigureMakeup(activity),
-        nextAction,
-        nextActionLabel: nextAction ? labels[nextAction] : '',
-        nextActionHint: buildNextActionHint(nextAction),
-        statusLabel: activityStatusLabel(activity.status),
-        statusHint: activityStatusHint(activity.status),
-        typeLabel: activityTypeLabel(activity.type),
-        frequencyLabel: activityFrequencyLabel(activity.rules?.frequencyType),
-        isSignin: activity.type === 'SIGNIN',
-        canCreateSession: canCreateSigninSession(activity),
-        canJoinSignin: canOneTapSignin(activity),
-        ...participationUi(activity),
-        targetProgressLabel: buildActivityProgressLabel(activity),
-      });
+      if (!ticket.current()) return;
+      invalidatePageRequests(this, ['activity', 'completion', 'feed', 'reminders', 'interaction-write']);
+      this.applyActivity(activity);
     } catch (error) {
+      if (!ticket.current()) return;
       this.setData({ notice: error instanceof AppError ? error.message : '操作失败，请重试' });
       void this.load();
     } finally {
+      if (!ticket.current()) return;
       this.setData({ busy: false });
     }
   },

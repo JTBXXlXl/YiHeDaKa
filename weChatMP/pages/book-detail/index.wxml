@@ -1,4 +1,6 @@
-<view class="page safe-bottom book-detail-page">
+<view class="page safe-bottom book-detail-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
   <view wx:if="{{loading}}" class="card state-card">
     <text class="state-title">正在准备这本书</text>
     <text class="state-desc">书籍信息加载中，请稍候。</text>
@@ -14,8 +16,7 @@
     <view class="book-hero">
       <view class="cover-frame">
         <view class="cover {{coverLocalPath ? '' : 'cover--empty'}}">
-          <image wx:if="{{coverLocalPath}}" class="cover-image" src="{{coverLocalPath}}" mode="aspectFill" />
-          <image wx:else class="cover-placeholder" src="/assets/icons/book.svg" mode="aspectFit" aria-hidden="true" />
+          <theme-image theme-id="{{appThemeId}}" kind="book" class="cover-image" src="{{coverLocalPath}}" mode="aspectFill"  />
         </view>
       </view>
       <text class="book-title">{{title}}</text>
@@ -62,7 +63,7 @@
         </view>
         <button class="primary-button read-button pressable" bindtap="openReader">开始阅读</button>
       </view>
-      <view wx:if="{{activityId || canStartReading}}" class="activity-entry pressable" bindtap="startReadingCheckin" aria-role="button">参加活动打卡<image src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true" /></view>
+      <view wx:if="{{activityId || canStartReading}}" class="activity-entry pressable" bindtap="startReadingCheckin" aria-role="button">参加活动打卡</view>
     </view>
 
     <view class="section-block">
@@ -77,4 +78,5 @@
     </view>
     <text wx:if="{{error}}" class="notice notice--error">{{error}}</text>
   </view>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>

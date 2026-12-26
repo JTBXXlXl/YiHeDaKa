@@ -1,4 +1,7 @@
-<view class="page safe-bottom my-circles-page">
+<page-meta page-style="{{appThemeStyle}}" />
+<view class="page v4-page v4-light-page v4-secondary-page safe-bottom my-circles-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" theme-id="{{appThemeId}}" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
   <view class="toolbar">
     <view
       class="create-entry pressable"
@@ -6,18 +9,20 @@
       aria-role="button"
       aria-label="新建圈子"
     >
-      <image class="create-entry-icon" src="/assets/icons/group-create.svg" mode="aspectFit" aria-hidden="true"></image>
-      <text class="create-entry-label">新建</text>
+      <image class="create-entry-icon" src="{{appThemeIcons['add']}}" mode="aspectFit" aria-hidden="true"></image>
+      <text class="create-entry-label">新建圈子</text>
     </view>
     <view class="search-box">
-      <input
-        class="search-input"
-        value="{{query}}"
-        placeholder="搜索我的圈子"
-        confirm-type="search"
-        bindinput="onQuery"
-        bindconfirm="onSearch"
-      />
+      <view class="search-field">
+        <input
+          class="search-input"
+          value="{{query}}"
+          placeholder="搜索我的圈子"
+          confirm-type="search"
+          bindinput="onQuery"
+          bindconfirm="onSearch"
+        />
+      </view>
       <view class="search-action pressable" bindtap="onSearch" aria-role="button" aria-label="搜索">
         <text class="search-action-text">搜索</text>
       </view>
@@ -45,29 +50,26 @@
       bindtap="openGroup"
     >
       <view class="circle-cover-wrap">
-        <image
-          wx:if="{{!item.isPlaceholder}}"
+        <theme-image theme-id="{{appThemeId}}" kind="cover"
           class="circle-cover"
-          src="{{item.coverUrl}}"
+          src="{{!item.isPlaceholder ? item.coverUrl : ''}}"
           mode="aspectFill"
-        />
-        <view wx:else class="circle-cover circle-cover--empty">
-          <text class="circle-initial">{{item.nameInitial}}</text>
-        </view>
-        <text wx:if="{{item.isOwner}}" class="owner-badge">圈主</text>
+         />
       </view>
       <view class="circle-body">
         <text class="circle-name">{{item.name}}</text>
         <text class="circle-meta">{{item.memberCount}} 位成员 · {{item.roleLabel}}</text>
       </view>
-      <image class="chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
+      <image class="chevron" src="{{appThemeIcons['chevron-right']}}" mode="aspectFit" aria-hidden="true"></image>
     </view>
   </view>
 
-  <button
-    wx:if="{{hasMore && !query}}"
-    class="secondary-button more-action pressable"
-    disabled="{{loading}}"
-    bindtap="more"
-  >加载更多</button>
+  <view wx:if="{{items.length}}" class="circles-load-footer" aria-live="polite">
+    <text wx:if="{{loading}}">正在加载更多…</text>
+    <view wx:elif="{{error}}" class="pressable" bindtap="more" aria-role="button">{{error}}，点击重试</view>
+    <text wx:elif="{{hasMore}}">{{loadArmed ? '再次上拉，加载更多圈子' : '上拉查看更多圈子'}}</text>
+    <text wx:else>已全部加载 · {{items.length}} 个圈子</text>
+  </view>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>
+<app-overlay theme-icons="{{appThemeIcons}}" id="appOverlay" theme-style="{{appThemeStyle}}" />

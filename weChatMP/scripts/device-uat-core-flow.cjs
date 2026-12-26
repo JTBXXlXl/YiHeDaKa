@@ -1,6 +1,6 @@
 /**
  * 核心链路本机/真机实测：
- * 创建圈子、加入圈子、创建计划、配置规则、创建计划任务、创建独立任务、打卡、评论。
+ * 创建圈子、加入圈子、创建计划、配置规则、创建计划任务、打卡、评论。
  */
 const fs = require('fs');
 const path = require('path');
@@ -168,37 +168,7 @@ async function main() {
   evidence.steps.push({ step: 'create-planned-task', activityId: plannedId });
   r.pass('create-planned-task', plannedId);
 
-  // 5) 创建独立任务（无 planId）并发布
-  const independent = await api('/activities', {
-    method: 'POST',
-    token: owner.accessToken,
-    headers: { 'Idempotency-Key': idem('uat-indep') },
-    body: {
-      type: 'CHECKIN',
-      title: `独立任务${marker}`,
-      groupId,
-      timezone: 'Asia/Shanghai',
-      startAt: isoIn(-1),
-      openToMembers: true,
-      rules: { ...checkinRules(), allowViewOthers: true, dailySubmissionLimit: 5 },
-    },
-  });
-  assert(okEnvelope(independent.json), `independent: ${JSON.stringify(independent.json)}`);
-  const independentId = independent.json.data.id;
-  assert(
-    independent.json.data.planId == null || independent.json.data.planId === undefined,
-    'independent must have null planId',
-  );
-  const publishedIndep = await api(`/activities/${independentId}/publish`, {
-    method: 'POST',
-    token: owner.accessToken,
-    headers: { 'Idempotency-Key': idem('uat-pub-indep') },
-  });
-  assert(okEnvelope(publishedIndep.json), `publish indep: ${JSON.stringify(publishedIndep.json)}`);
-  evidence.steps.push({ step: 'create-independent-task', activityId: independentId });
-  r.pass('create-independent-task', independentId);
-
-  // 6) 成员对计划任务打卡
+  // 5) 成员对计划任务打卡
   const checkinPlanned = await api('/checkins', {
     method: 'POST',
     token: member.accessToken,
@@ -214,23 +184,7 @@ async function main() {
   evidence.steps.push({ step: 'checkin-planned', submissionId: plannedSubmissionId });
   r.pass('checkin-planned-task', plannedSubmissionId);
 
-  // 7) 成员对独立任务打卡
-  const checkinIndep = await api('/checkins', {
-    method: 'POST',
-    token: member.accessToken,
-    headers: { 'Idempotency-Key': idem('uat-ck-indep') },
-    body: {
-      activityId: independentId,
-      title: '独立任务打卡',
-      text: '完成独立任务实测打卡',
-    },
-  });
-  assert(okEnvelope(checkinIndep.json), `indep checkin: ${JSON.stringify(checkinIndep.json)}`);
-  const indepSubmissionId = checkinIndep.json.data.id;
-  evidence.steps.push({ step: 'checkin-independent', submissionId: indepSubmissionId });
-  r.pass('checkin-independent-task', indepSubmissionId);
-
-  // 8) 评论（计划任务打卡）
+  // 6) 评论（计划任务打卡）
   const comment = await api(`/checkins/${plannedSubmissionId}/comments`, {
     method: 'POST',
     token: owner.accessToken,

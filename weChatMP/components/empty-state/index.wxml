@@ -1,5 +1,5 @@
 <view class="empty-state card">
-  <view class="empty-icon-wrap" aria-hidden="true"><image class="empty-icon" src="/assets/icons/{{icon}}.svg" mode="aspectFit"></image></view>
+  <view class="empty-icon-wrap" aria-hidden="true"><image class="empty-icon" src="{{emptyThemeIcons[icon]}}" mode="aspectFit"></image></view>
   <text class="empty-title">{{title}}</text>
   <text class="empty-description">{{description}}</text>
   <button

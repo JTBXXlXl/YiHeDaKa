@@ -1,5 +1,7 @@
 {
   "navigationBarTitleText": "圈子成员",
   "onReachBottomDistance": 120,
-  "usingComponents": {}
+  "usingComponents": {},
+  "navigationBarBackgroundColor": "#F7F8FC",
+  "backgroundColor": "#F7F8FC"
 }

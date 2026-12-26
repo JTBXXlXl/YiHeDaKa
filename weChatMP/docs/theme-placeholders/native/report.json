@@ -1,0 +1,33 @@
+{
+  "renderer": "WeChat native WXML/WXSS",
+  "scope": "Isolated real presentation templates and components; no backend operations",
+  "screenshots": [
+    "gallery-lavender.png",
+    "gallery-mint.png",
+    "gallery-sky.png",
+    "gallery-apricot.png",
+    "gallery-rose.png",
+    "gallery-teal.png",
+    "gallery-iris.png",
+    "gallery-sage.png",
+    "gallery-coral.png",
+    "gallery-lemon.png",
+    "gallery-oat.png",
+    "gallery-lilac.png",
+    "gallery-grow-together.png",
+    "gallery-peach-soda.png",
+    "circles-mint.png",
+    "profile-mint.png",
+    "circles-grow-together.png",
+    "profile-grow-together.png",
+    "circles-peach-soda.png",
+    "profile-peach-soda.png",
+    "group-create-peach-soda.png",
+    "activity-create-peach-soda.png",
+    "activity-detail-peach-soda.png",
+    "group-members-peach-soda.png"
+  ],
+  "exceptions": [],
+  "finished": true,
+  "decodedAssets": 56
+}

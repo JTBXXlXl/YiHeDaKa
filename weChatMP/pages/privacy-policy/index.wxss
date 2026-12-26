@@ -57,3 +57,5 @@
   color: var(--color-text);
   font-weight: 600;
 }
+
+/* V4 page layout: business bindings remain in the WXML. */

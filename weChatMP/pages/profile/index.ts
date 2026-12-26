@@ -1,3 +1,4 @@
+import { showModal, showToast } from '../../utils/ui-overlay';
 import { ROUTES } from '../../constants/routes';
 import { authStore } from '../../stores/auth';
 import { logoutImmediately } from '../../services/auth';
@@ -8,7 +9,7 @@ import {
   loadPlatformRoles,
   platformCopy,
 } from '../../services/platform';
-import { resolveUserAvatarSrc } from '../../services/profile-media';
+import { isRealAvatarSrc, resolveUserAvatarSrc } from '../../services/profile-media';
 import { userProfileService } from '../../services/user-profile';
 import { fileService } from '../../services/files';
 import { clearPendingAvatar, getPendingAvatar, getPendingAvatarFileId } from '../../services/pending-avatar';
@@ -55,8 +56,9 @@ Page({
     menuItems: [
       { key: 'account', title: '账号与安全', icon: 'shield' },
       { key: 'reminders', title: '打卡与消息提醒', icon: 'bell' },
-      { key: 'help', title: '帮助', icon: 'help' },
+      { key: 'themes', title: '切换主题', icon: '' },
       { key: 'privacy', title: '隐私与协议', icon: 'lock' },
+      { key: 'help', title: '帮助', icon: 'help' },
     ],
     showPlatformOps: false,
     platformOpsTitle: platformCopy.entryTitle as string,
@@ -90,6 +92,9 @@ Page({
   },
 
   onShow() {
+    if (typeof this.getTabBar === 'function') {
+      this.getTabBar()?.setSelected?.(1);
+    }
     const { isAuthenticated, user } = authStore.getState();
     const nickname = user?.nickname || (isAuthenticated ? '易合打卡用户' : '未登录用户');
     const bio = (user?.bio || '').trim();
@@ -151,7 +156,7 @@ Page({
       }
       const src = await resolveUserAvatarSrc(remoteAvatar);
       if (avatarSeq !== this.avatarSeq) return;
-      if (src) this.setData({ avatarUrl: src });
+      this.setData({ avatarUrl: isRealAvatarSrc(src) ? src : '' });
     })();
   },
 
@@ -175,6 +180,10 @@ Page({
 
   handleMenu(event: WechatMiniprogram.TouchEvent) {
     const { key } = event.currentTarget.dataset as { key: string };
+    if (key === 'themes') {
+      wx.navigateTo({ url: ROUTES.themes });
+      return;
+    }
     if (key === 'account') {
       if (!this.data.isAuthenticated) { this.goToLogin(); return; }
       wx.navigateTo({ url: ROUTES.account });
@@ -197,7 +206,7 @@ Page({
       wx.navigateTo({ url: ROUTES.platformOps });
       return;
     }
-    wx.showToast({ title: `${key} 功能将在对应里程碑接入`, icon: 'none' });
+    showToast({ title: `${key} 功能将在对应里程碑接入`, icon: 'none' });
   },
 
   openPlatformOps() {
@@ -215,23 +224,23 @@ Page({
       if (result.status === 'SENT') {
         const hint = `发送成功，剩余额度 ${result.availableCount}`;
         this.setData({ subscribeTestHint: hint });
-        wx.showToast({ title: '发送成功', icon: 'success' });
+        showToast({ title: '发送成功', icon: 'success' });
         return;
       }
       const hint = `未送达：${result.code || result.status}（余量 ${result.availableCount}）`;
       this.setData({ subscribeTestHint: hint });
-      wx.showToast({ title: hint, icon: 'none', duration: 3000 });
+      showToast({ title: hint, icon: 'none', duration: 3000 });
     } catch (error) {
       const message = mapSubscribeTestError(error);
       this.setData({ subscribeTestHint: message });
-      wx.showToast({ title: message, icon: 'none', duration: 3000 });
+      showToast({ title: message, icon: 'none', duration: 3000 });
     } finally {
       this.setData({ subscribeTesting: false });
     }
   },
 
   handleLogout() {
-    wx.showModal({
+    showModal({
       title: '退出登录',
       content: '确认退出当前账号？',
       confirmColor: '#B42318',

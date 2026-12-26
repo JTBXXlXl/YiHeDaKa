@@ -1,4 +1,6 @@
-<view class="page safe-bottom history-page">
+<view class="page safe-bottom history-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
   <view class="hero">
     <text class="hero-mark">RECORD</text>
     <text class="hero-sub">把每一次翻页，都轻轻留住。</text>
@@ -234,8 +236,7 @@
           data-id="{{item.id}}"
           bindtap="openRecord"
         >
-          <image wx:if="{{item.thumbUrl}}" class="thumb" src="{{item.thumbUrl}}" mode="aspectFill" />
-          <view wx:else class="thumb thumb--placeholder">{{item.placeholderLabel}}</view>
+          <theme-image theme-id="{{appThemeId}}" kind="image" class="thumb" src="{{item.thumbUrl}}" label="{{item.placeholderLabel}}" mode="aspectFill" />
           <view class="record-copy">
             <text class="record-title">{{item.diaryTitle}}</text>
             <text class="record-activity">{{item.activityTitle}}</text>
@@ -275,4 +276,5 @@
     <view class="end-rule"></view>
     <text class="end-text">易合打卡</text>
   </view>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>

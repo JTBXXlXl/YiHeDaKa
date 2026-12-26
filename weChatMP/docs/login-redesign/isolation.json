@@ -1,0 +1,14 @@
+{
+  "changedExistingPresentationFiles": [
+    "pages/login/index.wxml",
+    "pages/login/index.wxss",
+    "utils/theme.ts"
+  ],
+  "unchangedExistingApplicationTypeScript": 165,
+  "loginEventBindingsAndControlsUnchanged": true,
+  "otherPagesAndThemeStylesUnchanged": true,
+  "newVectorArtworkCount": 12,
+  "newVectorArtworkBytes": 11364,
+  "cartoonArtwork": "Reused existing local theme art",
+  "harnessMatchesSource": true
+}

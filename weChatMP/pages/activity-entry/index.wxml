@@ -1,49 +1,20 @@
-<view class="page safe-bottom entry-page">
-  <view class="page-heading">
-    <view class="page-title">创建活动</view>
-    <view class="page-subtitle">直接创建、从草稿或模板开始，或用邀请码加入同伴的计划。</view>
-  </view>
+<page-meta page-style="{{appThemeStyle}}" />
+<view class="page v4-page v4-light-page v4-core-page safe-bottom entry-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" theme-id="{{appThemeId}}" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
 
   <view class="option-list card">
     <view class="option-row pressable" bindtap="goCreateDirect">
-      <image class="option-icon" src="/assets/icons/add.svg" mode="aspectFit" aria-hidden="true"></image>
+      <view class="option-symbol" aria-hidden="true"><image class="option-icon" src="{{appThemeIcons['add']}}" mode="aspectFit" aria-hidden="true"></image></view>
       <view class="option-copy">
         <text class="option-title">直接创建</text>
-        <text class="option-desc">定下目标，开始打卡或签到</text>
+        <text class="option-desc">定下目标，开始打卡</text>
       </view>
-      <image class="option-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
+      <image class="option-chevron" src="{{appThemeIcons['chevron-right']}}" mode="aspectFit" aria-hidden="true"></image>
     </view>
-    <view class="option-row pressable" bindtap="goDrafts">
-      <image class="option-icon" src="/assets/icons/activity.svg" mode="aspectFit" aria-hidden="true"></image>
-      <view class="option-copy">
-        <text class="option-title">从草稿中创建</text>
-        <text class="option-desc">继续完善已保存的草稿</text>
-      </view>
-      <image class="option-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
-    </view>
-    <view class="option-row pressable" bindtap="goTemplates">
-      <image class="option-icon" src="/assets/icons/book.svg" mode="aspectFit" aria-hidden="true"></image>
-      <view class="option-copy">
-        <text class="option-title">从模板创建</text>
-        <text class="option-desc">从现成计划快速开始</text>
-      </view>
-      <image class="option-chevron" src="/assets/icons/chevron-right.svg" mode="aspectFit" aria-hidden="true"></image>
-    </view>
+
   </view>
 
-  <view class="invite-section">
-    <text class="section-label">通过邀请码加入</text>
-    <view class="join-form card">
-      <input
-        class="join-input"
-        value="{{joinCode}}"
-        placeholder="输入邀请码"
-        placeholder-class="join-placeholder"
-        bindinput="onJoinCode"
-        confirm-type="go"
-        bindconfirm="joinByCode"
-      />
-      <button class="join-button pressable" disabled="{{!joinCode}}" bindtap="joinByCode">加入</button>
-    </view>
-  </view>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>
+<app-overlay theme-icons="{{appThemeIcons}}" id="appOverlay" theme-style="{{appThemeStyle}}" />

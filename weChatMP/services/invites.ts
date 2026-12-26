@@ -64,9 +64,26 @@ export function downloadInviteAsset(assetPath: string): Promise<string> {
   });
 }
 
-export function parseInviteOptions(options: { c?: string; ch?: string; scene?: string }): InviteInput | null {
-  if (options.scene && /^[A-Za-z0-9_-]{22}$/.test(decodeURIComponent(options.scene))) return { scene: decodeURIComponent(options.scene) };
-  if (options.c && /^[A-Za-z0-9_-]{43}$/.test(options.c)) return options.ch ? { code: options.c, channelId: options.ch } : { code: options.c };
+export function buildInviteSharePath(code: string, channelId?: string | null): string {
+  const trimmed = String(code || '').trim();
+  const channel = String(channelId || '').trim();
+  const query = `c=${encodeURIComponent(trimmed)}${channel ? `&ch=${encodeURIComponent(channel)}` : ''}`;
+  return `pages/invite/index?${query}`;
+}
+
+export function parseInviteOptions(options: {
+  c?: string;
+  code?: string;
+  ch?: string;
+  scene?: string;
+}): InviteInput | null {
+  if (options.scene && /^[A-Za-z0-9_-]{22}$/.test(decodeURIComponent(options.scene))) {
+    return { scene: decodeURIComponent(options.scene) };
+  }
+  const raw = options.c || options.code;
+  if (raw && /^[A-Za-z0-9_-]{43}$/.test(raw)) {
+    return options.ch ? { code: raw, channelId: options.ch } : { code: raw };
+  }
   return null;
 }
 export function inviteStatusText(status: string): string {

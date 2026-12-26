@@ -1,0 +1,39 @@
+{
+  "startedAt": "2026-12-17T02:05:21.824Z",
+  "results": [
+    {
+      "name": "login",
+      "status": "PASS",
+      "detail": "81a3a1aa-1c70-4211-9382-7e4b7e525e69"
+    },
+    {
+      "name": "group",
+      "status": "PASS",
+      "detail": "04954deb-a867-419e-b75f-f798c02fd3f4"
+    },
+    {
+      "name": "activity",
+      "status": "PASS",
+      "detail": "5597e30f-2758-4288-9052-370178f1a014"
+    },
+    {
+      "name": "upload-session",
+      "status": "PASS",
+      "detail": "mode=local"
+    },
+    {
+      "name": "local-put",
+      "status": "PASS",
+      "detail": "http=200"
+    },
+    {
+      "name": "local-complete",
+      "status": "PASS",
+      "detail": "code=OK fileId=yes"
+    }
+  ],
+  "finishedAt": "2026-12-17T02:05:25.156Z",
+  "counts": {
+    "PASS": 6
+  }
+}

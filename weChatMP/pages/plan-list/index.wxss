@@ -1,4 +1,7 @@
-.plan-list-page { padding-top: 32rpx; }
+.plan-list-page {
+  padding-top: 32rpx;
+  padding-bottom: calc(32rpx + env(safe-area-inset-bottom));
+}
 
 .plan-heading {
   min-height: 88rpx;
@@ -40,7 +43,7 @@
 }
 
 .section-add-label {
-  color: var(--color-primary);
+  color: var(--color-primary-strong);
   font-size: 24rpx;
   font-weight: 600;
   line-height: 1.2;
@@ -144,6 +147,15 @@
   overflow: hidden;
 }
 
+.plan-scroll {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.plan-list {
+  box-sizing: border-box;
+}
+
 .plan-row {
   min-height: 132rpx;
   padding: 24rpx 28rpx;
@@ -199,7 +211,7 @@
 }
 
 .status-pill--active {
-  color: var(--color-primary);
+  color: var(--color-primary-strong);
   background: var(--color-primary-soft);
   border: 2rpx solid var(--color-primary-border);
 }
@@ -213,7 +225,7 @@
 .status-pill--ended {
   color: var(--color-accent);
   background: var(--color-accent-soft);
-  border: 2rpx solid #ffd7b8;
+  border: 2rpx solid #ebd7ac;
 }
 
 .status-pill--archived {
@@ -228,7 +240,58 @@
   flex: 0 0 auto;
 }
 
-.more-btn {
-  width: 100%;
-  margin-top: 20rpx;
+.plan-load-footer {
+  padding: 16rpx 28rpx 24rpx;
+  text-align: center;
 }
+
+.plan-load-hint {
+  color: var(--color-text-tertiary);
+  font-size: 22rpx;
+}
+
+/* V4 page layout: business bindings remain in the WXML. */
+.v4-page.page.plan-list-page .plan-panel { padding: 0; border: 0; background: transparent; }
+.v4-page.page.plan-list-page .plan-heading { margin: 0 0 32rpx; }
+.v4-page.page.plan-list-page .plan-row { margin-bottom: 20rpx; padding: 28rpx; min-height: 148rpx; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 32rpx; box-sizing: border-box; }
+.v4-page.page.plan-list-page .plan-name { font-size: 30rpx; line-height: 1.5; }
+.v4-page.page.plan-list-page .plan-meta { color: var(--color-text-secondary); font-size: 24rpx; line-height: 1.65; }
+.v4-page.page.plan-list-page .overview-card { border-radius: 36rpx; background: var(--color-primary-soft); box-shadow: none; }
+.v4-page.page.plan-list-page .overview-metric-number { color: var(--color-text); font-size: 56rpx; line-height: 1.2; }
+.v4-page.page.plan-list-page .overview-metric-label, .v4-page.page.plan-list-page .overview-metric-unit { color: var(--color-text-secondary); font-size: 24rpx; }
+.v4-page.page.plan-list-page .section-add { min-height: 88rpx; color: var(--color-primary-strong); }
+
+/* V4 reference: three compact metrics rather than one large accent card. */
+.v4-page.page.plan-list-page .overview-card { padding: 0; border: 0; border-radius: 0; background: transparent; }
+.v4-page.page.plan-list-page .overview-today { padding: 0; gap: 20rpx; min-height: 0; align-items: stretch; }
+.v4-page.page.plan-list-page .overview-metric { align-items: flex-start; min-height: 164rpx; padding: 24rpx; gap: 12rpx; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 32rpx; }
+.v4-page.page.plan-list-page .overview-metric:first-child { background: var(--color-primary-soft); }
+.v4-page.page.plan-list-page .overview-vdivider { display: none; }
+.v4-page.page.plan-list-page .status-pill--ended { color: var(--color-warning); background: var(--color-warning-soft); border-color: transparent; }
+
+/* Circle plans: compact overview and readable plan cards. */
+.v4-page.page.v4-core-page.plan-list-page .plan-summary { padding: 28rpx; margin-bottom: 32rpx; border: 1px solid var(--color-border); border-radius: 32rpx; background: var(--color-surface); }
+.v4-page.page.v4-core-page.plan-list-page .plan-heading { min-height: 0; margin: 0; }
+.v4-page.page.v4-core-page.plan-list-page .plan-heading .page-title { margin: 0; font-size: 34rpx; line-height: 50rpx; font-weight: 600; }
+.v4-page.page.v4-core-page.plan-list-page .overview-section { margin-top: 24rpx; }
+.v4-page.page.v4-core-page.plan-list-page .overview-card { margin: 0; padding: 0; border: 0; background: transparent; }
+.v4-page.page.v4-core-page.plan-list-page .overview-today { gap: 0; padding: 20rpx 0 0; border-top: 1px solid var(--color-border); }
+.v4-page.page.v4-core-page.plan-list-page .overview-metric { min-height: 96rpx; padding: 0 12rpx; gap: 4rpx; align-items: center; border: 0; border-radius: 0; background: transparent; }
+.v4-page.page.v4-core-page.plan-list-page .overview-metric:first-child { background: transparent; }
+.v4-page.page.v4-core-page.plan-list-page .overview-metric-value { order: 1; }
+.v4-page.page.v4-core-page.plan-list-page .overview-metric-number { font-size: 40rpx; line-height: 52rpx; font-weight: 600; color: var(--color-text); }
+.v4-page.page.v4-core-page.plan-list-page .overview-metric-label { order: 2; font-size: 22rpx; line-height: 34rpx; color: var(--color-text-secondary); }
+.v4-page.page.v4-core-page.plan-list-page .overview-vdivider { display: block; height: 48rpx; align-self: center; margin: 0; width: 1px; }
+.v4-page.page.v4-core-page.plan-list-page .section-heading { margin-bottom: 20rpx; align-items: center; }
+.v4-page.page.v4-core-page.plan-list-page .section-label { font-size: 30rpx; line-height: 44rpx; }
+.v4-page.page.v4-core-page.plan-list-page .section-add { position: static; height: 64rpx; min-height: 64rpx; min-width: 0; padding: 0 20rpx; border-radius: 18rpx; background: var(--color-primary-soft); }
+.v4-page.page.v4-core-page.plan-list-page .section-add-label { font-size: 22rpx; line-height: 34rpx; font-weight: 500; }
+.v4-page.page.v4-core-page.plan-list-page .plan-row { min-height: 208rpx; padding: 24rpx; margin-bottom: 20rpx; border-radius: 28rpx; }
+.v4-page.page.v4-core-page.plan-list-page .plan-main { flex: 1; min-width: 0; width: 100%; }
+.v4-page.page.v4-core-page.plan-list-page .plan-name-row { display: flex; align-items: flex-start; gap: 20rpx; }
+.v4-page.page.v4-core-page.plan-list-page .plan-name { flex: 1; min-width: 0; font-size: 30rpx; line-height: 44rpx; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v4-page.page.v4-core-page.plan-list-page .status-pill { flex: 0 0 auto; margin-top: 4rpx; padding: 2rpx 12rpx; font-size: 20rpx; line-height: 30rpx; border-radius: 12rpx; }
+.v4-page.page.v4-core-page.plan-list-page .plan-meta { display: block; margin-top: 12rpx; font-size: 22rpx; line-height: 34rpx; }
+.v4-page.page.v4-core-page.plan-list-page .plan-row-footer { display: flex; justify-content: space-between; align-items: center; gap: 16rpx; margin-top: 20rpx; padding-top: 16rpx; border-top: 1px solid var(--color-border); font-size: 22rpx; line-height: 34rpx; color: var(--color-text-secondary); }
+.v4-page.page.v4-core-page.plan-list-page .plan-view-label { color: var(--color-primary-strong); }
+.v4-page.page.v4-core-page.plan-list-page .plan-load-footer { padding: 8rpx 0 20rpx; }

@@ -1,4 +1,6 @@
-<view class="page safe-bottom">
+<view class="page safe-bottom {{appThemeClass}}">
+  <theme-scene id="appThemeScene" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
   <view class="page-title">模板详情</view>
   <view class="page-subtitle">使用后生成可二次编辑的活动草稿。</view>
 
@@ -18,10 +20,9 @@
 
     <text class="field">创建草稿时的活动标题（可选）</text>
     <input class="control" maxlength="100" value="{{title}}" bindinput="titleInput" placeholder="默认使用模板标题" />
-    <text class="field">开始时间（ISO 8601，可选）</text>
-    <input class="control" value="{{startAt}}" bindinput="startInput" placeholder="留空则使用当前时间" />
-    <text class="field">结束时间（可选）</text>
-    <input class="control" value="{{endAt}}" bindinput="endInput" />
+    <text class="field">活动天数（1–366 天）</text>
+    <input class="control" type="number" maxlength="3" value="{{targetDaysText}}" bindinput="targetDaysInput" placeholder="请输入活动天数" />
+    <view class="hint">每日打卡，起止时间由系统根据活动天数计算。</view>
     <view wx:if="{{template.groupId}}">
       <text class="field">圈子草稿 ID（可选，需具备圈子活动创建权限）</text>
       <input class="control" value="{{groupId}}" bindinput="groupInput" placeholder="留空则创建个人草稿" />
@@ -33,4 +34,5 @@
     <button wx:if="{{canMaintain}}" class="secondary-button action" disabled="{{busy}}" bindtap="editTemplate">编辑模板</button>
     <button wx:if="{{canMaintain}}" class="danger-button action" disabled="{{busy}}" bindtap="archiveTemplate">归档模板</button>
   </view>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>

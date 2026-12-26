@@ -1,4 +1,12 @@
-import { inviteService, downloadInviteAsset, InviteSummary, CardCarrier, InviteTargetType } from '../../services/invites';
+import { showToast } from '../../utils/ui-overlay';
+import {
+  inviteService,
+  downloadInviteAsset,
+  buildInviteSharePath,
+  InviteSummary,
+  CardCarrier,
+  InviteTargetType,
+} from '../../services/invites';
 import { openToMembersCopy } from '../../services/activities';
 import { AppError } from '../../services/http';
 import {
@@ -7,6 +15,8 @@ import {
   isInviteAssetExpired,
   savePosterToAlbum,
 } from '../../utils/invite-poster';
+
+type ShareMethod = 'card' | 'link' | 'miniCode' | 'poster';
 
 function errorText(error: unknown): string {
   if (error instanceof AppError) {
@@ -44,27 +54,60 @@ function maxUsesLabel(maxUses?: number): string {
   return `最多 ${maxUses} 次`;
 }
 
+const DAYS_OPTIONS = Array.from({ length: 30 }, (_, i) => String(i + 1));
+const MAX_USES_OPTIONS = ['不限制', ...Array.from({ length: 10 }, (_, i) => String(i + 1))];
+const MAX_USES_LABELS = ['不限制', ...Array.from({ length: 10 }, (_, i) => `${i + 1} 次`)];
+const SHARE_METHODS: ShareMethod[] = ['card', 'link', 'miniCode', 'poster'];
+const SHARE_METHOD_LABELS = ['微信卡片', '邀请链接', '小程序码', '邀请海报'];
+const DEFAULT_DAYS_INDEX = 6; // 7 天
+const DEFAULT_MAX_USES_INDEX = 0; // 不限制
+const DEFAULT_SHARE_METHOD_INDEX = 0;
+
 Page({
   card: null as CardCarrier | null,
+  draftDaysIndex: DEFAULT_DAYS_INDEX,
+  draftMaxUsesIndex: DEFAULT_MAX_USES_INDEX,
+  draftShareMethodIndex: DEFAULT_SHARE_METHOD_INDEX,
+  revealTimer: 0 as ReturnType<typeof setTimeout> | 0,
   data: {
     targetType: 'GROUP' as InviteTargetType,
     targetTypeLabel: '圈子邀请',
     targetId: '',
-    daysText: '7',
-    dayOptions: [7, 14, 30],
-    maxUsesText: '',
+    daysOptions: DAYS_OPTIONS,
+    daysIndex: DEFAULT_DAYS_INDEX,
+    maxUsesOptions: MAX_USES_OPTIONS,
+    maxUsesLabels: MAX_USES_LABELS,
+    maxUsesIndex: DEFAULT_MAX_USES_INDEX,
+    shareMethodLabels: SHARE_METHOD_LABELS,
+    shareMethodIndex: DEFAULT_SHARE_METHOD_INDEX,
+    activeShareMethod: SHARE_METHODS[DEFAULT_SHARE_METHOD_INDEX] as ShareMethod,
+    showDaysPicker: false,
+    draftDaysValue: [DEFAULT_DAYS_INDEX] as number[],
+    showMaxUsesPicker: false,
+    draftMaxUsesValue: [DEFAULT_MAX_USES_INDEX] as number[],
+    showShareMethodPicker: false,
+    draftShareMethodValue: [DEFAULT_SHARE_METHOD_INDEX] as number[],
+    resultVisible: false,
+    resultReveal: false,
     busy: false,
     error: '',
     invite: {} as InviteSummary,
     expiresLabel: '',
     maxUsesLabel: '',
     cardReady: false,
+    linkCopied: false,
     miniCodePath: '',
     posterPath: '',
     posterWidth: 750,
     posterHeight: 1200,
     canOpenSetting: false,
     inviteOnlyHint: '',
+  },
+  clearRevealTimer() {
+    if (this.revealTimer) {
+      clearTimeout(this.revealTimer);
+      this.revealTimer = 0;
+    }
   },
   onLoad(options: { type?: string; id?: string; inviteOnly?: string }) {
     if ((options.type !== 'GROUP' && options.type !== 'ACTIVITY') || !options.id) {
@@ -81,33 +124,163 @@ Page({
     });
   },
   onUnload() {
+    this.clearRevealTimer();
     this.card = null;
     this.setData({
       invite: {} as InviteSummary,
       miniCodePath: '',
       posterPath: '',
       cardReady: false,
+      linkCopied: false,
       expiresLabel: '',
       maxUsesLabel: '',
+      resultVisible: false,
+      resultReveal: false,
     });
   },
-  daysInput(event: WechatMiniprogram.Input) { this.setData({ daysText: event.detail.value }); },
-  selectDays(event: WechatMiniprogram.TouchEvent) {
-    const days = event.currentTarget.dataset.days;
-    if (days === undefined || days === null) return;
-    this.setData({ daysText: String(days) });
+  noop() {},
+  closeAllPickers() {
+    this.setData({
+      showDaysPicker: false,
+      showMaxUsesPicker: false,
+      showShareMethodPicker: false,
+    });
   },
-  maxUsesInput(event: WechatMiniprogram.Input) { this.setData({ maxUsesText: event.detail.value }); },
-  async create() {
-    if (this.data.busy || this.data.invite.id || !this.data.targetId) return;
-    const days = Number(this.data.daysText);
-    if (!Number.isInteger(days) || days < 1 || days > 30) { this.setData({ error: '有效天数需为 1–30 天' }); return; }
-    const maxUses = this.data.maxUsesText ? Number(this.data.maxUsesText) : undefined;
-    if (maxUses !== undefined && (!Number.isInteger(maxUses) || maxUses < 1 || maxUses > 10000)) {
-      this.setData({ error: '使用次数需为 1–10000' });
+  openDaysPicker() {
+    if (this.data.invite.id) return;
+    const daysIndex = Math.max(0, Math.min(DAYS_OPTIONS.length - 1, this.data.daysIndex));
+    this.draftDaysIndex = daysIndex;
+    this.setData({
+      showDaysPicker: true,
+      showMaxUsesPicker: false,
+      showShareMethodPicker: false,
+      draftDaysValue: [daysIndex],
+    });
+  },
+  onDaysPickerChange(event: WechatMiniprogram.PickerViewChange) {
+    const index = Number((event.detail.value || [])[0] || 0);
+    this.draftDaysIndex = Math.max(0, Math.min(DAYS_OPTIONS.length - 1, index));
+    this.setData({ draftDaysValue: [this.draftDaysIndex] });
+  },
+  cancelDaysPicker() {
+    this.setData({ showDaysPicker: false });
+  },
+  confirmDaysPicker() {
+    this.setData({
+      showDaysPicker: false,
+      daysIndex: this.draftDaysIndex,
+    });
+  },
+  openMaxUsesPicker() {
+    if (this.data.invite.id) return;
+    const maxUsesIndex = Math.max(0, Math.min(MAX_USES_OPTIONS.length - 1, this.data.maxUsesIndex));
+    this.draftMaxUsesIndex = maxUsesIndex;
+    this.setData({
+      showMaxUsesPicker: true,
+      showDaysPicker: false,
+      showShareMethodPicker: false,
+      draftMaxUsesValue: [maxUsesIndex],
+    });
+  },
+  onMaxUsesPickerChange(event: WechatMiniprogram.PickerViewChange) {
+    const index = Number((event.detail.value || [])[0] || 0);
+    this.draftMaxUsesIndex = Math.max(0, Math.min(MAX_USES_OPTIONS.length - 1, index));
+    this.setData({ draftMaxUsesValue: [this.draftMaxUsesIndex] });
+  },
+  cancelMaxUsesPicker() {
+    this.setData({ showMaxUsesPicker: false });
+  },
+  confirmMaxUsesPicker() {
+    this.setData({
+      showMaxUsesPicker: false,
+      maxUsesIndex: this.draftMaxUsesIndex,
+    });
+  },
+  openShareMethodPicker() {
+    const shareMethodIndex = Math.max(0, Math.min(SHARE_METHODS.length - 1, this.data.shareMethodIndex));
+    this.draftShareMethodIndex = shareMethodIndex;
+    this.setData({
+      showShareMethodPicker: true,
+      showDaysPicker: false,
+      showMaxUsesPicker: false,
+      draftShareMethodValue: [shareMethodIndex],
+    });
+  },
+  onShareMethodPickerChange(event: WechatMiniprogram.PickerViewChange) {
+    const index = Number((event.detail.value || [])[0] || 0);
+    this.draftShareMethodIndex = Math.max(0, Math.min(SHARE_METHODS.length - 1, index));
+    this.setData({ draftShareMethodValue: [this.draftShareMethodIndex] });
+  },
+  cancelShareMethodPicker() {
+    this.setData({ showShareMethodPicker: false });
+  },
+  confirmShareMethodPicker() {
+    this.setData({
+      showShareMethodPicker: false,
+      shareMethodIndex: this.draftShareMethodIndex,
+    });
+  },
+  showResultPanel() {
+    this.clearRevealTimer();
+    this.setData({ resultVisible: true, resultReveal: false });
+    wx.nextTick(() => {
+      this.setData({ resultReveal: true });
+    });
+  },
+  resetShareArtifacts() {
+    this.card = null;
+    this.setData({
+      cardReady: false,
+      linkCopied: false,
+      miniCodePath: '',
+      posterPath: '',
+      canOpenSetting: false,
+      error: '',
+    });
+  },
+  async generateSelectedShare(method: ShareMethod) {
+    if (method === 'card') {
+      await this.prepareCard();
       return;
     }
-    this.setData({ busy: true, error: '', canOpenSetting: false });
+    if (method === 'link') {
+      await this.copyLink();
+      return;
+    }
+    if (method === 'miniCode') {
+      await this.showMiniCode();
+      return;
+    }
+    await this.generatePoster();
+  },
+  async create() {
+    if (this.data.busy || !this.data.targetId) return;
+    const method = SHARE_METHODS[this.data.shareMethodIndex] || 'card';
+
+    if (this.data.invite.id) {
+      this.closeAllPickers();
+      this.resetShareArtifacts();
+      this.setData({ activeShareMethod: method });
+      this.showResultPanel();
+      await this.generateSelectedShare(method);
+      return;
+    }
+
+    const days = Number(this.data.daysOptions[this.data.daysIndex]);
+    if (!Number.isInteger(days) || days < 1 || days > 30) {
+      this.setData({ error: '有效天数需为 1–30 天' });
+      return;
+    }
+    const maxUsesRaw = this.data.maxUsesOptions[this.data.maxUsesIndex];
+    const maxUses = maxUsesRaw === '不限制' ? undefined : Number(maxUsesRaw);
+    if (maxUses !== undefined && (!Number.isInteger(maxUses) || maxUses < 1 || maxUses > 10)) {
+      this.setData({ error: '使用次数需为 1–10 或不限制' });
+      return;
+    }
+
+    this.closeAllPickers();
+    this.resetShareArtifacts();
+    this.setData({ busy: true, error: '', canOpenSetting: false, activeShareMethod: method });
     try {
       const invite = await inviteService.create({
         targetType: this.data.targetType,
@@ -119,11 +292,12 @@ Page({
         invite,
         expiresLabel: formatExpiresLabel(invite.expiresAt),
         maxUsesLabel: maxUsesLabel(invite.maxUses ?? maxUses),
+        busy: false,
       });
+      this.showResultPanel();
+      await this.generateSelectedShare(method);
     } catch (error) {
-      this.setData({ error: errorText(error) });
-    } finally {
-      this.setData({ busy: false });
+      this.setData({ error: errorText(error), busy: false });
     }
   },
   async prepareCard() {
@@ -139,19 +313,31 @@ Page({
     }
   },
   onShareAppMessage() {
-    if (!this.card || Date.parse(this.card.expiresAt) <= Date.now()) {
+    const code = this.data.invite.code;
+    if (!this.card || !code || Date.parse(this.card.expiresAt) <= Date.now()) {
       return { title: '邀请已失效', path: 'pages/activities/index' };
     }
-    return { title: this.card.title, path: this.card.path };
+    // Always land on invite page; do not trust backend card.path (may point at group-detail).
+    return {
+      title: this.card.title,
+      path: buildInviteSharePath(code, this.card.channelId),
+    };
   },
   async copyLink() {
     if (this.data.busy || !this.data.invite.code) return;
     this.setData({ busy: true, error: '', canOpenSetting: false });
     try {
       const link = await inviteService.link(this.data.invite.id, this.data.invite.code);
-      wx.setClipboardData({ data: link.urlLink });
+      await new Promise<void>((resolve, reject) => {
+        wx.setClipboardData({
+          data: link.urlLink,
+          success: () => resolve(),
+          fail: (err) => reject(err),
+        });
+      });
+      this.setData({ linkCopied: true });
     } catch (error) {
-      this.setData({ error: errorText(error) });
+      this.setData({ error: errorText(error), linkCopied: false });
     } finally {
       this.setData({ busy: false });
     }
@@ -183,7 +369,6 @@ Page({
         posterHeight: poster.size?.height || 1200,
       });
       const qrPath = await downloadInviteAsset(poster.qrAssetPath);
-      // wait a tick so canvas size bindings apply before measuring the node
       await new Promise<void>((resolve) => wx.nextTick(() => resolve()));
       const posterPath = await composeInvitePoster({
         query: () => this.createSelectorQuery(),
@@ -203,7 +388,7 @@ Page({
     this.setData({ busy: true, error: '', canOpenSetting: false });
     try {
       await savePosterToAlbum(this.data.posterPath);
-      wx.showToast({ title: '已保存到相册', icon: 'success' });
+      showToast({ title: '已保存到相册', icon: 'success' });
     } catch (error) {
       const code = error instanceof AppError ? String(error.code) : classifyAlbumSaveError(error).code;
       this.setData({
@@ -219,7 +404,7 @@ Page({
       success: (opened) => {
         if (opened.authSetting['scope.writePhotosAlbum']) {
           this.setData({ error: '', canOpenSetting: false });
-          wx.showToast({ title: '已开启权限，可再次保存', icon: 'none' });
+          showToast({ title: '已开启权限，可再次保存', icon: 'none' });
         }
       },
     });

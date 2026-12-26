@@ -38,7 +38,7 @@
 }
 
 .create-entry-label {
-  color: var(--color-primary);
+  color: var(--color-primary-strong);
   font-size: 20rpx;
   font-weight: 500;
   line-height: 1.2;
@@ -63,7 +63,7 @@
 }
 
 .search-action-text {
-  color: var(--color-primary);
+  color: var(--color-primary-strong);
   font-size: 24rpx;
   font-weight: 500;
 }
@@ -131,11 +131,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(160deg, #f8d7e4 0%, #efc4d6 50%, #e7d2f2 100%);
+  background: linear-gradient(160deg, var(--color-focus-border, #d4c9fc) 0%, var(--color-focus-border, #d4c9fc) 50%, var(--color-focus-border, #d4c9fc) 100%);
 }
 
 .circle-initial {
-  color: rgba(59, 31, 43, 0.3);
+  color: rgba(37, 38, 59, 0.3);
   font-size: 36rpx;
   font-weight: 500;
 }
@@ -146,7 +146,7 @@
   left: 0;
   padding: 2rpx 8rpx;
   color: #ffffff;
-  background: rgba(255, 45, 120, 0.92);
+  background: rgba(var(--color-primary-rgb, 189,166,242), 0.92);
   border-radius: 16rpx 0 12rpx 0;
   font-size: 18rpx;
   line-height: 1.4;
@@ -184,3 +184,78 @@
 .more-action {
   margin-top: 24rpx;
 }
+
+/* V4 page layout: business bindings remain in the WXML. */
+
+
+/* Separate the search action from the bordered input. */
+.v4-page.page.v4-secondary-page.my-circles-page .search-box {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  height: 76.8rpx;
+  min-height: 76.8rpx;
+  box-sizing: border-box;
+}
+.v4-page.page.v4-secondary-page.my-circles-page .search-field {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  height: 76.8rpx;
+  padding: 0 24rpx;
+  gap: 16rpx;
+  box-sizing: border-box;
+  border: 1px solid var(--color-control-border);
+  border-radius: 24rpx;
+  background: var(--color-surface);
+}
+.v4-page.page.v4-secondary-page.my-circles-page .search-action {
+  flex: 0 0 auto;
+  min-width: 112rpx;
+  height: 76.8rpx;
+  min-height: 76.8rpx;
+  padding: 0 20rpx;
+  box-sizing: border-box;
+  border-radius: 24rpx;
+  background: var(--color-primary-soft);
+}
+.v4-page.page.v4-secondary-page.my-circles-page .search-action-text { color: var(--color-primary-strong); }
+
+.v4-page.page.v4-secondary-page.my-circles-page .search-input {
+  height: 72rpx;
+  min-height: 0;
+  line-height: 72rpx;
+}
+.v4-page.page.v4-secondary-page.my-circles-page .search-action-text {
+  min-height: 0;
+  line-height: 1.4;
+}
+
+.v4-page.page.v4-secondary-page.my-circles-page .toolbar { align-items: stretch; }
+.v4-page.page.v4-secondary-page.my-circles-page .create-entry {
+  align-self: flex-end;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: auto;
+  min-height: 60rpx;
+  margin: 0 0 4rpx;
+  padding: 0 16rpx;
+  gap: 6rpx;
+  border: 1px solid var(--color-primary-border);
+  border-radius: 18rpx;
+  background: var(--color-surface);
+  box-sizing: border-box;
+}
+.v4-page.page.v4-secondary-page.my-circles-page .create-entry-icon { width: 26rpx; height: 26rpx; }
+.v4-page.page.v4-secondary-page.my-circles-page .create-entry-label { color: var(--color-primary-strong); font-size: 22rpx; line-height: 34rpx; font-weight: 500; }
+
+.v4-page.page.v4-secondary-page.my-circles-page .circles-load-footer { padding: 24rpx 0 40rpx; text-align: center; font-size: 22rpx; line-height: 36rpx; color: var(--color-text-secondary); }

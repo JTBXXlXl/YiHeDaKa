@@ -1,4 +1,6 @@
-<view class="page safe-bottom templates-page">
+<view class="page safe-bottom templates-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
   <view class="page-heading">
     <text class="page-title">模板中心</text>
     <text class="page-subtitle">按范围、分类和类型快速找到合适模板。</text>
@@ -35,7 +37,7 @@
           >
             <image
               class="type-card-icon"
-              src="/assets/icons/{{item.key === 'SIGNIN' ? 'calendar' : item.key === 'CHECKIN' ? 'activity' : 'book'}}.svg"
+              src="/assets/icons/{{item.key === 'CHECKIN' ? 'activity' : 'book'}}.svg"
               mode="aspectFit"
               aria-hidden="true"
             />
@@ -112,4 +114,5 @@
     <text class="section-label">建立自己的模板</text>
     <button class="secondary-button create-action pressable" bindtap="createTemplate">新建个人或圈子模板</button>
   </view>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>

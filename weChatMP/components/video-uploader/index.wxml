@@ -6,8 +6,7 @@
   <view wx:else class="hint">仅支持 mp4/mov；最大 {{maxVideoMb}} MB、{{maxDurationSec}} 秒；本地分片 5 MB。</view>
 
   <view wx:if="{{item.localId}}" class="item">
-    <image wx:if="{{item.thumbPath}}" class="thumb" src="{{item.thumbPath}}" mode="aspectFill" bindtap="previewCover" />
-    <view wx:else class="thumb placeholder">视频</view>
+    <media-preview theme-icons="{{themeIcons}}" class="thumb" kind="video" src="{{item.thumbPath}}" bindtap="previewCover" />
     <view class="meta">
       <text class="name">{{item.originalName}}</text>
       <text class="sub">{{item.sizeLabel}} · {{item.durationLabel}} · {{item.statusLabel}}</text>
@@ -17,9 +16,18 @@
     </view>
     <view class="actions">
       <button wx:if="{{item.status === 'uploaded'}}" class="mini-btn" bindtap="previewVideo">预览</button>
-      <button wx:if="{{item.status === 'failed'}}" class="mini-btn" bindtap="retry">重试</button>
-      <button wx:if="{{item.status !== 'uploaded' && item.status !== 'canceled' && item.status !== 'idle'}}" class="mini-btn" bindtap="cancel">取消</button>
-      <button class="mini-btn danger" bindtap="remove">删除</button>
+      <view
+        wx:if="{{item.status === 'failed'}}"
+        class="icon-btn pressable"
+        bindtap="retry"
+        aria-role="button"
+        aria-label="重试"
+      >
+        <image class="action-icon" src="{{themeIcons['retry']}}" mode="aspectFit" />
+      </view>
+      <view class="icon-btn pressable" bindtap="remove" aria-role="button" aria-label="删除">
+        <image class="action-icon" src="{{themeIcons['trash']}}" mode="aspectFit" />
+      </view>
     </view>
   </view>
 

@@ -15,7 +15,6 @@ const {
   idem,
   okEnvelope,
   checkinRules,
-  signinRules,
   isoIn,
   ensureHealth,
 } = require('./lib/m2-integration-common.cjs');
@@ -157,6 +156,8 @@ async function seedFixtures(owner) {
     `plan publish ${JSON.stringify(publishedPlan.json)}`,
   );
 
+  // 2026-12-16 起创建活动为 days-only：只传 targetCheckinDays + 可写规则，勿传 startAt/endAt/每日时段
+  const checkinRuleBody = checkinRules();
   const activity = await api('/activities', {
     method: 'POST',
     token,
@@ -167,12 +168,13 @@ async function seedFixtures(owner) {
       title: '可视联调任务',
       joinPolicy: 'DIRECT',
       timezone: 'Asia/Shanghai',
-      startAt: isoIn(-1),
-      endAt: isoIn(48),
+      targetCheckinDays: 7,
+      openToMembers: true,
+      interactionEnabled: true,
       rules: {
-        ...checkinRules(),
-        dailyStartTime: '00:00',
-        dailyEndTime: '23:59',
+        dailySubmissionLimit: checkinRuleBody.dailySubmissionLimit,
+        contentRule: checkinRuleBody.contentRule,
+        allowViewOthers: checkinRuleBody.allowViewOthers,
       },
     },
   });
@@ -194,30 +196,6 @@ async function seedFixtures(owner) {
   assert(okEnvelope(checkin.json), `checkin ${JSON.stringify(checkin.json)}`);
   const checkinId = checkin.json.data.id;
 
-  const signinActivity = await api('/activities', {
-    method: 'POST',
-    token,
-    headers: { 'Idempotency-Key': idem('vis-sa') },
-    body: {
-      type: 'SIGNIN',
-      groupId,
-      title: '可视联调签到',
-      joinPolicy: 'DIRECT',
-      timezone: 'Asia/Shanghai',
-      startAt: isoIn(-1),
-      endAt: isoIn(48),
-      rules: signinRules(),
-    },
-  });
-  assert(okEnvelope(signinActivity.json), `signin activity ${JSON.stringify(signinActivity.json)}`);
-  const signinActivityId = signinActivity.json.data.id;
-  const publishedSignin = await api(`/activities/${signinActivityId}/publish`, {
-    method: 'POST',
-    token,
-    body: {},
-  });
-  assert(okEnvelope(publishedSignin.json), `signin publish ${JSON.stringify(publishedSignin.json)}`);
-
   let helpArticleId = '';
   try {
     const help = await api('/help/articles?page=1&pageSize=1');
@@ -235,7 +213,6 @@ async function seedFixtures(owner) {
     groupId,
     planId,
     activityId,
-    signinActivityId,
     checkinId,
     helpArticleId,
     userId: owner.user.id,
@@ -250,15 +227,42 @@ async function injectSession(miniProgram, session) {
     ['easyhe_refresh_expires_at', session.refreshExpiresAt || ''],
     ['easyhe_user', session.user],
   ];
-  for (const [key, value] of pairs) {
-    await miniProgram.callWxMethod('setStorageSync', key, value);
+  // evaluate 写入更可靠；再同步内存 authStore，避免 401→reLaunch 登录页。
+  try {
+    await withTimeout(
+      miniProgram.evaluate((entries) => {
+        entries.forEach(([key, value]) => {
+          wx.setStorageSync(key, value);
+        });
+        const app = getApp();
+        if (app && app.globalData && typeof app.globalData.applyInjectedSession === 'function') {
+          app.globalData.applyInjectedSession();
+        }
+        return Boolean(wx.getStorageSync('easyhe_access_token'));
+      }, pairs),
+      8000,
+      'injectSession.evaluate',
+    );
+  } catch (_e) {
+    for (const [key, value] of pairs) {
+      await miniProgram.callWxMethod('setStorageSync', key, value);
+    }
+    try {
+      await miniProgram.evaluate(() => {
+        const app = getApp();
+        if (app && app.globalData && typeof app.globalData.applyInjectedSession === 'function') {
+          app.globalData.applyInjectedSession();
+        }
+      });
+    } catch (_e2) {
+      /* app may not be ready yet */
+    }
   }
 }
 
 function buildCases(fx) {
   const g = fx.groupId;
   const a = fx.activityId;
-  const sa = fx.signinActivityId;
   const c = fx.checkinId;
   const p = fx.planId;
   const u = fx.userId;
@@ -290,7 +294,6 @@ function buildCases(fx) {
     { name: '计划列表', path: `/pages/plan-list/index?groupId=${encodeURIComponent(g)}`, scope: 'visible' },
     { name: '创建计划', path: `/pages/plan-create/index?groupId=${encodeURIComponent(g)}`, scope: 'visible' },
     { name: '计划详情', path: `/pages/plan-detail/index?id=${encodeURIComponent(p)}`, scope: 'visible' },
-    { name: '圈子任务', path: `/pages/group-tasks/index?groupId=${encodeURIComponent(g)}`, scope: 'visible' },
     { name: '圈子成员', path: `/pages/group-members/index?groupId=${encodeURIComponent(g)}`, scope: 'visible' },
     {
       name: '成员打卡',
@@ -303,8 +306,13 @@ function buildCases(fx) {
       scope: 'visible',
     },
     {
-      name: '创建邀请',
+      name: '创建邀请(圈子)',
       path: `/pages/invite-create/index?type=GROUP&id=${encodeURIComponent(g)}`,
+      scope: 'visible',
+    },
+    {
+      name: '创建邀请(活动)',
+      path: `/pages/invite-create/index?type=ACTIVITY&id=${encodeURIComponent(a)}`,
       scope: 'visible',
     },
     {
@@ -333,16 +341,7 @@ function buildCases(fx) {
       path: `/pages/content-reports/index?activityId=${encodeURIComponent(a)}`,
       scope: 'visible',
     },
-    { name: '补卡申请', path: `/pages/makeup-apply/index?activityId=${encodeURIComponent(a)}`, scope: 'visible' },
-    { name: '补卡规则', path: `/pages/makeup-rule/index?activityId=${encodeURIComponent(a)}`, scope: 'visible' },
-    { name: '补卡请求列表', path: '/pages/makeup-requests/index', scope: 'visible' },
     { name: '活动汇总', path: `/feature-pages/summary/index?activityId=${encodeURIComponent(a)}`, scope: 'visible' },
-    { name: '导出', path: `/feature-pages/export/index?activityId=${encodeURIComponent(a)}`, scope: 'visible' },
-    {
-      name: '签到加入',
-      path: `/pages/signin-join/index?activityId=${encodeURIComponent(sa)}`,
-      scope: 'visible',
-    },
   ];
 
   const skipped = [
@@ -377,7 +376,7 @@ async function smokeCase(miniProgram, item, fixtures) {
       path: item.path,
       scope: item.scope,
       status: 'BLOCKED',
-      reason: '缺帮助文章数据',
+      reason: item.missingReason || '缺帮助文章数据',
       ms: Date.now() - started,
     };
   }
@@ -460,13 +459,14 @@ async function smokeCase(miniProgram, item, fixtures) {
       };
     }
 
-    if (actual !== expected) {
+    const allowed = (item.expectAny || [expected]).map(normalizeRoute);
+    if (!allowed.includes(actual)) {
       return {
         name: item.name,
         path: item.path,
         scope: item.scope,
         status: 'FAIL',
-        reason: `期望 ${expected} 实际 ${actual}`,
+        reason: `期望 ${allowed.join('|')} 实际 ${actual}`,
         actual,
         errorText,
         ms: Date.now() - started,
@@ -490,7 +490,7 @@ async function smokeCase(miniProgram, item, fixtures) {
       name: item.name,
       path: item.path,
       scope: item.scope,
-      status: 'PASS',
+      status: actual === expected ? 'PASS' : 'REDIRECTED',
       actual,
       errorText,
       ms: Date.now() - started,
@@ -581,7 +581,6 @@ async function main() {
       groupId: fixtures.groupId,
       planId: fixtures.planId,
       activityId: fixtures.activityId,
-      signinActivityId: fixtures.signinActivityId,
       checkinId: fixtures.checkinId,
       userId: fixtures.userId,
       helpArticleId: fixtures.helpArticleId || null,

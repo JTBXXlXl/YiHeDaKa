@@ -45,12 +45,12 @@ export const completionStatsCopy = {
   title: '完成统计',
   subtitle: '按完成事实聚合应打卡/实打卡/次数与完成率；与活动汇总口径不同。',
   empty: '当前筛选下暂无统计桶',
-  ruleOff: '本区间未启用圈子完成规则，完成日与完成率暂不可用；次数仍可查看。',
+  ruleOff: '本区间暂无圈子完成日与完成率；次数仍可查看。',
   forbidden: '仅圈主可查看完成统计',
   dissolved: '圈子已解散，统计不可用',
   notFound: '圈子不存在或无权访问',
   conflict: '统计事实尚未校准，请稍后重试',
-  needScope: '请先选择任务或计划',
+  needScope: '请先选择活动或计划',
   unavailable: '统计暂不可用，请稍后重试',
 } as const;
 
@@ -88,7 +88,7 @@ export function periodLabel(periodType: CompletionStatsPeriod | string): string 
 export function scopeLabel(scopeType: CompletionStatsScope | string): string {
   if (scopeType === 'GROUP') return '圈子';
   if (scopeType === 'PLAN') return '计划';
-  if (scopeType === 'TASK') return '任务';
+  if (scopeType === 'TASK') return '活动';
   return scopeType;
 }
 

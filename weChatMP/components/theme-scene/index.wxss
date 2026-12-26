@@ -1,0 +1,70 @@
+:host { display:block; width:100%; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; }
+.theme-scene { position:relative; margin:8rpx 0 36rpx; overflow:hidden; border-radius:32rpx; background:#FFFBEB; }
+.theme-scene-art { display:block; width:100%; height:234rpx; }
+.theme-scene-copy { position:relative; padding:8rpx 28rpx 30rpx; text-align:center; }
+.theme-scene-title { position:relative; display:inline-block; color:#29251F; font-size:36rpx; font-weight:700; line-height:56rpx; }
+.theme-scene-title::after { content:''; position:absolute; bottom:3rpx; left:6%; right:6%; height:9rpx; border-radius:60%; background:#E99483; opacity:.65; z-index:0; transform:rotate(-1deg); }
+.theme-scene-subtitle { display:block; margin-top:12rpx; color:#655B4D; font-size:24rpx; line-height:38rpx; }
+.theme-scene--compact .theme-scene-art { height:144rpx; }
+.theme-scene--compact .theme-scene-copy { padding:0 24rpx 24rpx; }
+.theme-scene--compact .theme-scene-title { font-size:30rpx; line-height:48rpx; }
+.theme-scene--compact .theme-scene-subtitle { font-size:22rpx; line-height:36rpx; margin-top:6rpx; }
+.theme-scene--art-only { margin-bottom:20rpx; }
+.theme-scene-flower { position:absolute; width:26rpx; height:26rpx; bottom:34rpx; pointer-events:none; }
+.theme-scene-flower--left { left:7rpx; transform:rotate(-16deg); }
+.theme-scene-flower--right { right:7rpx; transform:rotate(22deg); }
+.theme-scene-flower view { position:absolute; width:14rpx; height:14rpx; border:2rpx solid #29251F; border-radius:50%; background:#FFF5D7; box-sizing:border-box; }
+.theme-scene-flower view:nth-child(1) { top:0; left:7rpx; }
+.theme-scene-flower view:nth-child(2) { top:7rpx; right:0; }
+.theme-scene-flower view:nth-child(3) { bottom:0; left:7rpx; }
+.theme-scene-flower view:nth-child(4) { top:7rpx; left:0; }
+.theme-scene-flower text { position:absolute; left:9rpx; top:9rpx; width:8rpx; height:8rpx; border-radius:50%; background:#F5D985; }
+
+/* Peach-only header. The original cartoon scene rules above stay intact. */
+.theme-scene--peach-soda {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  min-height: 144rpx;
+  margin: 8rpx 0 24rpx;
+  padding: 12rpx 0;
+  box-sizing: border-box;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+.theme-scene--peach-soda .theme-scene-art {
+  order: 2;
+  width: 164rpx;
+  height: 120rpx;
+  flex: 0 0 164rpx;
+}
+.theme-scene--peach-soda .theme-scene-copy {
+  order: 1;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  text-align: left;
+}
+.theme-scene--peach-soda .theme-scene-title {
+  color: #A34462;
+  font-size: 32rpx;
+  line-height: 48rpx;
+  font-weight: 500;
+}
+.theme-scene--peach-soda .theme-scene-title::after { display: none; }
+.theme-scene--peach-soda .theme-scene-subtitle {
+  margin-top: 6rpx;
+  color: #826972;
+  font-size: 24rpx;
+  line-height: 38rpx;
+}
+.theme-scene--peach-soda .theme-scene-flower { display: none; }
+.theme-scene--peach-soda.theme-scene--compact { min-height: 112rpx; }
+.theme-scene--peach-soda.theme-scene--compact .theme-scene-art {
+  width: 128rpx;
+  height: 96rpx;
+  flex-basis: 128rpx;
+}
+.theme-scene--peach-soda.theme-scene--art-only { justify-content: flex-end; min-height: 88rpx; }
+.theme-scene--peach-soda.theme-scene--art-only .theme-scene-art { height: 72rpx; }

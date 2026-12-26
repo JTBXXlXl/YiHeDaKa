@@ -1,3 +1,4 @@
+import { showToast } from '../../utils/ui-overlay';
 import { ROUTES } from '../../constants/routes';
 import {
   buildPlatformMenus,
@@ -33,7 +34,7 @@ Page({
     try {
       const roles = await loadPlatformRoles(true);
       if (!hasAnyPlatformRole(roles)) {
-        wx.showToast({ title: platformCopy.noPermission, icon: 'none' });
+        showToast({ title: platformCopy.noPermission, icon: 'none' });
         setTimeout(() => {
           wx.navigateBack({
             fail: () => wx.switchTab({ url: ROUTES.profile }),

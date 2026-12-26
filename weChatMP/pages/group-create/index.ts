@@ -3,7 +3,6 @@ import { newIdempotencyKey } from '../../utils/idempotency';
 import { ROUTES } from '../../constants/routes';
 import { AppError } from '../../services/http';
 import { COVER_PLACEHOLDER, formatBytes, uploadProfileImage } from '../../services/profile-media';
-import { harvestSubscribeQuota } from '../../services/reminders';
 
 Page({
   data: {
@@ -22,22 +21,29 @@ Page({
       { label: '申请审核', value: 'APPROVAL' },
       { label: '直接加入', value: 'DIRECT' },
     ],
-    policyIndex: 0,
+    policyIndex: 1,
   },
   pendingKey: '',
+  /** 规避受控 input 与 setData 不同步：提交时优先用最近一次 input 值 */
+  nameDraft: '',
+  descriptionDraft: '',
+  tagsDraft: '',
 
   onLoad() {
   },
 
   nameInput(event: WechatMiniprogram.Input) {
+    this.nameDraft = event.detail.value;
     this.setData({ name: event.detail.value, error: '' });
     this.pendingKey = '';
   },
   descriptionInput(event: WechatMiniprogram.TextareaInput) {
+    this.descriptionDraft = event.detail.value;
     this.setData({ description: event.detail.value, error: '' });
     this.pendingKey = '';
   },
   tagsInput(event: WechatMiniprogram.Input) {
+    this.tagsDraft = event.detail.value;
     this.setData({ tagsText: event.detail.value, error: '' });
     this.pendingKey = '';
   },
@@ -82,10 +88,13 @@ Page({
   },
   async submit() {
     if (this.data.submitting || this.data.uploading) return;
-    const tags = normalizeGroupTags(this.data.tagsText.split(/[\s,，、]+/));
+    const name = (this.nameDraft || this.data.name).trim();
+    const description = (this.descriptionDraft || this.data.description).trim();
+    const tagsText = this.tagsDraft || this.data.tagsText;
+    const tags = normalizeGroupTags(tagsText.split(/[\s,，、]+/));
     const input = {
-      name: this.data.name.trim(),
-      description: this.data.description.trim(),
+      name,
+      description,
       showMemberList: this.data.showMemberList,
       visibility: 'DISCOVERABLE' as const,
       joinPolicy: this.data.policyOptions[this.data.policyIndex].value as 'DIRECT' | 'APPROVAL',
@@ -93,12 +102,12 @@ Page({
     };
     const error = validateGroup(input);
     if (error) {
-      this.setData({ error });
+      this.setData({ name, description, tagsText, error });
       return;
     }
+    this.setData({ name, description, tagsText });
     this.setData({ submitting: true, error: '' });
     try {
-      await harvestSubscribeQuota();
       let coverFileId: string | undefined;
       if (this.data.coverLocalPath) {
         this.setData({ uploading: true });

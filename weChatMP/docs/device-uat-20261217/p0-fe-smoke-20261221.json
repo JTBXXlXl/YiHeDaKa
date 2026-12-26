@@ -1,0 +1,189 @@
+{
+  "startedAt": "2026-12-21T05:17:49.774Z",
+  "endedAt": "2026-12-21T05:22:20.410Z",
+  "suite": "p0-fe-automator-smoke",
+  "relatedDocs": [
+    "docs/P0-04-unknown-result-retry.md",
+    "docs/P0-05-response-safety.md",
+    "tests/session-isolation.spec.cjs"
+  ],
+  "counts": {
+    "PASS": 16,
+    "BLOCKED": 2
+  },
+  "results": [
+    {
+      "id": "P0-LOGIN",
+      "name": "登录页",
+      "path": "/pages/login/index",
+      "actual": "/pages/login/index",
+      "status": "PASS",
+      "ms": 4415
+    },
+    {
+      "id": "P0-CIRCLES",
+      "name": "圈子 Tab",
+      "path": "/pages/circles/index",
+      "actual": "/pages/circles/index",
+      "status": "PASS",
+      "ms": 4508
+    },
+    {
+      "id": "P0-PROFILE",
+      "name": "我的",
+      "path": "/pages/profile/index",
+      "actual": "/pages/profile/index",
+      "status": "PASS",
+      "ms": 4412
+    },
+    {
+      "id": "P0-ACCOUNT",
+      "name": "账号与手机",
+      "path": "/pages/account/index",
+      "actual": "/pages/account/index",
+      "status": "PASS",
+      "ms": 4646
+    },
+    {
+      "id": "P0-PROFILE-EDIT",
+      "name": "资料编辑",
+      "path": "/pages/profile-edit/index",
+      "actual": "/pages/profile-edit/index",
+      "status": "PASS",
+      "ms": 4496
+    },
+    {
+      "id": "P0-CHECKIN-SUBMIT",
+      "name": "打卡提交壳",
+      "path": "/feature-pages/checkin-submit/index",
+      "actual": "/feature-pages/checkin-submit/index",
+      "status": "PASS",
+      "ms": 5604
+    },
+    {
+      "id": "P0-CHECKIN-EDIT",
+      "name": "打卡编辑壳",
+      "path": "/pages/checkin-edit/index",
+      "status": "BLOCKED",
+      "error": "Uncaught [object Object]",
+      "ms": 10,
+      "actual": null,
+      "note": "page throws without checkin id (missingParam)"
+    },
+    {
+      "id": "P0-ACTIVITY-HISTORY",
+      "name": "动态历史",
+      "path": "/pages/activity-history/index",
+      "actual": "/pages/activity-history/index",
+      "status": "PASS",
+      "ms": 4559
+    },
+    {
+      "id": "P0-INBOX",
+      "name": "消息箱",
+      "path": "/pages/inbox/index",
+      "actual": "/pages/inbox/index",
+      "status": "PASS",
+      "ms": 4584
+    },
+    {
+      "id": "P0-NOTIFY",
+      "name": "提醒通知",
+      "path": "/pages/notifications/index",
+      "actual": "/pages/notifications/index",
+      "status": "PASS",
+      "ms": 4540
+    },
+    {
+      "id": "P0-HELP",
+      "name": "帮助",
+      "path": "/pages/help/index",
+      "actual": "/pages/help/index",
+      "status": "PASS",
+      "ms": 4558
+    },
+    {
+      "id": "P0-GROUP-SEARCH",
+      "name": "搜圈",
+      "path": "/pages/group-search/index",
+      "actual": "/pages/group-search/index",
+      "status": "PASS",
+      "ms": 4659
+    },
+    {
+      "id": "P0-ACTIVITY-ENTRY",
+      "name": "活动入口",
+      "path": "/pages/activity-entry/index",
+      "status": "PASS",
+      "error": "timeout waiting for automator response",
+      "ms": 13714,
+      "actual": "/pages/activity-entry/index",
+      "note": "retry relaunch ok"
+    },
+    {
+      "id": "P0-PLAN-LIST",
+      "name": "计划列表",
+      "path": "/pages/plan-list/index",
+      "status": "PASS",
+      "error": "timeout waiting for automator response",
+      "ms": 13652,
+      "actual": "/pages/plan-list/index",
+      "note": "retry relaunch ok"
+    },
+    {
+      "id": "P0-TEMPLATES",
+      "name": "模板",
+      "path": "/pages/templates/index",
+      "actual": "/pages/templates/index",
+      "status": "PASS",
+      "ms": 4632
+    },
+    {
+      "id": "P0-MAKEUP-REQ",
+      "name": "补卡申请列表",
+      "path": "/pages/makeup-requests/index",
+      "status": "BLOCKED",
+      "error": "Uncaught [object Object]",
+      "ms": 12,
+      "actual": null,
+      "note": "page throws without seeded requests/context"
+    },
+    {
+      "id": "P0-INVITE",
+      "name": "邀请落地壳",
+      "path": "/pages/invite/index",
+      "actual": "/pages/invite/index",
+      "status": "PASS",
+      "ms": 4498
+    },
+    {
+      "id": "P0-SIGNIN-JOIN",
+      "name": "签到加入壳",
+      "path": "/pages/signin-join/index",
+      "actual": "/pages/signin-join/index",
+      "status": "PASS",
+      "ms": 4644
+    }
+  ],
+  "retries": {
+    "P0-HISTORY": {
+      "status": "PASS",
+      "actual": "/feature-pages/history/index"
+    },
+    "P0-HOME": {
+      "status": "PASS",
+      "actual": "/pages/home/index"
+    },
+    "loginActionVisible": true
+  },
+  "unitTests": {
+    "p0Core": "131/131 pass (session-isolation + unknown-result-retry + http-response-safety)",
+    "p0Combined": "175/175 pass (+ http/uploads/oss-upload/checkin-history/checkin-interactions)"
+  },
+  "environment": {
+    "automatorPort": 9420,
+    "sdk": "3.17.6",
+    "platform": "devtools",
+    "api": "http://127.0.0.1:3000 OK after start:api"
+  }
+}

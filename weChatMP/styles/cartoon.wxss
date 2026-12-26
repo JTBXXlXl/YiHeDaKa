@@ -1,0 +1,163 @@
+/* 一起长大 paint. Id-scoped so peach-soda / 简约 themes never inherit these ink borders. */
+.cartoon-scene-host { display:block; width:100%; flex-shrink:0; }
+.page.v4-page.v4-light-page.cartoon-theme .cartoon-page-tail { display:block; width:100%; height:90rpx; margin-top:36rpx; pointer-events:none; flex-shrink:0; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together { color:#29251F; background:#FFFBEB; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; --shadow-card:0 5rpx 0 rgba(117,96,60,.08); --radius-sm:22rpx; --radius-md:30rpx; --radius-lg:36rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .custom-nav { background:rgba(255,251,235,.97); border-bottom:1rpx solid #E8DBBA; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .custom-nav-title { color:#29251F; font-weight:700; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .card,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .form-card,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .identity-card,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .state-card,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .content-card,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .list-card,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .board-card,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .guide-card,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .detail-card,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .result-card,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .feed-empty-card,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .theme-option {
+  border:2rpx solid #29251F; border-radius:30rpx; background:#FFFFFF; box-shadow:0 5rpx 0 rgba(117,96,60,.08); box-sizing:border-box;
+}
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .section-title,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .module-title,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .mine-title,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .recommend-title,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .menu-module-title,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .page-title,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .themes-label,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .card-lead { color:#29251F; font-weight:700; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .section-title,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .module-title,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .mine-title,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .recommend-title,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .menu-module-title { text-decoration:underline; text-decoration-color:#E99483; text-decoration-thickness:6rpx; text-underline-offset:5rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .primary-button,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .create-submit,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .create-action,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .guide-primary,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .phone-btn--accent,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .poster-save,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .share-action--primary,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .checkin-action,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .plan-confirm,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .save-button,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .theme-apply,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .login-button,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .gate-action,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .login-action {
+  background:#F5D985; color:#29251F; border:2rpx solid #29251F; border-radius:28rpx; box-shadow:0 4rpx 0 #D9C89D; font-weight:700;
+}
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .secondary-button { color:#55452B; background:#FFFDF5; border:2rpx solid #75603C; border-radius:24rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .primary-button:active,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .save-button:active,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .theme-apply:active,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .login-action:active { background:#EDD078; box-shadow:none; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together button[disabled] { background:#E9E2D2; border-color:#C7BDA9; color:#766B5C; box-shadow:none; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .field-control,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .title-input,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .text-input,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .compose-title,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .compose-text,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .search-field {
+  background:#FFFEF9; color:#29251F; border-color:#BDAA84; border-radius:20rpx;
+}
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .field-label { color:#55452B; font-weight:600; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .field-help,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .field-hint,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .field-note { color:#655B4D; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .submit-dock,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .action-dock,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .theme-dock { background:#FFFBEB; border-top:2rpx solid #D9C89D; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .cover-panel { border:2rpx dashed #BDAA84; background:#FFF8E3; border-radius:22rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .card-glyph { color:#55452B; background:#F5D985; border:2rpx solid #29251F; border-radius:18rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .hero-inbox,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .nav-search { border-color:#75603C; background:#FFFDF5; }
+
+/* Circles: illustrated cover cards and a warmer invitation surface. */
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.circles-page .gate-card { border:2rpx solid #29251F; background:#FFF5D7; border-radius:30rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.circles-page .mine-item,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.circles-page .recommend-item { border:2rpx solid #D9C89D; border-radius:24rpx; background:#FFFDF5; overflow:hidden; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.circles-page .mine-create { border-color:#29251F; background:#F5D985; color:#29251F; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.circles-page .mine-module,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.circles-page .recommend-module { padding:28rpx; }
+
+/* Profile and authentication: original branding stays, garden scene supplies the theme. */
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.profile-page .identity-card { background:#FFF5D7; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.profile-page .menu-module { padding:28rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.profile-page .avatar,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.profile-edit-page .avatar { border:2rpx solid #29251F; background:#F5D985; color:#55452B; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.profile-page .menu-icon-wrap { border:1rpx solid #D9C89D; border-radius:18rpx; background:#FFF5D7; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.profile-page .menu-row { border-bottom-color:#E8DBBA; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.profile-page .logout-button { background:#FFFDF5; color:#655B4D; border:2rpx solid #BDAA84; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.login-page { justify-content:flex-start; padding-top:40rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.login-page .login-brand { flex:0; padding-bottom:0; margin-top:12rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.login-page .login-actions { margin-top:48rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.login-page .login-legal,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.login-page .legal-link { color:#655B4D; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.login-page .legal-link { text-decoration:underline; }
+
+/* Forms: paper-like writing areas, muted outlines, no decorative overlay on inputs. */
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-create-page .form-card--identity,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-edit-page .form-card--identity,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.plan-create-page .form-card--identity { border-top:7rpx solid #F5D985; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.create-page .form-card--main { border-top:7rpx solid #F5D985; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.create-page .form-card--rules { border-top:7rpx solid #B8CCA0; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.create-page .form-card--participation { border-top:7rpx solid #B8CDE1; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.create-page .form-card--remind { border-top:7rpx solid #E99483; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.create-page .form-card--books { border-top:7rpx solid #F5D985; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .date-range-control { background:#FFF8E3; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .calendar-panel { background:#FFFEF9; border-color:#D9C89D; }
+
+/* Circle detail, membership and searching. */
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-detail-page .profile-module { border-top:7rpx solid #B8CCA0; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-detail-page .tool-panel { background:#FFF8E3; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .join-module { background:#FFF5D7; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .feed-row,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .member-row,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .result-row { border-bottom-color:#E8DBBA; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .feed-row-title,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .task-title { color:#29251F; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.search-page .result-module { border-top:7rpx solid #B8CDE1; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.my-circles-page .circle-item { border:2rpx solid #D9C89D; border-radius:24rpx; background:#FFFDF5; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.group-members-page .list-panel { border-top:7rpx solid #B8CCA0; }
+
+/* Plans are a notebook; activity and record content stay as real content. */
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.plan-list-page .overview-card { background:#FFF5D7; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.plan-list-page .plan-panel { border-left:8rpx solid #B8CCA0; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.plan-detail-page .task-card { border-left:8rpx solid #F5D985; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.entry-page .option-list { border-top:7rpx solid #F5D985; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.detail-page .profile-module { border-top:7rpx solid #B8CCA0; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.detail-page .checkin-action-module { background:#FFF5D7; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.submit-page .unified-card,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.checkin-edit-page .compose-card { border-top:7rpx solid #F5D985; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .compose-recorder,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .recorder { background:#FFF8E3; border-color:#D9C89D; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .record-header { border-top:7rpx solid #B8CDE1; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .diary-title { color:#29251F; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .selected-card { border-left:8rpx solid #F5D985; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .version-item { border-bottom-color:#E8DBBA; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .interaction-input { background:#FFFEF9; border-color:#BDAA84; }
+
+/* Letters, reminders, help and moderation. */
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.inbox-page .list-card { border-top:7rpx solid #E99483; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .detail-hero { background:#FFF5D7; border:2rpx solid #29251F; border-radius:30rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.invite-create-page .result-card { border-top:7rpx solid #B8CCA0; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .form-card--status { border-top:7rpx solid #F5D985; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .form-card--personal,
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .settings-card { border-top:7rpx solid #B8CDE1; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.help-page .gate-card { background:#FFF5D7; border:2rpx solid #29251F; border-radius:28rpx; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together.guide-page .guide-card { border-top:7rpx solid #F5D985; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .danger-module { border-color:#C99B91; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .board-card { border-top:8rpx solid #F5D985; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .agreement-body { border-color:#D9C89D; box-shadow:none; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .agreement-title { color:#29251F; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .agreement-paragraph { color:#554D42; line-height:1.85; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .legal-module { border-top:7rpx solid #B8CCA0; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .theme-categories { position:relative; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .theme-category--selected { border:2rpx solid #29251F; background:#F5D985; }
+.page.v4-page.v4-light-page.cartoon-theme--grow-together .theme-option--selected { border-color:#29251F; box-shadow:0 0 0 3rpx #F5D985; }
+
+@media (prefers-reduced-motion:reduce) {
+  .page.v4-page.v4-light-page.cartoon-theme--grow-together .pressable:active { transform:none; }
+}
+

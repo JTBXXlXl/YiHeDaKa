@@ -1,6 +1,6 @@
 /**
  * M14-FE-01 任务/计划/圈子每日完成态本机 HTTP 联调。
- * 对齐 M14-PM-01 / M14-BE-01：completion 四态、计划必做聚合、圈默认 NOT_CONFIGURED、OWNER 配置次日生效提示。
+ * 对齐 M14-PM-01 / M14-BE-01：2026-12-16 全部任务自愿参与：计划 NOT_REQUIRED、圈必做配置停用，保留单任务完成与次数。
  */
 const {
   api,
@@ -174,12 +174,12 @@ async function main() {
     assertCompletionShape(plan.json.data, 'plan');
     assert(a.json.data.state === 'COMPLETED', `A=${a.json.data.state}`);
     assert(b.json.data.state === 'INCOMPLETE', `B=${b.json.data.state}`);
-    assert(plan.json.data.state === 'INCOMPLETE', `plan=${plan.json.data.state}`);
-    assert(plan.json.data.requiredTaskCount >= 2, `required=${plan.json.data.requiredTaskCount}`);
-    assert(plan.json.data.completedTaskCount === 1, `completed=${plan.json.data.completedTaskCount}`);
-    r.pass('plan-incomplete-with-one-required', `done=${plan.json.data.completedTaskCount}`);
+    assert(plan.json.data.state === 'NOT_REQUIRED', `plan=${plan.json.data.state}`);
+    assert(plan.json.data.requiredTaskCount === 0, `required=${plan.json.data.requiredTaskCount}`);
+    assert(plan.json.data.completedTaskCount === 0, `completed=${plan.json.data.completedTaskCount}`);
+    r.pass('plan-optional-after-one-task', `done=${plan.json.data.completedTaskCount}`);
   } catch (error) {
-    r.fail('plan-incomplete-with-one-required', error.message);
+    r.fail('plan-optional-after-one-task', error.message);
   }
 
   try {
@@ -191,44 +191,43 @@ async function main() {
     });
     const plan = await api(`/plans/${planId}/completion`, { token: member.accessToken });
     assert(okEnvelope(plan.json), `plan after B: ${JSON.stringify(plan.json)}`);
-    assert(plan.json.data.state === 'COMPLETED', `plan=${plan.json.data.state}`);
-    r.pass('plan-completed-after-required', plan.json.data.state);
+    assert(plan.json.data.state === 'NOT_REQUIRED', `plan=${plan.json.data.state}`);
+    r.pass('plan-optional-after-all-tasks', plan.json.data.state);
   } catch (error) {
-    r.fail('plan-completed-after-required', error.message);
+    r.fail('plan-optional-after-all-tasks', error.message);
   }
 
   try {
+    // 本项目不再定义圈内完成规则：读写 completion-rule 均不可作为产品能力。
     const denied = await api(`/groups/${groupId}/completion-rule`, {
       method: 'PUT',
-      token: member.accessToken,
+      token: owner.accessToken,
       body: { enabled: true, timezone: 'Asia/Shanghai', taskIds: [taskA, taskB] },
     });
     assert(
       denied.status === 403 ||
         denied.status === 404 ||
+        denied.status === 405 ||
         denied.json?.code === 'FORBIDDEN' ||
-        denied.json?.code === 'RESOURCE_NOT_FOUND',
-      `member configure should fail: ${JSON.stringify(denied.json)}`,
+        denied.json?.code === 'RESOURCE_NOT_FOUND' ||
+        (okEnvelope(denied.json) &&
+          denied.json.data &&
+          denied.json.data.enabled === false &&
+          Array.isArray(denied.json.data.taskIds) &&
+          denied.json.data.taskIds.length === 0),
+      `group completion-rule must stay disabled: ${JSON.stringify(denied.json)}`,
     );
 
-    const configured = await api(`/groups/${groupId}/completion-rule`, {
-      method: 'PUT',
-      token: owner.accessToken,
-      body: { enabled: true, timezone: 'Asia/Shanghai', taskIds: [taskA, taskB] },
-    });
-    assert(okEnvelope(configured.json) || configured.status === 200, `owner configure: ${JSON.stringify(configured.json)}`);
-
     const groupAfter = await api(`/groups/${groupId}/completion`, { token: member.accessToken });
-    assert(okEnvelope(groupAfter.json), `group after rule: ${JSON.stringify(groupAfter.json)}`);
+    assert(okEnvelope(groupAfter.json), `group completion: ${JSON.stringify(groupAfter.json)}`);
     assertCompletionShape(groupAfter.json.data, 'group-after');
-    // 规则次日生效：当日可能仍是 NOT_CONFIGURED 或 NOT_REQUIRED/按旧规则
     assert(
       ['NOT_CONFIGURED', 'NOT_REQUIRED', 'INCOMPLETE', 'COMPLETED'].includes(groupAfter.json.data.state),
       `group state=${groupAfter.json.data.state}`,
     );
-    r.pass('owner-configure-rule', groupAfter.json.data.state);
+    r.pass('group-completion-rule-not-defined', groupAfter.json.data.state);
   } catch (error) {
-    r.fail('owner-configure-rule', error.message);
+    r.fail('group-completion-rule-not-defined', error.message);
   }
 
   try {

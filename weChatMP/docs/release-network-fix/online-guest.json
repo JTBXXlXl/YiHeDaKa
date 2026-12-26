@@ -1,0 +1,12 @@
+{
+  "api": "https://yhdk.yihetiancheng.top/api/v1",
+  "pages": [
+    {
+      "route": "pages/circles/index",
+      "loading": false,
+      "error": "",
+      "items": 5,
+      "theme": "grow-together"
+    }
+  ]
+}

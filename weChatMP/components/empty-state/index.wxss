@@ -36,3 +36,14 @@
   margin-top: 36rpx;
 }
 
+
+/* V4: one small brand accent, clear status and an accessible action. */
+.empty-state { padding: 48rpx 24rpx; color: var(--color-text); }
+.empty-icon-wrap { width: 104rpx; height: 104rpx; border-radius: 32rpx; border-width: 1px; transform: rotate(-4deg); }
+.empty-icon { transform: rotate(4deg); }
+.empty-title { font-size: 32rpx; line-height: 1.5; }
+.empty-description { font-size: 26rpx; line-height: 1.7; }
+.empty-action { min-height: 92rpx; border-radius: 26rpx; color: var(--color-on-primary); background: var(--color-primary); font-size: 28rpx; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+.empty-action::after { border: 0; }
+.empty-state { border:var(--color-theme-outline-width, 0) solid var(--color-theme-outline, transparent); border-radius:30rpx; }
+.empty-action { background:var(--color-cartoon-butter, var(--color-primary)); color:var(--color-theme-outline, var(--color-on-primary)); border:var(--color-theme-outline-width, 0) solid var(--color-theme-outline, transparent); box-shadow:var(--color-theme-action-shadow, none); }

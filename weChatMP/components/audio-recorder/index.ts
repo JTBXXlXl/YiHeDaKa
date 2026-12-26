@@ -1,3 +1,5 @@
+import { DEFAULT_THEME_ICONS } from '../../constants/theme-icons';
+import { showModal } from '../../utils/ui-overlay';
 import { AppError } from '../../services/http';
 import {
   audioCopy,
@@ -41,7 +43,6 @@ type UploadedAudioItem = {
   tempPath: string;
 };
 
-const PRIVACY_FLAG = 'easyhe_audio_privacy_shown_v1';
 const RECORD_MORPH_MS = 280;
 
 function fileSize(path: string): Promise<number> {
@@ -153,6 +154,7 @@ function statusCopy(phase: RecordPhase, required: boolean): {
 
 Component({
   properties: {
+    themeIcons: { type: Object, value: DEFAULT_THEME_ICONS },
     activityId: { type: String, value: '' },
     batchId: { type: String, value: '' },
     disabled: { type: Boolean, value: false },
@@ -561,31 +563,6 @@ Component({
       return recorder;
     },
 
-    async maybeShowPrivacy(): Promise<boolean> {
-      try {
-        if (wx.getStorageSync(PRIVACY_FLAG)) return true;
-      } catch {
-        // continue
-      }
-      return new Promise((resolve) => {
-        wx.showModal({
-          title: audioCopy.privacyTitle,
-          content: audioCopy.privacyBody,
-          confirmText: '知道了',
-          showCancel: false,
-          success: () => {
-            try {
-              wx.setStorageSync(PRIVACY_FLAG, '1');
-            } catch {
-              // ignore
-            }
-            resolve(true);
-          },
-          fail: () => resolve(true),
-        });
-      });
-    },
-
     togglePause() {
       if (this.properties.disabled || !this.data.pauseEnabled) return;
       const recorder = this.ensureRecorder();
@@ -659,7 +636,7 @@ Component({
       const atLimit = this.uploadedList().length >= this.maxAudioCount();
       // 已达上限：重录即替换（从上传队列删除旧会话），避免再次 createSession 触发附件超出限制
       const replace = atLimit || this.maxAudioCount() <= 1;
-      wx.showModal({
+      showModal({
         title: replace ? '重新录音' : '再录一段',
         content: replace
           ? '将删除已上传录音并重新录制，是否继续？'
@@ -706,7 +683,6 @@ Component({
         return;
       }
       await this.waitPendingCancel();
-      await this.maybeShowPrivacy();
       this.applyUi('requesting_permission', { error: '' });
       try {
         const setting = await new Promise<WechatMiniprogram.GetSettingSuccessCallbackResult>((resolve, reject) => {

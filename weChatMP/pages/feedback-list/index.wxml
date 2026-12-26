@@ -1,4 +1,6 @@
-<view class="page safe-bottom fb-list">
+<view class="page safe-bottom fb-list {{appThemeClass}}">
+  <theme-scene id="appThemeScene" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
   <view class="hero">
     <text class="hero-mark">TICKETS</text>
     <text class="hero-title">我的工单</text>
@@ -86,4 +88,5 @@
     <view class="end-rule"></view>
     <text class="end-text">易合打卡</text>
   </view>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>

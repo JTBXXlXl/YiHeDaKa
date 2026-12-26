@@ -1,0 +1,84 @@
+{
+  "renderer": "WeChat DevTools",
+  "records": "existing session / missing-context states; no authenticated business-flow claim",
+  "results": [
+    {
+      "route": "pages/circles/index",
+      "actualRoute": "pages/circles/index",
+      "category": "simple",
+      "scene": "garden",
+      "rootVisible": false,
+      "sceneVisible": false,
+      "screenshot": "01-circles.png",
+      "ok": false
+    },
+    {
+      "route": "pages/profile/index",
+      "ok": false,
+      "error": ""
+    },
+    {
+      "route": "pages/themes/index",
+      "ok": false,
+      "error": "timeout waiting for automator response"
+    },
+    {
+      "route": "pages/profile-edit/index",
+      "actualRoute": "pages/profile-edit/index",
+      "category": "cartoon",
+      "scene": "cozy",
+      "rootVisible": true,
+      "sceneVisible": true,
+      "screenshot": "04-profile-edit.png",
+      "ok": true
+    },
+    {
+      "route": "pages/login/index",
+      "ok": false,
+      "error": "timeout waiting for automator response"
+    },
+    {
+      "route": "pages/account/index",
+      "actualRoute": "pages/account/index",
+      "category": "cartoon",
+      "scene": "shield",
+      "rootVisible": true,
+      "sceneVisible": true,
+      "screenshot": "06-account.png",
+      "ok": true
+    },
+    {
+      "route": "pages/notifications/index",
+      "ok": false,
+      "error": "timeout waiting for automator response"
+    },
+    {
+      "route": "pages/personal-reminder/index",
+      "actualRoute": "pages/personal-reminder/index",
+      "category": "cartoon",
+      "scene": "journal",
+      "rootVisible": true,
+      "sceneVisible": true,
+      "screenshot": "08-personal-reminder.png",
+      "ok": true
+    },
+    {
+      "route": "pages/inbox/index",
+      "ok": false,
+      "error": "timeout waiting for automator response"
+    },
+    {
+      "route": "pages/help/index",
+      "actualRoute": "pages/help/index",
+      "category": "cartoon",
+      "scene": "guide",
+      "rootVisible": true,
+      "sceneVisible": true,
+      "screenshot": "10-help.png",
+      "ok": true
+    }
+  ],
+  "errors": [],
+  "complete": false,
+  "interruptedDueToToolErrors": true
+}

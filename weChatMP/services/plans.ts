@@ -8,7 +8,7 @@ export interface PlanTask {
   title: string;
   status: string;
   requiredInPlan: boolean;
-  /** M16-BE-02：计划任务摘要参与模式 */
+  /** M16-BE-02：计划活动摘要参与模式 */
   openToMembers?: boolean;
 }
 
@@ -95,9 +95,9 @@ export function mapPlanError(error: { code?: string | number; message?: string }
   if (code === 'FORBIDDEN') return '没有权限执行此操作';
   if (code === 'CONFLICT') return message || '当前状态不可执行该操作';
   if (code === 'VALIDATION_FAILED') {
-    if (/overlap|交集|window/i.test(message)) return '任务时间与计划时间没有重叠';
-    if (/SIGNIN|签到/i.test(message)) return '签到类任务不能加入打卡计划';
-    if (/跨圈|same group|group/i.test(message)) return '只能关联本圈任务';
+    if (/overlap|交集|window/i.test(message)) return '活动时间与计划时间没有重叠';
+    if (/SIGNIN|签到/i.test(message)) return '仅打卡活动可加入计划';
+    if (/跨圈|same group|group/i.test(message)) return '只能关联本圈活动';
     return message || '参数无效，请修正后重试';
   }
   return message || '操作失败，请稍后重试';
@@ -108,12 +108,17 @@ function planPath(id: string, suffix = ''): string {
 }
 
 export const planService = {
-  list: (groupId: string, page: number, pageSize = 20) =>
+  list: (groupId: string, page: number, pageSize = 5) =>
     request<PageResult<Plan>>({
       path: `/groups/${encodeURIComponent(groupId)}/plans?page=${page}&pageSize=${pageSize}`,
       showErrorToast: false,
     }),
   get: (id: string) => request<Plan>({ path: planPath(id), showErrorToast: false }),
+  listTasks: (id: string, page: number, pageSize = 5) =>
+    request<PageResult<PlanTask>>({
+      path: `${planPath(id)}/tasks?page=${page}&pageSize=${pageSize}`,
+      showErrorToast: false,
+    }),
   create: (groupId: string, input: CreatePlanInput, key: string) =>
     request<Plan, CreatePlanInput>({
       path: `/groups/${encodeURIComponent(groupId)}/plans`,
@@ -131,18 +136,18 @@ export const planService = {
     }),
   transition: (id: string, action: 'publish' | 'end' | 'archive') =>
     request<Plan>({ path: planPath(id, `/${action}`), method: 'POST', showErrorToast: false }),
-  bind: (id: string, activityId: string, requiredInPlan = true) =>
+  bind: (id: string, activityId: string, _legacyRequiredInPlan = false) =>
     request<Plan, { requiredInPlan: boolean }>({
       path: planPath(id, `/tasks/${encodeURIComponent(activityId)}/bind`),
       method: 'POST',
-      data: { requiredInPlan },
+      data: { requiredInPlan: false },
       showErrorToast: false,
     }),
-  setRequired: (id: string, activityId: string, requiredInPlan: boolean) =>
+  setRequired: (id: string, activityId: string, _legacyRequiredInPlan: boolean) =>
     request<Plan, { requiredInPlan: boolean }>({
       path: planPath(id, `/tasks/${encodeURIComponent(activityId)}/required`),
       method: 'POST',
-      data: { requiredInPlan },
+      data: { requiredInPlan: false },
       showErrorToast: false,
     }),
   unbind: (id: string, activityId: string) =>

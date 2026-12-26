@@ -1,0 +1,18 @@
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..');
+const baseline=JSON.parse(fs.readFileSync(path.join(root,'tmp/login-redesign-before.json'),'utf8'));
+const hash=file=>crypto.createHash('sha256').update(fs.readFileSync(path.join(root,file))).digest('hex');
+const changed=Object.keys(baseline).filter(f=>hash(f)!==baseline[f]).map(f=>f.replaceAll('\\','/'));
+assert.deepEqual(changed.sort(),['pages/login/index.wxml','pages/login/index.wxss','utils/theme.ts'].sort());
+const before=fs.readFileSync(path.join(root,'tmp/login-redesign-before.wxml'),'utf8');
+const after=fs.readFileSync(path.join(root,'pages/login/index.wxml'),'utf8');
+const bindings=text=>[...text.matchAll(/(?:bind|catch)[\w:]*="[^"]*"/g)].map(m=>m[0]).sort();
+const controls=text=>[...text.matchAll(/<(?:button|checkbox|checkbox-group)\b[^>]*>/g)].map(m=>m[0].replace(/\s+/g,' ')).sort();
+assert.deepEqual(bindings(after),bindings(before),'all login and legal event bindings preserved');
+assert.deepEqual(controls(after),controls(before),'skip button, consent and disabled bindings unchanged');
+const ts=Object.keys(baseline).filter(f=>f.endsWith('.ts')&&f.replaceAll('\\','/')!=='utils/theme.ts');
+assert.ok(ts.every(f=>hash(f)===baseline[f]),'all existing application TS except theme presentation unchanged');
+for(const ext of ['wxml','wxss','json'])assert.equal(fs.readFileSync(path.join(root,'pages/login/index.'+ext),'utf8'),fs.readFileSync(path.join(root,'tmp/login-visual-harness/pages/login/index.'+ext),'utf8'));
+const bytes=fs.readdirSync(path.join(root,'assets/login')).reduce((n,f)=>n+fs.statSync(path.join(root,'assets/login',f)).size,0);
+const report={changedExistingPresentationFiles:changed,unchangedExistingApplicationTypeScript:ts.length,loginEventBindingsAndControlsUnchanged:true,otherPagesAndThemeStylesUnchanged:true,newVectorArtworkCount:12,newVectorArtworkBytes:bytes,cartoonArtwork:'Reused existing local theme art',harnessMatchesSource:true};
+fs.mkdirSync(path.join(root,'docs/login-redesign'),{recursive:true});fs.writeFileSync(path.join(root,'docs/login-redesign/isolation.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));

@@ -60,7 +60,7 @@ Page({
         readOnly: !canManage,
       });
       if (!canView) {
-        this.setData({ error: '签到活动不支持绑书', books: [] });
+        this.setData({ error: '当前活动不支持绑书', books: [] });
         return;
       }
       await this.fetchBooks(1);

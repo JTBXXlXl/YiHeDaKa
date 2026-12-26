@@ -68,8 +68,8 @@ export const GUIDE_STEPS: GuideStep[] = [
   },
   {
     step: 2,
-    title: '首页看今日进度',
-    body: '查看待完成与已完成，并进入进行中的活动。',
+    title: '查看学习活动',
+    body: '从圈子进入计划，打开活动详情继续学习。',
   },
   {
     step: 3,
@@ -79,7 +79,7 @@ export const GUIDE_STEPS: GuideStep[] = [
   {
     step: 4,
     title: '提交打卡',
-    body: '按任务规则组合文字、附件等内容；附件上传完成后再提交。',
+    body: '按活动规则组合文字、附件等内容；附件上传完成后再提交。',
   },
   {
     step: 5,

@@ -1,0 +1,26 @@
+{
+  "endedAt": "2026-12-21T05:26:10.774Z",
+  "seed": {
+    "error": null,
+    "groupId": "6230ce24-a7ad-41fe-9403-3af75585be58",
+    "activityId": "11e0ab18-a886-457d-85b7-7a3dc6ef76e2",
+    "checkinId": "4db1770e-8e47-40ba-8a47-add9138d79c7",
+    "makeupRequestId": null
+  },
+  "results": [
+    {
+      "label": "checkin-edit",
+      "status": "PASS",
+      "actual": "feature-pages/checkin-edit/index",
+      "url": "/feature-pages/checkin-edit/index?id=4db1770e-8e47-40ba-8a47-add9138d79c7",
+      "ms": 3768
+    },
+    {
+      "label": "makeup-requests",
+      "status": "PASS",
+      "actual": "pages/makeup-requests/index",
+      "url": "/pages/makeup-requests/index?activityId=11e0ab18-a886-457d-85b7-7a3dc6ef76e2&mode=mine",
+      "ms": 2782
+    }
+  ]
+}

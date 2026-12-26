@@ -1,0 +1,44 @@
+[
+  {
+    "theme": "grow-together",
+    "kind": "cover",
+    "source": "C:\\Users\\93478\\.codex\\generated_images\\01a2a74e-ac9b-7640-a5e0-7161c23c1ecf\\exec-6a2a89f2-495a-4884-8204-2c3b82dea344.png",
+    "prompt": "Use case: illustration-story. Production responsive COVER placeholder for a mobile app theme 'Grow Together'. Square illustration with a tiny cream bear with green sprout on head and a small yellow chick sitting shoulder to shoulder, an open book, on a small grassy hill. ALL of the bear, chick, and book are inside the middle 45 percent of canvas width and middle 60 percent of canvas height; centered together as ONE compact central group, NOT placed at either corner or bottom edge. This must survive a centered tall portrait crop as well as a centered wide landscape crop. Warm cream #FFFBEB flat paper background, butter yellow #F5D985 and sage #B8CCA0, fine brown pencil contours, subtle paper grain, hand-drawn doodle editorial art, ample clean negative space, very sparse clouds in upper corners. Youthful refined cute. No text, no logo, no border, no UI.",
+    "method": "built-in image_gen"
+  },
+  {
+    "theme": "grow-together",
+    "kind": "avatar",
+    "source": "C:\\Users\\93478\\.codex\\generated_images\\01a2a74e-ac9b-7640-a5e0-7161c23c1ecf\\exec-1b397ce1-037e-40b1-9a4b-55a690863cfd.png",
+    "prompt": "Square avatar placeholder. One friendly cream bear face with a little green sprout on its head, tiny brown eyes, blush cheeks. Centered large simple silhouette with ample circular crop margin. Warm cream background #FFFBEB, butter yellow #F5D985, sage green #B8CCA0, fine dark brown hand-drawn pencil contours and subtle paper texture. No text, typography, logo, border or UI.",
+    "method": "built-in image_gen"
+  },
+  {
+    "theme": "grow-together",
+    "kind": "image",
+    "source": "C:\\Users\\93478\\.codex\\generated_images\\01a2a74e-ac9b-7640-a5e0-7161c23c1ecf\\exec-7825e3d0-8360-4722-8444-d3ae06b59d12.png",
+    "prompt": "Square generic photo placeholder. A simple rounded illustration of two layered hills and rising butter-yellow sun, three little sage leaves at bottom. Quiet hand-drawn sketch with fine dark brown outlines, cream #FFFBEB background, butter yellow #F5D985, sage green #B8CCA0. Central motif only about half canvas so it reads as quiet placeholder. No text, typography, logo, border or UI.",
+    "method": "built-in image_gen"
+  },
+  {
+    "theme": "peach-soda",
+    "kind": "cover",
+    "source": "C:\\Users\\93478\\.codex\\generated_images\\01a2a74e-ac9b-7640-a5e0-7161c23c1ecf\\exec-0fc8bac3-742b-4768-8cb5-9e9f50c18e57.png",
+    "prompt": "Wide 3:2 group cover placeholder. Glossy translucent peach soda glass with a peach slice and two green leaves, two tiny bubbles and a soft cloud, pastel pink background #FFF5F7. Sophisticated soft cute 3D illustration, soft highlights, peach pink #FFB7C5 and fresh mint #7DD3C0 accents. Compact center composition, ample clean negative space, youthful and delicate not cluttered. No text, typography, logo, border or UI.",
+    "method": "built-in image_gen"
+  },
+  {
+    "theme": "peach-soda",
+    "kind": "avatar",
+    "source": "C:\\Users\\93478\\.codex\\generated_images\\01a2a74e-ac9b-7640-a5e0-7161c23c1ecf\\exec-9661b7c4-96c4-4d22-a4da-6944452160bd.png",
+    "prompt": "Square avatar placeholder. One adorable round glossy pink peach mascot FACE, two fresh green leaves on top, small dark shiny eyes, tiny smile and softly blushing cheeks. Pastel pink background #FFF5F7 with two subtle soda bubbles. Sophisticated soft cute 3D illustration, soft highlights, peach pink #FFB7C5 and mint green #7DD3C0 accents. Large centered face within generous circular crop margin. No text, typography, logo, border or UI.",
+    "method": "built-in image_gen"
+  },
+  {
+    "theme": "peach-soda",
+    "kind": "image",
+    "source": "C:\\Users\\93478\\.codex\\generated_images\\01a2a74e-ac9b-7640-a5e0-7161c23c1ecf\\exec-a79096a6-7f08-44be-8cb3-052fbed7cd10.png",
+    "prompt": "Square generic photo placeholder. Central small softly rounded landscape pictogram: two mint green rolling hills with a pale peach sun and two translucent soda bubbles. Soft glossy pastel 3D clay/glass aesthetic, clean warm pastel pink background #FFF5F7, peach pink #FFB7C5 and fresh mint #7DD3C0 accents. Quiet sophisticated youthful feel, central motif about half canvas, generous empty space. No face, text, typography, logo, border or UI.",
+    "method": "built-in image_gen"
+  }
+]

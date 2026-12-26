@@ -1,4 +1,6 @@
-<view class="page safe-bottom fb-page">
+<view class="page safe-bottom fb-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
   <view class="hero">
     <text class="hero-mark">FEEDBACK</text>
     <text class="hero-sub">{{slaHint}}</text>
@@ -74,7 +76,7 @@
         <text class="field-hint">{{attachHint}}</text>
         <view class="shot-grid">
           <view wx:for="{{shots}}" wx:key="localId" class="shot-item">
-            <image class="shot-img" src="{{item.path}}" mode="aspectFill"></image>
+            <theme-image theme-id="{{appThemeId}}" kind="image" class="shot-img" src="{{item.path}}" mode="aspectFill" />
             <view wx:if="{{item.uploading}}" class="shot-mask">上传中</view>
             <view wx:elif="{{item.error}}" class="shot-mask shot-mask--err">失败</view>
             <view class="shot-remove pressable" data-id="{{item.localId}}" bindtap="onRemoveShot">×</view>
@@ -116,4 +118,5 @@
     <view class="end-rule"></view>
     <text class="end-text">易合打卡</text>
   </view>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>

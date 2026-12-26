@@ -88,7 +88,7 @@ export const reminderCopy = {
   incompleteLabel: '未打卡提醒',
   incompleteHelp: '结束前通知未完成的成员',
   systemPushLabel: '系统推送',
-  systemPushHelp: '任务关键节点通知',
+  systemPushHelp: '活动关键节点通知',
   triggerWithEnd: '每日结束前 30 分钟发送',
   triggerDefault: '未设结束时间时，默认 20:00 发送',
   deliveryNote: '需成员授权后才能收到',
@@ -104,22 +104,22 @@ export const reminderCopy = {
   optOutLabel: '不接收未打卡提醒',
   optOutHelp: '只影响创建者发的未打卡提醒，不影响你自己设的个人提醒。',
   switchSaved: '提醒设置已保存（立即生效）',
-  notCreator: '仅任务创建者可配置提醒开关',
+  notCreator: '仅活动创建者可配置提醒开关',
   templateMissing: '提醒暂不可用',
   forbidden: '无权操作提醒设置',
-  notFound: '任务不存在或无权访问',
+  notFound: '活动不存在或无权访问',
   unavailable: '提醒服务暂不可用，请稍后重试',
   personalTitle: '个人打卡提醒',
   personalHelp: '保存时可申请提醒次数；打卡、加入时也会自动申请。',
-  coexistHelp: '同日同任务只会发一条提醒',
+  coexistHelp: '同日同活动只会发一条提醒',
   skipLabel: '当日已打卡则跳过',
   weekdaysHelp: '不选则每天提醒',
   personalSaved: '个人提醒已保存',
   personalSavedWithGrant: '已保存，并完成提醒授权',
   personalSavedNeedGrant: '已保存；若要收微信提醒，请再保存并允许授权',
-  personalDisabled: '已关闭该任务的个人提醒',
-  personalDeleted: '已删除该任务的个人提醒',
-  noRules: '还没有个人提醒，可在打卡任务详情里设置。',
+  personalDisabled: '已关闭该活动的个人提醒',
+  personalDeleted: '已删除该活动的个人提醒',
+  noRules: '还没有个人提醒，可在打卡活动详情里设置。',
   deliveryEmpty: '暂无记录',
 } as const;
 
@@ -189,7 +189,7 @@ export function subscriptionDebugLabel(state?: Pick<MyRemindersState, 'subscript
 }
 
 export function defaultReminderSettings(): ActivityReminderSettings {
-  return { systemPushEnabled: false, incompleteReminderEnabled: false };
+  return { systemPushEnabled: true, incompleteReminderEnabled: true };
 }
 
 export function canEditActivityReminders(

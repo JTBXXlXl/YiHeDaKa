@@ -1,0 +1,397 @@
+{
+  "imageCount": 39,
+  "allUnique": true,
+  "allReadable": true,
+  "checks": [
+    {
+      "id": "01-circles",
+      "route": "pages/circles/index",
+      "size": [
+        830,
+        1896
+      ],
+      "bytes": 1852903,
+      "sha256": "baba31799ef90be5909688dcc5c755b4fd19ae037c6cab777ade605015dcbb3b"
+    },
+    {
+      "id": "02-profile",
+      "route": "pages/profile/index",
+      "size": [
+        830,
+        1896
+      ],
+      "bytes": 1640479,
+      "sha256": "61ac4a9be0489eb91326749edbd942b3cf4b60c330531799f34e8928d1af36f2"
+    },
+    {
+      "id": "03-themes",
+      "route": "pages/themes/index",
+      "size": [
+        830,
+        1896
+      ],
+      "bytes": 1723476,
+      "sha256": "bfe792c412969d9b6ae1b0e261faae0bb09bab943fdcb923dc16146c39860fd9"
+    },
+    {
+      "id": "04-profile-edit",
+      "route": "pages/profile-edit/index",
+      "size": [
+        830,
+        1896
+      ],
+      "bytes": 1320777,
+      "sha256": "7961396a74d46ff5e68f65ce30449c661f4496708f1a49e3bfdb5edf9ef8c9b4"
+    },
+    {
+      "id": "05-login",
+      "route": "pages/login/index",
+      "size": [
+        830,
+        1896
+      ],
+      "bytes": 1777176,
+      "sha256": "973b6a0c68939a5348178397ba5606c9f2c838ab95f9975f160fe4e82196a5e9"
+    },
+    {
+      "id": "06-account",
+      "route": "pages/account/index",
+      "size": [
+        830,
+        1896
+      ],
+      "bytes": 1657233,
+      "sha256": "95d87237cc24b48578a3c09a1c9fe7b70413e07eb4bbf60714d72b700ceba6a8"
+    },
+    {
+      "id": "07-notifications",
+      "route": "pages/notifications/index",
+      "size": [
+        830,
+        1896
+      ],
+      "bytes": 1574506,
+      "sha256": "1802c0743a39056da0bfdf0846b473d68c6f16de7dbe949f91e6060a34d4dbbb"
+    },
+    {
+      "id": "08-personal-reminder",
+      "route": "pages/personal-reminder/index",
+      "size": [
+        830,
+        1896
+      ],
+      "bytes": 1635379,
+      "sha256": "91dff9de376cebaebf075d7f85c57913d994ae851620f6886290506f4109388d"
+    },
+    {
+      "id": "09-inbox",
+      "route": "pages/inbox/index",
+      "size": [
+        830,
+        1896
+      ],
+      "bytes": 1736366,
+      "sha256": "b3d54233a5f5ac9061f54f36bc92193990ab776084049182d33cea1c52f6b12b"
+    },
+    {
+      "id": "10-help",
+      "route": "pages/help/index",
+      "size": [
+        830,
+        1896
+      ],
+      "bytes": 1592851,
+      "sha256": "a0c1e5d78bc3a7a60f2d13d36128b3ead84f0179f9b6b7b6d02da3ec39616cfb"
+    },
+    {
+      "id": "11-help-article",
+      "route": "pages/help-article/index",
+      "size": [
+        830,
+        1896
+      ],
+      "bytes": 1751147,
+      "sha256": "345fed300f39f77a926b28fda9186716c27d3a3ec0bb09f6c03f4f0d8f60993e"
+    },
+    {
+      "id": "12-onboarding",
+      "route": "pages/onboarding-guide/index",
+      "size": [
+        830,
+        1896
+      ],
+      "bytes": 1931014,
+      "sha256": "ba6569c78ff8b492aaca9c6b29a036876b668605fc42f8dca823f33386759432"
+    },
+    {
+      "id": "13-platform-ops",
+      "route": "pages/platform-ops/index",
+      "size": [
+        830,
+        1896
+      ],
+      "bytes": 1553433,
+      "sha256": "6e118af07dca9b0eb080dc4d9e62dfd20bd9899e8e7cd0f202e91dd53ab5989d"
+    },
+    {
+      "id": "14-platform-reports",
+      "route": "pages/platform-reports/index",
+      "size": [
+        852,
+        1846
+      ],
+      "bytes": 1631225,
+      "sha256": "fe82e0146098f29032da10f872ffd2f4a1955b85e4f71dcda8e868db7087e5dc"
+    },
+    {
+      "id": "15-platform-help",
+      "route": "pages/platform-help/index",
+      "size": [
+        830,
+        1896
+      ],
+      "bytes": 1569514,
+      "sha256": "6c1afd9bafc58783bed426a0754c6e1446826c6eaf59ca596345afd04afb10a9"
+    },
+    {
+      "id": "16-group-create",
+      "route": "pages/group-create/index",
+      "size": [
+        830,
+        1896
+      ],
+      "bytes": 1653216,
+      "sha256": "da83db0efbc12c0a990bfb7708ffc5d7bf1fcca517cdf63c7f25f86db1d912f7"
+    },
+    {
+      "id": "17-group-detail",
+      "route": "pages/group-detail/index",
+      "size": [
+        830,
+        1896
+      ],
+      "bytes": 1737280,
+      "sha256": "d4e76f352c8c1a7e6726746d63b1f5de7d0e667a1f40fc2dfe9a060f8b09aa4a"
+    },
+    {
+      "id": "18-group-search",
+      "route": "pages/group-search/index",
+      "size": [
+        852,
+        1846
+      ],
+      "bytes": 1738336,
+      "sha256": "7b7dea862624fa3f5906b4a1dc97dede05a74874ac5249c9888f1bd449233ed6"
+    },
+    {
+      "id": "19-my-circles",
+      "route": "pages/my-circles/index",
+      "size": [
+        830,
+        1896
+      ],
+      "bytes": 1707354,
+      "sha256": "988eb19329acdf40656f21f554386cd40638bfe199d5c1290e15b6cdab56a981"
+    },
+    {
+      "id": "20-group-edit",
+      "route": "pages/group-edit/index",
+      "size": [
+        852,
+        1846
+      ],
+      "bytes": 1727833,
+      "sha256": "53e65fa88d14b70b64787a7ee1d0fd876170b68d0fdd4f5e17dac08981def56d"
+    },
+    {
+      "id": "21-plan-list",
+      "route": "pages/plan-list/index",
+      "size": [
+        830,
+        1896
+      ],
+      "bytes": 1796872,
+      "sha256": "e7c5fa0c03f58b64625f235d33f7ac8aaa8141b5c19c0a90d9d8b5908dc54581"
+    },
+    {
+      "id": "22-group-members",
+      "route": "pages/group-members/index",
+      "size": [
+        830,
+        1896
+      ],
+      "bytes": 1691450,
+      "sha256": "22794c51a0cb3ba84773ff9ff98d3c0cf8a459fbb3f537436f04d221f75bd5fd"
+    },
+    {
+      "id": "23-plan-create",
+      "route": "pages/plan-create/index",
+      "size": [
+        830,
+        1896
+      ],
+      "bytes": 1539788,
+      "sha256": "a9d14512ece839885d47437fec82d26a550be1ccfeb71e1b71bb3fdae6efdd6b"
+    },
+    {
+      "id": "24-plan-detail",
+      "route": "pages/plan-detail/index",
+      "size": [
+        830,
+        1896
+      ],
+      "bytes": 1723748,
+      "sha256": "c9b89fd3063946f551f6f54c3f04e7d8f46a43b503dc3063e2be46504b698d61"
+    },
+    {
+      "id": "25-activity-entry",
+      "route": "pages/activity-entry/index",
+      "size": [
+        830,
+        1896
+      ],
+      "bytes": 1598283,
+      "sha256": "87231454e08106408a3ceffc62cfc39bb93a5115a61d7088f838cf2dd3b63258"
+    },
+    {
+      "id": "26-invite",
+      "route": "pages/invite/index",
+      "size": [
+        830,
+        1896
+      ],
+      "bytes": 1711114,
+      "sha256": "6ffa8c722e23b2b47dbea6091e34581f72c071437b970eb40a62d5a902483d24"
+    },
+    {
+      "id": "27-invite-create",
+      "route": "pages/invite-create/index",
+      "size": [
+        830,
+        1896
+      ],
+      "bytes": 1792390,
+      "sha256": "70b7a4dfbba6373f2b781aaff26547467e64f0e9b435b77726a56727d9467c10"
+    },
+    {
+      "id": "28-checkin-versions",
+      "route": "pages/checkin-versions/index",
+      "size": [
+        830,
+        1896
+      ],
+      "bytes": 1702679,
+      "sha256": "f96fde97b685055455d86bf3622c5b06ce07a640cf92aafb2ae3aa133c978fca"
+    },
+    {
+      "id": "29-legal",
+      "route": "pages/legal/index",
+      "size": [
+        830,
+        1896
+      ],
+      "bytes": 1211719,
+      "sha256": "93b03de371979cbbc11bc75058b9e46dc41fe6077d6d6d1e623c11c02440d631"
+    },
+    {
+      "id": "30-service-agreement",
+      "route": "pages/service-agreement/index",
+      "size": [
+        830,
+        1896
+      ],
+      "bytes": 1695086,
+      "sha256": "74f321f591f165682532cb3abe5fd76c42ef126be75adc08435bfe1921619529"
+    },
+    {
+      "id": "31-privacy-policy",
+      "route": "pages/privacy-policy/index",
+      "size": [
+        830,
+        1896
+      ],
+      "bytes": 1734935,
+      "sha256": "3e3c585ffecc63ae795c3b4b1488907764f00e83afcf491d61e66fa0c558f634"
+    },
+    {
+      "id": "32-completion-leaderboard",
+      "route": "pages/completion-leaderboard/index",
+      "size": [
+        852,
+        1846
+      ],
+      "bytes": 1779632,
+      "sha256": "f660e62e38ac5ef0104b300e306e517bd4106f02a80d7835b2263a9ca90465ea"
+    },
+    {
+      "id": "33-member-checkins",
+      "route": "pages/member-checkins/index",
+      "size": [
+        830,
+        1896
+      ],
+      "bytes": 1886695,
+      "sha256": "f6e16a530a4d3e98b5ffca11ceb408c5ebcd6a32c58d7ec2d5a14ae4bf0c2299"
+    },
+    {
+      "id": "34-member-checkin-detail",
+      "route": "pages/member-checkin-detail/index",
+      "size": [
+        830,
+        1896
+      ],
+      "bytes": 1506496,
+      "sha256": "4f8fd3ec9b61f4733eb0842b0e4bd6f319da6ee7f778ec66ee132f89f41e02f6"
+    },
+    {
+      "id": "35-activity-create",
+      "route": "feature-pages/activity-create/index",
+      "size": [
+        852,
+        1846
+      ],
+      "bytes": 1748187,
+      "sha256": "010e4987e07ee418445539c201177fff95ea0add05978887eefa5baf1b3210e2"
+    },
+    {
+      "id": "36-activity-detail",
+      "route": "feature-pages/activity-detail/index",
+      "size": [
+        830,
+        1896
+      ],
+      "bytes": 1701798,
+      "sha256": "81c54b510708fd91c159ef43ef62d9cc729d6e46e2e425eefea6f59bcb3da863"
+    },
+    {
+      "id": "37-checkin-detail",
+      "route": "feature-pages/checkin-detail/index",
+      "size": [
+        830,
+        1896
+      ],
+      "bytes": 1713503,
+      "sha256": "49e12cca13cf7180d92fe84376258764ed565d787a7cf50a3ce44665f4c56f1f"
+    },
+    {
+      "id": "38-checkin-submit",
+      "route": "feature-pages/checkin-submit/index",
+      "size": [
+        830,
+        1896
+      ],
+      "bytes": 1666639,
+      "sha256": "34316e0b88c450ed84123484cc22931fbf2c9bb038b67e88adbd89adcb9218ec"
+    },
+    {
+      "id": "39-checkin-edit",
+      "route": "feature-pages/checkin-edit/index",
+      "size": [
+        830,
+        1896
+      ],
+      "bytes": 1421137,
+      "sha256": "1cbfb04975b86730ad42fece83ea0fbb549492295f2973e8609c4654d5f53d81"
+    }
+  ]
+}

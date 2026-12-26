@@ -1,0 +1,58 @@
+[
+  {
+    "page": "member-checkins",
+    "category": "cartoon",
+    "insetX": 17,
+    "insetY": 17,
+    "width": 316.8000183105469,
+    "height": 24
+  },
+  {
+    "page": "plans",
+    "category": "cartoon",
+    "insetX": 15,
+    "insetY": 15,
+    "width": 261.20001220703125,
+    "height": 23
+  },
+  {
+    "page": "leaderboard",
+    "category": "cartoon",
+    "insetX": 17,
+    "insetY": 20,
+    "width": 316.8000183105469,
+    "height": 28
+  },
+  {
+    "page": "activity",
+    "category": "cartoon",
+    "insetX": 15,
+    "insetY": 15,
+    "width": 320.8000183105469,
+    "height": 42
+  },
+  {
+    "page": "checkin",
+    "category": "cartoon",
+    "insetX": 246,
+    "insetY": 0,
+    "width": 49,
+    "height": 45
+  },
+  {
+    "page": "group-edit",
+    "category": "cartoon",
+    "insetX": 13,
+    "insetY": 13,
+    "width": 324.8000183105469,
+    "height": 124
+  },
+  {
+    "page": "account",
+    "category": "cartoon",
+    "insetX": 17,
+    "insetY": 18,
+    "width": 316.8000183105469,
+    "height": 24
+  }
+]

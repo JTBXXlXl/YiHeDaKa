@@ -1,111 +1,16 @@
-.page {
-  min-height: 100vh;
-  box-sizing: border-box;
-  padding: 36rpx var(--space-page) 56rpx;
-}
-
-.safe-bottom {
-  padding-bottom: calc(56rpx + env(safe-area-inset-bottom));
-}
-
-.card {
-  background: var(--color-surface);
-  border: 2rpx solid var(--color-border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-card);
-}
-
-.subpage-heading {
-  margin: 10rpx 0 32rpx;
-}
-
-.subpage-kicker { display: flex; align-items: center; gap: 10rpx; }
-.subpage-kicker-icon { width: 30rpx; height: 30rpx; flex: 0 0 auto; }
-
-.section-label {
-  display: block;
-  color: var(--color-text);
-  font-size: 32rpx;
-  font-weight: 600;
-  line-height: 1.35;
-}
-
-.field-label {
-  display: block;
-  margin-bottom: 12rpx;
-  color: var(--color-text);
-  font-size: 26rpx;
-  font-weight: 600;
-}
-
-.field-help {
-  color: var(--color-text-secondary);
-  font-size: 23rpx;
-  line-height: 1.5;
-}
-
-.eyebrow {
-  color: var(--color-primary);
-  font-size: 23rpx;
-  font-weight: 600;
-  letter-spacing: 1rpx;
-}
-
-.page-title {
-  margin-top: 8rpx;
-  font-size: 48rpx;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: 0;
-}
-
-.page-subtitle {
-  margin-top: 12rpx;
-  color: var(--color-text-secondary);
-  font-size: 28rpx;
-}
-
-.primary-button,
-.secondary-button {
-  min-height: 96rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-pill);
-  font-size: 30rpx;
-  font-weight: 560;
-  letter-spacing: 1rpx;
-}
-
-.primary-button {
-  color: #ffffff;
-  background: var(--color-primary);
-  box-shadow: 0 12rpx 28rpx rgba(255, 45, 120, 0.22);
-}
-
-.primary-button[disabled] {
-  color: #ffffff;
-  background: var(--color-disabled);
-  box-shadow: none;
-}
-
-.secondary-button {
-  color: var(--color-primary);
-  background: var(--color-primary-soft);
-  border: 2rpx solid var(--color-primary-border);
-}
-
-.secondary-button[disabled] {
-  color: var(--color-text-tertiary);
-  background: var(--color-surface-muted);
-  border-color: var(--color-border);
-}
-
-.pressable {
-  transition: opacity 160ms ease, transform 160ms ease;
-}
-
-.pressable:active {
-  opacity: 0.78;
-  transform: scale(0.98);
-}
+.page { min-height: 100vh; box-sizing: border-box; padding: 40rpx var(--space-page) 48rpx; }
+.safe-bottom { padding-bottom: calc(48rpx + env(safe-area-inset-bottom)); }
+.card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); box-shadow: none; }
+.page-title { margin: 0; color: var(--color-text); font-size: 48rpx; font-weight: 600; line-height: 1.42; overflow-wrap: break-word; }
+.section-label { display: block; color: var(--color-text); font-size: 34rpx; font-weight: 600; line-height: 1.5; }
+.field-label { display: block; margin-bottom: 20rpx; color: var(--color-text-secondary); font-size: 26rpx; font-weight: 600; line-height: 1.55; }
+.field-help { color: var(--color-text-secondary); font-size: 24rpx; line-height: 1.65; }
+.eyebrow { color: var(--color-primary-strong); font-size: 22rpx; line-height: 1.6; }
+.primary-button, .secondary-button { display: flex; align-items: center; justify-content: center; min-height: 92rpx; padding: 20rpx 32rpx; box-sizing: border-box; border-radius: 26rpx; font-size: 28rpx; font-weight: 600; line-height: 1.6; letter-spacing: 0; box-shadow: none; }
+.primary-button { color: var(--color-on-primary); background: var(--color-primary); }
+.secondary-button { color: var(--color-primary-strong); background: var(--color-primary-soft); border: 1px solid transparent; }
+.primary-button[disabled], .secondary-button[disabled] { color: var(--color-text-tertiary); background: var(--color-disabled); border-color: transparent; box-shadow: none; }
+.pressable { transition: transform var(--motion-press) cubic-bezier(.2,.8,.2,1), background-color var(--motion-press) ease; }
+.pressable:active { opacity: 1; background-color: var(--color-primary-soft); }
+@media (prefers-reduced-motion: no-preference) { .pressable:active { transform: scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .pressable { transition: none; } .pressable:active { transform: none; } }

@@ -12,7 +12,9 @@ import { rankMedalSrcOf, rankTierClassOf } from '../../services/leaderboard';
 import { resolveUserAvatarSrc } from '../../services/profile-media';
 import { authStore } from '../../stores/auth';
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 10;
+/** 与 .rank-row min-height 对齐，按单页条数占位 */
+const ROW_HEIGHT_RPX = 112;
 const METRIC = 'VALID_SUBMISSION_COUNT' as const;
 const PERIOD_TYPE = 'ALL' as const;
 const SCOPE_TYPE = 'GROUP' as const;
@@ -42,6 +44,9 @@ function nameInitial(name: string): string {
 
 Page({
   fetchSeq: 0,
+  rowCache: [] as RowView[],
+  nextPage: 1,
+  totalCached: 0,
   data: {
     groupId: '',
     loading: true,
@@ -53,6 +58,8 @@ Page({
     page: 1,
     hasMore: false,
     listLoading: false,
+    loadingMore: false,
+    listMinHeight: PAGE_SIZE * ROW_HEIGHT_RPX,
     emptyText: '圈子里还没有打卡记录',
     myRank: { visible: false, rankLabel: '', valueLabel: '', hint: '' } as MyRankView,
   },
@@ -64,6 +71,12 @@ Page({
   onShow() {
     if (!this.data.groupId) return;
     void this.load();
+  },
+
+  onReachBottom() {
+    if (!this.data.canView || this.data.loading || this.data.loadingMore || this.data.listLoading) return;
+    if (!this.data.hasMore) return;
+    void this.fetchBoard(false);
   },
 
   async load() {
@@ -81,16 +94,23 @@ Page({
         heroSub: '',
       });
       if (!canView) {
+        this.rowCache = [];
+        this.nextPage = 1;
+        this.totalCached = 0;
         this.setData({
           error:
             group.status === 'DISSOLVED'
               ? completionLeaderboardCopy.dissolved
               : completionLeaderboardCopy.forbidden,
           rows: [],
+          hasMore: false,
         });
         return;
       }
-      await this.fetchBoard(1);
+      this.rowCache = [];
+      this.nextPage = 1;
+      this.totalCached = 0;
+      await this.fetchBoard(true);
     } catch (error) {
       this.setData({
         error: mapCompletionLeaderboardError(error, {
@@ -104,20 +124,28 @@ Page({
     }
   },
 
-  prevPage() {
-    if (this.data.page <= 1 || this.data.listLoading) return;
-    void this.fetchBoard(this.data.page - 1);
-  },
-
-  nextPage() {
-    if (!this.data.hasMore || this.data.listLoading) return;
-    void this.fetchBoard(this.data.page + 1);
-  },
-
-  async fetchBoard(page: number) {
+  async fetchBoard(reset: boolean) {
     if (!this.data.canView) return;
+    if (!reset && (this.data.loadingMore || this.data.listLoading || !this.data.hasMore)) return;
+
+    const page = reset ? 1 : this.nextPage;
+    const needed = page * PAGE_SIZE;
+    if (!reset && this.rowCache.length >= needed) {
+      this.nextPage = page + 1;
+      this.setData({
+        rows: this.rowCache.slice(0, needed),
+        page,
+        hasMore: needed < this.totalCached,
+      });
+      return;
+    }
+
     const seq = ++this.fetchSeq;
-    this.setData({ listLoading: true, error: page === 1 ? '' : this.data.error });
+    this.setData({
+      listLoading: reset && this.rowCache.length === 0,
+      loadingMore: !reset,
+      error: reset ? '' : this.data.error,
+    });
     try {
       const result = await completionLeaderboardService.list(this.data.groupId, {
         scopeType: SCOPE_TYPE,
@@ -152,42 +180,62 @@ Page({
         }),
       );
       if (seq !== this.fetchSeq) return;
-      const mine = findMyEntry(result.items, selfId);
-      const myRank: MyRankView = mine
-        ? {
-            visible: true,
-            rankLabel: `第 ${mine.rank} 名`,
-            valueLabel: formatCompletionLeaderboardValue(METRIC, mine.value),
-            hint: mine.tied ? '与他人并列' : '',
-          }
-        : {
-            visible: true,
-            rankLabel: '',
-            valueLabel: '',
-            hint: completionLeaderboardCopy.myMissing,
-          };
 
-      this.setData({
-        rows,
-        page: result.page,
-        hasMore: result.page * result.pageSize < result.total,
+      if (reset) {
+        this.rowCache = rows;
+      } else {
+        const seen = new Set(this.rowCache.map((item) => item.userId));
+        for (const row of rows) {
+          if (!seen.has(row.userId)) {
+            seen.add(row.userId);
+            this.rowCache.push(row);
+          }
+        }
+      }
+      this.totalCached = Number(result.total) || this.rowCache.length;
+      this.nextPage = page + 1;
+
+      const patch: Record<string, unknown> = {
+        rows: this.rowCache.slice(),
+        page,
+        hasMore: this.rowCache.length < this.totalCached,
         emptyText: '圈子里还没有打卡记录',
         error: '',
-        myRank,
-      });
+      };
+
+      if (reset) {
+        const mine = findMyEntry(result.items, selfId);
+        patch.myRank = mine
+          ? {
+              visible: true,
+              rankLabel: `第 ${mine.rank} 名`,
+              valueLabel: formatCompletionLeaderboardValue(METRIC, mine.value),
+              hint: mine.tied ? '与他人并列' : '',
+            }
+          : {
+              visible: true,
+              rankLabel: '',
+              valueLabel: '',
+              hint: completionLeaderboardCopy.myMissing,
+            };
+      }
+
+      this.setData(patch);
     } catch (error) {
       if (seq !== this.fetchSeq) return;
       this.setData({
-        rows: page === 1 ? [] : this.data.rows,
+        rows: reset ? [] : this.data.rows,
         error: mapCompletionLeaderboardError(error, {
           groupDissolved: this.data.group?.status === 'DISSOLVED',
           metric: METRIC,
           scopeType: SCOPE_TYPE,
         }),
-        myRank: { visible: false, rankLabel: '', valueLabel: '', hint: '' },
+        myRank: reset
+          ? { visible: false, rankLabel: '', valueLabel: '', hint: '' }
+          : this.data.myRank,
       });
     } finally {
-      if (seq === this.fetchSeq) this.setData({ listLoading: false });
+      if (seq === this.fetchSeq) this.setData({ listLoading: false, loadingMore: false });
     }
   },
 });

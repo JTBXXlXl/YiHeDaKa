@@ -1,13 +1,16 @@
-<view class="page safe-bottom submit-page">
-  <view class="submit-heading">
+<page-meta page-style="{{appThemeStyle}}" />
+<view class="page v4-page v4-light-page v4-core-page safe-bottom submit-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" theme-id="{{appThemeId}}" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
+  <view wx:if="{{activity.title || dateText}}" class="submit-heading">
     <view class="heading-copy">
-      <view class="page-title">{{activity.title || '打卡'}}</view>
+      <view wx:if="{{activity.title}}" class="page-title">{{activity.title}}</view>
       <text wx:if="{{dateText}}" class="page-date">{{dateText}}</text>
     </view>
   </view>
 
   <view wx:if="{{loading}}" class="card state-card">
-    <image class="state-icon" src="/assets/icons/calendar.svg" mode="aspectFit" aria-hidden="true"></image>
+    <image class="state-icon" src="{{appThemeIcons['calendar']}}" mode="aspectFit" aria-hidden="true"></image>
     <text class="state-title">正在准备打卡…</text>
     <text class="state-desc">请稍候，正在读取活动规则。</text>
   </view>
@@ -20,11 +23,8 @@
 
   <block wx:else>
     <view class="form-module">
-      <view class="section-heading">
-        <text class="section-label">打卡内容</text>
-      </view>
-
       <view class="card form-card unified-card">
+        <text class="field-label">打卡标题</text>
         <input
           class="title-input"
           maxlength="40"
@@ -50,6 +50,7 @@
             bindinput="onTextInput"
             disabled="{{busy || submitted}}"
           />
+          <text class="text-count">{{text.length}} / {{textMaxLength}}</text>
         </block>
 
         <view class="composer-toolbar">
@@ -62,7 +63,7 @@
               aria-role="button"
               aria-label="添加图片"
             >
-              <image class="compose-tool-icon" src="/assets/icons/compose-image.svg" mode="aspectFit" aria-hidden="true"></image>
+              <image class="compose-tool-icon" src="{{appThemeIcons['compose-image']}}" mode="aspectFit" aria-hidden="true"></image>
             </view>
             <view
               wx:if="{{fileEnabled}}"
@@ -72,7 +73,7 @@
               aria-role="button"
               aria-label="添加文件"
             >
-              <image class="compose-tool-icon" src="/assets/icons/compose-file.svg" mode="aspectFit" aria-hidden="true"></image>
+              <image class="compose-tool-icon" src="{{appThemeIcons['compose-file']}}" mode="aspectFit" aria-hidden="true"></image>
             </view>
             <view
               wx:if="{{audioEnabled}}"
@@ -82,7 +83,7 @@
               aria-role="button"
               aria-label="录音"
             >
-              <image class="compose-tool-icon" src="/assets/icons/compose-mic.svg" mode="aspectFit" aria-hidden="true"></image>
+              <image class="compose-tool-icon" src="{{appThemeIcons['compose-mic']}}" mode="aspectFit" aria-hidden="true"></image>
             </view>
             <view
               wx:if="{{videoEnabled}}"
@@ -92,11 +93,11 @@
               aria-role="button"
               aria-label="视频"
             >
-              <image class="compose-tool-icon" src="/assets/icons/activity.svg" mode="aspectFit" aria-hidden="true"></image>
+              <image class="compose-tool-icon" src="{{appThemeIcons['activity']}}" mode="aspectFit" aria-hidden="true"></image>
             </view>
           </view>
           <view class="toolbar-meta">
-            <text wx:if="{{textEnabled}}" class="text-count toolbar-count">{{text.length}} / {{textMaxLength}}</text>
+            
             <view
               class="draft-action pressable {{busy || submitted ? 'draft-action--disabled' : ''}}"
               hover-class="draft-action--hover"
@@ -111,9 +112,10 @@
           wx:if="{{imageEnabled || fileEnabled || audioEnabled || videoEnabled}}"
           class="compose-media"
         >
-          <attachment-uploader
+          <attachment-uploader theme-icons="{{appThemeIcons}}"
             wx:if="{{imageEnabled || fileEnabled}}"
             id="attachmentUploader"
+            hideSummary="{{true}}"
             activityId="{{activityId}}"
             batchId="{{batchId}}"
             enableImage="{{imageEnabled}}"
@@ -131,7 +133,7 @@
             wx:if="{{audioEnabled}}"
             class="compose-recorder {{showRecorder ? '' : 'compose-panel--hidden'}}"
           >
-            <audio-recorder
+            <audio-recorder theme-icons="{{appThemeIcons}}"
               id="audioRecorder"
               activityId="{{activityId}}"
               batchId="{{batchId}}"
@@ -151,7 +153,7 @@
             wx:if="{{videoEnabled}}"
             class="compose-video {{showVideo ? '' : 'compose-panel--hidden'}}"
           >
-            <video-uploader
+            <video-uploader theme-icons="{{appThemeIcons}}"
               id="videoUploader"
               activityId="{{activityId}}"
               batchId="{{batchId}}"
@@ -177,15 +179,18 @@
           />
         </block>
         -->
+        <text wx:if="{{attachmentSummary}}" class="attachment-summary">{{attachmentSummary}}</text>
       </view>
     </view>
 
     <view class="review-section">
       <view wx:if="{{resultId}}" class="card result-card">
-        <text class="result-kicker">已完成</text>
-        <text class="result-title">{{resultTitle || '打卡成功'}}</text>
-        <text class="result-sub">{{resultSubtitle || ('业务日 ' + resultDate)}}</text>
-        <button class="primary-button submit-action pressable" bindtap="openResultDetail">查看打卡详情</button>
+        <view class="result-copy">
+          <text class="result-kicker">已完成</text>
+          <text class="result-title">{{resultTitle || '打卡成功'}}</text>
+          <text class="result-sub">{{resultSubtitle || ('业务日 ' + resultDate)}}</text>
+        </view>
+        <button class="result-detail-action pressable" bindtap="openResultDetail">查看详情</button>
       </view>
 
       <text wx:if="{{notice}}" class="notice">{{notice}}</text>
@@ -202,4 +207,6 @@
     </view>
   </block>
 
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>
+<app-overlay theme-icons="{{appThemeIcons}}" id="appOverlay" theme-style="{{appThemeStyle}}" />

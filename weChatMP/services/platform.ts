@@ -1,3 +1,4 @@
+import { captureAccountCacheScope, onAccountCacheReset } from '../utils/account-cache';
 import { request, AppError } from './http';
 import {
   type FeedbackCategory,
@@ -12,7 +13,6 @@ import {
 } from './feedback';
 import type { ContentReport, ReportAction } from './content-reports';
 import type { Book } from './books';
-import type { ExportJob, ExportJobPage } from './export';
 
 /** 与 M7-PM-02 R6 对齐 */
 export type PlatformRole = 'PLATFORM_SUPPORT' | 'PLATFORM_MODERATOR' | 'PLATFORM_SUPER';
@@ -75,7 +75,6 @@ export const platformCopy = {
   emptyReports: '暂无平台举报',
   emptyBooks: '暂无待审公开书',
   emptyHelp: '暂无帮助文章',
-  emptyExports: '暂无平台导出任务',
   internalOnly: '仅同事可见',
   claim: '领取工单',
   reply: '公开回复',
@@ -121,15 +120,12 @@ export function canModerateReports(roles?: PlatformRole[] | null): boolean {
   return hasPlatformRole(roles, 'PLATFORM_MODERATOR') || hasPlatformRole(roles, 'PLATFORM_SUPER');
 }
 
-export function canReviewPublicBooks(roles?: PlatformRole[] | null): boolean {
-  return canModerateReports(roles);
+export function canReviewPublicBooks(_roles?: PlatformRole[] | null): boolean {
+  // 2026-12-17：小程序及 staff 书籍接口均已停用。
+  return false;
 }
 
 export function canManageHelp(roles?: PlatformRole[] | null): boolean {
-  return hasPlatformRole(roles, 'PLATFORM_SUPER');
-}
-
-export function canManagePlatformExports(roles?: PlatformRole[] | null): boolean {
   return hasPlatformRole(roles, 'PLATFORM_SUPER');
 }
 
@@ -167,14 +163,6 @@ export function buildPlatformMenus(roles?: PlatformRole[] | null): PlatformMenuI
       route: '/pages/platform-help/index',
     });
   }
-  if (canManagePlatformExports(roles)) {
-    menus.push({
-      key: 'exports',
-      title: '平台导出',
-      desc: '查看平台级导出任务',
-      route: '/pages/platform-exports/index',
-    });
-  }
   return menus;
 }
 
@@ -191,33 +179,51 @@ export function mapPlatformError(error: unknown): string {
   return '运营服务暂时不可用';
 }
 
-let cachedRoles: PlatformRole[] | null = null;
-let cachedAt = 0;
+type RolesCache = { roles: PlatformRole[]; at: number; scope: ReturnType<typeof captureAccountCacheScope> };
+const cachedRoles = new Map<string, RolesCache>();
+let generation = 0;
+let sequence = 0;
+let flight: { scope: ReturnType<typeof captureAccountCacheScope>; generation: number; id: number; promise: Promise<PlatformRole[]> } | null = null;
 const CACHE_MS = 30_000;
 
 export function clearPlatformRolesCache(): void {
-  cachedRoles = null;
-  cachedAt = 0;
+  generation++;
+  cachedRoles.clear();
+  flight = null;
 }
+onAccountCacheReset(clearPlatformRolesCache);
 
 export async function loadPlatformRoles(force = false): Promise<PlatformRole[]> {
-  if (!force && cachedRoles && Date.now() - cachedAt < CACHE_MS) return cachedRoles;
-  try {
-    const payload = await request<PlatformRolesPayload | PlatformRole[]>({
-      path: '/me/platform-roles',
-      showErrorToast: false,
-    });
-    cachedRoles = normalizePlatformRoles(payload);
-    cachedAt = Date.now();
-    return cachedRoles;
-  } catch (error) {
-    if (error instanceof AppError && (error.code === 404 || error.code === 'RESOURCE_NOT_FOUND')) {
-      cachedRoles = [];
-      cachedAt = Date.now();
-      return cachedRoles;
+  const scope = captureAccountCacheScope();
+  if (!scope) return [];
+  const cached = cachedRoles.get(scope.userId);
+  if (!force && cached?.scope === scope && Date.now() - cached.at < CACHE_MS) return [...cached.roles];
+  if (!force && flight?.scope === scope && flight.generation === generation) return [...await flight.promise];
+  if (force) cachedRoles.delete(scope.userId);
+  const revision = generation;
+  const id = ++sequence;
+  const assertCurrent = () => {
+    if (scope !== captureAccountCacheScope()) throw new AppError('登录身份已变更，请重新操作', 'SESSION_CHANGED');
+    if (revision !== generation || id !== sequence) throw new AppError('权限缓存已失效，请重新获取', 'CACHE_INVALIDATED');
+  };
+  const promise = (async () => {
+    let roles: PlatformRole[];
+    try {
+      const payload = await request<PlatformRolesPayload | PlatformRole[]>({ path: '/me/platform-roles', showErrorToast: false });
+      assertCurrent();
+      roles = normalizePlatformRoles(payload);
+    } catch (error) {
+      assertCurrent();
+      if (error instanceof AppError && (error.code === 404 || error.code === 'RESOURCE_NOT_FOUND')) roles = [];
+      else throw error;
     }
-    throw error;
-  }
+    cachedRoles.set(scope.userId, { roles: [...roles], at: Date.now(), scope });
+    return roles;
+  })();
+  const currentFlight = { scope, generation: revision, id, promise };
+  flight = currentFlight;
+  try { return [...await promise]; }
+  finally { if (flight === currentFlight) flight = null; }
 }
 
 export const staffService = {
@@ -378,26 +384,6 @@ export const staffService = {
         decision,
         reason: body.reason,
       },
-      header: { 'Idempotency-Key': key },
-      showErrorToast: false,
-    });
-  },
-  listExports(input: { page?: number; pageSize?: number } = {}) {
-    return request<ExportJobPage>({
-      path: '/staff/export-jobs',
-      method: 'GET',
-      data: {
-        page: input.page || 1,
-        pageSize: input.pageSize || 20,
-      },
-      showErrorToast: false,
-    });
-  },
-  /** BE-03 仅 GET 列表/详情，无 retry；保留方法供后续 BE 补齐 */
-  retryExport(id: string, key: string) {
-    return request<ExportJob>({
-      path: `/staff/export-jobs/${encodeURIComponent(id)}/retry`,
-      method: 'POST',
       header: { 'Idempotency-Key': key },
       showErrorToast: false,
     });

@@ -1,0 +1,6 @@
+{
+  "route": "pages/themes/index",
+  "theme": "mint",
+  "themeChoices": 12,
+  "actualController": true
+}

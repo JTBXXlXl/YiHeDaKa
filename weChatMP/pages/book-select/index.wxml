@@ -1,4 +1,6 @@
-<view class="page safe-bottom book-select-page">
+<view class="page safe-bottom book-select-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
   <view class="page-heading">
     <text class="eyebrow">选择书本</text>
     <view class="page-title">可选书本</view>
@@ -59,4 +61,5 @@
       <button wx:if="{{hasMore}}" class="secondary-button more-action pressable" disabled="{{listLoading}}" bindtap="more">加载更多</button>
     </view>
   </view>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>

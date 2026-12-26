@@ -1,3 +1,4 @@
+import { showModal } from './ui-overlay';
 import { AppError } from '../services/http';
 import type { PosterCarrier } from '../services/invites';
 
@@ -100,7 +101,7 @@ export function ensureWritePhotosAlbum(): Promise<void> {
 }
 
 function promptOpenSetting(resolve: () => void, reject: (error: AppError) => void): void {
-  wx.showModal({
+  showModal({
     title: '需要相册权限',
     content: '保存邀请海报需要写入系统相册。请在设置中开启相册权限后重试。',
     confirmText: '去设置',

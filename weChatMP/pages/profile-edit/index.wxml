@@ -1,19 +1,8 @@
-<view class="page safe-bottom profile-edit-page">
-  <view class="hero">
-    <text class="hero-mark">PROFILE</text>
-    <view class="hero-title-row">
-      <text class="hero-title">安放自己</text>
-      <view class="hero-glyph" aria-hidden="true">
-        <text class="hero-glyph-char hero-glyph-char--top">自</text>
-        <text class="hero-glyph-char hero-glyph-char--bottom">在</text>
-      </view>
-    </view>
-    <text class="hero-sub">头像、名字与一句简介，轻轻写给相逢的人。</text>
-  </view>
+<page-meta page-style="{{appThemeStyle}}" />
+<view class="page v4-page v4-light-page v4-secondary-page safe-bottom profile-edit-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" theme-id="{{appThemeId}}" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
 
-  <view class="avatar-card">
-    <text class="card-kicker">AVATAR</text>
-    <text class="card-lead">点按头像更换，展示给圈子里的同伴。</text>
+  <view class="form-card">
     <view class="avatar-stage">
       <button
         class="avatar-pick pressable"
@@ -22,28 +11,16 @@
         disabled="{{submitting || uploading}}"
         aria-label="更换头像"
       >
-        <image
-          wx:if="{{avatarPreview}}"
+        <theme-image theme-id="{{appThemeId}}" kind="avatar"
           class="avatar-image"
           src="{{avatarPreview}}"
           mode="aspectFill"
-        />
-        <view wx:else class="avatar-image avatar-image--empty">
-          <text class="avatar-initial">{{avatarInitial}}</text>
-        </view>
+         />
         <view class="avatar-edit" aria-hidden="true">
-          <image class="avatar-edit-icon" src="/assets/icons/edit-circle.svg" mode="aspectFit"></image>
+          <image class="avatar-edit-icon" src="{{appThemeIcons['edit-circle']}}" mode="aspectFit"></image>
         </view>
+        <view class="avatar-copy"><text class="avatar-name">{{nickname || '设置头像'}}</text><text class="avatar-hint">更换头像</text></view>
       </button>
-      <text class="avatar-hint">支持相册或拍照</text>
-    </view>
-  </view>
-
-  <view class="form-card">
-    <view class="card-head">
-      <text class="card-glyph" aria-hidden="true">柔</text>
-      <text class="card-kicker">IDENTITY</text>
-      <text class="card-lead">名字与简介会出现在排行、动态与圈子名片中。</text>
     </view>
 
     <view class="field field--first">
@@ -57,7 +34,7 @@
         bindinput="onNicknameInput"
         bindblur="onNicknameBlur"
       />
-      <text class="field-help">最多 80 字</text>
+      <text class="field-help field-counter">{{nickname.length}} / 80</text>
     </view>
 
     <view class="field">
@@ -66,7 +43,7 @@
         class="field-control bio-control"
         value="{{bio}}"
         maxlength="200"
-        placeholder="一句温柔的自我介绍，可选"
+        placeholder="一句自我介绍，可选"
         bindinput="onBioInput"
         show-confirm-bar="{{false}}"
       />
@@ -75,6 +52,7 @@
   </view>
 
   <view class="submit-section">
+    <text wx:if="{{successNotice}}" class="field-help">{{successNotice}}</text>
     <text wx:if="{{error}}" class="error">{{error}}</text>
     <button
       class="save-button pressable"
@@ -82,23 +60,9 @@
       disabled="{{submitting || uploading || !canSave}}"
       bindtap="submit"
     >
-      {{uploading ? '上传头像中…' : submitting ? '保存中…' : '保存资料'}}
+      {{uploading ? '上传头像中…' : submitting ? '保存中…' : saveCompleted ? '返回资料' : '保存资料'}}
     </button>
-    <text class="submit-aside">易合打卡 · 把温柔留给自己</text>
   </view>
-
-  <view class="mood-card mood-card--lamp">
-    <text class="mood-glyph mood-glyph--warm" aria-hidden="true">遇</text>
-    <image class="mood-art" src="/assets/icons/mood-lamp.svg" mode="aspectFit" aria-hidden="true"></image>
-    <view class="mood-copy">
-      <text class="mood-title">灯下相认</text>
-      <text class="mood-line">不必完整，也足够让人记得你。</text>
-      <text class="mood-aside">改动会同步到圈子与排行展示。</text>
-    </view>
-  </view>
-
-  <view class="page-end">
-    <view class="end-rule"></view>
-    <text class="end-text">易合打卡</text>
-  </view>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>
+<app-overlay theme-icons="{{appThemeIcons}}" id="appOverlay" theme-style="{{appThemeStyle}}" />

@@ -1,4 +1,4 @@
-import { ActivityRules, ActivityType, defaultRules } from './activities';
+import { ActivityRules, ActivityType, defaultRules, toWritableRules, WritableActivityRules } from './activities';
 import { request } from './http';
 
 export type TemplateScope = 'OFFICIAL' | 'PERSONAL' | 'GROUP';
@@ -53,16 +53,25 @@ export interface CreateTemplateInput {
   timezone?: string;
   visibility?: string;
   joinPolicy?: string;
-  rules?: ActivityRules;
+  rules?: ActivityRules | WritableActivityRules;
 }
 
 export type UpdateTemplateInput = Partial<Omit<CreateTemplateInput, 'scope' | 'groupId' | 'activityType'>>;
 
+function writableTemplateInput<T extends { rules?: ActivityRules | WritableActivityRules }>(input: T) {
+  if (!input.rules) return input;
+  const rules = input.rules as ActivityRules;
+  return { ...input, rules: {
+    ...toWritableRules(rules),
+    dailyStartTime: rules.dailyStartTime,
+    dailyEndTime: rules.dailyEndTime,
+  } };
+}
+
 export interface CreateFromTemplateInput {
   title?: string;
   groupId?: string;
-  startAt?: string;
-  endAt?: string;
+  targetCheckinDays: number;
 }
 
 export interface TemplateListQuery {
@@ -126,7 +135,7 @@ export const templateService = {
     request<ActivityTemplate, CreateTemplateInput>({
       path: '/activity-templates',
       method: 'POST',
-      data: input,
+      data: writableTemplateInput(input),
       header: { 'Idempotency-Key': key },
       showErrorToast: false,
     }),
@@ -134,7 +143,7 @@ export const templateService = {
     request<ActivityTemplate, UpdateTemplateInput>({
       path: `/activity-templates/${encodeURIComponent(id)}/update`,
       method: 'POST',
-      data: input,
+      data: writableTemplateInput(input),
       showErrorToast: false,
     }),
   archive: (id: string) =>

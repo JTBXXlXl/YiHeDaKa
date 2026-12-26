@@ -100,13 +100,13 @@ Page({
           key: 'completedDays',
           label: '完成日',
           value: String(stat.completedDays ?? 0),
-          hint: '含有效补卡',
+          hint: '有效打卡记录',
         },
         {
           key: 'leaderboardCompletedDays',
           label: '计榜完成日',
           value: String(stat.leaderboardCompletedDays ?? 0),
-          hint: '默认补卡不计',
+          hint: '按排行规则统计',
         },
         {
           key: 'bookCount',

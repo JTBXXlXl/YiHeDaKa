@@ -1,21 +1,21 @@
-<view class="page safe-bottom search-page">
-  <view class="hero">
-    <text class="hero-mark">FIND</text>
-    <text class="hero-title">寻一扇门</text>
-    <text class="hero-sub">遇见同频的爱好者。</text>
-  </view>
+<page-meta page-style="{{appThemeStyle}}" />
+<view class="page v4-page v4-light-page v4-secondary-page safe-bottom search-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" theme-id="{{appThemeId}}" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
 
   <view class="search-box">
-    <image class="search-icon" src="/assets/icons/search.svg" mode="aspectFit" aria-hidden="true"></image>
-    <input
-      class="search-input"
-      value="{{q}}"
-      placeholder="输入圈子名称"
-      confirm-type="search"
-      focus="{{inputFocus}}"
-      bindinput="onQuery"
-      bindconfirm="search"
-    />
+    <view class="search-field">
+      <image class="search-icon" src="{{appThemeIcons['search']}}" mode="aspectFit" aria-hidden="true"></image>
+      <input
+        class="search-input"
+        value="{{q}}"
+        placeholder="输入圈子名称"
+        confirm-type="search"
+        focus="{{inputFocus}}"
+        bindinput="onQuery"
+        bindconfirm="search"
+      />
+    </view>
     <view
       class="search-action pressable {{loading ? 'search-action--busy' : ''}}"
       bindtap="search"
@@ -32,7 +32,7 @@
     <view class="result-header">
       <view class="result-heading">
         <text class="result-title">{{searched ? (q ? '搜索结果' : '可发现的圈子') : '可发现的圈子'}}</text>
-        <text class="result-sub">{{resultHint}}</text>
+
       </view>
     </view>
 
@@ -59,15 +59,11 @@
       >
         <view class="result-main pressable" data-id="{{item.id}}" bindtap="openGroup">
           <view class="result-cover-wrap">
-            <image
-              wx:if="{{!item.isPlaceholder}}"
+            <theme-image theme-id="{{appThemeId}}" kind="cover"
               class="result-cover"
-              src="{{item.coverUrl}}"
+              src="{{!item.isPlaceholder ? item.coverUrl : ''}}"
               mode="aspectFill"
-            />
-            <view wx:else class="result-cover result-cover--empty">
-              <text class="result-initial">{{item.nameInitial}}</text>
-            </view>
+             />
           </view>
           <view class="result-body">
             <text class="result-name">{{item.name}}</text>
@@ -76,15 +72,11 @@
             </view>
             <text wx:if="{{item.descText}}" class="result-desc">{{item.descText}}</text>
             <view class="result-owner">
-              <image
-                wx:if="{{item.ownerAvatarUrl}}"
+              <theme-image theme-id="{{appThemeId}}" kind="avatar"
                 class="result-owner-avatar"
                 src="{{item.ownerAvatarUrl}}"
                 mode="aspectFill"
-              />
-              <view wx:else class="result-owner-avatar result-owner-avatar--empty">
-                <text class="result-owner-initial">{{item.ownerInitial}}</text>
-              </view>
+               />
               <text class="result-owner-name">{{item.ownerLabel}}</text>
               <text class="result-members">{{item.memberCount}} 人</text>
             </view>
@@ -116,8 +108,6 @@
     </view>
   </view>
 
-  <view class="page-end">
-    <view class="end-rule"></view>
-    <text class="end-text">易合打卡</text>
-  </view>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>
+<app-overlay theme-icons="{{appThemeIcons}}" id="appOverlay" theme-style="{{appThemeStyle}}" />

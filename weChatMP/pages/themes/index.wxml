@@ -1,0 +1,42 @@
+<page-meta page-style="{{appThemeStyle}}" />
+<view class="page v4-page v4-light-page theme-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" theme-id="{{appThemeId}}" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
+  <view class="theme-categories" aria-label="主题分类">
+    <button wx:for="{{categories}}" wx:key="id" class="theme-category {{category === item.id ? 'theme-category--selected' : ''}}" data-id="{{item.id}}" bindtap="selectCategory" disabled="{{saving}}" aria-label="{{item.name}}{{category === item.id ? '，已选中' : ''}}">
+      <text class="theme-category-name">{{item.name}}</text><text class="theme-category-description">{{item.description}}</text>
+    </button>
+  </view>
+  <view class="theme-preview {{preview.category === 'cartoon' ? 'theme-preview--cartoon' : ''}} theme-preview--{{preview.id}}" style="--preview-primary:{{preview.primary}};--preview-strong:{{preview.strong}};--preview-soft:{{preview.soft}};--preview-border:{{preview.border}};--preview-accent:{{preview.accent}};--preview-button:{{preview.button}};--preview-button-border:{{preview.buttonBorder}};">
+    <image wx:if="{{preview.category === 'cartoon'}}" class="preview-cartoon-art" src="{{preview.id === 'peach-soda' ? '/assets/peach-soda/reader.png' : '/assets/cartoon/garden.jpg'}}" mode="{{preview.id === 'peach-soda' ? 'aspectFit' : 'widthFix'}}" aria-hidden="true" />
+    <view class="preview-heading">
+      <view><text class="preview-eyebrow">{{canApply ? '正在预览' : '当前主题'}}</text><text class="preview-name">{{preview.name}}</text></view>
+      <view class="preview-mark" aria-hidden="true"><view/><view/><view/></view>
+    </view>
+    <view class="sample-card">
+      <view class="sample-row"><text class="sample-title">每一天，都有小进步</text><text class="sample-tag">进行中</text></view>
+      <text class="sample-caption">计划与打卡 · 界面效果预览</text>
+      <view class="sample-progress"><view /></view>
+      <view class="sample-footer"><text>本周进度 <text class="sample-number">4 / 7</text></text><view class="sample-button">去打卡 <text>↗</text></view></view>
+    </view>
+    <view class="preview-palette" aria-label="主题配色"><view style="background:{{preview.primary}}"/><view style="background:{{preview.accent}}"/><view style="background:{{preview.soft}}"/><text>{{preview.mood}}</text></view>
+  </view>
+
+  <view class="themes-heading"><text class="themes-label">{{category === 'cartoon' ? '手绘陪伴' : '精选配色'}}</text><text class="themes-count">{{themes.length}} 套{{category === 'cartoon' ? '卡通' : '简约'}}主题</text></view>
+  <view class="theme-grid">
+    <button wx:for="{{themes}}" wx:key="id" class="theme-option {{preview.id === item.id ? 'theme-option--selected' : ''}}" style="--swatch-primary:{{item.primary}};--swatch-soft:{{item.soft}};--swatch-border:{{item.border}};--swatch-strong:{{item.strong}};--swatch-accent:{{item.accent}};--swatch-bg:{{item.background}};" hover-class="theme-option--pressed" data-id="{{item.id}}" bindtap="selectTheme" aria-label="{{item.name}}{{activeId === item.id ? '，当前使用' : ''}}{{preview.id === item.id ? '，已选中预览' : ''}}">
+      <view class="theme-miniature {{item.category === 'cartoon' ? 'theme-miniature--cartoon' : ''}} theme-miniature--{{item.id}}" aria-hidden="true">
+        <image wx:if="{{item.category === 'cartoon'}}" class="mini-cartoon-art" src="{{item.id === 'peach-soda' ? '/assets/peach-soda/reader.png' : '/assets/cartoon/garden.jpg'}}" mode="aspectFit" />
+        <view class="mini-nav"><view/><view/></view>
+        <view class="mini-banner"><view class="mini-dot"/><view class="mini-lines"><view/><view/></view></view>
+        <view class="mini-card"><view/><view/><view class="mini-progress"><view/></view></view>
+        <view class="mini-bottom"><view/><view/></view>
+      </view>
+      <view class="theme-option-info"><text class="theme-option-name">{{item.name}}</text><view class="theme-choice {{preview.id === item.id ? 'theme-choice--checked' : ''}}" aria-hidden="true">{{preview.id === item.id ? '✓' : ''}}</view></view>
+      <view class="theme-option-meta"><text>{{item.mood}}</text><text wx:if="{{activeId === item.id}}" class="theme-in-use">使用中</text><text wx:elif="{{item.id === 'lavender'}}">原版 V4</text></view>
+    </button>
+  </view>
+  <view class="theme-dock"><button class="theme-apply" loading="{{saving}}" disabled="{{!canApply || saving}}" bindtap="applyTheme">{{saving ? '正在保存' : (canApply ? '应用「' + preview.name + '」' : '正在使用 · ' + preview.name)}}</button></view>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
+</view>
+<app-overlay theme-icons="{{appThemeIcons}}" id="appOverlay" theme-style="{{appThemeStyle}}" />

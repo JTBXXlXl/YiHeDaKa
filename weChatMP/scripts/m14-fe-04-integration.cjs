@@ -1,5 +1,5 @@
 /**
- * M14-FE-04 完成统计与 GROUP_COMPLETION 导出本机 HTTP 联调。
+ * M14-FE-04 完成统计本机 HTTP 联调（completion-statistics）。
  */
 const {
   api,
@@ -160,83 +160,6 @@ async function main() {
     }
   } catch (error) {
     r.fail('task-stats-or-conflict', error.message);
-  }
-
-  try {
-    const created = await api('/export-jobs', {
-      method: 'POST',
-      token: owner.accessToken,
-      headers: { 'Idempotency-Key': idem('m14fe04-ex') },
-      body: {
-        groupId,
-        exportType: 'GROUP_COMPLETION',
-        scopeType: 'GROUP',
-        periodType: 'CUSTOM',
-        from,
-        to,
-        fields: [
-          'FROM',
-          'TO',
-          'MEMBER_COUNT',
-          'VALID_SUBMISSION_COUNT',
-          'ELIGIBLE_SUBMISSION_COUNT',
-          'COMPLETION_RATE',
-        ],
-      },
-    });
-    assert(okEnvelope(created.json) || created.status === 201, `export: ${JSON.stringify(created.json)}`);
-    const jobId = created.json.data.id;
-    assert(jobId, 'job id');
-
-    let latest = created.json.data;
-    for (let i = 0; i < 40 && (latest.status === 'PENDING' || latest.status === 'PROCESSING'); i += 1) {
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      const job = await api(`/export-jobs/${jobId}`, { token: owner.accessToken });
-      assert(okEnvelope(job.json), `poll: ${JSON.stringify(job.json)}`);
-      latest = job.json.data;
-      if (latest.status === 'SUCCEEDED' || latest.status === 'FAILED' || latest.status === 'CANCELLED') break;
-    }
-
-    if (latest.status === 'SUCCEEDED') {
-      const dl = await api(`/export-jobs/${jobId}/download-url`, { token: owner.accessToken });
-      assert(okEnvelope(dl.json), `download-url: ${JSON.stringify(dl.json)}`);
-      assert(dl.json.data.url, 'url');
-      r.pass('group-completion-export', `job=${jobId} downloaded`);
-    } else if (latest.status === 'PENDING' || latest.status === 'PROCESSING') {
-      // Worker 可能未常驻；创建任务与状态可见即覆盖 FE 主路径。
-      r.pass('group-completion-export', `job=${jobId} status=${latest.status}（任务已创建，等待 Worker）`);
-    } else {
-      assert(false, `export failed: ${JSON.stringify(latest)}`);
-    }
-  } catch (error) {
-    r.fail('group-completion-export', error.message);
-  }
-
-  try {
-    const denied = await api('/export-jobs', {
-      method: 'POST',
-      token: member.accessToken,
-      headers: { 'Idempotency-Key': idem('m14fe04-ex-m') },
-      body: {
-        groupId,
-        exportType: 'GROUP_COMPLETION',
-        scopeType: 'GROUP',
-        periodType: 'CUSTOM',
-        from,
-        to,
-        fields: ['FROM', 'TO', 'VALID_SUBMISSION_COUNT'],
-      },
-    });
-    assert(
-      denied.status === 403 ||
-        denied.status === 404 ||
-        denied.json?.code === 'FORBIDDEN' ||
-        denied.json?.code === 'RESOURCE_NOT_FOUND',
-      `member export denied: ${JSON.stringify(denied.json)}`,
-    );
-    r.pass('export-member-denied', 'ok');
-  } catch (error) {
-    r.fail('export-member-denied', error.message);
   }
 
   process.exit(r.print('M14-FE-04') ? 0 : 1);

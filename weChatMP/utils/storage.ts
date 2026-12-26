@@ -39,11 +39,9 @@ export const storage = {
   },
 
   clearSession(): void {
-    wx.removeStorageSync(STORAGE_KEYS.accessToken);
-    wx.removeStorageSync(STORAGE_KEYS.refreshToken);
-    wx.removeStorageSync(STORAGE_KEYS.accessExpiresAt);
-    wx.removeStorageSync(STORAGE_KEYS.refreshExpiresAt);
-    wx.removeStorageSync(STORAGE_KEYS.user);
+    for (const key of Object.values(STORAGE_KEYS)) {
+      try { wx.removeStorageSync(key); } catch { /* Continue clearing the remaining session keys. */ }
+    }
   },
 };
 

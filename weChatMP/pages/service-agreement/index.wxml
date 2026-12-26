@@ -1,4 +1,6 @@
-<scroll-view class="page agreement-page safe-bottom" scroll-y enhanced show-scrollbar="{{false}}">
+<page-meta page-style="{{appThemeStyle}}" />
+<scroll-view class="page v4-page v4-light-page v4-secondary-page agreement-page safe-bottom {{appThemeClass}}" scroll-y enhanced show-scrollbar="{{false}}">
+  <theme-scene id="appThemeScene" theme-id="{{appThemeId}}" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" compact="{{true}}" />
   <view class="agreement-body card">
     <text class="agreement-title">{{title}}</text>
     <text class="agreement-meta agreement-meta--after-title">更新日期：{{updatedAt}}</text>
@@ -16,4 +18,6 @@
       >{{item.text}}</text>
     </block>
   </view>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </scroll-view>
+<app-overlay theme-icons="{{appThemeIcons}}" id="appOverlay" theme-style="{{appThemeStyle}}" />

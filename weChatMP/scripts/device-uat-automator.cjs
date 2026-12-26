@@ -40,7 +40,6 @@ const PAGES = [
   { id: 11, name: '圈子管理', path: '/feature-pages/group-manage/index', query: GROUP_ID ? `id=${encodeURIComponent(GROUP_ID)}` : '', requires: 'EASYHE_UAT_GROUP_ID' },
   { id: 12, name: '完成榜', path: '/pages/completion-leaderboard/index', query: GROUP_ID ? `groupId=${encodeURIComponent(GROUP_ID)}` : '', requires: 'EASYHE_UAT_GROUP_ID' },
   { id: 13, name: '圈主统计', path: '/pages/completion-stats/index' },
-  { id: 13, name: '导出页', path: '/feature-pages/export/index', query: ACTIVITY_ID ? `activityId=${encodeURIComponent(ACTIVITY_ID)}` : '', requires: 'EASYHE_UAT_ACTIVITY_ID' },
   { id: 14, name: '提醒/通知', path: '/pages/notifications/index' },
 ];
 

@@ -1,7 +1,7 @@
 /**
  * M12-FE-03 打卡计划本机 HTTP 联调。
  * 对齐 plan-contract / M12-PM-01：
- *   计划 CRUD 与生命周期、独立任务 vs planId、bind/required/unbind、草稿对成员不可见
+ *   计划 CRUD 与生命周期、planId 归属、bind/required/unbind、草稿对成员不可见
  */
 const {
   api,
@@ -151,7 +151,7 @@ async function main() {
     assert(okEnvelope(planned.json), `planned: ${JSON.stringify(planned.json)}`);
     plannedId = planned.json.data.id;
     assert(planned.json.data.planId === planId, `planId=${planned.json.data.planId}`);
-    assert(planned.json.data.requiredInPlan === true, 'requiredInPlan default/true');
+    assert(planned.json.data.requiredInPlan === false, 'legacy requiredInPlan true must stay optional');
     assert(planned.json.data.status === 'DRAFT', 'create task stays DRAFT');
     r.pass('create-independent-and-planned', `ind=${independentId} planned=${plannedId}`);
   } catch (error) {
@@ -198,7 +198,9 @@ async function main() {
     assert(okEnvelope(bound.json), `bind: ${JSON.stringify(bound.json)}`);
     const detail = await api(`/plans/${planId}`, { token: owner.accessToken });
     assert(okEnvelope(detail.json), `detail: ${JSON.stringify(detail.json)}`);
-    const tasks = detail.json.data.tasks || [];
+    const taskPage = await api(`/plans/${planId}/tasks?page=1&pageSize=50`, { token: owner.accessToken });
+    assert(okEnvelope(taskPage.json), `tasks: ${JSON.stringify(taskPage.json)}`);
+    const tasks = taskPage.json.data.items || [];
     assert(tasks.some((t) => t.id === independentId), 'bound task missing');
     assert(tasks.some((t) => t.id === plannedId), 'create-with-planId task missing');
 
@@ -215,8 +217,8 @@ async function main() {
       body: {},
     });
     assert(okEnvelope(unbound.json), `unbind: ${JSON.stringify(unbound.json)}`);
-    const after = await api(`/plans/${planId}`, { token: owner.accessToken });
-    assert(!(after.json.data.tasks || []).some((t) => t.id === independentId), 'unbind failed');
+    const afterTasks = await api(`/plans/${planId}/tasks?page=1&pageSize=50`, { token: owner.accessToken });
+    assert(!(afterTasks.json.data.items || []).some((t) => t.id === independentId), 'unbind failed');
     r.pass('bind-required-unbind', 'ok');
   } catch (error) {
     r.fail('bind-required-unbind', error.message);

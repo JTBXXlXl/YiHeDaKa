@@ -1,0 +1,9 @@
+<view class="theme-scene {{peachMode ? 'theme-scene--peach-soda' : ''}} {{compact ? 'theme-scene--compact' : ''}} {{!title ? 'theme-scene--art-only' : ''}}">
+  <image class="theme-scene-art" src="{{artSrc}}" mode="aspectFit" aria-hidden="true" />
+  <view wx:if="{{title}}" class="theme-scene-copy">
+    <text class="theme-scene-title">{{title}}</text>
+    <text wx:if="{{subtitle}}" class="theme-scene-subtitle">{{subtitle}}</text>
+  </view>
+  <view class="theme-scene-flower theme-scene-flower--left" aria-hidden="true"><view/><view/><view/><view/><text/></view>
+  <view class="theme-scene-flower theme-scene-flower--right" aria-hidden="true"><view/><view/><view/><view/><text/></view>
+</view>

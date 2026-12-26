@@ -1,0 +1,271 @@
+{
+  "status": "待确认，仅样式设计，无代码实施",
+  "base": "设计易合打卡微信小程序蜜桃汽水主题V3评审画板。参考图是用户已认可的视觉风格和底栏唯一标准。横向四个完整竖屏一排（最后一组三屏），超清简体中文，屏幕上方分别写页面名，正视图无实物边框。关键变化：年轻人日常使用的精致紧凑UI，避免老年大字模式。375px设计宽度下页面标题20px、模块标题16px、正文和菜单14px、辅助信息12px、底栏标签11px；菜单图标18px、普通图标16px、导航普通图标22px，选中我的蜜桃吉祥物32px。字重400/500为主，勿全部粗体。视觉比上一版明显小一号，留白均衡，点按热区仍44px。低饱和#FFF5F7背景、白卡、细玫瑰边#F5C4CE、蜜桃粉#FFB7C5按钮、深莓色#A34462标题、薄荷绿#7DD3C0点缀。Q弹小蜜桃和气泡集中在紧凑页头，禁止巨幅标题和满屏装饰。只改样式，必须按附带现有业务结构绘制，不把变量名或代码显示在界面。示例数据用共读学习场景，禁止新增操作、字段、搜索框、筛选分类、进度数据、必填规则、上传限制、付费会员和额外入口。现有业务文案不改。长页画首屏与自然延续，不把完整长表单硬塞进首屏。所有子页带返回箭头和微信右上胶囊，没有底部导航；根圈子、我的无返回箭头有双选项底栏。底栏严格复刻用户参考：整体白色悬浮宽胶囊，浅玫瑰细描边，当前项为宽扁浅粉胶囊，选中「汽水圈」是无脸彩色蜜桃，未选中「我的」是灰褐色笑脸线条图标；选中「我的」是有脸立体蜜桃吉祥物探出高亮胶囊顶部，未选中「汽水圈」是灰褐色桃子轮廓。图标标签均小巧。不要用普通圆形笑脸替代选中蜜桃，不要新增发现消息tab。",
+  "groups": [
+    {
+      "name": "01-核心入口",
+      "routes": [
+        "pages/circles/index",
+        "pages/profile/index",
+        "pages/login/index",
+        "pages/onboarding-guide/index"
+      ],
+      "sources": [
+        {
+          "route": "pages/circles/index",
+          "structure": "| | | | | | | | | 圈子 | | | | | | | | | | | | | | | | | | 在这里，遇见同好 | | 让坚持有个伴 | | 登录后查看我的圈子，一起记录成长 | | | 去登录 | | | | | | 我的圈子 | | | | | 新建圈子 | | | | 全部 | | | | | | 正在加载… | | | | {{error}} | | 重新加载 | | | | 还没有加入圈子 | | | | | | | | {{item.nameInitial}} | | | | | {{item.name}} | | {{item.isOwner ? '圈主' : '成员'}} · {{item.memberCount}} 人 | | | | | | | | | | {{item.nameInitial}} | | | | | {{item.name}} | | {{item.isOwner ? '圈主' : '成员'}} · {{item.memberCount}} 人 | | | | | | | | | | | ✦ | | ✦ | | | 推荐圈子 | | | | 更多 | | | | | 正在为你挑选… | | | | {{recommendError}} | | 重新加载 | | | | 暂时没有可发现的圈子 | | 可以去搜索，发现更多同好。 | | | | | | | | {{item.nameInitial}} | | | | | {{item.name}} | | | {{tag}} | | | {{item.descText}} | | | | | {{item.ownerInitial}} | | | {{item.ownerLabel}} | | | | {{item.memberCount}} 人 | | | | {{appThemeId === 'peach-soda' ? '+ 加入' : '加入圈子'}} | | | | | | | | | | | | | | |"
+        },
+        {
+          "route": "pages/profile/index",
+          "structure": "| | | | | 我的 | | | | | | | | | | {{avatarInitial}} | | | {{nickname}} | | {{identityCaption}} | | | | | 立即登录 | | | | | | 设置与帮助 | | | | | | | | | | | | | | | | | {{item.title}} | | {{item.desc}} | | | | | | | | | | | | 分享 | | | | | | | | | | | | | | | {{platformOpsTitle}} | | 审核与内容维护 | | | | | | | 退出登录 | | | |"
+        },
+        {
+          "route": "pages/login/index",
+          "structure": "| | | | | | | | | | | | {{isSubmitting ? '正在登录…' : '微信快捷登录'}} | | | 暂不登录 | | | | | | | 已阅读并同意 | | 《服务协议》 | | 、 | | 《隐私政策》 | | | | | | {{errorText}} | | | | |"
+        },
+        {
+          "route": "pages/onboarding-guide/index",
+          "structure": "| | | | | | {{current.title}} | | {{current.body}} | | | 0{{stepIndex + 1}} | / 0{{steps.length}} | | | | | | | | | | {{error}} | | | | {{isLast ? doneLabel : nextLabel}} | | | {{skipLabel}} | | | | |"
+        }
+      ]
+    },
+    {
+      "name": "02-个人设置",
+      "routes": [
+        "pages/themes/index",
+        "pages/profile-edit/index",
+        "pages/account/index",
+        "pages/notifications/index"
+      ],
+      "sources": [
+        {
+          "route": "pages/themes/index",
+          "structure": "| | | | | | {{item.name}} | | {{item.description}} | | | | | | | | {{canApply ? '正在预览' : '当前主题'}} | | {{preview.name}} | | | | | | | | | | | 每一天，都有小进步 | | 进行中 | | | 计划与打卡 · 界面效果预览 | | | | | | 本周进度 | 4 / 7 | | | 去打卡 | ↗ | | | | | | | | | {{preview.mood}} | | | | | {{category === 'cartoon' ? '手绘陪伴' : '精选配色'}} | | {{themes.length}} 套{{category === 'cartoon' ? '卡通' : '简约'}}主题 | | | | | | | | | | | | | | | | | | | | | | | | | | | | | | | {{item.name}} | | {{preview.id === item.id ? '✓' : ''}} | | | | {{item.mood}} | | 使用中 | | 原版 V4 | | | | | | {{saving ? '正在保存' : (canApply ? '应用「' + preview.name + '」' : '正在使用 · ' + preview.name)}} | | | | |"
+        },
+        {
+          "route": "pages/profile-edit/index",
+          "structure": "| | | | | | | | | {{avatarInitial}} | | | | | | | | {{nickname || '设置头像'}} | | 更换头像 | | | | | | 用户名 | | | {{nickname.length}} / 80 | | | | 个人描述 | | | {{bioLength}} / 200 | | | | | {{successNotice}} | | {{error}} | | {{uploading ? '上传头像中…' : submitting ? '保存中…' : saveCompleted ? '返回资料' : '保存资料'}} | | | | |"
+        },
+        {
+          "route": "pages/account/index",
+          "structure": "| | | | | | 正在读取账号状态… | | | | | | {{error}} | | 重新加载 | | | | | | | | 账号信息 | | | | | | 账号状态 | | {{statusText}} | | | | 手机号 | | {{phoneText}} | | | | 绑定时间 | | {{boundAtLabel}} | | | | | | | | 手机号管理 | | | | 手机号只用于需要联系或身份核验的功能。普通打卡无需绑定。 | | | {{busy ? '处理中…' : '绑定微信手机号'}} | | | | {{busy ? '处理中…' : '换绑'}} | | 解绑 | | | {{notice}} | | | 前往设置 | | | | | | | 账号注销 | | 谨慎操作 | | | | 注销后，账号无法恢复 | | {{deletionHint}}注销后再次登录将创建新账号。 | | | | 正在检查可否注销… | | | | 暂时无法注销 | | | | | {{item}} | | | | | {{deletionBusy ? '注销中…' : '注销账号'}} | | | {{deletionNotice}} | | | | |"
+        },
+        {
+          "route": "pages/notifications/index",
+          "structure": "| | | | 正在加载… | | | 加载失败：{{error}} | | 重新加载 | | | | | | 微信提醒 | | | | 可用次数 | | {{statusText}} | | {{error}} | | | | {{subscribeCta}} | | | | | | | {{optOutLabel}} | | {{optOutHelp}} | | | | | | | | 我的个人提醒 | | | {{noRules}} | | | | {{item.activityTitle}} | | {{item.statusText}} | | | | | | | | | 最近发送 | | | {{deliveryEmpty}} | | {{item.label}} | | | | | |"
+        }
+      ]
+    },
+    {
+      "name": "03-消息与帮助",
+      "routes": [
+        "pages/personal-reminder/index",
+        "pages/inbox/index",
+        "pages/help/index",
+        "pages/help-article/index"
+      ],
+      "sources": [
+        {
+          "route": "pages/personal-reminder/index",
+          "structure": "| | | | | 正在读取个人提醒… | | 请稍候。 | | | | | {{activityTitle}} | | | {{error}} | | | | | | 启用个人提醒 | | | | | | 提醒时刻 | | | | | | 提醒日 | | {{weekdaysHelp}} | | | | | {{item.label}} | | | | {{personalHelp}} | | | {{subscriptionText}} | | | | | | 保存提醒设置 | | | 删除规则 | | | | | |"
+        },
+        {
+          "route": "pages/inbox/index",
+          "structure": "| | | | 0}}\" class=\"inbox-actions\"> | 未读 {{unreadCount}} · 已读 {{readCount}} | | | {{selecting ? '取消多选' : '多选'}} | | | | 全部已读 | | | | 正在读取消息… | | | {{error}} | | 重新加载 | | | | {{emptyLabel}} | | | | {{item.selected ? '✓' : ''}} | | | {{item.kindLabel}} | | {{item.summary}} | | {{item.timeLabel}}{{item.unread ? ' · 未读' : ''}}{{!item.canOpen ? ' · 无详情入口' : ''}} | | | | | | | 正在加载… | | {{loadMoreError}}，点此重试 | | 上拉加载更多 | | 已全部加载 | | | | | 删除选中（{{selectedIds.length}}） | | | | | |"
+        },
+        {
+          "route": "pages/help/index",
+          "structure": "| | | | | | | | | | | {{searching ? '…' : '搜索'}} | | | | | 正在读取帮助… | | | | {{error}} | | | | | | | | 搜索结果 | | | | 返回 | | | | | 正在搜索… | | | | {{emptySearch}} | | | | | {{item.title}} | | | | | | | | | | | | 问题分类 | | | | | {{emptyCategory}} | | | | | {{item.name}} | | | | | | | | {{activeCategoryName}} | | | | | 正在加载… | | | | {{emptyCategory}} | | | | | {{item.title}} | | | | | | | | | | | 小程序客服 | | | | 联系小程序客服 | | | | | |"
+        },
+        {
+          "route": "pages/help-article/index",
+          "structure": "| | | | 正在加载… | | {{error}} | | | | | 帮助中心 | | {{title}} | | | {{content}} | | | | | |"
+        }
+      ]
+    },
+    {
+      "name": "04-圈子发现",
+      "routes": [
+        "pages/group-search/index",
+        "pages/my-circles/index",
+        "pages/group-detail/index",
+        "pages/group-create/index"
+      ],
+      "sources": [
+        {
+          "route": "pages/group-search/index",
+          "structure": "| | | | | | | | | | | {{loading ? '…' : '搜索'}} | | | | {{notice}} | | | | | {{searched ? (q ? '搜索结果' : '可发现的圈子') : '可发现的圈子'}} | | | | | 正在为你寻找… | | | | {{error}} | | 重新搜索 | | | | 未找到相关圈子 | | 换个词试试，或请同伴分享邀请码。 | | | | 输入关键词开始搜索 | | 也可以留空搜索，看看有哪些公开圈子。 | | | | | | | | | {{item.nameInitial}} | | | | | {{item.name}} | | | {{tag}} | | | {{item.descText}} | | | | | {{item.ownerInitial}} | | | {{item.ownerLabel}} | | {{item.memberCount}} 人 | | | | | | | {{busyId === item.id ? '处理中' : item.actionChipLabel}} | | | | | | | {{loading ? '加载中…' : '加载更多'}} | | | | | |"
+        },
+        {
+          "route": "pages/my-circles/index",
+          "structure": "| | | | | | | | 新建圈子 | | | | | | | | 搜索 | | | | | | 正在加载… | | | | 暂时无法加载 | | {{error}} | | 重新加载 | | | | {{query ? '没有匹配的圈子' : '还没有加入圈子'}} | | {{query ? '换个关键词试试' : '可以从圈子页新建，或用邀请码加入'}} | | | | | | | | {{item.nameInitial}} | | | | | {{item.name}} | | {{item.memberCount}} 位成员 · {{item.roleLabel}} | | | | | | | | 正在加载更多… | | {{error}}，点击重试 | | {{loadArmed ? '再次上拉，加载更多圈子' : '上拉查看更多圈子'}} | | 已全部加载 · {{items.length}} 个圈子 | | | | |"
+        },
+        {
+          "route": "pages/group-detail/index",
+          "structure": "| | | | | 正在打开圈子 | | 请稍候，马上为你呈现圈子信息。 | | | | 圈子暂时无法加载 | | {{error}} | | 重新加载 | | | | | | | | | {{nameInitial}} | | | | | {{group.name}} | | 圈主 · {{ownerLabel}} | | | {{visibilityLabel}} | | | | {{roleShort}} | | | | {{group.memberCount}} 人 | | | | | {{group.description || '这个圈子还没有简介'}} | | | {{item}} | | | | 让每一步坚持，都被看见 | | | | | 编辑 | | | | | | 加入这个圈子 | | {{group.joinPolicy === 'DIRECT' ? '可直接加入，与伙伴一起学习。' : '提交申请，通过审核后加入。'}} | | {{applyText}} | | | | 申请审核中 | | 通过后即可参与圈内活动。 | | | | | | | | | 排行 | | | | | | | | 成员 | | | | | | | | 计划 | | | | | | | | 圈内打卡 | | {{feedBusinessDate}} | | | | 今日 | | 动态 | | | 正在加载… | | | {{feedError}} | | 重试 | | | | | | | {{feedEmptyText}} | | {{feedTab === 'today' ? '每一次记录，都是成长的足迹' : '伙伴们的记录会在这里相遇'}} | | | | | | | | | {{item.avatarInitial}} | | | | | {{item.displayName}} | | {{item.relativeTime}} | | | {{item.title}} | | | | {{item.activityLabel}} | | {{item.mediaHint}} | | | | | | | {{item.likeCount}} | | | | | | {{item.commentCount + item.reviewCount}} | | | | | | | 正在加载更多… | | | {{feedError}} | | 重试 | | | 已经到底了 | | 上拉加载更多 | | | | | {{notice}} | | | {{isOwner ? '解散圈子' : '退出圈子'}} | | | | | |"
+        },
+        {
+          "route": "pages/group-create/index",
+          "structure": "| | | | | | 圈子名称 | | | | | 标签（可选） | | | | | 圈子简介 | | | {{description.length}} / 500 | | | | | 封面（可选） | | | | | | | | | | | {{coverLocalPath ? '更换封面' : '选择图片'}} | | 清除 | | | {{coverSizeLabel}} | | | | | | | | | 加入方式 | | | | {{item.label}} | | | | {{policyIndex === 0 ? '申请通过后成为成员' : '符合条件的用户可直接加入'}} | | | | | 开放成员列表 | | 成员可查看同组伙伴 | | | | | | | {{error}} | | {{uploading ? '上传封面中…' : submitting ? '正在创建…' : '创建圈子'}} | | | | |"
+        }
+      ]
+    },
+    {
+      "name": "05-圈子管理与计划",
+      "routes": [
+        "pages/group-edit/index",
+        "pages/group-members/index",
+        "pages/plan-list/index",
+        "pages/plan-create/index"
+      ],
+      "sources": [
+        {
+          "route": "pages/group-edit/index",
+          "structure": "| | | | | 正在整理圈子资料… | | 请稍候。 | | | | 暂时无法编辑 | | {{error}} | | 重新加载 | | | | | | 圈子名称 | | | {{name.length}} / 60 | | | | 标签（可选） | | | 例如：阅读 朗读 共学 · 每个 1–12 字 | | | | 圈子简介 | | | {{descriptionLength}} / 500 | | | | | 圈子封面 | | | | | | | | | | | | | | | {{hasCover ? '更换封面' : '选择图片'}} | | 清除 | | | {{coverSizeLabel}} | | 支持相册或拍照 | | | | | | {{error}} | | {{uploading ? '上传封面中…' : submitting ? '保存中…' : '保存资料'}} | | | | | |"
+        },
+        {
+          "route": "pages/group-members/index",
+          "structure": "| | | | | | {{groupName || '圈子成员'}} | | {{memberCount}} 人 | | | | | 管理 | | 0}}\" class=\"entry-badge\">{{applicationsTotal > 99 ? '99+' : applicationsTotal}} | | | | | | | | 入圈申请 | | 0}}\" class=\"add-menu-badge\">{{applicationsTotal > 99 ? '99+' : applicationsTotal}} | | | | | | | | 邀请入圈 | | | | | | | | | | | 正在整理圈子成员… | | 请稍候。 | | | | 成员暂时无法加载 | | {{error}} | | 重新加载 | | | | | | 暂无可查看的成员 | | 成员目录可能尚未开启，或圈子里还没有人。 | | | | | | | | {{item.avatarInitial}} | | | | {{item.displayName}} | | {{item.roleLabel}} | | | 查看打卡 | | | | 正在加载更多… | | {{error}} | | 上拉加载更多 | | | | | 已经到底了 | | | | | | | | | 待审核申请 | | {{applicationsTotal}} 项 | | | 关闭 | | | | 正在加载申请… | | 请稍候 | | | | 申请暂时无法加载 | | {{applicationsError}} | | 重新加载 | | | | | | 目前没有待审核申请 | | 有人申请加入时，会显示在这里 | | | | | | | | {{item.avatarInitial}} | | | | {{item.displayName}} | | 申请加入圈子 | | | | | 拒绝 | | 通过 | | | | {{applicationsLoading ? '加载中…' : '加载更多申请'}} | | {{applicationsError}} | | | | | | |"
+        },
+        {
+          "route": "pages/plan-list/index",
+          "structure": "| | | | | | {{groupName}} | | | 0}}\" class=\"overview-section\"> | | | | 全部计划 | | | {{total}} | | | | | | | 进行中 | | | {{publishedCount}} | | | | | | | 计划内活动 | | | {{taskTotal}} | | | | | | | | | | 全部计划 | | | 添加计划 | | | | | | | 正在整理打卡计划… | | 请稍候。 | | | | 计划暂时无法加载 | | {{error}} | | 重新加载 | | | | | | 还没有打卡计划 | | 先创建计划，再在计划内添加活动。 | | | | | | | | | {{item.name}} | | {{item.statusLabel}} | | | {{item.rangeText}} | | | {{item.taskCount}} 个活动 | | 查看计划 | | | | | | | 正在加载… | | 上拉加载更多 | | 已全部加载 | | | | | | | |"
+        },
+        {
+          "route": "pages/plan-create/index",
+          "structure": "| | | | | | 计划名称 | | | {{name.length}} / 60 | | | | 时间范围 | | | | | {{startDateText}} | | | | — | | | | {{endDateText || '不设置结束日'}} | | 清空 | | | | | | | 目标说明 | | | {{goal.length}} / 500 | | | | | {{error}} | | {{submitting ? '发布中…' : '创建并发布'}} | | | | | | | | {{dateTarget === 'start' ? '选择开始日期' : '选择结束日期'}} | | 关闭 | | | | ‹ | | {{calendarYear}}年{{calendarMonth}}月 | | › | | | | {{item}} | | | | | {{item.day}} | | | | | | | |"
+        }
+      ]
+    },
+    {
+      "name": "06-计划与活动",
+      "routes": [
+        "pages/plan-detail/index",
+        "pages/activity-entry/index",
+        "feature-pages/activity-create/index",
+        "feature-pages/activity-detail/index"
+      ],
+      "sources": [
+        {
+          "route": "pages/plan-detail/index",
+          "structure": "| | | | | | | 正在加载计划… | | 请稍候，马上为你呈现计划详情。 | | | | | | 计划暂时无法加载 | | {{error}} | | 重新加载 | | | | | | {{plan.name}} | | {{statusLabel}} | | | | | {{rangeText}} | | | | 目标说明 | | {{plan.goal}} | | | | | | 编辑资料 | | | | | | | 编辑资料 | | | | | | 计划名称 | | | | | | | 目标说明 | | 选填 | | | | | | 时间范围 | | | | 开始日期 | | | {{editStartDateText}} | | | | | 结束日期 | | | 清空 | | {{editEndDateText || '不设置结束日'}} | | | | | | | | 取消 | | 保存修改 | | | | | | | 计划内活动 | {{taskTotal}} | | | | 新建活动 | | | | | | | 还没有计划内活动 | | | | | | | | {{item.title}} | | {{item.participationHint}} | | | | | {{item.statusLabel}} | | | | | | | | 正在加载… | | 上拉加载更多 | | 已全部加载 | | | | | | | {{nextActionLabel}} | | | {{notice}} | | | | | | 添加活动活动 | | 关闭 | | | | | | | | 创建活动 | | 新建打卡活动并归属到本计划 | | | | | | | | | | | | | | {{dateTarget === 'start' ? '选择开始日期' : '选择结束日期'}} | | 关闭 | | | | ‹ | | {{calendarYear}}年{{calendarMonth}}月 | | › | | | | {{item}} | | | | | {{item.day}} | | | | | | | |"
+        },
+        {
+          "route": "pages/activity-entry/index",
+          "structure": "| | | | | | | | | | | 直接创建 | | 定下目标，开始打卡 | | | | | | | | |"
+        },
+        {
+          "route": "feature-pages/activity-create/index",
+          "structure": "| | | | 正在加载活动… | | | {{error || '活动暂不可编辑'}} | | 重试读取 | | | | | | 活动名称 | | | | 暂无可用计划，请先在圈子内创建计划后再添加活动。 | | | | 所属计划 | | | {{planOptions[planIndex].name}} | | › | | | | | | | | | | 活动日期 | | | | {{startDateDisplay || '开始日期'}} | | — | | {{endDateDisplay || '结束日期'}} | | 0}}\" class=\"date-range-days\">共{{computedDays}}天 | | | | | | {{dailyStartDisplay || '开始'}} | | — | | {{dailyEndDisplay || '结束'}} | --> | | | | | | 可上传附件 | | | | | 图片 | | | | | 文件 | | | | | 音频 | | | | | | | 可打卡次数 | | | {{limitLabels[limitIndex]}} 次 | | › | | | | | 活动设置 | | | | | | 圈内打卡 | | | | | 打卡互动 | | | | | | | | | | 活动封面 | | | | | | ＋ | | 选封面 | | | | | | | | 更换 | | | | | 其他图片 | | {{overviewFileIds.length}}/8 | | | | | | | | | | | | | | | ＋ | | {{overviewUploading ? '上传中' : '添加'}} | | | | | | | | | | 参与与互动 | | 变更立即生效 | | | | 活动设置 | | | | | 圈内打卡 | | | | | 打卡互动 | | | | | | | | 肆 | | 04 · 打卡提醒 | | 双开关默认关闭；打开不等于保证推送成功。 | | | | | {{incompleteLabel}} | | {{incompleteHelp}} | | | | | | | {{systemPushLabel}} | | {{systemPushHelp}} | | | | | {{reminderTriggerHint}} | | --> | | | 伍 | | 05 · 绑定书本 | | 草稿可随时增删；发布后仍可调整，直至活动结束。 | | | 管理绑定书本 | | --> | | | 活动描述 | 选填 | | | | | | | {{error}} | | {{submitLabel}} | | | 结束活动 | | | | | | | | | | 选择计划 | | × | | | 选择本次活动所属的计划 | | | | {{item.name}} | | {{draftPlanIndex === index ? '✓' : ''}} | | | | | 确认选择 | | | | | | | | 取消 | | {{pickerTitle}} | | 确定 | | | | | {{item}}时 | | | | {{item}}分 | | | | | | | | | | | 取消 | | 选择可打卡次数 | | 确定 | | | 每日最多可提交的打卡次数 | | | | {{item}} 次 | | | | | | | | | | | {{calendarTitle}} | | 关闭 | | | | ‹ | | {{calendarYear}}年{{calendarMonth}}月 | | › | | | | {{item}} | | | | | {{item.day}} | | | | | | | |"
+        },
+        {
+          "route": "feature-pages/activity-detail/index",
+          "structure": "| | | | | 正在加载活动 | | 请稍候，马上为你呈现活动详情。 | | | | 活动暂时无法加载 | | {{error}} | | 重新加载 | | | | | | {{activity.title}} | | {{statusLabel}} | | | | | | | | | 参与模式 | | {{participationModeLabel}} | | | {{targetProgressLabel}} | | | | 活动时间 | | {{startAtLabel}} — {{endAtLabel || '不限'}} | | 编辑 | | | | | 活动描述 | | {{activity.description}} | | | = 0)}}\" class=\"stat-strip\"> | {{completionLabel}} | | = 0}}\" class=\"stat-checkin-count\">{{checkinUserCount}} 人已打卡 | | | | | | | 活动概述 | | | | | | | | | 参与门槛 | | {{inviteOnlyGateTitle}} | | 请先通过活动邀请加入本活动；加入圈子不等于已加入本活动。 | | {{inviteOnlyGateCta}} | | 等待活动创建者邀请你加入后再打卡。 | | | | {{checkinWindowHint}} | | {{checkinActionLabel}} | | | | | | 邀请伙伴 | | | | | | | 打卡动态 | | | | | 今日 | | 动态 | | | {{viewOthersHint}} | | 正在加载… | | | {{feedError}} | | 重试 | | | | | | | {{feedEmptyText}} | | {{activity.status === 'ENDED' ? '切换动态，回顾伙伴们的打卡记录' : '每一次记录，都让成长更清晰'}} | | | | | | | | {{item.avatarInitial}} | | | | | {{item.displayName}} | | {{item.relativeTime}} | | | {{item.title}} | | | {{item.interactionLabel}} | | {{item.mediaHint}} | | | | | | | 加载更多 | | | | | | | 催办 | | 轻声提醒，继续向前 | | | | | | | | | {{nudgeEntryTitle}} | | {{nudgeEntryDesc}} | | | | | | | --> | | | | 内容安全 | | 守护圈子里的阅读空间 | | | | | | | | | 举报审核 | | 处理本活动举报；可屏蔽或驳回 | | | | | | | --> | | | | | 数据汇总 | | 查看打卡完成与统计 | | | | | --> | {{notice}} | | | {{nextActionLabel}} | | | | | | | | | | | | | {{feedSheetItem.avatarInitial}} | | | | {{feedSheetItem.displayName}} | | {{feedSheetItem.relativeTime}} | | | | 关闭 | | | | {{feedSheetItem.title}} | | {{feedSheetItem.summaryText}} | | | {{label}} | | | | | | | | | {{feedSheetItem.likedByMe ? '已赞' : '赞'}} | | {{feedSheetItem.likeCount}} | | | | | | 评 | | {{feedSheetItem.commentCount}} | | | | | {{activePlayId === feedSheetItem.id && feedSheetItem.videoUrl ? '播放中' : '播视频'}} |"
+        }
+      ]
+    },
+    {
+      "name": "07-打卡流程",
+      "routes": [
+        "feature-pages/checkin-submit/index",
+        "feature-pages/checkin-edit/index",
+        "feature-pages/checkin-detail/index",
+        "pages/checkin-versions/index"
+      ],
+      "sources": [
+        {
+          "route": "feature-pages/checkin-submit/index",
+          "structure": "| | | | | | {{activity.title}} | | {{dateText}} | | | | | | | 正在准备打卡… | | 请稍候，正在读取活动规则。 | | | | 暂时无法打卡 | | {{error}} | | 重新加载 | | | | | | 打卡标题 | | | {{diaryTitle.length}} / 40 | | {{viewOthersHint}} | | | | | | 打卡描述 | | 必填 | | | | {{text.length}} / {{textMaxLength}} | | | | | | | | | | | | | | | | | | | | | | | 保存草稿 | | | | | | | | | | | | | | | | | 位置凭证 | | 必填 | | | | --> | {{attachmentSummary}} | | | | | | | 已完成 | | {{resultTitle || '打卡成功'}} | | {{resultSubtitle || ('业务日 ' + resultDate)}} | | | 查看详情 | | | {{notice}} | | | {{readyHint}} | | {{submitted ? '已提交' : busy ? '正在提交…' : '提交打卡'}} | | | | | | |"
+        },
+        {
+          "route": "feature-pages/checkin-edit/index",
+          "structure": "| | | | | 上次操作结果尚未确认。请先确认结果，再进行新的操作。 | | 确认上次操作结果 | | | {{activity.title}} | | | {{editHint}} | | | | 正在准备编辑… | | 请稍候，正在读取打卡记录。 | | | | 暂时无法编辑 | | {{error}} | | | | | | | 打卡标题 | | {{editHint}} | | | | {{diaryTitle.length}} / 40 | | | | | 打卡描述 | | | {{text.length}} / {{textMaxLength}} | | | | | | | | | | | | | | | | | | | | | | | 已添加附件 · {{existingFiles.length}} | | | | | | | | {{item.originalName}} | | | {{item.typeLabel}} · 点击预览 | | | 删除 | | | | | | | | | | | | {{attachmentSummary}} | | | | {{notice}} | | {{busy ? '保存中…' : '保存新版本'}} | | | | | {{notice}} | | 查看已保存记录 | | | | | |"
+        },
+        {
+          "route": "feature-pages/checkin-detail/index",
+          "structure": "| | | | | 上次操作结果尚未确认。请先确认结果，再进行新的操作。 | | 确认上次操作结果 | | | | 正在打开记录 | | 请稍候，马上为你呈现打卡内容。 | | | | 记录暂时无法加载 | | {{error}} | | 重新加载 | | | | | | | {{monthLabel}} | | {{dayLabel}} | | | | {{diaryTitle}} | | {{activityTitle}} | | 提交于 {{submittedLabel}} | | | | {{bookLabel}} | | | | 恢复这条记录 | | {{editHint}} | | 恢复记录 | | | | | 打卡内容 | | | | | 编辑 | | | | 历史 | | | | | | | {{contentText}} | | | | | | 录音 | | | | | 图片 | | | | | {{item.originalName}} | | 图片 | | | | | | 附件 | | | | | {{item.originalName}} | | {{item.sizeLabel}}{{item.detailHint ? ' · ' + item.detailHint : ''}} | | | | | | | | | | | | | {{likeCount}} | | | | | | {{commentCount + reviewCount}} | | | | | | | 记录管理 | | {{editHint}} | | 删除后 7 天内可恢复 | | 删除他人记录需填写原因 | | | 删除打卡 | | | {{notice}} | | | | | | | | | 关闭 | | | 评论与点评 | | | {{closedHint}} | | | 正在加载… | | {{interactionError}} | | | | | | | | | {{item.avatarInitial}} | | | | | | {{item.authorLabel}} | | 圈主点评 | | {{item.timeLabel}} | | | | 回复 | | | | {{item.content}} | | | | | | | | | | | | | {{file.categoryLabel}} | | | {{file.originalName}} | | {{file.sizeLabel}}{{file.detailHint ? ' · ' + file.detailHint : ''}} | | | 下载 | | | | | | 撤回 | | 举报 | | | | | | | | {{reply.avatarInitial}} | | | | | | {{reply.authorLabel}} | | {{reply.timeLabel}} | | | | {{reply.content}} | | | | | | | | | | | | | {{file.categoryLabel}} | | | {{file.originalName}} | | {{file.sizeLabel}}{{file.detailHint ? ' · ' + file.detailHint : ''}} | | | 下载 | | | | | | 举报 | | | | | | {{item.moreRepliesLabel}} | | | | | | | | | 正在加载… | | | | | | | 还没有评论或点评 | | 聊聊你的感受，为这份坚持加油 | | | | | | | | | {{myAvatarInitial}} | | | | {{canModerate ? '发表评论或点评...' : '发表评论...'}} | | | | | | | | | | | {{composeMode === 'review' ? '发表点评' : (replyToId ? '回复评论' : '发表评论')}} | | 关闭 | | | | 回复 {{replyToLabel}} | | 取消 | | | | | | | | | | "
+        },
+        {
+          "route": "pages/checkin-versions/index",
+          "structure": "| | | | | 正在加载更多… | | 请稍候，马上为你呈现历史记录。 | | | | 打卡记录暂时无法加载 | | {{error}} | | 重新加载 | | | | | | | | | 当前查看 | | | | | | 成长手账 · 第 {{selected.versionNo}} 次记录 | | {{selected.diaryTitle}} | | {{selected.changeLabel}} · {{selected.timeLabel}} | | | | | 变更原因 | | {{selected.changeReason}} | | | | {{selected.bookLabel}} | | {{selected.contentText || '（无文字）'}} | | | | 录音{{selected.audioBadge ? ' · ' + selected.audioBadge : ''}} | | | | | 随页附件 | | | | | | {{item.originalName}} | | {{item.category === 'IMAGE' ? '图片' : (item.category === 'VIDEO' ? '视频' : '文件')}} | | | | | 这次没有添加附件 | | | | 位置 | | {{selected.locationLabel}} | | 在地图中查看 | | --> | | | | | 全部历史记录 | | 共 {{total}} 条 | | | | | | {{item.versionNo}} | | | | {{item.diaryTitle}} | | {{item.changeLabel}} · {{item.timeLabel}} | | {{item.changeReason}} | | | 查看中 | | | | | | {{loadingMore ? '正在加载…' : '加载更多历史记录'}} | | | {{notice}} | | | | | |"
+        }
+      ]
+    },
+    {
+      "name": "08-成员与邀请",
+      "routes": [
+        "pages/member-checkins/index",
+        "pages/member-checkin-detail/index",
+        "pages/invite/index",
+        "pages/invite-create/index"
+      ],
+      "sources": [
+        {
+          "route": "pages/member-checkins/index",
+          "structure": "| | | | {{notice}} | | | | | 打卡记录 | | | | | 正在翻开她的页码… | | | | {{error}} | | 重新加载 | | | | {{emptyText}} | | 圈子活动里的提交会出现在这里。 | | | | | | {{item.monthLabel}} | | {{item.dayLabel}} | | | | | {{item.activityTitle}} | | {{item.statusLabel}} | | | 《{{item.bookTitle}}》 | | {{item.summaryText}} | | | {{flag}} | | | | | | | | | {{listLoading ? '加载中…' : '加载更多'}} | | | | | |"
+        },
+        {
+          "route": "pages/member-checkin-detail/index",
+          "structure": "| | | | | 正在打开记录 | | 请稍候，马上为你呈现打卡内容。 | | | | 记录暂时无法加载 | | {{error}} | | 重新加载 | | | | | | | {{monthLabel}} | | {{dayLabel}} | | | | {{detail.activityTitle}} | | | {{statusText}} | | 第 {{detail.currentVersion}} 版 | | --> | 提交时间 {{submittedLabel}} | | | | {{bookLabel}} | | 地点 · {{detail.locationName}} | | {{notice}} | | | | | 打卡内容 | | | | | | {{contentText}} | | | | | | 朗读录音 | | | | | | | 图片 | | | | | {{item.originalName}} | | 图片 | | | | | | 附件 | | | | | {{item.originalName}} | | {{item.sizeLabel}}{{item.detailHint ? ' · ' + item.detailHint : ''}} | | | | | | | | | | |"
+        },
+        {
+          "route": "pages/invite/index",
+          "structure": "| | | | | | | 正在核对邀请… | | 请稍候，马上就能看到邀请详情。 | | | | | | 登录后查看邀请 | | 登录不会自动加入；你可以先查看目标和加入方式。 | | 微信登录 | | | | | | 暂时无法加载 | | {{error}} | | 重新加载 | | | | | | | | | {{targetTypeLabel}} | | | {{summary.targetTitle || '学习圈子或活动'}} | | | | | | 加入方式 | | {{joinPolicyLabel}} | | | | | | 当前状态 | | {{statusText}} | | | | | | | | | | | 需要先加入圈子 | | 加入活动前，需先成为所属圈子的有效成员。 | | | | | | {{notice}} | | {{joining ? '正在提交…' : joinButtonText}} | | 查看{{summary.targetType === 'GROUP' ? '圈子' : '活动'}} | | {{actionAside}} | | | | | |"
+        },
+        {
+          "route": "pages/invite-create/index",
+          "structure": "| | | | | {{inviteOnlyHint}} | | | | | | 有效天数 | | | {{daysOptions[daysIndex]}} 天 | | › | | | | | | | 最多使用次数 | | | {{maxUsesLabels[maxUsesIndex]}} | | › | | | | | | | 分享方式 | | | {{shareMethodLabels[shareMethodIndex]}} | | › | | | | | | {{error}} | | {{invite.id ? '重新生成' : '创建邀请'}} | | | | | | | | 类型 | | {{targetTypeLabel}} | | | | | | 到期 | | {{expiresLabel}} | | | | | | 次数 | | {{maxUsesLabel}} | | | | | | | 微信卡片 | | {{cardReady ? '已准备好，可直接发送给伙伴' : '正在准备分享卡片…'}} | | | 准备卡片 | | 发送给好友 | | | | | 邀请链接 | | {{linkCopied ? '链接已复制到剪贴板' : '生成 URL Link 并复制'}} | | | {{linkCopied ? '再次复制' : '复制链接'}} | | | | | 小程序码 | | {{miniCodePath ? '可长按保存到相册' : error ? '小程序码暂不可用' : '正在生成小程序码…'}} | | | | | | | | 邀请海报 | | {{posterPath ? '可保存到相册' : error ? '海报暂不可用' : '正在合成海报…'}} | | | | | 保存海报到相册 | | 前往系统设置 | | | | {{error}} | | | | | | | | | | | 取消 | | 选择有效天数 | | 确定 | | | 邀请链接 / 码在该天数后失效 | | | | {{item}} 天 | | | | | | | | | | | 取消 | | 选择使用次数 | | 确定 | | | 同一邀请最多可被使用的次数 | | | | {{item}} | | | | | | | | | | | 取消 | | 选择分享方式 | | 确定 | | | 创建后会在下方直接生成对应内容 | | | | {{item}} | | | | | | | |"
+        }
+      ]
+    },
+    {
+      "name": "09-排行与协议",
+      "routes": [
+        "pages/completion-leaderboard/index",
+        "pages/legal/index",
+        "pages/service-agreement/index",
+        "pages/privacy-policy/index"
+      ],
+      "sources": [
+        {
+          "route": "pages/completion-leaderboard/index",
+          "structure": "| | | | 正在加载圈内排行… | | | 无法查看排行 | | {{error}} | | 重新加载 | | | | | | 一起坚持，一起成长 | | {{group.name || '圈内排行'}} | | | 累计有效打卡次数排名 | | 我的位置 | | | | | 正在加载… | | | | {{error}} | | 重试 | | | | {{emptyText}} | | 完成圈内打卡后，排行会出现在这里。 | | | | | | | | | {{item.nameInitial}} | | | | | | {{item.displayName}} | | 并列 | | | | | {{item.valueNumber}} | | 次打卡 | | | | | {{item.rankLabel}} | | | | | | 正在加载… | | 上拉加载更多 | | 已全部加载 | | | | | | | |"
+        },
+        {
+          "route": "pages/legal/index",
+          "structure": "| | | | | | | | | | | | 服务协议 | | | | | | | | | | | | 隐私政策 | | | | | | | | | |"
+        },
+        {
+          "route": "pages/service-agreement/index",
+          "structure": "| | | | | {{title}} | | 更新日期：{{updatedAt}} | | 生效日期：{{effectiveAt}} | | | {{item.text}} | | {{item.text}} | | | | | |"
+        },
+        {
+          "route": "pages/privacy-policy/index",
+          "structure": "| | | | | {{title}} | | 更新日期：{{updatedAt}} | | 生效日期：{{effectiveAt}} | | | {{item.text}} | | {{item.text}} | | | | | |"
+        }
+      ]
+    },
+    {
+      "name": "10-平台运营",
+      "routes": [
+        "pages/platform-ops/index",
+        "pages/platform-reports/index",
+        "pages/platform-help/index"
+      ],
+      "sources": [
+        {
+          "route": "pages/platform-ops/index",
+          "structure": "| | | | | 正在校验平台角色… | | | | {{error}} | | | | | | | 当前角色 | | | | | {{item}} | | | | | | | 运营入口 | | | | | 暂无可用菜单 | | | | | | | | | | | {{item.title}} | | {{item.desc}} | | | | | | | | | | | |"
+        },
+        {
+          "route": "pages/platform-reports/index",
+          "structure": "| | | | | 正在加载举报… | | | | {{error}} | | | | | | | 审核队列 | | | | | {{emptyLabel}} | | | | | | {{item.targetLabel}} · {{item.reasonLabel}} | | {{item.statusLabel}} | | | {{item.description}} | | | | {{busyId === item.id ? '…' : '屏蔽'}} | | | | {{busyId === item.id ? '…' : '驳回'}} | | | | | | | | | |"
+        },
+        {
+          "route": "pages/platform-help/index",
+          "structure": "| | | | | 正在加载帮助文章… | | | | {{error}} | | | | | | | 文章列表 | | | | | {{emptyLabel}} | | | | | | {{item.title}} | | {{item.statusLabel}} | | | {{item.code}} | | | | {{busyId === item.id ? '…' : '发布'}} | | | | {{busyId === item.id ? '…' : '草稿'}} | | | | {{busyId === item.id ? '…' : '下架'}} | | | | | | | | | |"
+        }
+      ]
+    }
+  ]
+}

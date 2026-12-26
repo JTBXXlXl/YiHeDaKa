@@ -5,12 +5,13 @@ global.wx = {
   getAccountInfoSync: () => ({ miniProgram: { envVersion: 'develop' } }),
   getStorageSync: () => '', setStorageSync: () => undefined, removeStorageSync: () => undefined,
   navigateBack: (options) => { global.backCall = options; },
+  redirectTo: (options) => { global.detailCall = options; },
 };
 global.Page = (definition) => { global.pageDefinition = definition; };
 
 const { activityService, defaultRules } = require('../.test-build/services/activities.js');
 const { reminderService } = require('../.test-build/services/reminders.js');
-require('../.test-build/pages/activity-create/index.js');
+require('../.test-build/feature-pages/activity-create/index.js');
 
 function pageInstance() {
   const page = { ...global.pageDefinition, data: { ...global.pageDefinition.data }, pendingKey: '', existingRules: null };
@@ -37,62 +38,56 @@ describe('saved draft editor', () => {
     await page.loadDraft('a1');
     assert.equal(page.data.title, '已保存活动');
     assert.equal(page.data.editReady, true);
-    assert.match(page.data.startDisplay, /2026-11-14 09:00/);
+    assert.equal(page.data.startDate, '2026-11-14');
+    assert.equal(page.data.endDate, '2026-11-14');
+    assert.equal(page.data.computedDays, 1);
+    assert.equal(page.data.dailyStartTime, '09:00');
     let sent;
     activityService.update = async (id, input) => { sent = { id, input }; return { id }; };
-    // M15 保存路径会写提醒开关；单测需 stub，避免真实 HTTP 阻断 navigateBack
+    // Stub reminder persistence so the test only verifies saving and detail navigation.
     reminderService.updateActivitySettings = async () => ({
-      systemPushEnabled: false,
-      incompleteReminderEnabled: false,
+      systemPushEnabled: true,
+      incompleteReminderEnabled: true,
     });
     global.backCall = null;
+    global.detailCall = null;
     await page.submit();
     assert.equal(sent.id, 'a1');
     assert.equal(sent.input.title, '已保存活动');
     assert.equal('type' in sent.input, false);
     assert.equal('groupId' in sent.input, false);
-    assert.deepEqual(global.backCall, { delta: 1 });
+    assert.equal(global.backCall, null);
+    assert.equal(global.detailCall.url, '/feature-pages/activity-detail/index?id=a1');
+    assert.equal(typeof global.detailCall.fail, 'function');
   });
 
-  it('confirms datetime sheet into start/end fields', () => {
+  it('confirms time sheet into daily window fields', () => {
     const page = pageInstance();
-    page.openStartDateTime();
+    page.openDailyStart();
     assert.equal(page.data.showPicker, true);
-    assert.equal(page.data.pickerMode, 'datetime');
-    const dates = page.data.dateTimeRange[0];
-    const dateIndex = Math.max(0, dates.indexOf('2026-11-20'));
-    page.onPickerChange({ detail: { value: [dateIndex, 14, 30] } });
+    assert.equal(page.data.pickerMode, 'time');
+    page.onPickerChange({ detail: { value: [9, 30] } });
     page.confirmPicker();
     assert.equal(page.data.showPicker, false);
-    assert.equal(page.data.startDate, dates[dateIndex]);
-    assert.equal(page.data.startTime, '14:30');
-    assert.match(page.data.startDisplay, /14:30$/);
+    assert.equal(page.data.dailyStartTime, '09:30');
+    assert.match(page.data.dailyStartDisplay, /09:30/);
 
-    page.openEndDateTime();
-    page.onPickerChange({ detail: { value: [dateIndex, 18, 0] } });
+    page.openDailyEnd();
+    page.onPickerChange({ detail: { value: [18, 0] } });
     page.confirmPicker();
-    assert.equal(page.data.endDate, dates[dateIndex]);
-    assert.equal(page.data.endTime, '18:00');
+    assert.equal(page.data.dailyEndTime, '18:00');
   });
 
-  it('builds CUSTOM with customDates and DAILY without date lists', () => {
+  it('builds DAILY frequency for date-range activities', () => {
     const page = pageInstance();
     page.setData({
-      periodMode: 'once',
-      onceDate: '2026-11-16',
       startDate: '2026-11-16',
-      customFreq: 'DAILY',
+      endDate: '2026-11-20',
     });
-    const onceRules = defaultRules('SIGNIN');
-    page.buildFrequencyRules(onceRules);
-    assert.equal(onceRules.frequencyType, 'CUSTOM');
-    assert.deepEqual(onceRules.customDates, ['2026-11-16']);
-
-    page.setData({ periodMode: 'custom', customFreq: 'DAILY' });
-    const dailyRules = defaultRules('SIGNIN');
-    dailyRules.customDates = ['2026-01-01'];
-    page.buildFrequencyRules(dailyRules);
-    assert.equal(dailyRules.frequencyType, 'DAILY');
-    assert.equal(dailyRules.customDates, undefined);
+    const rules = defaultRules('CHECKIN');
+    page.buildFrequencyRules(rules);
+    assert.equal(rules.frequencyType, 'DAILY');
+    assert.equal(rules.customDates, undefined);
+    assert.equal(page.syncComputedDays('2026-11-16', '2026-11-20'), 5);
   });
 });

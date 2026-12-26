@@ -1,13 +1,18 @@
-<view class="page safe-bottom article-page">
+<page-meta page-style="{{appThemeStyle}}" />
+<view class="page v4-page v4-light-page v4-secondary-page safe-bottom article-page {{appThemeClass}}">
+  <theme-scene id="appThemeScene" theme-id="{{appThemeId}}" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
+
   <view wx:if="{{loading}}" class="state-card">正在加载…</view>
   <view wx:elif="{{error}}" class="error-banner">{{error}}</view>
   <block wx:else>
-    <view class="hero">
-      <text class="hero-mark">ARTICLE</text>
-      <text class="hero-title">{{title}}</text>
-    </view>
     <view class="content-card">
+      <view class="article-header">
+        <text class="article-label">帮助中心</text>
+        <text class="article-title">{{title}}</text>
+      </view>
       <text class="content">{{content}}</text>
     </view>
   </block>
+  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>
+<app-overlay theme-icons="{{appThemeIcons}}" id="appOverlay" theme-style="{{appThemeStyle}}" />

@@ -1,3 +1,4 @@
+import { DEFAULT_THEME_ICONS } from '../../constants/theme-icons';
 import {
   isAccessExpired,
   mapAudioPlayError,
@@ -22,6 +23,7 @@ function voiceBubbleWidth(ms: number): string {
 
 Component({
   properties: {
+    themeIcons: { type: Object, value: DEFAULT_THEME_ICONS },
     audio: { type: Object, value: {} },
     disabled: { type: Boolean, value: false },
     /** 隐藏「录音」标题，用于正文下方无分区标签的紧凑展示 */

@@ -17,7 +17,7 @@
     "packNpmManually": false,
     "ignoreUploadUnusedFiles": true,
     "compileHotReLoad": false,
-    "urlCheck": false,
+    "urlCheck": true,
     "minifyWXML": true,
     "compileWorklet": false,
     "uploadWithSourceMap": false,
@@ -36,7 +36,8 @@
       ],
       "disablePlugins": [],
       "outputPath": ""
-    }
+    },
+    "ignoreDevUnusedFiles": false
   },
   "condition": {
     "miniprogram": {
@@ -153,9 +154,554 @@
       {
         "value": "**/*.staging.*",
         "type": "glob"
+      },
+      {
+        "type": "file",
+        "value": "assets/peach-soda/celebrate.jpg"
+      },
+      {
+        "type": "file",
+        "value": "assets/peach-soda/cozy.jpg"
+      },
+      {
+        "type": "file",
+        "value": "assets/peach-soda/desk.jpg"
+      },
+      {
+        "type": "file",
+        "value": "assets/peach-soda/garden.jpg"
+      },
+      {
+        "type": "file",
+        "value": "assets/peach-soda/guide.jpg"
+      },
+      {
+        "type": "file",
+        "value": "assets/peach-soda/journal.jpg"
+      },
+      {
+        "type": "file",
+        "value": "assets/peach-soda/nav-circles.webp"
+      },
+      {
+        "type": "file",
+        "value": "assets/peach-soda/nav-mine.webp"
+      },
+      {
+        "type": "file",
+        "value": "assets/peach-soda/post.jpg"
+      },
+      {
+        "type": "file",
+        "value": "assets/peach-soda/shield.jpg"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/activity-b07a8c.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/activity-ff2d78.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/group-b07a8c.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/group-ff2d78.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/group-grow-together-neutral.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/group-grow-together-selected.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/group-peach-soda-neutral.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/group-peach-soda-selected.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/home-b07a8c.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/home-ff2d78.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/template-b07a8c.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/template-ff2d78.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/user-b07a8c.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/user-ff2d78.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/user-grow-together-neutral.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/user-grow-together-selected.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/user-peach-soda-neutral.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/user-peach-soda-selected.svg"
+      },
+      {
+        "type": "folder",
+        "value": ".aliyun"
+      },
+      {
+        "type": "file",
+        "value": "assets/peach-soda/reader.webp"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/grow-together/avatar.webp"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/grow-together/cover.webp"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/grow-together/image.webp"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/peach-soda/avatar.webp"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/peach-soda/cover.webp"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/peach-soda/image.webp"
       }
     ],
-    "include": []
+    "include": [
+      {
+        "value": "assets/cartoon",
+        "type": "folder"
+      },
+      {
+        "value": "assets/theme-icons/grow-together",
+        "type": "folder"
+      },
+      {
+        "value": "assets/tab/group-grow-together-neutral.png",
+        "type": "file"
+      },
+      {
+        "value": "assets/tab/group-grow-together-selected.png",
+        "type": "file"
+      },
+      {
+        "value": "assets/tab/user-grow-together-neutral.png",
+        "type": "file"
+      },
+      {
+        "value": "assets/tab/user-grow-together-selected.png",
+        "type": "file"
+      },
+      {
+        "type": "file",
+        "value": "app.wxss"
+      },
+      {
+        "type": "folder",
+        "value": "styles"
+      },
+      {
+        "type": "folder",
+        "value": "assets/icons"
+      },
+      {
+        "type": "folder",
+        "value": "assets/theme-icons"
+      },
+      {
+        "type": "folder",
+        "value": "assets/login"
+      },
+      {
+        "type": "file",
+        "value": "assets/brand-logo.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/group-apricot-selected.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/group-coral-selected.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/group-iris-selected.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/group-lemon-selected.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/group-lilac-selected.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/group-mint-selected.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/group-oat-selected.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/group-peach-soda-neutral.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/group-peach-soda-selected.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/group-rose-selected.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/group-sage-selected.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/group-sky-selected.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/group-teal-selected.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/group-v4-neutral.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/group-v4-selected.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/user-apricot-selected.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/user-coral-selected.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/user-iris-selected.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/user-lemon-selected.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/user-lilac-selected.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/user-mint-selected.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/user-oat-selected.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/user-peach-soda-neutral.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/user-peach-soda-selected.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/user-rose-selected.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/user-sage-selected.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/user-sky-selected.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/user-teal-selected.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/user-v4-neutral.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/tab/user-v4-selected.png"
+      },
+      {
+        "type": "folder",
+        "value": "assets/peach-soda/stickers"
+      },
+      {
+        "type": "file",
+        "value": "assets/peach-soda/reader.png"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/apricot/avatar.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/apricot/book.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/apricot/cover.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/apricot/image.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/coral/avatar.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/coral/book.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/coral/cover.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/coral/image.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/grow-together/avatar.jpg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/grow-together/book.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/grow-together/cover.jpg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/grow-together/image.jpg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/iris/avatar.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/iris/book.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/iris/cover.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/iris/image.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/lavender/avatar.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/lavender/book.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/lavender/cover.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/lavender/image.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/lemon/avatar.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/lemon/book.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/lemon/cover.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/lemon/image.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/lilac/avatar.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/lilac/book.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/lilac/cover.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/lilac/image.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/mint/avatar.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/mint/book.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/mint/cover.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/mint/image.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/oat/avatar.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/oat/book.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/oat/cover.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/oat/image.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/peach-soda/avatar.jpg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/peach-soda/book.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/peach-soda/cover.jpg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/peach-soda/image.jpg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/rose/avatar.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/rose/book.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/rose/cover.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/rose/image.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/sage/avatar.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/sage/book.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/sage/cover.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/sage/image.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/sky/avatar.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/sky/book.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/sky/cover.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/sky/image.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/teal/avatar.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/teal/book.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/teal/cover.svg"
+      },
+      {
+        "type": "file",
+        "value": "assets/theme-placeholders/teal/image.svg"
+      }
+    ]
   },
   "editorSetting": {}
 }

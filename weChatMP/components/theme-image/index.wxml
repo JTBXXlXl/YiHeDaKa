@@ -1,0 +1,4 @@
+<view class="theme-image custom-class theme-image--{{kind}}" aria-label="{{label || (status === 'ready' ? '图片' : kind === 'avatar' ? '默认头像' : kind === 'cover' ? '默认封面' : kind === 'book' ? '默认书籍封面' : '图片占位')}}">
+  <image wx:if="{{status !== 'ready'}}" class="theme-image-fallback" src="{{fallbackSrc}}" mode="{{fallbackMode}}" aria-hidden="true" />
+  <image wx:if="{{renderSrc && status !== 'error'}}" class="theme-image-content {{status === 'ready' ? 'theme-image-content--ready' : ''}}" src="{{renderSrc}}" data-src="{{renderSrc}}" mode="{{mode}}" bindload="loaded" binderror="failed" />
+</view>

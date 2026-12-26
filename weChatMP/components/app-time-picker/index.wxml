@@ -1,0 +1,11 @@
+<view class="time-trigger" bindtap="open" aria-role="button" aria-label="选择提醒时刻"><text class="time-value">{{value}}</text><text class="time-chevron" aria-hidden="true">›</text></view>
+<app-sheet visible="{{visible}}" bindclose="close">
+  <view class="time-panel">
+    <view class="time-handle" />
+    <view class="time-header"><button class="time-action" bindtap="close">取消</button><text class="time-title">提醒时刻</text><button class="time-action time-action--confirm" bindtap="confirm">确定</button></view>
+    <picker-view class="time-wheel" value="{{draft}}" indicator-style="height:48px;background:rgba(var(--color-primary-rgb,189,166,242),.09);" bindchange="change">
+      <picker-view-column><view wx:for="{{hours}}" wx:key="*this" class="time-item">{{item}} 时</view></picker-view-column>
+      <picker-view-column><view wx:for="{{minutes}}" wx:key="*this" class="time-item">{{item}} 分</view></picker-view-column>
+    </picker-view>
+  </view>
+</app-sheet>

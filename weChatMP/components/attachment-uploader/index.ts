@@ -1,9 +1,12 @@
-import { AppError } from '../../services/http';
+import { DEFAULT_THEME_ICONS } from '../../constants/theme-icons';
+import { showToast } from '../../utils/ui-overlay';
+import { AppError, assertCurrentSession } from '../../services/http';
 import {
   ATTACHMENT_FILE_EXTS,
   DEFAULT_UPLOAD_LIMITS,
   UploadCategory,
   UploadLimits,
+  CreateUploadSessionInput,
   attachmentsReady,
   buildChooseMessageExtensions,
   classifyUploadFile,
@@ -16,6 +19,7 @@ import { putUploadObject, BinaryPutTask } from '../../utils/cos-put';
 import { newIdempotencyKey } from '../../utils/idempotency';
 import { compressForUpload } from '../../utils/media-compress';
 import { newUuid } from '../../utils/uuid';
+import { authStore } from '../../stores/auth';
 
 type ItemStatus = 'queued' | 'creating' | 'uploading' | 'completing' | 'uploaded' | 'failed' | 'canceled';
 
@@ -34,6 +38,9 @@ interface AttachmentItem {
   sessionId: string;
   fileId: string;
   idempotencyKey: string;
+  requestSnapshot?: CreateUploadSessionInput;
+  transferComplete?: boolean;
+  sessionVersion?: number;
 }
 
 const statusLabels: Record<ItemStatus, string> = {
@@ -52,11 +59,13 @@ function errorText(error: unknown): string {
 
 Component({
   properties: {
+    themeIcons: { type: Object, value: DEFAULT_THEME_ICONS },
     activityId: { type: String, value: '' },
     batchId: { type: String, value: '' },
     enableImage: { type: Boolean, value: true },
     enableFile: { type: Boolean, value: true },
     hideToolbar: { type: Boolean, value: false },
+    hideSummary: { type: Boolean, value: false },
     disabled: { type: Boolean, value: false },
     /** 父页通过递增信号触发选图，避免 selectComponent 调方法失败 */
     pickImageSignal: { type: Number, value: 0 },
@@ -152,6 +161,7 @@ Component({
       this.triggerEvent('change', {
         batchId: this.data.batchId,
         ready,
+        summary: items.length ? `${ready ? '全部附件已上传完成' : '存在未完成附件时不能提交'} · 已用 ${formatBytes(used)} / ${this.properties.maxTotalMb} MB` : '',
         items: items.map((item) => ({
           localId: item.localId,
           sessionId: item.sessionId || null,
@@ -188,7 +198,7 @@ Component({
       if (this.properties.disabled || !this.properties.activityId) return;
       const remain = this.currentLimits().maxImageCount - this.data.items.filter((item) => item.category === 'IMAGE' && item.status !== 'canceled').length;
       if (remain <= 0) {
-        wx.showToast({ title: '图片数量已达上限', icon: 'none' });
+        showToast({ title: '图片数量已达上限', icon: 'none' });
         return;
       }
       wx.chooseMedia({
@@ -215,7 +225,7 @@ Component({
         this.data.items.filter((item) => item.category !== 'IMAGE' && item.status !== 'canceled')
           .length;
       if (remain <= 0) {
-        wx.showToast({ title: '文件数量已达上限', icon: 'none' });
+        showToast({ title: '文件数量已达上限', icon: 'none' });
         return;
       }
       wx.chooseMessageFile({
@@ -238,7 +248,7 @@ Component({
     onChooseFileFail(error: WechatMiniprogram.GeneralCallbackResult) {
       const msg = error?.errMsg || '';
       if (/cancel|取消/i.test(msg)) return;
-      wx.showToast({ title: '无法打开文件选择', icon: 'none' });
+      showToast({ title: '无法打开文件选择', icon: 'none' });
     },
 
     async enqueueFiles(files: Array<{ path: string; name: string; size: number; mimeHint?: string }>) {
@@ -259,15 +269,15 @@ Component({
           }
         }
         if (!classified) {
-          wx.showToast({ title: `${file.name} 类型不支持`, icon: 'none' });
+          showToast({ title: `${file.name} 类型不支持`, icon: 'none' });
           continue;
         }
         if (classified.category === 'IMAGE' && !this.properties.enableImage) {
-          wx.showToast({ title: '当前不允许上传图片', icon: 'none' });
+          showToast({ title: '当前不允许上传图片', icon: 'none' });
           continue;
         }
         if (classified.category !== 'IMAGE' && !this.properties.enableFile) {
-          wx.showToast({ title: '当前不允许上传文件', icon: 'none' });
+          showToast({ title: '当前不允许上传文件', icon: 'none' });
           continue;
         }
         const error = validateAttachmentSelection({
@@ -276,7 +286,7 @@ Component({
           limits,
         });
         if (error) {
-          wx.showToast({ title: error, icon: 'none' });
+          showToast({ title: error, icon: 'none' });
           continue;
         }
         nextItems.push({
@@ -327,65 +337,67 @@ Component({
       const host = this.hostState();
       const item = this.data.items.find((entry) => entry.localId === localId);
       if (!item || item.status !== 'queued') return;
+      const version = item.sessionVersion ?? authStore.getSessionVersion();
+      const ensureActive = () => {
+        assertCurrentSession(version);
+        const active = this.data.items.find((entry) => entry.localId === localId);
+        if (!active || active.status === 'canceled') throw new AppError('上传已取消', 'UPLOAD_CANCELED');
+      };
+      this.patchItem(localId, { status: 'creating', sessionVersion: version, error: '' });
       try {
-        if (!item.idempotencyKey) {
-          const key = await newIdempotencyKey('upload');
-          this.patchItem(localId, { idempotencyKey: key });
-        }
-        const current = this.data.items.find((entry) => entry.localId === localId);
-        if (!current) return;
-        this.patchItem(localId, { status: 'creating', progress: 5, error: '' });
-        const compressed = await compressForUpload({
-          path: current.tempPath,
-          sizeBytes: current.sizeBytes,
-          nameHint: current.originalName,
-          mimeType: current.mimeType,
-          category: current.category,
-          scene: 'feed',
-        });
-        if (compressed.compressed) {
-          this.patchItem(localId, {
-            tempPath: compressed.path,
-            sizeBytes: compressed.sizeBytes,
-            sizeLabel: formatBytes(compressed.sizeBytes),
-            originalName: compressed.nameHint || current.originalName,
-            mimeType: compressed.mimeType || current.mimeType,
+        ensureActive();
+        if (!item.requestSnapshot) {
+          const compressed = await compressForUpload({
+            path: item.tempPath, sizeBytes: item.sizeBytes, nameHint: item.originalName,
+            mimeType: item.mimeType, category: item.category, scene: 'feed',
           });
-        }
-        const ready = this.data.items.find((entry) => entry.localId === localId) || {
-          ...current,
-          tempPath: compressed.path,
-          sizeBytes: compressed.sizeBytes,
-          originalName: compressed.nameHint || current.originalName,
-          mimeType: compressed.mimeType || current.mimeType,
-        };
-        this.patchItem(localId, { status: 'creating', progress: 8 });
-        const session = await uploadService.createSession(
-          {
+          ensureActive();
+          const requestSnapshot: CreateUploadSessionInput = {
             activityId: this.properties.activityId,
             batchId: this.properties.batchId || this.data.batchId,
-            category: ready.category,
-            originalName: ready.originalName,
-            mimeType: ready.mimeType,
-            sizeBytes: ready.sizeBytes,
-          },
-          current.idempotencyKey || (await newIdempotencyKey('upload')),
-        );
-        if (!session.grant) throw new AppError('未返回上传凭证，请重试', 'UPLOAD_GRANT_INVALID');
-        if (Date.parse(session.expiresAt) <= Date.now()) {
-          throw new AppError('上传凭证已过期，请重试', 'UPLOAD_EXPIRED');
+            category: item.category,
+            originalName: compressed.nameHint || item.originalName,
+            mimeType: compressed.mimeType || item.mimeType,
+            sizeBytes: compressed.sizeBytes,
+          };
+          this.patchItem(localId, {
+            requestSnapshot, tempPath: compressed.path, sizeBytes: compressed.sizeBytes,
+            sizeLabel: formatBytes(compressed.sizeBytes), originalName: requestSnapshot.originalName,
+            mimeType: requestSnapshot.mimeType,
+          });
         }
-        this.patchItem(localId, { sessionId: session.id, status: 'uploading', progress: 35 });
-        const putTask = await putUploadObject({
-          grant: session.grant,
-          filePath: ready.tempPath,
-          mimeType: ready.mimeType,
-        });
-        host.putTasks[localId] = putTask;
-        await putTask.promise;
-        delete host.putTasks[localId];
+        if (!item.idempotencyKey) {
+          const key = await newIdempotencyKey('upload');
+          ensureActive();
+          this.patchItem(localId, { idempotencyKey: key });
+        }
+        const ready = this.data.items.find((entry) => entry.localId === localId)!;
+        let sessionId = ready.sessionId;
+        // A lost complete response must never cause another PUT or a new session.
+        if (!ready.transferComplete) {
+          const session = await uploadService.createSession(ready.requestSnapshot!, ready.idempotencyKey);
+          ensureActive();
+          sessionId = session.id;
+          this.patchItem(localId, { sessionId });
+          if (session.status === 'UPLOADED') {
+            this.patchItem(localId, { transferComplete: true });
+          } else {
+            if (session.status !== 'PENDING') throw new AppError('上传会话不可继续，请移除后重新选择', 'UPLOAD_EXPIRED');
+            if (!session.grant) throw new AppError('未返回上传凭证，请重试', 'UPLOAD_GRANT_INVALID');
+            if (Date.parse(session.expiresAt) <= Date.now()) throw new AppError('上传凭证已过期，请移除后重新选择', 'UPLOAD_EXPIRED');
+            this.patchItem(localId, { status: 'uploading', progress: 35 });
+            const putTask = await putUploadObject({ grant: session.grant, filePath: ready.tempPath, mimeType: ready.mimeType });
+            ensureActive();
+            host.putTasks[localId] = putTask;
+            await putTask.promise;
+            delete host.putTasks[localId];
+            ensureActive();
+            this.patchItem(localId, { transferComplete: true });
+          }
+        }
         this.patchItem(localId, { status: 'completing', progress: 85 });
-        const completed = await uploadService.complete(session.id);
+        const completed = await uploadService.complete(sessionId);
+        ensureActive();
         this.patchItem(localId, {
           status: 'uploaded',
           progress: 100,
@@ -398,14 +410,9 @@ Component({
           this.patchItem(localId, { status: 'canceled', progress: 0, error: '' });
           return;
         }
-        const expired = error instanceof AppError && (error.code === 'UPLOAD_EXPIRED' || /过期|凭证/.test(error.message));
-        this.patchItem(localId, {
-          status: 'failed',
-          progress: 0,
-          error: errorText(error),
-          idempotencyKey: expired ? '' : this.data.items.find((entry) => entry.localId === localId)?.idempotencyKey || '',
-          sessionId: expired ? '' : this.data.items.find((entry) => entry.localId === localId)?.sessionId || '',
-        });
+        // Keep the key, request snapshot and session even for expiry/conflict messages.
+        // Only an explicit remove/reselection starts a different upload intent.
+        this.patchItem(localId, { status: 'failed', progress: 0, error: errorText(error) });
       }
     },
 

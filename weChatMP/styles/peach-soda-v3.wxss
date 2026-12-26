@@ -1,0 +1,1311 @@
+/* Approved V3: compact typography and peach-only presentation.
+ * Every selector requires the exact theme id. Never add unscoped rules here.
+ * No field visibility, validation, permissions or business behavior is changed. */
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] {
+  font-size: 28rpx;
+  line-height: 1.6;
+  color: #49343D;
+  background: #FFF5F7;
+  --color-text: #49343D;
+  --color-text-secondary: #826972;
+  --color-text-tertiary: #927780;
+  --color-control-border: #E7B8C4;
+  --color-button-text: #A34462;
+  --color-button-surface: #FFB7C5;
+  --color-button-pressed: #F5A8B8;
+  --color-accent-soft: #E8F8F4;
+  --shadow-card: 0 6rpx 20rpx rgba(163, 68, 98, .06);
+  --radius-sm: 20rpx;
+  --radius-md: 28rpx;
+  --radius-lg: 32rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].profile-page {
+  padding-bottom: calc(172rpx + env(safe-area-inset-bottom));
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .cartoon-page-tail {
+  display: none;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .custom-nav {
+  background: #FFF5F7;
+  border-bottom: 0;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .custom-nav-title {
+  color: #A34462;
+  font-size: 36rpx;
+  font-weight: 500;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .card,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .form-card,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .settings-card,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .edit-card,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .compose-card,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .content-module,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .content-card,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .list-card,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .board-card,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .guide-card,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .detail-card,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .result-card,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .identity-card,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .profile-module,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .section-module,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .info-card,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .state-card,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .state-block,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .state-module,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .legal-module,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .agreement-body,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .feed-empty-card {
+  box-sizing: border-box;
+  padding: 28rpx;
+  margin-bottom: 24rpx;
+  border: 1rpx solid #F5C4CE;
+  border-radius: 28rpx;
+  background: #FFFFFF;
+  box-shadow: 0 6rpx 20rpx rgba(163, 68, 98, .06);
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .page-title,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .hero-title,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .agreement-title,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .preview-name,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .profile-name,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .identity-name,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .diary-title,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .activity-overview-title {
+  font-size: 36rpx;
+  line-height: 52rpx;
+  color: #A34462;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .section-title,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .section-label,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .module-title,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .mine-title,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .recommend-title,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .menu-module-title,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .card-lead,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .board-title,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .list-title,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .sample-title,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .step-title,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .agreement-heading,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .inline-label,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .join-title,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .danger-explainer-title,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .restore-title,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .result-title,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .interaction-empty-title {
+  font-size: 32rpx;
+  line-height: 48rpx;
+  color: #49343D;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .menu-title,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .legal-title,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .item-title,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .article-title,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .plan-name,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .task-title,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .rule-title,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .switch-title,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .option-title,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .link-title,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .pick-title,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .preview-title,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .book-title,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .existing-name,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .cmt-name,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .feed-name,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .record-management-title,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .section-entry-title,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .share-title,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .invite-title,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .member-name,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .board-name {
+  font-size: 28rpx;
+  line-height: 44rpx;
+  font-weight: 500;
+  color: #49343D;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .field-label,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .setting-label,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .inline-heading,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .info-label,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .info-value,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .status-text,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .picker-value,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .date-range-label,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .date-range-value,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .weekday-chip-label,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .option-chip,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .legal-copy,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .field-control,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .text-input,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .title-input,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .compose-title,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .compose-text,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .text-control,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .reason-control,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .search-input,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .search-field,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .content,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .entity-description,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .profile-desc,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .activity-description-text,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .step-body,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .agreement-paragraph,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .inbox-summary,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .cmt-body,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .feed-summary,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .danger-explainer-body,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .phone-hint,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .restore-desc {
+  font-size: 28rpx;
+  line-height: 46rpx;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .field-help,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .field-hint,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .field-note,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .menu-desc,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .item-desc,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .item-status,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .info-value--muted,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .module-sub,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .hero-sub,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .profile-owner,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .profile-meta-item,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .profile-time,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .identity-caption,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .plan-meta,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .task-meta,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .rule-meta,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .file-detail,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .file-meta,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .existing-type,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .preview-sub,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .pick-desc,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .book-hint,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .inbox-meta,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .inbox-stats,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .inbox-load-hint,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .cmt-time,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .cmt-meta,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .feed-time,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .feed-date,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .feed-hint,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .feed-review,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .record-management-description,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .agreement-meta,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .theme-category-description,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .theme-option-meta,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .preview-eyebrow,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .sample-caption,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .themes-count,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .status-label,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .delivery-item,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .switch-desc,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .state-desc,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .state-text,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .module-state-text,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .notice,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .notice-banner,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .danger-tag,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .edit-hint,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .text-count,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .compose-count,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .toolbar-meta,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .toolbar-count,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .attachment-summary {
+  font-size: 24rpx;
+  line-height: 38rpx;
+  font-weight: 400;
+  color: #826972;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .section-heading,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .section-header,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .module-header,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .card-head,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .mine-header,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .recommend-header {
+  gap: 16rpx;
+  margin-bottom: 20rpx;
+  min-height: 48rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .field,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .field-block,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .date-range-row {
+  margin-top: 24rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .field--first {
+  margin-top: 0;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .field-label {
+  display: block;
+  margin-bottom: 12rpx;
+  color: #49343D;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] input.field-control,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] input.title-input,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] input.compose-title,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .picker-control,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .date-range-control,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .plan-select-trigger {
+  min-height: 88rpx;
+  height: 88rpx;
+  padding: 0 24rpx;
+  border: 1rpx solid #E7B8C4;
+  border-radius: 20rpx;
+  background: #FFFBFC;
+  color: #49343D;
+  font-size: 28rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] input.field-control,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] input.title-input,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] input.compose-title {
+  line-height: normal;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] textarea.field-control,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] textarea.text-input,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] textarea.compose-text,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .text-control,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .reason-control,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .description-control,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .bio-control {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 208rpx;
+  padding: 20rpx 24rpx;
+  border: 1rpx solid #E7B8C4;
+  border-radius: 20rpx;
+  background: #FFFBFC;
+  color: #49343D;
+  font-size: 28rpx;
+  line-height: 46rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .primary-button,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .create-submit,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .create-action,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .guide-primary,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .phone-btn--accent,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .poster-save,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .share-action--primary,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .checkin-action,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .plan-confirm,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .save-button,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .theme-apply,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .login-button,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .gate-action,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .login-action,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .submit-action,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .exit-action,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .soft-btn,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .app-action--approve,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .action-chip--accent {
+  box-sizing: border-box;
+  min-height: 88rpx;
+  padding: 20rpx 28rpx;
+  border: 1rpx solid #F5C4CE;
+  border-radius: 999rpx;
+  background: #FFB7C5;
+  color: #A34462;
+  box-shadow: 0 4rpx 12rpx rgba(163, 68, 98, .08);
+  font-size: 28rpx;
+  font-weight: 500;
+  line-height: 44rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .primary-button text,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .login-action-label,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .exit-action-label,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .action-chip--accent .action-chip-label {
+  color: #A34462;
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .secondary-button,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .outline-button,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .phone-btn--ghost,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .guide-skip,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .login-cancel {
+  min-height: 88rpx;
+  border: 1rpx solid #F5C4CE;
+  border-radius: 999rpx;
+  background: #FFFFFF;
+  color: #A34462;
+  box-shadow: none;
+  font-size: 28rpx;
+  font-weight: 400;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] button[disabled],
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .login-action--disabled,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .exit-action--busy {
+  color: #927780;
+  background: #F0E4E8;
+  border-color: #E8D0D6;
+  box-shadow: none;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] button[disabled] text,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .login-action--disabled .login-action-label,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .exit-action--busy .exit-action-label {
+  color: #927780;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .primary-button:active,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .save-button:active,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .theme-apply:active,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .login-action--pressed {
+  background: #F5A8B8;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .submit-dock,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .action-dock,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .theme-dock {
+  background: #FFF5F7;
+  border-top: 1rpx solid #F5C4CE;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .menu-icon,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .legal-icon,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .link-icon,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .option-icon,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .section-edit-icon,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .section-entry-arrow,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .pick-icon {
+  width: 36rpx;
+  height: 36rpx;
+  flex-shrink: 0;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .menu-chevron,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .legal-chevron,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .identity-chevron,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .rule-chevron,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .picker-chevron,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .chevron,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .row-chevron {
+  width: 28rpx;
+  height: 28rpx;
+  flex-shrink: 0;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .stat-icon,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .feed-stat-icon,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .compose-tool-icon {
+  width: 32rpx;
+  height: 32rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .section-action,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .section-edit,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .section-add,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .text-action,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .inbox-text-action,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .module-more,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .action-chip,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .app-action {
+  font-size: 24rpx;
+  line-height: 38rpx;
+  font-weight: 500;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .field-control:focus,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .text-input:focus,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .compose-text:focus {
+  border-color: #C45C78;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .state-card,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .state-block,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .state-module {
+  min-height: 240rpx;
+  gap: 16rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .state-title,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .empty-title {
+  font-size: 30rpx;
+  font-weight: 500;
+  line-height: 46rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .state-icon,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .empty-icon {
+  width: 64rpx;
+  height: 64rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .status-pill--ok,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .task-status--PUBLISHED,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .role-chip,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .sample-tag,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .inline-badge {
+  background: #E8F8F4;
+  color: #287563;
+  border-color: #C3E9DF;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .phone-btn--danger,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .bulk-delete-btn,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .action-chip--danger,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .record-delete,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .app-action--reject {
+  color: var(--color-danger);
+  border-color: #ECC1CB;
+  background: #FFF7F9;
+  box-shadow: none;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .error,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .error-text,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .inline-error,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .state-desc--error,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .module-state-text--error,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .status-error,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .notice--error,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .login-error {
+  color: var(--color-danger);
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .notice--ok,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .notice--success {
+  color: var(--color-success);
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .mine-module,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .recommend-module {
+  position: relative;
+  padding: 24rpx;
+  margin: 0 0 24rpx;
+  border: 1rpx solid #F5C4CE;
+  border-radius: 28rpx;
+  background: #FFFFFF;
+  box-shadow: 0 6rpx 20rpx rgba(163, 68, 98, .06);
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .mine-header-actions {
+  gap: 8rpx;
+  flex-shrink: 0;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .mine-create {
+  min-height: 64rpx;
+  padding: 0 12rpx;
+  border-radius: 999rpx;
+  background: #E8F8F4;
+  border: 1rpx solid #C3E9DF;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .mine-create-label {
+  font-size: 22rpx;
+  color: #287563;
+  font-weight: 500;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .mine-create-icon {
+  width: 24rpx;
+  height: 24rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .mine-all-text,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .recommend-more-text {
+  font-size: 24rpx;
+  color: #826972;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .mine-grid {
+  gap: 0 12rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .mine-item {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .mine-name-text {
+  font-size: 24rpx;
+  line-height: 36rpx;
+  font-weight: 500;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .mine-meta {
+  font-size: 22rpx;
+  line-height: 34rpx;
+  color: #826972;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .mine-scroll {
+  height: 320rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .recommend-list {
+  gap: 16rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .recommend-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  height: auto;
+  min-height: 212rpx;
+  padding: 20rpx 16rpx;
+  border: 1rpx solid #F5C4CE;
+  border-radius: 24rpx;
+  background: #FFFFFF;
+  box-shadow: 0 4rpx 12rpx rgba(163, 68, 98, .04);
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .recommend-cover-wrap {
+  width: 112rpx;
+  height: 150rpx;
+  flex: 0 0 112rpx;
+  margin: 0;
+  border: 1rpx solid #F5C4CE;
+  border-radius: 18rpx;
+  overflow: hidden;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .recommend-cover {
+  width: 100%;
+  height: 100%;
+  border-radius: 16rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .recommend-body {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .recommend-name {
+  font-size: 28rpx;
+  font-weight: 500;
+  line-height: 42rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .recommend-desc,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .recommend-owner-name,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .recommend-members {
+  font-size: 22rpx;
+  line-height: 34rpx;
+  color: #826972;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .recommend-tags {
+  margin-top: 4rpx;
+  gap: 6rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .recommend-tag {
+  padding: 2rpx 10rpx;
+  font-size: 20rpx;
+  line-height: 28rpx;
+  border-radius: 999rpx;
+  background: #E8F8F4;
+  color: #287563;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .recommend-join {
+  align-self: center;
+  flex: 0 0 88rpx;
+  min-width: 88rpx;
+  min-height: 88rpx;
+  height: auto;
+  padding: 0 8rpx;
+  border: 0;
+  border-radius: 999rpx;
+  background: transparent;
+  color: #287563;
+  font-size: 22rpx;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .recommend-join:active {
+  background: #E8F8F4;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .recommend-join {
+  position: relative;
+  z-index: 0;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .recommend-join::before {
+  content: '';
+  position: absolute;
+  top: 20rpx;
+  right: 0;
+  bottom: 20rpx;
+  left: 0;
+  z-index: -1;
+  border: 1rpx solid #C3E9DF;
+  border-radius: 999rpx;
+  background: #E8F8F4;
+  pointer-events: none;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .recommend-stickers {
+  display: block;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].profile-page .identity-card {
+  margin-top: 16rpx;
+  padding: 24rpx;
+  min-height: 160rpx;
+  border-radius: 32rpx;
+  background: #FFFFFF;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].profile-page .identity-row {
+  min-height: 112rpx;
+  gap: 20rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].profile-page .avatar {
+  width: 104rpx;
+  min-width: 104rpx;
+  height: 104rpx;
+  flex: 0 0 104rpx;
+  border: 1rpx solid #F5C4CE;
+  border-radius: 50%;
+  font-size: 36rpx;
+  background: #FFE8EE;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].profile-page .identity-name {
+  font-size: 32rpx;
+  line-height: 48rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].profile-page .menu-module {
+  padding: 24rpx;
+  border: 1rpx solid #F5C4CE;
+  border-radius: 28rpx;
+  background: #FFFFFF;
+  box-shadow: 0 6rpx 20rpx rgba(163, 68, 98, .06);
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].profile-page .menu-header {
+  margin-bottom: 8rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].profile-page .menu-list {
+  gap: 0;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].profile-page .menu-row,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].profile-page .share-button {
+  box-sizing: border-box;
+  min-height: 100rpx;
+  margin: 0;
+  padding: 14rpx 0;
+  gap: 20rpx;
+  border: 0;
+  border-bottom: 1rpx dashed #F0D9E0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].profile-page .menu-row:last-child,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].profile-page .share-button {
+  border-bottom: 0;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].profile-page .menu-icon-wrap {
+  width: 56rpx;
+  height: 56rpx;
+  flex: 0 0 56rpx;
+  border: 0;
+  border-radius: 50%;
+  background: #E8F8F4;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].profile-page .menu-title {
+  font-size: 28rpx;
+  line-height: 44rpx;
+  font-weight: 400;
+  color: #A34462;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].profile-page .theme-menu-symbol {
+  grid-template-columns: repeat(2, 12rpx);
+  gap: 4rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].profile-page .theme-menu-symbol view {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 4rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].profile-page .logout-button {
+  min-height: 88rpx;
+  border: 1rpx solid #F5C4CE;
+  border-radius: 999rpx;
+  font-size: 28rpx;
+  font-weight: 400;
+  color: #A34462;
+  background: #FFFFFF;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].profile-edit-page .avatar-pick {
+  min-height: 120rpx;
+  border-radius: 20rpx;
+  background: #FFF7F9;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].profile-edit-page .avatar-image {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 50%;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .info-row,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .setting-row,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .switch-row,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .rule-row,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .article-row,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .legal-row,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .item-row,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .member-row,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .inbox-row,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .option-row,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .link-row {
+  min-height: 88rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .info-row {
+  padding-top: 16rpx;
+  padding-bottom: 16rpx;
+  border-bottom-color: #F5DCE3;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .inbox-row,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .item-row,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .rule-row,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .legal-row,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .article-row {
+  padding-top: 20rpx;
+  padding-bottom: 20rpx;
+  border-bottom-color: #F5DCE3;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .plan-row,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .task-row,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .feed-row,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .pick-row,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .preview-row,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .existing-attachment,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .file-row,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .record-management {
+  border-color: #F5C4CE;
+  border-radius: 24rpx;
+  background: #FFFFFF;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .task-row,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .plan-row {
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .field-counter,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .text-count,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .compose-count {
+  margin-top: 8rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .date-badge {
+  border: 0;
+  border-radius: 20rpx;
+  background: #FFE8EE;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .date-month {
+  font-size: 22rpx;
+  color: #A34462;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .date-day {
+  font-size: 36rpx;
+  color: #A34462;
+  font-weight: 500;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .overview-metric-number {
+  font-size: 40rpx;
+  line-height: 56rpx;
+  color: #A34462;
+  font-weight: 500;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .feed-tab,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .theme-category-name,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .theme-option-name,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .share-mode-title,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .plan-option-name,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .picker-item {
+  font-size: 28rpx;
+  font-weight: 400;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .theme-category--selected,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .theme-option--selected {
+  border-color: #C45C78;
+  background: #FFF5F7;
+  box-shadow: 0 0 0 1rpx #FFB7C5;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .theme-preview--peach-soda .preview-cartoon-art {
+  height: 160rpx;
+  max-height: 160rpx;
+  object-fit: contain;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .theme-dock {
+  padding-top: 20rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].login-page .login-brand {
+  margin: 24rpx auto 40rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].login-page .brand-logo {
+  width: 176rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].login-page .login-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].login-page .login-actions {
+  margin-top: 32rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].login-page .legal-copy {
+  font-size: 24rpx;
+  line-height: 38rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].guide-page .guide-card {
+  padding: 32rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].guide-page .step-body {
+  margin-top: 20rpx;
+  line-height: 48rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].agreement-page .agreement-body {
+  padding: 28rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].agreement-page .agreement-heading {
+  margin-top: 32rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].agreement-page .agreement-paragraph {
+  line-height: 48rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].checkin-detail-page .record-tools {
+  display: flex;
+  gap: 8rpx;
+  flex-shrink: 0;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].checkin-detail-page .section-action {
+  position: static;
+  top: auto;
+  right: auto;
+  min-width: 88rpx;
+  min-height: 88rpx;
+  padding: 0 8rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].checkin-detail-page .section-action-text {
+  font-size: 24rpx;
+  font-weight: 400;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .record-management {
+  padding: 24rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class] .record-management .record-delete {
+  min-height: 88rpx;
+  font-size: 24rpx;
+  border-radius: 20rpx;
+}
+
+/* Visual acceptance: compact thumbnails for 1–3 circles, four across when full. */
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .mine-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 12rpx;
+}
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .mine-grid .mine-item {
+  grid-column: span 4;
+  min-width: 0;
+}
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .recommend-body {
+  display: grid;
+  height: auto;
+  min-height: 0;
+  align-content: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 8rpx;
+  row-gap: 4rpx;
+}
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .recommend-name,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .recommend-tags,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .recommend-desc {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .recommend-owner,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .recommend-footer {
+  align-self: center;
+  margin-top: 0;
+  padding-top: 0;
+  min-height: 32rpx;
+}
+
+/* Native all-page acceptance fixes. Presentation only, peach id required. */
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .mine-grid .mine-item:only-child {
+  grid-column: span 4;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .mine-grid .mine-item:first-child:nth-last-child(2),
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .mine-grid .mine-item:last-child:nth-child(2) {
+  grid-column: span 4;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .mine-grid .mine-item:first-child:nth-last-child(4),
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .mine-grid .mine-item:nth-child(2):nth-last-child(3),
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .mine-grid .mine-item:nth-child(3):nth-last-child(2),
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].circles-page .mine-grid .mine-item:last-child:nth-child(4) {
+  grid-column: span 3;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].account-page .info-list,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].notify-page .status-block,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].notify-page .setting-row,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].notify-page .rule-row,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].notify-page .delivery-item {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].account-page .info-list {
+  padding: 0;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].account-page .danger-explainer {
+  background: #FFF2F5;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].notify-page .status-block {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  padding: 0;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].notify-page .status-text {
+  margin-top: 0;
+  color: #A34462;
+  font-size: 28rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].notify-page .status-error {
+  flex-basis: 100%;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].inbox-page .inbox-row {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].inbox-page .inbox-row + .inbox-row {
+  border-top: 1rpx solid #F5DCE3;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].inbox-page .inbox-kind {
+  color: #49343D;
+  font-weight: 500;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].inbox-page .inbox-row--unread .inbox-kind {
+  color: #A34462;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].login-page {
+  display: block;
+  padding-top: 32rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].login-page .login-brand {
+  width: 320rpx;
+  height: 280rpx;
+  min-height: 0;
+  margin: 48rpx auto;
+  flex: none;
+  background: transparent;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].login-page .brand-logo {
+  visibility: visible;
+  width: 320rpx;
+  max-width: 100%;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].guide-page .guide-content {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].guide-page .step-body {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].ops-list .action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].ops-list .action-chip {
+  box-sizing: border-box;
+  flex: 1 1 0%;
+  min-width: 0;
+  min-height: 88rpx;
+  padding: 16rpx 12rpx;
+  border-radius: 999rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].ops-list .item-head {
+  flex-wrap: wrap;
+  gap: 8rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].plan-create-page .date-range-control .picker-value,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].plan-detail-page .date-range-control .picker-value {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 24rpx;
+  line-height: 38rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].plan-create-page .date-range-control--end,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].plan-detail-page .date-range-control--end {
+  position: relative;
+  padding-right: 68rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].plan-create-page .date-range-control--end .date-clear,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].plan-detail-page .date-range-control--end .date-clear {
+  position: absolute;
+  top: 50%;
+  right: 12rpx;
+  transform: translateY(-50%);
+  margin: 0;
+  font-size: 22rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].plan-detail-page .date-range-pickers {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].plan-detail-page .date-range-field {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  min-height: 88rpx;
+  margin-top: 16rpx;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].plan-detail-page .plan-date-label {
+  flex: 0 0 112rpx;
+  white-space: nowrap;
+  font-size: 24rpx;
+  line-height: 38rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].plan-detail-page .date-range-field .date-range-control {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].plan-list-page .plan-summary .overview-card {
+  margin-bottom: 0;
+  padding: 16rpx 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].plan-list-page .plan-panel {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].detail-page .info-label {
+  flex: 0 0 112rpx;
+  min-width: 112rpx;
+  white-space: nowrap;
+  font-size: 26rpx;
+  line-height: 42rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].detail-page .info-time-range {
+  min-width: 0;
+  font-size: 24rpx;
+  line-height: 42rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].search-page .result-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  min-height: 0;
+  padding: 20rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].search-page .result-main {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  gap: 16rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].search-page .result-cover-wrap {
+  width: 88rpx;
+  height: 120rpx;
+  flex: 0 0 88rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].search-page .result-body {
+  height: auto;
+  min-height: 0;
+  min-width: 0;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].search-page .result-actions {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].search-page .result-chip {
+  min-width: 88rpx;
+  min-height: 88rpx;
+  padding: 0 12rpx;
+  border-radius: 999rpx;
+  font-size: 24rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].search-page .result-owner {
+  flex-wrap: wrap;
+  margin-top: 8rpx;
+  padding: 0;
+  gap: 6rpx;
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].search-page .result-members {
+  margin-left: 0;
+}
+
+/* Exiting or ending a group/plan is distinct from saving a personal reminder. */
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].group-detail-page .exit-action,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].plan-detail-page .exit-action {
+  color: var(--color-danger);
+  background: #FFF2F5;
+  border: 1rpx solid #ECC1CB;
+  box-shadow: none;
+}
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].group-detail-page .exit-action text,
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].plan-detail-page .exit-action text {
+  color: var(--color-danger);
+}
+
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].search-page .result-chip--accent {
+  position: relative;
+  z-index: 0;
+  border: 0;
+  background: transparent;
+}
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].search-page .result-chip--accent .result-chip-label {
+  color: #287563;
+}
+.page.v4-page.v4-light-page.cartoon-theme.cartoon-theme--peach-soda[class].search-page .result-chip--accent::before {
+  content: '';
+  position: absolute;
+  top: 20rpx;
+  right: 0;
+  bottom: 20rpx;
+  left: 0;
+  z-index: -1;
+  border: 1rpx solid #C3E9DF;
+  border-radius: 999rpx;
+  background: #E8F8F4;
+  pointer-events: none;
+}
+
+

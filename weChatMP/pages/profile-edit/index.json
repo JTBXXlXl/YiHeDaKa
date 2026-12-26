@@ -1,4 +1,6 @@
 {
   "navigationBarTitleText": "个人信息",
-  "usingComponents": {}
+  "usingComponents": {},
+  "navigationBarBackgroundColor": "#F7F8FC",
+  "backgroundColor": "#F7F8FC"
 }

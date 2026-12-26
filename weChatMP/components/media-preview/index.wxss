@@ -1,0 +1,10 @@
+:host { display:block; width:var(--size-media-preview, 144rpx); height:var(--size-media-preview, 144rpx); flex-shrink:0; }
+.media-frame { position:relative; width:100%; height:100%; overflow:hidden; box-sizing:border-box; border:1rpx solid var(--color-media-border, #e5dfed); border-radius:var(--radius-media-preview, 20rpx); background:var(--color-media-surface, #f5f3f9); }
+.media-fallback { position:absolute; top:0; right:0; bottom:0; left:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8rpx; }
+.media-glyph { display:block; width:var(--size-media-glyph, 44rpx); height:var(--size-media-glyph, 44rpx); flex-shrink:0; }
+.media-art { display:block; width:100%; height:100%; min-height:0; flex:1; }
+.media-caption { max-width:100%; color:var(--color-media-caption, #736B80); font-size:22rpx; line-height:30rpx; }
+.media-image { position:absolute; top:0; left:0; display:block; width:100%; height:100%; opacity:0; }
+.media-image--ready { opacity:1; }
+.media-frame--ready { border-color:rgba(37,38,59,.06); background:var(--color-media-surface, #f5f3f9); }
+.media-loading { width:32rpx; height:3rpx; margin-top:4rpx; border-radius:3rpx; background:var(--color-media-loading, #C9B7E0); }

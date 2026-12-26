@@ -1,13 +1,14 @@
 {
-  "startedAt": "2026-12-02T00:42:42.430Z",
+  "startedAt": "2026-12-21T05:29:43.384Z",
   "mode": "simulator",
   "note": "真机需扫码；当前 localApiOverride=127.0.0.1，手机无法直连本机 API，除非改为局域网 IP。",
   "fixtures": {
-    "groupId": "4caa98dc-b4e2-4c9a-83b0-5b49b4c220f3",
-    "planId": "23c5c2f7-f453-44d7-8c1b-a84663cd8202",
-    "activityId": "cef827d9-1b64-43b0-948d-0e85554df86e",
-    "checkinId": "55f3b8f1-2540-4e11-943e-4ef69f7c2053",
-    "userId": "a0f42f45-30e1-415e-b96b-43337d1acd61",
+    "groupId": "1f55d744-89c2-43e3-beab-71009fb21d7f",
+    "planId": "1d35423f-7cd3-4ca0-9781-f3f926538441",
+    "activityId": "34d2fa9b-fe15-4d64-a069-bdf4e7b143fc",
+    "signinActivityId": "",
+    "checkinId": "79b69814-f474-4683-b10e-1f0fe9695214",
+    "userId": "f7a40235-7033-4f51-94c5-a30543c63287",
     "helpArticleId": null
   },
   "results": [
@@ -17,7 +18,7 @@
       "scope": "visible",
       "status": "PASS",
       "actual": "pages/login/index",
-      "ms": 6647
+      "ms": 54223
     },
     {
       "name": "圈子 Tab",
@@ -26,7 +27,7 @@
       "status": "PASS",
       "actual": "pages/circles/index",
       "errorText": "",
-      "ms": 6051
+      "ms": 54491
     },
     {
       "name": "我的 Tab",
@@ -35,7 +36,7 @@
       "status": "PASS",
       "actual": "pages/profile/index",
       "errorText": "",
-      "ms": 6427
+      "ms": 54406
     },
     {
       "name": "资料编辑",
@@ -44,16 +45,25 @@
       "status": "PASS",
       "actual": "pages/profile-edit/index",
       "errorText": "",
-      "ms": 5920
+      "ms": 54370
     },
     {
       "name": "账号与安全",
       "path": "/pages/account/index",
       "scope": "visible",
-      "status": "REDIRECTED",
-      "reason": "被重定向到登录页（会话未生效或守卫拦截）",
-      "actual": "pages/login/index",
-      "ms": 6017
+      "status": "PASS",
+      "actual": "pages/account/index",
+      "errorText": "",
+      "ms": 54372
+    },
+    {
+      "name": "打卡与消息提醒",
+      "path": "/pages/notifications/index",
+      "scope": "visible",
+      "status": "PASS",
+      "actual": "pages/notifications/index",
+      "errorText": "",
+      "ms": 54174
     },
     {
       "name": "帮助中心",
@@ -62,7 +72,7 @@
       "status": "PASS",
       "actual": "pages/help/index",
       "errorText": "",
-      "ms": 6157
+      "ms": 54185
     },
     {
       "name": "帮助文章",
@@ -79,16 +89,17 @@
       "status": "PASS",
       "actual": "pages/legal/index",
       "errorText": "",
-      "ms": 5914
+      "ms": 54435
     },
     {
       "name": "服务协议",
       "path": "/pages/service-agreement/index",
       "scope": "visible",
-      "status": "PASS",
-      "actual": "pages/service-agreement/index",
+      "status": "FAIL",
+      "reason": "期望 pages/service-agreement/index 实际 pages/circles/index",
+      "actual": "pages/circles/index",
       "errorText": "",
-      "ms": 5884
+      "ms": 17204
     },
     {
       "name": "隐私政策",
@@ -97,7 +108,7 @@
       "status": "PASS",
       "actual": "pages/privacy-policy/index",
       "errorText": "",
-      "ms": 5813
+      "ms": 1448
     },
     {
       "name": "新手引导",
@@ -106,7 +117,7 @@
       "status": "PASS",
       "actual": "pages/onboarding-guide/index",
       "errorText": "",
-      "ms": 5852
+      "ms": 1465
     },
     {
       "name": "站内信",
@@ -115,7 +126,7 @@
       "status": "PASS",
       "actual": "pages/inbox/index",
       "errorText": "",
-      "ms": 6197
+      "ms": 1407
     },
     {
       "name": "我的圈子",
@@ -124,7 +135,7 @@
       "status": "PASS",
       "actual": "pages/my-circles/index",
       "errorText": "",
-      "ms": 5961
+      "ms": 1383
     },
     {
       "name": "创建圈子",
@@ -133,7 +144,7 @@
       "status": "PASS",
       "actual": "pages/group-create/index",
       "errorText": "",
-      "ms": 5912
+      "ms": 1407
     },
     {
       "name": "搜索圈子",
@@ -142,214 +153,225 @@
       "status": "PASS",
       "actual": "pages/group-search/index",
       "errorText": "",
-      "ms": 5904
+      "ms": 1301
     },
     {
       "name": "圈子详情",
-      "path": "/pages/group-detail/index?id=4caa98dc-b4e2-4c9a-83b0-5b49b4c220f3",
+      "path": "/pages/group-detail/index?id=1f55d744-89c2-43e3-beab-71009fb21d7f",
       "scope": "visible",
       "status": "PASS",
       "actual": "pages/group-detail/index",
       "errorText": "",
-      "ms": 5638
+      "ms": 1316
     },
     {
       "name": "圈子管理",
-      "path": "/feature-pages/group-manage/index?id=4caa98dc-b4e2-4c9a-83b0-5b49b4c220f3",
+      "path": "/feature-pages/group-manage/index?id=1f55d744-89c2-43e3-beab-71009fb21d7f",
       "scope": "visible",
       "status": "PASS",
       "actual": "feature-pages/group-manage/index",
       "errorText": "",
-      "ms": 7093
+      "ms": 2502
     },
     {
       "name": "圈子编辑",
-      "path": "/pages/group-edit/index?id=4caa98dc-b4e2-4c9a-83b0-5b49b4c220f3",
+      "path": "/pages/group-edit/index?id=1f55d744-89c2-43e3-beab-71009fb21d7f",
       "scope": "visible",
-      "status": "PASS",
-      "actual": "pages/group-edit/index",
+      "status": "FAIL",
+      "reason": "期望 pages/group-edit/index 实际 pages/onboarding-guide/index",
+      "actual": "pages/onboarding-guide/index",
       "errorText": "",
-      "ms": 6122
+      "ms": 7761
     },
     {
       "name": "计划列表",
-      "path": "/pages/plan-list/index?groupId=4caa98dc-b4e2-4c9a-83b0-5b49b4c220f3",
+      "path": "/pages/plan-list/index?groupId=1f55d744-89c2-43e3-beab-71009fb21d7f",
       "scope": "visible",
       "status": "PASS",
       "actual": "pages/plan-list/index",
       "errorText": "",
-      "ms": 5950
+      "ms": 1211
     },
     {
       "name": "创建计划",
-      "path": "/pages/plan-create/index?groupId=4caa98dc-b4e2-4c9a-83b0-5b49b4c220f3",
+      "path": "/pages/plan-create/index?groupId=1f55d744-89c2-43e3-beab-71009fb21d7f",
       "scope": "visible",
       "status": "PASS",
       "actual": "pages/plan-create/index",
       "errorText": "",
-      "ms": 6044
+      "ms": 1379
     },
     {
       "name": "计划详情",
-      "path": "/pages/plan-detail/index?id=23c5c2f7-f453-44d7-8c1b-a84663cd8202",
+      "path": "/pages/plan-detail/index?id=1d35423f-7cd3-4ca0-9781-f3f926538441",
       "scope": "visible",
       "status": "PASS",
       "actual": "pages/plan-detail/index",
       "errorText": "",
-      "ms": 6601
+      "ms": 1478
     },
     {
       "name": "圈子任务",
-      "path": "/pages/group-tasks/index?groupId=4caa98dc-b4e2-4c9a-83b0-5b49b4c220f3",
+      "path": "/pages/group-tasks/index?groupId=1f55d744-89c2-43e3-beab-71009fb21d7f",
       "scope": "visible",
-      "status": "PASS",
-      "actual": "pages/group-tasks/index",
+      "status": "FAIL",
+      "reason": "期望 pages/group-tasks/index 实际 pages/onboarding-guide/index",
+      "actual": "pages/onboarding-guide/index",
       "errorText": "",
-      "ms": 5840
+      "ms": 12011
     },
     {
       "name": "圈子成员",
-      "path": "/pages/group-members/index?groupId=4caa98dc-b4e2-4c9a-83b0-5b49b4c220f3",
+      "path": "/pages/group-members/index?groupId=1f55d744-89c2-43e3-beab-71009fb21d7f",
       "scope": "visible",
       "status": "PASS",
       "actual": "pages/group-members/index",
       "errorText": "",
-      "ms": 5998
+      "ms": 1080
     },
     {
       "name": "成员打卡",
-      "path": "/pages/member-checkins/index?groupId=4caa98dc-b4e2-4c9a-83b0-5b49b4c220f3&userId=a0f42f45-30e1-415e-b96b-43337d1acd61",
+      "path": "/pages/member-checkins/index?groupId=1f55d744-89c2-43e3-beab-71009fb21d7f&userId=f7a40235-7033-4f51-94c5-a30543c63287",
       "scope": "visible",
       "status": "PASS",
       "actual": "pages/member-checkins/index",
       "errorText": "",
-      "ms": 6415
+      "ms": 1202
     },
     {
       "name": "成员打卡详情",
-      "path": "/pages/member-checkin-detail/index?groupId=4caa98dc-b4e2-4c9a-83b0-5b49b4c220f3&submissionId=55f3b8f1-2540-4e11-943e-4ef69f7c2053",
+      "path": "/pages/member-checkin-detail/index?groupId=1f55d744-89c2-43e3-beab-71009fb21d7f&submissionId=79b69814-f474-4683-b10e-1f0fe9695214",
       "scope": "visible",
       "status": "PASS",
       "actual": "pages/member-checkin-detail/index",
       "errorText": "",
-      "ms": 6158
+      "ms": 1236
     },
     {
-      "name": "创建邀请",
-      "path": "/pages/invite-create/index?type=GROUP&id=4caa98dc-b4e2-4c9a-83b0-5b49b4c220f3",
+      "name": "创建邀请(圈子)",
+      "path": "/pages/invite-create/index?type=GROUP&id=1f55d744-89c2-43e3-beab-71009fb21d7f",
       "scope": "visible",
       "status": "PASS",
       "actual": "pages/invite-create/index",
       "errorText": "",
-      "ms": 5825
+      "ms": 1299
+    },
+    {
+      "name": "创建邀请(活动)",
+      "path": "/pages/invite-create/index?type=ACTIVITY&id=34d2fa9b-fe15-4d64-a069-bdf4e7b143fc",
+      "scope": "visible",
+      "status": "PASS",
+      "actual": "pages/invite-create/index",
+      "errorText": "",
+      "ms": 1510
     },
     {
       "name": "完成榜",
-      "path": "/pages/completion-leaderboard/index?groupId=4caa98dc-b4e2-4c9a-83b0-5b49b4c220f3",
+      "path": "/pages/completion-leaderboard/index?groupId=1f55d744-89c2-43e3-beab-71009fb21d7f",
       "scope": "visible",
       "status": "PASS",
       "actual": "pages/completion-leaderboard/index",
       "errorText": "",
-      "ms": 6022
+      "ms": 1720
     },
     {
       "name": "创建活动",
-      "path": "/feature-pages/activity-create/index?groupId=4caa98dc-b4e2-4c9a-83b0-5b49b4c220f3",
+      "path": "/feature-pages/activity-create/index?groupId=1f55d744-89c2-43e3-beab-71009fb21d7f",
       "scope": "visible",
       "status": "PASS",
       "actual": "feature-pages/activity-create/index",
       "errorText": "",
-      "ms": 6002
+      "ms": 3444
     },
     {
       "name": "活动详情",
-      "path": "/feature-pages/activity-detail/index?id=cef827d9-1b64-43b0-948d-0e85554df86e",
+      "path": "/feature-pages/activity-detail/index?id=34d2fa9b-fe15-4d64-a069-bdf4e7b143fc",
       "scope": "visible",
       "status": "PASS",
       "actual": "feature-pages/activity-detail/index",
       "errorText": "",
-      "ms": 6281
+      "ms": 1264
     },
     {
       "name": "打卡提交",
-      "path": "/feature-pages/checkin-submit/index?activityId=cef827d9-1b64-43b0-948d-0e85554df86e",
+      "path": "/feature-pages/checkin-submit/index?activityId=34d2fa9b-fe15-4d64-a069-bdf4e7b143fc",
       "scope": "visible",
       "status": "PASS",
       "actual": "feature-pages/checkin-submit/index",
       "errorText": "",
-      "ms": 8634
+      "ms": 1764
     },
     {
       "name": "打卡详情",
-      "path": "/feature-pages/checkin-detail/index?id=55f3b8f1-2540-4e11-943e-4ef69f7c2053",
+      "path": "/feature-pages/checkin-detail/index?id=79b69814-f474-4683-b10e-1f0fe9695214",
       "scope": "visible",
       "status": "PASS",
       "actual": "feature-pages/checkin-detail/index",
       "errorText": "",
-      "ms": 7570
+      "ms": 1623
     },
     {
       "name": "打卡编辑",
-      "path": "/feature-pages/checkin-edit/index?id=55f3b8f1-2540-4e11-943e-4ef69f7c2053",
+      "path": "/feature-pages/checkin-edit/index?id=79b69814-f474-4683-b10e-1f0fe9695214",
       "scope": "visible",
       "status": "PASS",
       "actual": "feature-pages/checkin-edit/index",
       "errorText": "",
-      "ms": 6366
+      "ms": 1248
     },
     {
       "name": "打卡版本",
-      "path": "/pages/checkin-versions/index?id=55f3b8f1-2540-4e11-943e-4ef69f7c2053",
+      "path": "/pages/checkin-versions/index?id=79b69814-f474-4683-b10e-1f0fe9695214",
       "scope": "visible",
       "status": "PASS",
       "actual": "pages/checkin-versions/index",
       "errorText": "",
-      "ms": 5855
+      "ms": 1235
     },
     {
       "name": "个人提醒",
-      "path": "/pages/personal-reminder/index?activityId=cef827d9-1b64-43b0-948d-0e85554df86e",
+      "path": "/pages/personal-reminder/index?activityId=34d2fa9b-fe15-4d64-a069-bdf4e7b143fc",
       "scope": "visible",
       "status": "PASS",
       "actual": "pages/personal-reminder/index",
       "errorText": "",
-      "ms": 5846
+      "ms": 1132
     },
     {
       "name": "催办",
-      "path": "/pages/nudge/index?activityId=cef827d9-1b64-43b0-948d-0e85554df86e",
+      "path": "/pages/nudge/index?activityId=34d2fa9b-fe15-4d64-a069-bdf4e7b143fc",
       "scope": "visible",
       "status": "PASS",
       "actual": "pages/nudge/index",
       "errorText": "",
-      "ms": 5714
+      "ms": 1175
     },
     {
       "name": "内容举报列表",
-      "path": "/pages/content-reports/index?activityId=cef827d9-1b64-43b0-948d-0e85554df86e",
+      "path": "/pages/content-reports/index?activityId=34d2fa9b-fe15-4d64-a069-bdf4e7b143fc",
       "scope": "visible",
       "status": "PASS",
       "actual": "pages/content-reports/index",
       "errorText": "",
-      "ms": 6802
+      "ms": 1122
     },
     {
       "name": "补卡申请",
-      "path": "/pages/makeup-apply/index?activityId=cef827d9-1b64-43b0-948d-0e85554df86e",
+      "path": "/pages/makeup-apply/index?activityId=34d2fa9b-fe15-4d64-a069-bdf4e7b143fc",
       "scope": "visible",
       "status": "PASS",
       "actual": "pages/makeup-apply/index",
       "errorText": "",
-      "ms": 5948
+      "ms": 1360
     },
     {
       "name": "补卡规则",
-      "path": "/pages/makeup-rule/index?activityId=cef827d9-1b64-43b0-948d-0e85554df86e",
+      "path": "/pages/makeup-rule/index?activityId=34d2fa9b-fe15-4d64-a069-bdf4e7b143fc",
       "scope": "visible",
       "status": "PASS",
       "actual": "pages/makeup-rule/index",
       "errorText": "",
-      "ms": 5885
+      "ms": 1263
     },
     {
       "name": "补卡请求列表",
@@ -358,34 +380,33 @@
       "status": "PASS",
       "actual": "pages/makeup-requests/index",
       "errorText": "",
-      "ms": 6197
+      "ms": 1175
     },
     {
       "name": "活动汇总",
-      "path": "/feature-pages/summary/index?activityId=cef827d9-1b64-43b0-948d-0e85554df86e",
+      "path": "/feature-pages/summary/index?activityId=34d2fa9b-fe15-4d64-a069-bdf4e7b143fc",
       "scope": "visible",
       "status": "PASS",
       "actual": "feature-pages/summary/index",
       "errorText": "",
-      "ms": 6597
+      "ms": 1286
     },
     {
       "name": "导出",
-      "path": "/feature-pages/export/index?activityId=cef827d9-1b64-43b0-948d-0e85554df86e",
+      "path": "/feature-pages/export/index?activityId=34d2fa9b-fe15-4d64-a069-bdf4e7b143fc",
       "scope": "visible",
       "status": "PASS",
       "actual": "feature-pages/export/index",
       "errorText": "",
-      "ms": 6012
+      "ms": 1277
     },
     {
       "name": "签到加入",
-      "path": "/pages/signin-join/index?activityId=cef827d9-1b64-43b0-948d-0e85554df86e",
+      "path": "/pages/signin-join/index",
       "scope": "visible",
-      "status": "PASS",
-      "actual": "pages/signin-join/index",
-      "errorText": "",
-      "ms": 7078
+      "status": "BLOCKED",
+      "reason": "SIGNIN 活动造数失败（后端 INTERNAL_ERROR）",
+      "ms": 0
     },
     {
       "name": "首页(孤儿)",
@@ -428,14 +449,6 @@
       "ms": 0
     },
     {
-      "name": "提醒页(孤儿)",
-      "path": "/pages/notifications/index",
-      "scope": "orphan",
-      "status": "SKIP",
-      "reason": "当前菜单不可达",
-      "ms": 0
-    },
-    {
       "name": "我的书本(冻结)",
       "path": "/pages/my-books/index",
       "scope": "books",
@@ -470,7 +483,7 @@
     "screenWidth": 390,
     "screenHeight": 844,
     "windowWidth": 390,
-    "windowHeight": 762,
+    "windowHeight": 753,
     "statusBarHeight": 47,
     "safeArea": {
       "top": 47,
@@ -509,11 +522,11 @@
   "loginRoute": "pages/circles/index",
   "afterInjectRoute": "pages/circles/index",
   "screenshot": "D:\\project\\EasyHe\\wechat-miniprogram\\docs\\device-uat-20261126\\screenshot-sim.png",
-  "finishedAt": "2026-12-02T00:47:22.100Z",
+  "finishedAt": "2026-12-21T05:38:30.058Z",
   "counts": {
-    "PASS": 40,
-    "REDIRECTED": 1,
-    "BLOCKED": 1,
-    "SKIP": 9
+    "PASS": 39,
+    "BLOCKED": 2,
+    "FAIL": 3,
+    "SKIP": 8
   }
 }

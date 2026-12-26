@@ -1,3 +1,14 @@
+import { showActionSheet, showModal, showToast } from '../../utils/ui-overlay';
+import {
+  beginPageRequest,
+  invalidatePageRequests,
+  pausePageRequests,
+  resumePageRequests,
+  disposePageRequests,
+  pageRequestsActive,
+} from '../../utils/page-requests';
+import { captureAccountCacheScope, type AccountCacheScope } from '../../utils/account-cache';
+import { bindAccountPage, accountPageCurrent, type AccountPage } from '../../utils/account-page';
 import {
   canDeleteCheckin,
   canEditCheckin,
@@ -6,6 +17,7 @@ import {
   checkinRecordStore,
   checkinService,
   editWindowLabel,
+  validateVoidReason,
   mapCheckinError,
   type CheckinLocalRecord,
   type CheckinStatus,
@@ -13,13 +25,11 @@ import {
 import {
   absoluteAccessUrl,
   checkinHistoryService,
-  changeTypeLabel,
   formatHistoryTime,
   hasPreciseHistoryLocation,
   historyBookLabel,
   nonAudioFiles,
   resolvePreviewUrl,
-  statusLabel,
   type HistoryAudio,
   type HistoryDetail,
   type HistoryFile,
@@ -28,7 +38,7 @@ import { formatDurationMs } from '../../services/checkins';
 import { fileService } from '../../services/files';
 import { AppError } from '../../services/http';
 import { ROUTES } from '../../constants/routes';
-import { newIdempotencyKey } from '../../utils/idempotency';
+import { hasPendingOperation, pendingOperationInput, runPendingOperation } from '../../utils/pending-operation';
 import { openPreciseLocation } from '../../utils/location-capture';
 import { authStore } from '../../stores/auth';
 import { activityService } from '../../services/activities';
@@ -213,8 +223,8 @@ function openLocalDocument(filePath: string): Promise<void> {
   });
 }
 
-function toLocalRecord(detail: HistoryDetail, extras: Partial<CheckinLocalRecord> = {}): CheckinLocalRecord {
-  const userId = authStore.getState().user?.id;
+function toLocalRecord(detail: HistoryDetail, extras: Partial<CheckinLocalRecord>, scope: AccountCacheScope | null): CheckinLocalRecord {
+  const userId = scope?.userId;
   const location = detail.version.location;
   return {
     id: detail.id,
@@ -241,12 +251,16 @@ function toLocalRecord(detail: HistoryDetail, extras: Partial<CheckinLocalRecord
           }
         : null,
     fileIds: detail.version.files.map((file) => file.id),
-    versions: extras.versions || checkinRecordStore.load(detail.id)?.versions || [],
+    versions: extras.versions || checkinRecordStore.load(detail.id, scope)?.versions || [],
     updatedAt: new Date().toISOString(),
   };
 }
 
 Page({
+  onHide() {
+    pausePageRequests(this);
+  },
+  accountPage: null as AccountPage | null,
   data: {
     id: '',
     loading: true,
@@ -255,9 +269,8 @@ Page({
     busy: false,
     detail: null as HistoryDetail | null,
     activityTitle: '',
-    statusText: '',
     submittedLabel: '',
-    changeLabel: '',
+    pendingAction: false,
     monthLabel: '',
     dayLabel: '',
     diaryTitle: '',
@@ -296,6 +309,8 @@ Page({
     commentsHasMore: false,
     expandedReplyMap: {} as Record<string, boolean>,
     reviews: [] as InteractionItemView[],
+    interactionItems: [] as Array<InteractionItemView & { interactionKey: string; isReview: boolean }>,
+    unifiedLoading: false,
     reviewsPage: 0,
     reviewsHasMore: false,
     listHasItems: false,
@@ -319,13 +334,55 @@ Page({
     composeAudioReady: true,
   },
 
+  onUnload() {
+    disposePageRequests(this);
+    this.accountPage?.dispose();
+  },
+
   onLoad(options: { id?: string; interact?: string }) {
+    resumePageRequests(this);
+    if (!pageRequestsActive(this)) return;
+    this.accountPage = bindAccountPage(this, {
+      detail: null,
+      record: null,
+      diaryTitle: '',
+      contentText: '',
+      activityTitle: '',
+      files: [],
+      imageFiles: [],
+      otherFiles: [],
+      audio: null,
+      locationName: '',
+      commentsRaw: [],
+      commentThreads: [],
+      reviews: [],
+      composeDraft: '',
+      composeAttachmentIds: [],
+      composeAudioIds: [],
+      showComposeSheet: false,
+      showInteractionSheet: false,
+      myAvatarSrc: '',
+      canEdit: false,
+      canDelete: false,
+      canRestore: false,
+      canVoid: false,
+      canInteract: false,
+      canCompose: false,
+      canModerate: false,
+      pendingAction: false,
+      loading: false,
+      busy: false,
+      interactionBusy: false,
+      error: '登录身份已变更，请重新进入页面',
+    });
     const interact = String(options.interact || '').toLowerCase();
     (this as { pendingInteract?: string }).pendingInteract =
       interact === 'like' || interact === 'comment' || interact === 'review' ? interact : '';
     this.setData({ id: options.id || '' });
+    const entry = beginPageRequest(this, 'entry', () => this.data.id);
     void (async () => {
       await this.resolveMyAvatar();
+      if (!entry.current()) return;
       await this.load();
     })();
   },
@@ -344,22 +401,26 @@ Page({
       interactionError: '',
     });
     this.syncListHasItems();
-    if (pending === 'comment') void this.loadComments(true);
-    else void this.loadReviews(true);
+    void this.loadUnifiedInteractions();
   },
 
   async resolveMyAvatar() {
+    if (!pageRequestsActive(this)) return;
     const user = authStore.getState().user;
     let raw = (user?.avatarUrl || '').trim();
     let nickname = (user?.nickname || '').trim();
+    const ticket = beginPageRequest(this, 'avatar', () => this.data.id);
     try {
       const profile = await userProfileService.get();
+      if (!ticket.current()) return;
       raw = (profile.avatarUrl || '').trim() || raw;
       nickname = (profile.nickname || '').trim() || nickname;
     } catch {
+      if (!ticket.current()) return;
       // 沿用会话缓存
     }
     const src = raw ? await resolveUserAvatarSrc(raw) : '';
+    if (!ticket.current()) return;
     this.setData({
       myAvatarSrc: isRealAvatarSrc(src) ? src : '',
       myAvatarInitial: avatarNameInitial(nickname || '我', '我'),
@@ -368,7 +429,11 @@ Page({
       void this.rebuildCommentThreadsAsync();
     }
     if (this.data.reviews.length) {
-      const reviews = await resolveInteractionAvatars(this.data.reviews, this.interactionAvatarInput());
+      const reviews = await resolveInteractionAvatars(
+        this.data.reviews,
+        this.interactionAvatarInput(),
+      );
+      if (!ticket.current()) return;
       this.setData({ reviews });
     }
   },
@@ -386,13 +451,21 @@ Page({
   },
 
   async rebuildCommentThreadsAsync() {
+    if (!pageRequestsActive(this)) return;
     const userId = authStore.getState().user?.id;
     const built = buildCommentThreads(this.data.commentsRaw, {
       currentUserId: userId,
       canModerate: this.data.canModerate,
       expandedReplyMap: this.data.expandedReplyMap,
     });
+    const ticket = beginPageRequest(this, 'interaction-list', () => [
+      this.data.id,
+      this.data.canInteract,
+      this.data.canModerate,
+      this.data.interactionTab,
+    ]);
     const commentThreads = await resolveCommentThreadAvatars(built, this.interactionAvatarInput());
+    if (!ticket.current()) return;
     this.setData({ commentThreads });
     this.syncListHasItems();
     void this.fillInteractionPreviews(collectThreadImageFiles(commentThreads));
@@ -410,28 +483,67 @@ Page({
   },
 
   onShow() {
+    const hidden = !pageRequestsActive(this);
+    resumePageRequests(this);
+    if (!pageRequestsActive(this)) return;
+    if (hidden)
+      this.setData({
+        loading: false,
+        interactionLoading: false,
+        unifiedLoading: false,
+        busy: false,
+        interactionBusy: false,
+        previewBusy: false,
+      });
     if (this.data.id && !this.data.loading) void this.load();
   },
 
   onInteractionSheetReachBottom() {
-    if (!this.data.canInteract || this.data.interactionLoading || this.data.showComposeSheet) return;
-    if (this.data.interactionTab === 'comment') {
-      if (!this.data.commentsHasMore) return;
-      void this.loadComments(false);
-      return;
+    if (!this.data.canInteract || this.data.unifiedLoading || this.data.showComposeSheet) return;
+    if (this.data.commentsHasMore || this.data.reviewsHasMore) void this.loadUnifiedInteractions();
+  },
+
+  syncPendingAction() {
+    this.setData({ pendingAction: hasPendingOperation(`checkin-action:${this.data.id}`) || hasPendingOperation(`checkin-compose:${this.data.id}`) });
+  },
+
+  retryPendingAction() {
+    const previous = pendingOperationInput<{ operation: string; reason?: string }>(`checkin-action:${this.data.id}`);
+    if (previous?.operation === 'RESTORE' || previous?.operation === 'DELETE' || previous?.operation === 'VOID') return this.runLifecycle(previous.operation, previous.reason);
+    if (previous) {
+      wx.navigateTo({ url: `${ROUTES.checkinEdit}?id=${encodeURIComponent(this.data.id)}` });
+      return Promise.resolve();
     }
-    if (!this.data.reviewsHasMore) return;
-    void this.loadReviews(false);
+    if (hasPendingOperation(`checkin-compose:${this.data.id}`)) {
+      this.restorePendingCompose();
+      return this.submitCompose();
+    }
+    this.syncPendingAction();
+    return Promise.resolve();
   },
 
   async load() {
+    if (!pageRequestsActive(this)) return;
+    invalidatePageRequests(this, [
+      'interaction-detail',
+      'interaction-list',
+      'file-previews',
+      'interaction-previews-comment',
+      'interaction-previews-review',
+    ]);
+    this.setData({ interactionLoading: false });
+    const scope = this.accountPage ? this.accountPage.scope : captureAccountCacheScope();
+    if (!accountPageCurrent(this.accountPage, scope)) return;
+    this.syncPendingAction();
     if (!this.data.id) {
       this.setData({ loading: false, error: '缺少记录 ID' });
       return;
     }
+    const ticket = beginPageRequest(this, 'checkin', () => this.data.id);
     this.setData({ loading: true, error: '', notice: '' });
     try {
       const detail = await checkinHistoryService.detail(this.data.id);
+      if (!ticket.current()) return;
       let activityTitle = detail.activityTitle || '';
       let isActivityOwner = false;
       let canModerate = false;
@@ -439,44 +551,48 @@ Page({
       if (!detail.personalReading) {
         try {
           const activity = await activityService.get(detail.activityId);
+          if (!ticket.current()) return;
           activityTitle = activity.title;
           isActivityOwner = activity.ownerId === authStore.getState().user?.id;
           interactionEnabled = activity.interactionEnabled !== false;
           if (activity.groupId) {
             try {
               const group = await groupService.get(activity.groupId);
+              if (!ticket.current()) return;
               canModerate = canModerateInteractions({
                 isGroupActivity: true,
                 groupRole: group.myRole,
               });
             } catch {
+              if (!ticket.current()) return;
               canModerate = false;
             }
           } else if (isActivityOwner) {
-            // 个人任务：创建者可点评通道不走群角色；点评仍仅群任务开放
+            // 个人活动：创建者可点评通道不走群角色；点评仍仅群活动开放
             canModerate = false;
           }
         } catch {
+          if (!ticket.current()) return;
           activityTitle = detail.activityTitle || '打卡记录';
         }
       }
-      const local = toLocalRecord(detail, { activityTitle, isActivityOwner });
-      checkinRecordStore.save(local);
+      if (!accountPageCurrent(this.accountPage, scope)) return;
+      const local = toLocalRecord(detail, { activityTitle, isActivityOwner }, scope);
+      if (!accountPageCurrent(this.accountPage, scope)) return;
+      checkinRecordStore.save(local, scope);
       const files: FileView[] = nonAudioFiles(detail.version.files).map(toFileView);
       const { imageFiles, otherFiles } = splitMediaFiles(files);
       const location = detail.version.location;
       const audio = detail.version.audio || null;
       const canInteract = canInteractWithCheckin(detail.status);
-      const canCompose = canComposeInteraction(interactionEnabled);
+      const canCompose = canInteract && canComposeInteraction(interactionEnabled);
       const dateParts = splitTargetDate(detail.targetDate || detail.submittedAt || '');
       this.setData({
         detail,
         record: local,
         activityId: detail.activityId || '',
         activityTitle,
-        statusText: statusLabel(detail.status),
         submittedLabel: formatHistoryTime(detail.submittedAt),
-        changeLabel: changeTypeLabel(detail.version.changeType),
         monthLabel: dateParts.monthLabel,
         dayLabel: dateParts.dayLabel,
         diaryTitle: (detail.version.title || '').trim() || '打卡',
@@ -494,9 +610,12 @@ Page({
         canVoid: canVoidCheckin(local),
         editHint: editWindowLabel(local),
         canInteract,
-        canModerate,
+        canModerate: canInteract && canModerate,
         interactionEnabled,
         canCompose,
+        ...(!canInteract ? { showInteractionSheet: false } : {}),
+        ...(!canInteract || (!canCompose && !(canModerate && this.data.composeMode === 'review'))
+          ? { showComposeSheet: false, showComposeRecorder: false } : {}),
       });
       void this.fillPreviews(files);
       if (canInteract) {
@@ -521,19 +640,39 @@ Page({
         });
       }
     } catch (error) {
+      if (!ticket.current()) return;
       this.setData({
         detail: null,
+        record: null,
+        canEdit: false,
+        canDelete: false,
+        canRestore: false,
+        canVoid: false,
+        canInteract: false,
+        canCompose: false,
+        canModerate: false,
+        showComposeSheet: false,
+        showInteractionSheet: false,
         error: error instanceof AppError ? error.message : '加载详情失败',
       });
     } finally {
+      if (!ticket.current()) return;
       this.setData({ loading: false });
     }
   },
 
   async loadInteractions(resetLists = false) {
+    if (!pageRequestsActive(this)) return;
     if (!this.data.id || !this.data.canInteract) return;
+    const ticket = beginPageRequest(this, 'interaction-detail', () => [
+      this.data.id,
+      this.data.canInteract,
+      this.data.canModerate,
+      this.data.interactionTab,
+    ]);
     try {
       const data = await checkinInteractionService.detail(this.data.id);
+      if (!ticket.current()) return;
       this.setData({
         likeCount: data.likeCount || 0,
         commentCount: data.commentCount || 0,
@@ -543,36 +682,70 @@ Page({
         interactionError: '',
       });
       if (resetLists) {
-        if (this.data.interactionTab === 'review') await this.loadReviews(true);
-        else await this.loadComments(true);
+        await this.loadUnifiedInteractions();
+        if (!ticket.current()) return;
       }
       this.applyPendingInteract();
     } catch (error) {
+      if (!ticket.current()) return;
       this.setData({ interactionError: mapInteractionError(error) });
       this.applyPendingInteract();
     }
   },
 
   syncListHasItems() {
-    const listHasItems =
-      this.data.interactionTab === 'comment'
-        ? this.data.commentThreads.length > 0
-        : this.data.reviews.length > 0;
-    this.setData({ listHasItems });
+    const interactionItems = [
+      ...this.data.commentThreads.map((row) => ({ ...row, interactionKey: `comment-${row.id}`, isReview: false })),
+      ...this.data.reviews.map((row) => ({ ...row, interactionKey: `review-${row.id}`, isReview: true })),
+    ].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt) || a.interactionKey.localeCompare(b.interactionKey));
+    this.setData({ listHasItems: interactionItems.length > 0, interactionItems });
+  },
+
+  async loadUnifiedInteractions() {
+    if (this.data.unifiedLoading) return;
+    const ticket = beginPageRequest(this, 'unified-interactions', () => this.data.id);
+    this.setData({ unifiedLoading: true });
+    try {
+      await this.loadComments(true);
+      if (!ticket.current() || this.data.interactionError) return;
+      await this.loadReviews(true);
+      if (!ticket.current() || this.data.interactionError) return;
+      while (this.data.commentsHasMore || this.data.reviewsHasMore) {
+        const previous = `${this.data.commentsPage}:${this.data.reviewsPage}`;
+        if (this.data.commentsHasMore) await this.loadComments(false);
+        if (!ticket.current() || this.data.interactionError) return;
+        if (this.data.reviewsHasMore) await this.loadReviews(false);
+        if (!ticket.current() || this.data.interactionError) return;
+        if (previous === `${this.data.commentsPage}:${this.data.reviewsPage}`) break;
+      }
+    } finally {
+      if (ticket.current()) this.setData({ unifiedLoading: false });
+    }
   },
 
   async loadComments(reset: boolean) {
+    if (!pageRequestsActive(this)) return;
     if (!this.data.id || !this.data.canInteract) return;
     if (this.data.interactionLoading && !reset) return;
     if (!reset && !this.data.commentsHasMore) return;
     const page = reset ? 1 : this.data.commentsPage + 1;
-    this.setData({ interactionLoading: true, interactionError: reset ? '' : this.data.interactionError });
+    const ticket = beginPageRequest(this, 'interaction-list', () => [
+      this.data.id,
+      this.data.canInteract,
+      this.data.canModerate,
+      this.data.interactionTab,
+    ]);
+    this.setData({
+      interactionLoading: true,
+      interactionError: reset ? '' : this.data.interactionError,
+    });
     try {
       const result = await checkinInteractionService.listComments(
         this.data.id,
         page,
         INTERACTION_PAGE_SIZE,
       );
+      if (!ticket.current()) return;
       const userId = authStore.getState().user?.id;
       const incoming = result.items || [];
       const commentsRaw =
@@ -587,18 +760,23 @@ Page({
         canModerate: this.data.canModerate,
         expandedReplyMap: this.data.expandedReplyMap,
       });
-      const commentThreads = await resolveCommentThreadAvatars(built, this.interactionAvatarInput());
+      const commentThreads = await resolveCommentThreadAvatars(
+        built,
+        this.interactionAvatarInput(),
+      );
+      if (!ticket.current()) return;
       this.setData({
         commentsRaw,
         commentThreads,
         commentsPage: result.page || page,
         commentsHasMore: commentsRaw.length < (result.total || 0),
-        commentCount: result.total || this.data.commentCount,
+        commentCount: result.total ?? this.data.commentCount,
         interactionError: '',
       });
       this.syncListHasItems();
       void this.fillInteractionPreviews(collectThreadImageFiles(commentThreads));
     } catch (error) {
+      if (!ticket.current()) return;
       if (reset) {
         this.setData({
           commentsRaw: [],
@@ -613,28 +791,41 @@ Page({
         this.setData({ interactionError: mapInteractionError(error) });
       }
     } finally {
+      if (!ticket.current()) return;
       this.setData({ interactionLoading: false });
     }
   },
 
   async loadReviews(reset: boolean) {
+    if (!pageRequestsActive(this)) return;
     if (!this.data.id || !this.data.canInteract) return;
     if (this.data.interactionLoading && !reset) return;
     if (!reset && !this.data.reviewsHasMore) return;
     const page = reset ? 1 : this.data.reviewsPage + 1;
-    this.setData({ interactionLoading: true, interactionError: reset ? '' : this.data.interactionError });
+    const ticket = beginPageRequest(this, 'interaction-list', () => [
+      this.data.id,
+      this.data.canInteract,
+      this.data.canModerate,
+      this.data.interactionTab,
+    ]);
+    this.setData({
+      interactionLoading: true,
+      interactionError: reset ? '' : this.data.interactionError,
+    });
     try {
       const result = await checkinInteractionService.listReviews(
         this.data.id,
         page,
         INTERACTION_PAGE_SIZE,
       );
+      if (!ticket.current()) return;
       const userId = authStore.getState().user?.id;
       const mapped = toInteractionItemViews(result.items || [], {
         currentUserId: userId,
         canModerate: this.data.canModerate,
       });
       const resolved = await resolveInteractionAvatars(mapped, this.interactionAvatarInput());
+      if (!ticket.current()) return;
       const reviews =
         page <= 1
           ? resolved
@@ -646,7 +837,7 @@ Page({
         reviews,
         reviewsPage: result.page || page,
         reviewsHasMore: reviews.length < (result.total || 0),
-        reviewCount: result.total || this.data.reviewCount,
+        reviewCount: result.total ?? this.data.reviewCount,
         interactionError: '',
       });
       this.syncListHasItems();
@@ -655,6 +846,7 @@ Page({
         'review',
       );
     } catch (error) {
+      if (!ticket.current()) return;
       if (reset) {
         this.setData({
           reviews: [],
@@ -667,6 +859,7 @@ Page({
         this.setData({ interactionError: mapInteractionError(error) });
       }
     } finally {
+      if (!ticket.current()) return;
       this.setData({ interactionLoading: false });
     }
   },
@@ -680,21 +873,60 @@ Page({
       interactionError: '',
     });
     this.syncListHasItems();
-    if (tab === 'comment') void this.loadComments(true);
-    else void this.loadReviews(true);
+    void this.loadUnifiedInteractions();
   },
 
   closeInteractionSheet() {
     this.setData({ showInteractionSheet: false });
   },
 
+  restorePendingCompose() {
+    const snapshot = pendingOperationInput<{
+      mode: ComposeMode; content: string; replyToId?: string;
+      extras?: { fileIds: string[]; batchId?: string };
+    }>(`checkin-compose:${this.data.id}`);
+    if (!snapshot) return false;
+    this.setData({
+      showComposeSheet: true, composeMode: snapshot.mode, composeDraft: snapshot.content,
+      replyToId: snapshot.replyToId || '', composeBatchId: snapshot.extras?.batchId || '',
+      composeAttachmentIds: snapshot.extras?.fileIds || [], composeAudioIds: [],
+      composeAttachmentsReady: true, composeAudioReady: true,
+      notice: '正在恢复上次操作，请重试确认结果',
+    });
+    return true;
+  },
+
+  async chooseComposeMode() {
+    if (!this.data.canModerate || this.data.interactionBusy || this.data.replyToId) return;
+    const result = await showActionSheet({ itemList: ['评论', '点评'] });
+    if (result.tapIndex !== 0 && result.tapIndex !== 1) return;
+    this.onComposeMode({ currentTarget: { dataset: { mode: result.tapIndex === 1 ? 'review' : 'comment' } } } as unknown as WechatMiniprogram.TouchEvent);
+  },
+
+  onComposeMode(event: WechatMiniprogram.TouchEvent) {
+    const mode = event.currentTarget.dataset.mode as ComposeMode;
+    if (!this.data.canModerate || this.data.interactionBusy || this.data.replyToId) return;
+    if (mode !== 'comment' && mode !== 'review') return;
+    if (mode === 'comment' && !this.data.canCompose) return;
+    if (hasPendingOperation(`checkin-compose:${this.data.id}`)) return;
+    this.setData({
+      composeMode: mode,
+      composePlaceholder: mode === 'review'
+        ? '写一条圈主点评（不进入打卡正文）'
+        : '写一条评论（1–500 字，可附图片/文件/录音）',
+    });
+  },
+
   async openComposeSheet() {
-    if (this.data.interactionTab === 'review') {
-      if (!this.data.canModerate) {
-        wx.showToast({ title: '仅圈主可点评', icon: 'none' });
-        return;
-      }
+    if (!pageRequestsActive(this)) return;
+    if (hasPendingOperation(`checkin-compose:${this.data.id}`)) {
+      this.restorePendingCompose();
+      return;
+    }
+    const ticket = beginPageRequest(this, 'compose-open', () => this.data.id);
+    if (this.data.canModerate && !this.data.canCompose) {
       const batchId = await newUuid();
+      if (!ticket.current()) return;
       this.setData({
         showComposeSheet: true,
         showComposeRecorder: false,
@@ -718,6 +950,7 @@ Page({
       return;
     }
     const batchId = await newUuid();
+    if (!ticket.current()) return;
     this.setData({
       showComposeSheet: true,
       showComposeRecorder: false,
@@ -747,6 +980,10 @@ Page({
   },
 
   closeComposeSheet(preserveUploaded?: boolean) {
+    if (hasPendingOperation(`checkin-compose:${this.data.id}`)) {
+      this.setData({ notice: '上次操作结果未确认，请先重试确认，暂不清理附件' });
+      return;
+    }
     this.discardComposeUploads(preserveUploaded === true);
     this.setData({
       showComposeSheet: false,
@@ -769,28 +1006,44 @@ Page({
   noop() {},
 
   onComposeInput(event: WechatMiniprogram.Input) {
+    if (hasPendingOperation(`checkin-compose:${this.data.id}`)) {
+      this.setData({ composeDraft: this.data.composeDraft, notice: '上次操作结果未确认，请保持原内容重试' });
+      return;
+    }
     this.setData({ composeDraft: event.detail.value });
   },
 
   composePickImage() {
+    if (hasPendingOperation(`checkin-compose:${this.data.id}`)) {
+      this.setData({ notice: '上次操作结果未确认，请先重试确认' });
+      return;
+    }
     if (this.data.interactionBusy || !this.data.activityId) {
-      wx.showToast({ title: '暂时无法添加图片', icon: 'none' });
+      showToast({ title: '暂时无法添加图片', icon: 'none' });
       return;
     }
     this.setData({ composePickImageSignal: this.data.composePickImageSignal + 1 });
   },
 
   composePickFile() {
+    if (hasPendingOperation(`checkin-compose:${this.data.id}`)) {
+      this.setData({ notice: '上次操作结果未确认，请先重试确认' });
+      return;
+    }
     if (this.data.interactionBusy || !this.data.activityId) {
-      wx.showToast({ title: '暂时无法添加文件', icon: 'none' });
+      showToast({ title: '暂时无法添加文件', icon: 'none' });
       return;
     }
     this.setData({ composePickFileSignal: this.data.composePickFileSignal + 1 });
   },
 
   toggleComposeRecorder() {
+    if (hasPendingOperation(`checkin-compose:${this.data.id}`)) {
+      this.setData({ notice: '上次操作结果未确认，请先重试确认' });
+      return;
+    }
     if (this.data.interactionBusy || !this.data.activityId) {
-      wx.showToast({ title: '暂时无法录音', icon: 'none' });
+      showToast({ title: '暂时无法录音', icon: 'none' });
       return;
     }
     const next = !this.data.showComposeRecorder;
@@ -819,6 +1072,10 @@ Page({
   },
 
   startReply(event: WechatMiniprogram.TouchEvent) {
+    if (hasPendingOperation(`checkin-compose:${this.data.id}`)) {
+      this.restorePendingCompose();
+      return;
+    }
     if (!this.data.canCompose) return;
     const id = String(event.currentTarget.dataset.id || '');
     const name = String(event.currentTarget.dataset.name || '该成员');
@@ -848,6 +1105,10 @@ Page({
   },
 
   cancelReply() {
+    if (hasPendingOperation(`checkin-compose:${this.data.id}`)) {
+      this.restorePendingCompose();
+      return;
+    }
     this.setData({
       replyToId: '',
       replyToLabel: '',
@@ -860,7 +1121,7 @@ Page({
     const authorId = String(event.currentTarget.dataset.author || '');
     if (!id) return;
     if (authorId && authorId === authStore.getState().user?.id) {
-      wx.showToast({ title: reportCopy.selfForbidden, icon: 'none' });
+      showToast({ title: reportCopy.selfForbidden, icon: 'none' });
       return;
     }
     this.pickAndSubmitReport('CHECKIN_COMMENT', id);
@@ -871,20 +1132,20 @@ Page({
     const authorId = String(event.currentTarget.dataset.author || '');
     if (!id) return;
     if (authorId && authorId === authStore.getState().user?.id) {
-      wx.showToast({ title: reportCopy.selfForbidden, icon: 'none' });
+      showToast({ title: reportCopy.selfForbidden, icon: 'none' });
       return;
     }
     this.pickAndSubmitReport('CHECKIN_REVIEW', id);
   },
 
   pickAndSubmitReport(targetType: ReportTargetType, targetId: string) {
-    wx.showActionSheet({
+    showActionSheet({
       itemList: REPORT_REASON_OPTIONS.map((row) => row.label),
       success: ({ tapIndex }) => {
         const reason = REPORT_REASON_OPTIONS[tapIndex]?.value;
         if (!reason) return;
         if (reason === 'OTHER') {
-          wx.showModal({
+          showModal({
             title: '补充说明',
             editable: true,
             placeholderText: '请填写 1–200 字',
@@ -892,7 +1153,7 @@ Page({
               if (!confirm) return;
               const description = String(content || '').trim();
               if (!description || Array.from(description).length > 200) {
-                wx.showToast({ title: reportCopy.otherNeedDetail, icon: 'none' });
+                showToast({ title: reportCopy.otherNeedDetail, icon: 'none' });
                 return;
               }
               void this.submitReport(targetType, targetId, reason, description);
@@ -911,20 +1172,26 @@ Page({
     reason: ReportReason,
     description?: string,
   ) {
+    if (!pageRequestsActive(this)) return;
+    const ticket = beginPageRequest(this, 'report', () => this.data.id);
     this.setData({ interactionBusy: true, notice: '' });
     try {
       await contentReportService.create({ targetType, targetId, reason, description });
-      wx.showToast({ title: reportCopy.success, icon: 'none' });
+      if (!ticket.current()) return;
+      showToast({ title: reportCopy.success, icon: 'none' });
     } catch (error) {
+      if (!ticket.current()) return;
       const message = mapReportError(error);
       this.setData({ notice: message });
-      wx.showToast({ title: message, icon: 'none' });
+      showToast({ title: message, icon: 'none' });
     } finally {
+      if (!ticket.current()) return;
       this.setData({ interactionBusy: false });
     }
   },
 
   async toggleLike() {
+    if (!pageRequestsActive(this)) return;
     if (!this.data.canInteract || this.data.interactionBusy || !this.data.id) return;
     const prevLiked = this.data.likedByMe;
     const prevCount = this.data.likeCount;
@@ -934,6 +1201,7 @@ Page({
       return;
     }
     const nextCount = Math.max(0, prevCount + (nextLiked ? 1 : -1));
+    const ticket = beginPageRequest(this, 'like', () => [this.data.id, this.data.canInteract]);
     this.setData({
       interactionBusy: true,
       likedByMe: nextLiked,
@@ -945,12 +1213,14 @@ Page({
       const result = nextLiked
         ? await checkinInteractionService.like(this.data.id)
         : await checkinInteractionService.unlike(this.data.id);
+      if (!ticket.current()) return;
       this.setData({
         likedByMe: Boolean(result.liked),
         likeCount: result.likeCount,
         likeLabel: likeButtonLabel(Boolean(result.liked), result.likeCount),
       });
     } catch (error) {
+      if (!ticket.current()) return;
       this.setData({
         likedByMe: prevLiked,
         likeCount: prevCount,
@@ -958,22 +1228,27 @@ Page({
         notice: mapInteractionError(error),
       });
     } finally {
+      if (!ticket.current()) return;
       this.setData({ interactionBusy: false });
     }
   },
 
   async submitCompose() {
-    if (!this.data.canInteract || this.data.interactionBusy || !this.data.id) return;
+    if (!pageRequestsActive(this)) return;
+    if (this.data.interactionBusy) return;
+    const recovering = this.restorePendingCompose();
+    if ((!this.data.canInteract && !recovering) || this.data.interactionBusy || !this.data.id)
+      return;
     const mode = this.data.composeMode;
-    if (mode === 'review' && !this.data.canModerate) return;
-    if (mode === 'comment' && !this.data.canCompose) {
+    if (mode === 'review' && !this.data.canModerate && !recovering) return;
+    if (mode === 'comment' && !this.data.canCompose && !recovering) {
       this.setData({ notice: this.data.closedHint });
       return;
     }
     if (!this.data.composeAttachmentsReady || !this.data.composeAudioReady) {
       const message = '附件仍在上传，请稍候';
       this.setData({ notice: message });
-      wx.showToast({ title: message, icon: 'none' });
+      showToast({ title: message, icon: 'none' });
       return;
     }
     const replyToId = this.data.replyToId;
@@ -984,7 +1259,7 @@ Page({
     if (fileIds.length > 9) {
       const message = '附件最多 9 个';
       this.setData({ notice: message });
-      wx.showToast({ title: message, icon: 'none' });
+      showToast({ title: message, icon: 'none' });
       return;
     }
     const invalid = validateInteractionContent(this.data.composeDraft, {
@@ -992,44 +1267,74 @@ Page({
     });
     if (invalid) {
       this.setData({ notice: invalid });
-      wx.showToast({ title: invalid, icon: 'none' });
+      showToast({ title: invalid, icon: 'none' });
       return;
     }
+    const ticket = beginPageRequest(this, 'compose', () => [this.data.id, this.data.canInteract]);
     this.setData({ interactionBusy: true, notice: '' });
     const draft = this.data.composeDraft;
     const extras =
-      fileIds.length > 0
-        ? { fileIds, batchId: this.data.composeBatchId || undefined }
-        : undefined;
+      fileIds.length > 0 ? { fileIds, batchId: this.data.composeBatchId || undefined } : undefined;
+    let confirmed = false;
     try {
       if (mode === 'review') {
-        const key = await newIdempotencyKey('checkin-review');
-        await checkinInteractionService.createReview(this.data.id, draft.trim(), key, extras);
+        await runPendingOperation(
+          `checkin-compose:${this.data.id}`,
+          'checkin-review',
+          { mode, id: this.data.id, content: draft.trim(), extras },
+          (snapshot, key) =>
+            checkinInteractionService.createReview(
+              snapshot.id,
+              snapshot.content,
+              key,
+              snapshot.extras,
+            ),
+        );
+        if (!ticket.current()) return;
+        confirmed = true;
         this.closeComposeSheet(true);
         await this.loadInteractions(true);
-        wx.showToast({ title: '已点评', icon: 'success' });
+        if (!ticket.current()) return;
+        showToast({ title: '已点评', icon: 'success' });
       } else {
-        const key = await newIdempotencyKey(replyToId ? 'checkin-reply' : 'checkin-comment');
-        if (replyToId) {
-          await checkinInteractionService.createReply(this.data.id, replyToId, draft.trim(), key);
-        } else {
-          await checkinInteractionService.createComment(
-            this.data.id,
-            draft.trim(),
-            key,
-            undefined,
-            extras,
-          );
-        }
+        await runPendingOperation(
+          `checkin-compose:${this.data.id}`,
+          replyToId ? 'checkin-reply' : 'checkin-comment',
+          { mode, id: this.data.id, replyToId, content: draft.trim(), extras },
+          (snapshot, key) =>
+            snapshot.replyToId
+              ? checkinInteractionService.createReply(
+                  snapshot.id,
+                  snapshot.replyToId,
+                  snapshot.content,
+                  key,
+                )
+              : checkinInteractionService.createComment(
+                  snapshot.id,
+                  snapshot.content,
+                  key,
+                  undefined,
+                  snapshot.extras,
+                ),
+        );
+        if (!ticket.current()) return;
+        confirmed = true;
         this.closeComposeSheet(true);
         await this.loadInteractions(true);
-        wx.showToast({ title: replyToId ? '已回复' : '已评论', icon: 'success' });
+        if (!ticket.current()) return;
+        showToast({ title: replyToId ? '已回复' : '已评论', icon: 'success' });
       }
     } catch (error) {
-      this.setData({ composeDraft: draft, notice: mapInteractionError(error) });
-      wx.showToast({ title: mapInteractionError(error), icon: 'none' });
+      if (!ticket.current()) return;
+      const notice = confirmed
+        ? '发表已成功，列表刷新失败，请重新打开查看'
+        : mapInteractionError(error);
+      this.setData(confirmed ? { notice } : { composeDraft: draft, notice });
+      showToast({ title: notice, icon: 'none' });
     } finally {
+      if (!ticket.current()) return;
       this.setData({ interactionBusy: false });
+      this.syncPendingAction();
     }
   },
 
@@ -1042,23 +1347,23 @@ Page({
     if (!itemId) return;
 
     const itemList = canDelete ? ['复制', '删除评论'] : ['复制'];
-    wx.showActionSheet({
+    showActionSheet({
       itemList,
       success: ({ tapIndex }) => {
         const action = itemList[tapIndex];
         if (action === '复制') {
           if (!content) {
-            wx.showToast({ title: '没有可复制的内容', icon: 'none' });
+            showToast({ title: '没有可复制的内容', icon: 'none' });
             return;
           }
           wx.setClipboardData({
             data: content,
-            success: () => wx.showToast({ title: '已复制', icon: 'success' }),
+            success: () => showToast({ title: '已复制', icon: 'success' }),
           });
           return;
         }
         if (action === '删除评论' && canDelete) {
-          wx.showModal({
+          showModal({
             title: '删除评论',
             content: this.data.canModerate ? '确认删除这条评论？' : '确认删除自己的评论？',
             success: ({ confirm }) => {
@@ -1071,14 +1376,20 @@ Page({
   },
 
   async deleteComment(itemId: string) {
+    if (!pageRequestsActive(this)) return;
     if (!this.data.id || this.data.interactionBusy) return;
+    const ticket = beginPageRequest(this, 'comment-delete', () => this.data.id);
     this.setData({ interactionBusy: true, notice: '' });
     try {
       await checkinInteractionService.deleteComment(this.data.id, itemId);
+      if (!ticket.current()) return;
       await this.loadInteractions(true);
+      if (!ticket.current()) return;
     } catch (error) {
+      if (!ticket.current()) return;
       this.setData({ notice: mapInteractionError(error) });
     } finally {
+      if (!ticket.current()) return;
       this.setData({ interactionBusy: false });
     }
   },
@@ -1086,7 +1397,7 @@ Page({
   confirmDeleteReview(event: WechatMiniprogram.TouchEvent) {
     const itemId = event.currentTarget.dataset.id as string;
     if (!itemId || !this.data.canModerate || this.data.interactionBusy) return;
-    wx.showModal({
+    showModal({
       title: '撤回点评',
       content: '确认撤回这条点评？',
       success: ({ confirm }) => {
@@ -1096,14 +1407,20 @@ Page({
   },
 
   async deleteReview(itemId: string) {
+    if (!pageRequestsActive(this)) return;
     if (!this.data.id || this.data.interactionBusy) return;
+    const ticket = beginPageRequest(this, 'review-delete', () => this.data.id);
     this.setData({ interactionBusy: true, notice: '' });
     try {
       await checkinInteractionService.deleteReview(this.data.id, itemId);
+      if (!ticket.current()) return;
       await this.loadInteractions(true);
+      if (!ticket.current()) return;
     } catch (error) {
+      if (!ticket.current()) return;
       this.setData({ notice: mapInteractionError(error) });
     } finally {
+      if (!ticket.current()) return;
       this.setData({ interactionBusy: false });
     }
   },
@@ -1141,17 +1458,24 @@ Page({
     files: InteractionFileView[],
     scope: 'comment' | 'review' = 'comment',
   ) {
+    if (!pageRequestsActive(this)) return;
     const pending = files.filter((file) => file.isImage && !file.previewUrl);
+    const ticket = beginPageRequest(this, `interaction-previews-${scope}`, () => [
+      this.data.id,
+      this.data.detail?.version.id,
+    ]);
     await Promise.all(
       pending.map(async (file) => {
         try {
           const previewUrl = await resolvePreviewUrl(file.id);
+          if (!ticket.current()) return;
           if (!previewUrl) return;
           if (scope === 'review') {
             const reviews = this.data.reviews.map((row) =>
               patchItemFilePreview(row, file.id, previewUrl),
             );
             this.setData({ reviews });
+            this.syncListHasItems();
             return;
           }
           this.setData({
@@ -1161,14 +1485,21 @@ Page({
               previewUrl,
             ),
           });
+          this.syncListHasItems();
         } catch {
           // ignore unauthorized / deleted
         }
       }),
     );
+    if (!ticket.current()) return;
   },
 
   async previewInteractionFile(event: WechatMiniprogram.TouchEvent) {
+    if (!pageRequestsActive(this)) return;
+    const ticket = beginPageRequest(this, 'preview-open', () => [
+      this.data.id,
+      this.data.detail?.version.id,
+    ]);
     const id = String(event.currentTarget.dataset.id || '');
     const ownerId = String(event.currentTarget.dataset.owner || '');
     if (!id || this.data.previewBusy) return;
@@ -1180,18 +1511,15 @@ Page({
       if (!current) {
         try {
           current = await resolvePreviewUrl(file.id);
+          if (!ticket.current()) return;
           this.setData({
-            commentThreads: patchCommentThreadsPreview(
-              this.data.commentThreads,
-              file.id,
-              current,
-            ),
-            reviews: this.data.reviews.map((row) =>
-              patchItemFilePreview(row, file.id, current),
-            ),
+            commentThreads: patchCommentThreadsPreview(this.data.commentThreads, file.id, current),
+            reviews: this.data.reviews.map((row) => patchItemFilePreview(row, file.id, current)),
           });
+          this.syncListHasItems();
         } catch (error) {
-          wx.showToast({
+          if (!ticket.current()) return;
+          showToast({
             title: error instanceof AppError ? error.message : '无法预览图片',
             icon: 'none',
           });
@@ -1199,9 +1527,7 @@ Page({
         }
       }
       const owner = ownerId ? this.findInteractionItem(ownerId) : null;
-      const urls = (owner?.imageFiles || [])
-        .map((item) => item.previewUrl)
-        .filter(Boolean);
+      const urls = (owner?.imageFiles || []).map((item) => item.previewUrl).filter(Boolean);
       wx.previewImage({ urls: urls.length ? urls : [current], current });
       return;
     }
@@ -1210,6 +1536,7 @@ Page({
     try {
       if (file.isVideo) {
         const access = await fileService.access(file.id, 'PREVIEW');
+        if (!ticket.current()) return;
         const url = absoluteAccessUrl(access.url || '');
         if (!url) throw new AppError('无法预览视频', 'PREVIEW_FAILED');
         await new Promise<void>((resolve, reject) => {
@@ -1219,30 +1546,42 @@ Page({
             fail: (err) => reject(err),
           });
         });
+        if (!ticket.current()) return;
         return;
       }
 
       const access = await fileService.access(file.id, 'DOWNLOAD');
+      if (!ticket.current()) return;
       const url = absoluteAccessUrl(access.url || '');
       if (!url) throw new AppError('无法下载文件', 'DOWNLOAD_FAILED');
       const tempPath = await downloadTempFile(url);
+      if (!ticket.current()) return;
       await openLocalDocument(tempPath);
+      if (!ticket.current()) return;
     } catch (error) {
-      wx.showToast({
+      if (!ticket.current()) return;
+      showToast({
         title: error instanceof AppError ? error.message : '暂时无法打开附件',
         icon: 'none',
       });
     } finally {
+      if (!ticket.current()) return;
       this.setData({ previewBusy: false });
     }
   },
 
   async fillPreviews(files: FileView[]) {
+    if (!pageRequestsActive(this)) return;
+    const ticket = beginPageRequest(this, 'file-previews', () => [
+      this.data.id,
+      this.data.detail?.version.id,
+    ]);
     await Promise.all(
       files.map(async (file) => {
         try {
           if (file.isImage) {
             const previewUrl = await resolvePreviewUrl(file.id);
+            if (!ticket.current()) return;
             const next = this.data.files.map((item) =>
               item.id === file.id ? { ...item, previewUrl } : item,
             );
@@ -1251,7 +1590,9 @@ Page({
           }
           if (file.isVideo) {
             const cover = await fileService.coverAccess(file.id);
+            if (!ticket.current()) return;
             const previewUrl = await resolveRemoteMediaSrc(cover.url || '');
+            if (!ticket.current()) return;
             if (!previewUrl) return;
             const next = this.data.files.map((item) =>
               item.id === file.id ? { ...item, previewUrl } : item,
@@ -1263,9 +1604,15 @@ Page({
         }
       }),
     );
+    if (!ticket.current()) return;
   },
 
   async previewFile(event: WechatMiniprogram.TouchEvent) {
+    if (!pageRequestsActive(this)) return;
+    const ticket = beginPageRequest(this, 'preview-open', () => [
+      this.data.id,
+      this.data.detail?.version.id,
+    ]);
     const id = event.currentTarget.dataset.id as string;
     const file = this.data.files.find((item) => item.id === id);
     if (!file || this.data.previewBusy) return;
@@ -1275,12 +1622,14 @@ Page({
       if (!current) {
         try {
           current = await resolvePreviewUrl(file.id);
+          if (!ticket.current()) return;
           const next = this.data.files.map((item) =>
             item.id === file.id ? { ...item, previewUrl: current } : item,
           );
           this.syncMediaLists(next);
         } catch (error) {
-          wx.showToast({
+          if (!ticket.current()) return;
+          showToast({
             title: error instanceof AppError ? error.message : '无法预览图片',
             icon: 'none',
           });
@@ -1296,6 +1645,7 @@ Page({
     try {
       if (file.isVideo) {
         const access = await fileService.access(file.id, 'PREVIEW');
+        if (!ticket.current()) return;
         const url = absoluteAccessUrl(access.url || '');
         if (!url) throw new AppError('无法预览视频', 'PREVIEW_FAILED');
         await new Promise<void>((resolve, reject) => {
@@ -1305,20 +1655,26 @@ Page({
             fail: (err) => reject(err),
           });
         });
+        if (!ticket.current()) return;
         return;
       }
 
       const access = await fileService.access(file.id, 'DOWNLOAD');
+      if (!ticket.current()) return;
       const url = absoluteAccessUrl(access.url || '');
       if (!url) throw new AppError('无法打开文件', 'DOWNLOAD_FAILED');
       const tempPath = await downloadTempFile(url);
+      if (!ticket.current()) return;
       await openLocalDocument(tempPath);
+      if (!ticket.current()) return;
     } catch (error) {
-      wx.showToast({
+      if (!ticket.current()) return;
+      showToast({
         title: error instanceof AppError ? error.message : '暂时无法预览',
         icon: 'none',
       });
     } finally {
+      if (!ticket.current()) return;
       this.setData({ previewBusy: false });
     }
   },
@@ -1331,7 +1687,7 @@ Page({
 
   goEdit() {
     if (
-      (!this.data.canEdit && !this.data.canDelete && !this.data.canVoid) ||
+      !this.data.canEdit ||
       this.data.busy ||
       !this.data.id
     ) {
@@ -1347,7 +1703,7 @@ Page({
 
   confirmRestore() {
     if (!this.data.canRestore || this.data.busy) return;
-    wx.showModal({
+    showModal({
       title: '恢复打卡',
       content: '恢复将重新占用原业务日额度。确认恢复？',
       success: ({ confirm }) => {
@@ -1356,12 +1712,60 @@ Page({
     });
   },
 
-  async runLifecycle(operation: 'RESTORE') {
+  confirmRemove() {
+    if (this.data.busy || (!this.data.canDelete && !this.data.canVoid)) return;
+    const own = this.data.canDelete;
+    showModal({
+      title: '删除打卡',
+      content: own ? '删除后 7 天内可恢复。确认删除？' : '删除后不可恢复，请填写删除原因。',
+      editable: !own,
+      placeholderText: '请说明删除原因',
+      success: ({ confirm, content }) => {
+        if (!confirm) return;
+        const reason = String(content || '').trim();
+        if (!own) {
+          const error = validateVoidReason(reason);
+          if (error) { showToast({ title: error, icon: 'none' }); return; }
+        }
+        void this.runLifecycle(own ? 'DELETE' : 'VOID', reason);
+      },
+    });
+  },
+
+  async runLifecycle(operation: 'RESTORE' | 'DELETE' | 'VOID', reason?: string) {
+    if (!pageRequestsActive(this)) return;
+    const scope = this.accountPage ? this.accountPage.scope : captureAccountCacheScope();
+    if (!accountPageCurrent(this.accountPage, scope)) return;
     if (this.data.busy || !this.data.id) return;
+    invalidatePageRequests(this, [
+      'checkin',
+      'interaction-detail',
+      'interaction-list',
+      'file-previews',
+      'interaction-previews-comment',
+      'interaction-previews-review',
+    ]);
+    const ticket = beginPageRequest(this, 'lifecycle', () => this.data.id);
     this.setData({ busy: true, notice: '' });
     try {
-      const key = await newIdempotencyKey(`checkin-${operation.toLowerCase()}`);
-      const result = await checkinService.restore(this.data.id, undefined, key);
+      const result = await runPendingOperation(
+        `checkin-action:${this.data.id}`,
+        `checkin-${operation.toLowerCase()}`,
+        { operation, id: this.data.id, reason },
+        (snapshot, key) => snapshot.operation === 'DELETE'
+          ? checkinService.remove(snapshot.id, undefined, key)
+          : snapshot.operation === 'VOID'
+            ? checkinService.void(snapshot.id, snapshot.reason!, key)
+            : checkinService.restore(snapshot.id, undefined, key),
+      );
+      if (!ticket.current()) return;
+      if (!accountPageCurrent(this.accountPage, scope)) return;
+      invalidatePageRequests(this, [
+        'checkin',
+        'interaction-detail',
+        'interaction-list',
+        'file-previews',
+      ]);
       checkinRecordStore.appendVersion(
         this.data.id,
         {
@@ -1375,15 +1779,20 @@ Page({
         {
           status: result.status,
           versionId: result.versionId,
-          deletedAt: null,
+          deletedAt: result.status === 'DELETED' ? new Date().toISOString() : null,
         },
+        scope,
       );
-      wx.showToast({ title: '已恢复', icon: 'success' });
+      showToast({ title: operation === 'RESTORE' ? '已恢复' : '已删除打卡', icon: 'success' });
       await this.load();
+      if (!ticket.current()) return;
     } catch (error) {
+      if (!ticket.current()) return;
       this.setData({ notice: mapCheckinError(error) });
     } finally {
+      if (!ticket.current()) return;
       this.setData({ busy: false });
+      this.syncPendingAction();
     }
   },
 });

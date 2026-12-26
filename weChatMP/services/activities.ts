@@ -47,10 +47,9 @@ export interface ActivityCapabilities {
   canSubmit: boolean;
   canInvite: boolean;
   canViewProgress: boolean;
-  /** 补卡规则/待审/审批：群组=圈主；个人=创建者 */
-  canManageMakeup?: boolean;
 }
 export interface Activity {
+  expired?: boolean;
   id: string;
   type: ActivityType;
   title: string;
@@ -67,14 +66,14 @@ export interface Activity {
   coverFileId?: string | null;
   overviewMediaFileIds?: string[];
   checkinUserCount?: number;
-  /** M12-BE-03：计划归属；独立任务为 null */
+  /** M12-BE-03：计划归属；圈内打卡活动须归属计划 */
   planId?: string | null;
   requiredInPlan?: boolean | null;
   /** M12-BE-04：目标打卡天数；null=未设定 */
   targetCheckinDays?: number | null;
   /** 本人有效业务日进度；仅目标已设时由详情返回 */
   targetCheckinCompletedDays?: number;
-  /** M16：群组任务「全员可参与」；个人活动服务端恒 false */
+  /** M16：群组活动「全员可参与」；个人活动服务端恒 false */
   openToMembers?: boolean;
   /** M6-BE-04：允许成员点赞/评论；默认 true；关闭后历史只读，圈主点评仍可 */
   interactionEnabled?: boolean;
@@ -82,25 +81,33 @@ export interface Activity {
   ruleEffectiveAt?: string;
 }
 export interface ActivityPage { items: Activity[]; page: number; pageSize: number; total: number }
+/** 写入规则：不含频率与每日时段（起止/时段由服务端或后续产品再开） */
+export type WritableActivityRules = Pick<
+  ActivityRules,
+  'dailySubmissionLimit' | 'contentRule' | 'allowViewOthers'
+>;
+
 export interface CreateActivityInput {
   type: ActivityType;
   title: string;
   description?: string;
   groupId?: string;
   timezone?: string;
-  startAt: string;
+  /** @deprecated 2026-12-16 起服务端按天数推导，客户端勿传 */
+  startAt?: string;
+  /** @deprecated 2026-12-16 起服务端按天数推导，客户端勿传 */
   endAt?: string;
-  rules: ActivityRules;
+  rules: WritableActivityRules | ActivityRules;
   coverFileId?: string | null;
   overviewMediaFileIds?: string[];
   /** 仅创建时可设；后续改归属走计划 API */
   planId?: string;
   requiredInPlan?: boolean;
-  /** 1–366；null 表示清除/不设 */
-  targetCheckinDays?: number | null;
-  /** M16：仅群组任务有意义；缺省服务端按 true */
+  /** 活动天数 1–366，创建必填；服务端据此推导起止 */
+  targetCheckinDays: number;
+  /** M16：仅群组活动有意义；缺省服务端按 true */
   openToMembers?: boolean;
-  /** M6：打卡任务默认 true */
+  /** M6：打卡活动默认 true */
   interactionEnabled?: boolean;
 }
 
@@ -110,10 +117,20 @@ export type PublishedActivityUpdateInput = {
   description?: string;
   coverFileId?: string | null;
   overviewMediaFileIds?: string[];
-  targetCheckinDays?: number | null;
+  /** 可改天数，不可传 null 清空 */
+  targetCheckinDays?: number;
   openToMembers?: boolean;
   interactionEnabled?: boolean;
 };
+
+/** 提交给后端的规则快照：去掉频率与每日时段字段 */
+export function toWritableRules(rules: ActivityRules): WritableActivityRules {
+  return {
+    dailySubmissionLimit: rules.dailySubmissionLimit,
+    contentRule: rules.contentRule,
+    allowViewOthers: rules.allowViewOthers,
+  };
+}
 
 /** M6-PM-02 R9 互动开关文案 */
 export const interactionCopy = {
@@ -122,7 +139,7 @@ export const interactionCopy = {
   closed: '圈主已关闭互动',
 } as const;
 
-export const OVERVIEW_MEDIA_MAX = { image: 9, video: 1, audio: 1, total: 11 } as const;
+export const OVERVIEW_MEDIA_MAX = { image: 8, video: 1, audio: 1, total: 11 } as const;
 
 export function validateOverviewMediaFileIds(ids: string[] | undefined | null): string {
   if (!ids) return '';
@@ -139,8 +156,9 @@ export function defaultRules(type: ActivityType): ActivityRules {
 }
 
 export function validateTargetCheckinDays(value: number | null | undefined): string {
-  if (value == null) return '';
-  if (!Number.isInteger(value) || value < 1 || value > 366) return '目标打卡天数须为 1–366，或不设置';
+  if (value === undefined) return '';
+  if (value === null) return '活动天数不可清空';
+  if (!Number.isInteger(value) || value < 1 || value > 366) return '目标打卡天数须为 1–366';
   return '';
 }
 
@@ -166,7 +184,13 @@ function appWeekday(date: Date): number {
   return day === 0 ? 7 : day;
 }
 
-/** 有结束时间时，按频率统计可打卡业务日数；无结束时间返回 null（不限制） */
+/**
+ * 可打卡业务日计数（规则见 tests/activity-target-schedule.spec.cjs）：
+ * - 有 endAt：按 frequencyType 在起止「本地日」闭区间计数
+ * - 无 endAt / 无法解析 / 开始日晚于结束日：返回 null（不限制目标）
+ * - DAILY：每自然日 1；WEEKLY/MONTHLY/CUSTOM：仅计命中日
+ * - 每日时段只影响时刻，不改变本地日计数
+ */
 export function countScheduledCheckinDays(
   startAt: string,
   endAt: string | undefined | null,
@@ -202,7 +226,13 @@ export function countScheduledCheckinDays(
   return count;
 }
 
-/** 目标打卡天数是否超出结束时间可覆盖的日程 */
+/**
+ * 目标天数 vs 日程：
+ * - 未设目标：通过
+ * - available 为 null：不限制
+ * - 否则必须 target ≤ available，否则「打卡时间超出结束时间」
+ * - 创建页约定 frequency=DAILY 且目标=闭区间天数时，与 available 恒等，应通过
+ */
 export function validateTargetFitsSchedule(input: {
   targetCheckinDays?: number | null;
   startAt: string;
@@ -244,7 +274,7 @@ export const openToMembersCopy = {
   inviteCreateHint: '已关闭全员参与，成员需通过活动邀请加入后才能打卡',
 } as const;
 
-/** 群组任务且显式关闭全员参与 */
+/** 群组活动且显式关闭全员参与 */
 export function isInviteOnlyParticipation(
   activity: Pick<Activity, 'groupId' | 'openToMembers'> | null | undefined,
 ): boolean {
@@ -295,42 +325,55 @@ export function formatRuleEffectiveAt(value?: string | null): string {
 export function validateActivity(input: CreateActivityInput): string {
   if (Array.from(input.title.trim()).length < 2 || Array.from(input.title.trim()).length > 100) return '活动名称需为 2–100 个字';
   if (Array.from(input.description || '').length > 2000) return '活动描述不能超过 2000 字';
+  if (input.targetCheckinDays == null) return '请设置活动天数';
   const targetError = validateTargetCheckinDays(input.targetCheckinDays);
   if (targetError) return targetError;
-  if (input.type === 'SIGNIN' && input.targetCheckinDays != null) return '签到活动不能设置目标打卡天数';
   const overviewError = validateOverviewMediaFileIds(input.overviewMediaFileIds);
   if (overviewError) return overviewError;
   if (input.timezone != null && input.timezone !== '' && !/^[A-Za-z_]+(?:\/[A-Za-z0-9_+.-]+)*$/.test(input.timezone)) {
     return '请输入有效 IANA 时区';
   }
-  if (!Number.isFinite(Date.parse(input.startAt)) || !/(?:Z|[+-]\d{2}:\d{2})$/.test(input.startAt)) return '开始时间无效';
-  if (input.endAt && (!Number.isFinite(Date.parse(input.endAt)) || Date.parse(input.endAt) <= Date.parse(input.startAt))) return '结束时间必须晚于开始时间';
-  const rules = input.rules;
-  if (rules.frequencyType === 'WEEKLY' && (!rules.weekdays?.length || new Set(rules.weekdays).size !== rules.weekdays.length)) return '请选择互不重复的每周日期';
-  if (rules.frequencyType === 'WEEKLY' && rules.weekdays?.some((day) => !Number.isInteger(day) || day < 1 || day > 7)) return '星期只能为 1–7';
-  if (rules.frequencyType === 'MONTHLY' && (!rules.monthDays?.length || new Set(rules.monthDays).size !== rules.monthDays.length)) return '请选择互不重复的每月日期';
-  if (rules.frequencyType === 'MONTHLY' && rules.monthDays?.some((day) => !Number.isInteger(day) || day < 1 || day > 31)) return '每月日期只能为 1–31';
-  if (rules.frequencyType === 'CUSTOM' && (!rules.customDates?.length || new Set(rules.customDates).size !== rules.customDates.length)) {
+  // 旧契约兼容：若仍带 startAt/endAt 则校验窗口；days-only 创建勿传，由服务端推导
+  if (input.startAt) {
+    if (!Number.isFinite(Date.parse(input.startAt)) || !/(?:Z|[+-]\d{2}:\d{2})$/.test(input.startAt)) return '开始时间无效';
+    if (input.endAt && (!Number.isFinite(Date.parse(input.endAt)) || Date.parse(input.endAt) <= Date.parse(input.startAt))) {
+      return '结束时间必须晚于开始时间';
+    }
+  }
+  const rules = input.rules as ActivityRules;
+  const frequencyType = rules.frequencyType;
+  if (frequencyType === 'WEEKLY' && (!rules.weekdays?.length || new Set(rules.weekdays).size !== rules.weekdays.length)) return '请选择互不重复的每周日期';
+  if (frequencyType === 'WEEKLY' && rules.weekdays?.some((day) => !Number.isInteger(day) || day < 1 || day > 7)) return '星期只能为 1–7';
+  if (frequencyType === 'MONTHLY' && (!rules.monthDays?.length || new Set(rules.monthDays).size !== rules.monthDays.length)) return '请选择互不重复的每月日期';
+  if (frequencyType === 'MONTHLY' && rules.monthDays?.some((day) => !Number.isInteger(day) || day < 1 || day > 31)) return '每月日期只能为 1–31';
+  if (frequencyType === 'CUSTOM' && (!rules.customDates?.length || new Set(rules.customDates).size !== rules.customDates.length)) {
     return '自定义频率需要日期';
   }
-  if (rules.frequencyType === 'CUSTOM' && rules.customDates?.some((date) => !/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(`${date}T00:00:00Z`)))) return '自定义日期格式无效';
-  if (rules.frequencyType === 'DAILY' && (rules.weekdays?.length || rules.monthDays?.length || rules.customDates?.length)) return '每日周期不能设置指定日期';
-  if ((rules.dailyStartTime && !/^([01]\d|2[0-3]):[0-5]\d$/.test(rules.dailyStartTime)) || (rules.dailyEndTime && !/^([01]\d|2[0-3]):[0-5]\d$/.test(rules.dailyEndTime))) return '每日时段格式应为 HH:mm';
-  if ((rules.dailyStartTime && !rules.dailyEndTime) || (!rules.dailyStartTime && rules.dailyEndTime) || (rules.dailyStartTime && rules.dailyEndTime && rules.dailyStartTime >= rules.dailyEndTime)) return '每日时段必须成对且结束晚于开始';
-  const targetScheduleError = validateTargetFitsSchedule({
-    targetCheckinDays: input.targetCheckinDays,
-    startAt: input.startAt,
-    endAt: input.endAt,
-    rules,
-  });
-  if (targetScheduleError) return targetScheduleError;
+  if (frequencyType === 'CUSTOM' && rules.customDates?.some((date) => !/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(`${date}T00:00:00Z`)))) {
+    return '自定义日期格式无效';
+  }
+  if (frequencyType === 'DAILY' && (rules.weekdays?.length || rules.monthDays?.length || rules.customDates?.length)) {
+    return '每日周期不能设置指定日期';
+  }
+  if ((rules.dailyStartTime && !/^([01]\d|2[0-3]):[0-5]\d$/.test(rules.dailyStartTime)) || (rules.dailyEndTime && !/^([01]\d|2[0-3]):[0-5]\d$/.test(rules.dailyEndTime))) {
+    return '每日时段格式应为 HH:mm';
+  }
+  if ((rules.dailyStartTime && !rules.dailyEndTime) || (!rules.dailyStartTime && rules.dailyEndTime) || (rules.dailyStartTime && rules.dailyEndTime && rules.dailyStartTime >= rules.dailyEndTime)) {
+    return '每日时段必须成对且结束晚于开始';
+  }
+  // 仅在客户端仍传起止时间时做日程覆盖校验；days-only 创建跳过，避免误报
+  if (input.startAt && frequencyType) {
+    const targetScheduleError = validateTargetFitsSchedule({
+      targetCheckinDays: input.targetCheckinDays,
+      startAt: input.startAt,
+      endAt: input.endAt,
+      rules,
+    });
+    if (targetScheduleError) return targetScheduleError;
+  }
   const enabled = countEnabledContentTypes(rules.contentRule);
   if (input.type === 'SIGNIN') {
-    const audioOn = Boolean(rules.contentRule.audio?.enabled);
-    if (audioOn) return '签到不能要求内容或多次提交';
-    return enabled === 0 && rules.contentRule.minimumContentTypes === 0 && rules.dailySubmissionLimit === 1
-      ? ''
-      : '签到不能要求内容或多次提交';
+    return '本产品不再支持签到活动';
   }
   if (rules.dailySubmissionLimit < 1 || rules.dailySubmissionLimit > 10) return '每日上限需为 1–10 次';
   if (rules.contentRule.audio?.required && !rules.contentRule.audio.enabled) return '录音必填时须启用录音';
@@ -348,7 +391,7 @@ export function allowedTransitions(activity: Activity): ('publish' | 'end' | 'ar
   return [];
 }
 
-/** M12-FE-01：圈内任务列表查询；`groupId` 由服务端做成员鉴权。 */
+/** M12-FE-01：圈内活动列表查询；`groupId` 由服务端做成员鉴权。 */
 export function activityListQuery(
   page: number,
   pageSize = 20,

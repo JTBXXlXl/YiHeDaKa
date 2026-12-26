@@ -58,7 +58,7 @@ describe('M12-FE-03 plan helpers', () => {
   it('maps plan API errors without implying circle completion', () => {
     assert.match(mapPlanError({ code: 'RESOURCE_NOT_FOUND' }), /不存在|无权/);
     assert.match(mapPlanError({ code: 'FORBIDDEN' }), /权限/);
-    assert.match(mapPlanError({ code: 'VALIDATION_FAILED', message: 'SIGNIN not allowed' }), /签到/);
+    assert.match(mapPlanError({ code: 'VALIDATION_FAILED', message: 'SIGNIN not allowed' }), /打卡活动可加入计划/);
     assert.match(mapPlanError({ code: 'VALIDATION_FAILED', message: 'window overlap' }), /重叠/);
   });
 
@@ -69,8 +69,10 @@ describe('M12-FE-03 plan helpers', () => {
     assert.equal(global.lastRequest.method, 'POST');
     assert.equal(global.lastRequest.header['Idempotency-Key'], 'key-1');
     await planService.bind('p1', 'a1', true);
+    assert.equal(global.lastRequest.data.requiredInPlan, false);
     assert.ok(String(global.lastRequest.url).endsWith('/api/v1/plans/p1/tasks/a1/bind'));
     await planService.setRequired('p1', 'a1', false);
+    assert.equal(global.lastRequest.data.requiredInPlan, false);
     assert.ok(String(global.lastRequest.url).endsWith('/api/v1/plans/p1/tasks/a1/required'));
     await planService.unbind('p1', 'a1');
     assert.ok(String(global.lastRequest.url).endsWith('/api/v1/plans/p1/tasks/a1/unbind'));

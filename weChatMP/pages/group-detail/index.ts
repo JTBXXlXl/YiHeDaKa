@@ -1,3 +1,4 @@
+import { showModal, showToast } from '../../utils/ui-overlay';
 import { AppError } from '../../services/http';
 import { canViewGroupBookshelf } from '../../services/books';
 import {
@@ -8,7 +9,6 @@ import {
 } from '../../services/groups';
 import { canViewGroupLeaderboard } from '../../services/leaderboard';
 import { ROUTES } from '../../constants/routes';
-import { activityService } from '../../services/activities';
 import { harvestSubscribeQuota } from '../../services/reminders';
 import {
   COVER_PLACEHOLDER,
@@ -16,15 +16,6 @@ import {
   pickAvatarRaw,
   resolvePreviewUrl,
 } from '../../services/profile-media';
-import {
-  completionProgressLabel,
-  completionService,
-  completionStateLabel,
-  completionToneClass,
-  mapCompletionError,
-  shouldShowGroupCompletion,
-  validateGroupCompletionRule,
-} from '../../services/completion';
 import {
   backfillFeedAvatarUrls,
   checkinFeedService,
@@ -46,11 +37,27 @@ import { authStore } from '../../stores/auth';
 import { userProfileService } from '../../services/user-profile';
 
 const FEED_PAGE_SIZE = 5;
+/** 列表可视区按约 5 行高度固定，内部滚动查看 */
+const FEED_ROW_HEIGHT_RPX = 148;
+const FEED_SCROLL_HEIGHT_RPX = FEED_PAGE_SIZE * FEED_ROW_HEIGHT_RPX;
 
-interface RuleTaskOption {
-  id: string;
-  title: string;
-  selected: boolean;
+type FeedCacheBucket = {
+  items: FeedItemView[];
+  page: number;
+  total: number;
+  hasMore: boolean;
+  businessDate: string;
+};
+
+function formatFeedDate(value: string): string {
+  return value.replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$1年$2月$3日');
+}
+
+function emptyFeedCache(): Record<FeedTab, FeedCacheBucket> {
+  return {
+    today: { items: [], page: 0, total: 0, hasMore: false, businessDate: '' },
+    feed: { items: [], page: 0, total: 0, hasMore: false, businessDate: '' },
+  };
 }
 
 function errorText(error: unknown): string {
@@ -64,6 +71,7 @@ function errorText(error: unknown): string {
 }
 
 Page({
+  feedCache: emptyFeedCache(),
   data: {
     id: '', loading: true, error: '', notice: '', busy: false, group: {} as Group, roleText: '', canManage: false, canViewMembers: false, canViewLeaderboard: false, canApply: false, isAuthenticated: false, applyText: '申请加入',
     coverUrl: COVER_PLACEHOLDER,
@@ -82,24 +90,15 @@ Page({
     feedError: '',
     feedEmptyText: feedEmptyCopy('today'),
     feedBusinessDate: '',
+    feedScrollHeight: FEED_SCROLL_HEIGHT_RPX,
     isOwner: false,
-    showCompletion: false,
-    completionLabel: '',
-    completionProgress: '',
-    completionTone: '',
-    completionDate: '',
-    showRuleEditor: false,
-    ruleEnabled: false,
-    ruleTasks: [] as RuleTaskOption[],
-    ruleBusy: false,
-    ruleNotice: '',
   },
   onLoad(options: { id?: string }) { this.setData({ id: options.id || '' }); void this.load(); },
   onShow() {
     if (!this.data.id || !this.data.group.id) return;
     void this.load();
   },
-  onReachBottom() {
+  onFeedScrollToLower() {
     if ((!this.data.group.myRole && !this.data.canViewLeaderboard) || this.data.group.status === 'DISSOLVED') return;
     if (this.data.feedHasMore && !this.data.feedLoading) {
       void this.loadFeed(false);
@@ -112,9 +111,6 @@ Page({
   openPlans() {
     wx.navigateTo({ url: `${ROUTES.planList}?groupId=${encodeURIComponent(this.data.id)}` });
   },
-  openIndependentTasks() {
-    wx.navigateTo({ url: `${ROUTES.groupTasks}?groupId=${encodeURIComponent(this.data.id)}` });
-  },
   openGroupMembers() {
     if (!this.data.canViewMembers) return;
     wx.navigateTo({ url: `${ROUTES.groupMembers}?groupId=${encodeURIComponent(this.data.id)}` });
@@ -122,7 +118,7 @@ Page({
   onOwnExitAction() {
     if (this.data.busy || !this.data.group.myRole || this.data.group.status === 'DISSOLVED') return;
     const isOwner = this.data.isOwner;
-    wx.showModal({
+    showModal({
       title: isOwner ? '解散圈子' : '退出圈子',
       content: isOwner
         ? '解散后无法继续管理圈子和申请；历史记录不会删除。此操作不可逆。'
@@ -141,12 +137,12 @@ Page({
     try {
       if (isOwner) {
         await groupService.dissolve(this.data.id);
-        wx.showToast({ title: '圈子已解散', icon: 'none' });
+        showToast({ title: '圈子已解散', icon: 'none' });
         wx.reLaunch({ url: ROUTES.myCircles });
         return;
       }
       await groupService.leave(this.data.id);
-      wx.showToast({ title: '已退出圈子', icon: 'none' });
+      showToast({ title: '已退出圈子', icon: 'none' });
       wx.navigateBack({ fail: () => wx.switchTab({ url: ROUTES.circles }) });
     } catch (error) {
       this.setData({ notice: errorText(error) });
@@ -234,16 +230,11 @@ Page({
         visibilityLabel: group.visibility === 'PRIVATE' ? '私有圈' : '可发现圈',
         ownerLabel: group.ownerNickname || '',
       });
+      this.feedCache = emptyFeedCache();
       if (group.myRole && group.status !== 'DISSOLVED') {
-        void this.loadCompletion();
         void this.loadFeed(true);
       } else {
         this.setData({
-          showCompletion: false,
-          completionLabel: '',
-          completionProgress: '',
-          completionTone: '',
-          completionDate: '',
           feedItems: [],
           feedPage: 0,
           feedTotal: 0,
@@ -257,100 +248,25 @@ Page({
     finally { this.setData({ loading: false }); }
   },
 
-  async loadCompletion() {
-    if (!this.data.id) return;
-    try {
-      const status = await completionService.group(this.data.id);
-      const show = shouldShowGroupCompletion(status.state);
-      this.setData({
-        showCompletion: show,
-        completionLabel: completionStateLabel(status.state, 'GROUP'),
-        completionProgress: completionProgressLabel(status),
-        completionTone: completionToneClass(status.state),
-        completionDate: status.businessDate || '',
-      });
-    } catch (error) {
-      this.setData({
-        showCompletion: false,
-        completionLabel: '',
-        completionProgress: mapCompletionError(error),
-        completionTone: 'completion--muted',
-        completionDate: '',
-      });
-    }
-  },
-
-  async openRuleEditor() {
-    if (!this.data.isOwner || this.data.group.status === 'DISSOLVED') return;
-    this.setData({ showRuleEditor: true, ruleNotice: '', ruleBusy: true });
-    try {
-      const page = await activityService.list(1, 'PUBLISHED', 50, undefined, this.data.id);
-      const selected = new Set(
-        (this.data.ruleTasks || []).filter((row) => row.selected).map((row) => row.id),
-      );
-      const ruleTasks = (page.items || [])
-        .filter((item) => item.type === 'CHECKIN')
-        .map((item) => ({
-          id: item.id,
-          title: item.title,
-          selected: selected.has(item.id),
-        }));
-      this.setData({ ruleTasks, ruleBusy: false });
-    } catch (error) {
-      this.setData({
-        ruleBusy: false,
-        ruleNotice: mapCompletionError(error),
-      });
-    }
-  },
-
-  closeRuleEditor() {
-    this.setData({ showRuleEditor: false, ruleNotice: '' });
-  },
-
-  onRuleEnabled(event: WechatMiniprogram.SwitchChange) {
-    this.setData({ ruleEnabled: Boolean(event.detail.value) });
-  },
-
-  toggleRuleTask(event: WechatMiniprogram.TouchEvent) {
-    const id = event.currentTarget.dataset.id as string;
-    if (!id) return;
-    const ruleTasks = this.data.ruleTasks.map((row) =>
-      row.id === id ? { ...row, selected: !row.selected } : row,
-    );
-    this.setData({ ruleTasks });
-  },
-
-  async saveCompletionRule() {
-    if (!this.data.isOwner || this.data.ruleBusy) return;
-    const input = {
-      enabled: this.data.ruleEnabled,
-      timezone: 'Asia/Shanghai',
-      taskIds: this.data.ruleTasks.filter((row) => row.selected).map((row) => row.id),
-    };
-    const invalid = validateGroupCompletionRule(input);
-    if (invalid) {
-      this.setData({ ruleNotice: invalid });
-      return;
-    }
-    this.setData({ ruleBusy: true, ruleNotice: '' });
-    try {
-      await completionService.configureGroup(this.data.id, input);
-      this.setData({
-        showRuleEditor: false,
-        notice: '规则已保存，将于下一业务日生效',
-      });
-      void this.loadCompletion();
-    } catch (error) {
-      this.setData({ ruleNotice: mapCompletionError(error) });
-    } finally {
-      this.setData({ ruleBusy: false });
-    }
-  },
   onFeedTab(event: WechatMiniprogram.TouchEvent) {
     const tab = event.currentTarget.dataset.tab as FeedTab;
-    if (!tab || tab === this.data.feedTab) {
+    if (!tab) return;
+    if (tab === this.data.feedTab) {
       void this.loadFeed(true);
+      return;
+    }
+    const cached = this.feedCache[tab];
+    if (cached.items.length) {
+      this.setData({
+        feedTab: tab,
+        feedEmptyText: feedEmptyCopy(tab),
+        feedItems: cached.items.slice(),
+        feedPage: cached.page,
+        feedTotal: cached.total,
+        feedHasMore: cached.hasMore,
+        feedBusinessDate: formatFeedDate(cached.businessDate),
+        feedError: '',
+      });
       return;
     }
     this.setData({
@@ -358,6 +274,7 @@ Page({
       feedEmptyText: feedEmptyCopy(tab),
       feedItems: [],
       feedPage: 0,
+      feedTotal: 0,
       feedHasMore: false,
       feedError: '',
       feedBusinessDate: '',
@@ -366,6 +283,13 @@ Page({
   },
 
   reloadFeed() {
+    this.feedCache[this.data.feedTab] = {
+      items: [],
+      page: 0,
+      total: 0,
+      hasMore: false,
+      businessDate: '',
+    };
     void this.loadFeed(true);
   },
 
@@ -393,6 +317,14 @@ Page({
   },
 
   patchFeedItem(id: string, patch: Partial<FeedItemView>) {
+    const tab = this.data.feedTab;
+    const cached = this.feedCache[tab];
+    if (cached.items.length) {
+      this.feedCache[tab] = {
+        ...cached,
+        items: cached.items.map((item) => (item.id === id ? { ...item, ...patch } : item)),
+      };
+    }
     const feedItems = this.data.feedItems.map((item) =>
       item.id === id ? { ...item, ...patch } : item,
     );
@@ -451,7 +383,7 @@ Page({
         commentCount: prev.commentCount,
         reviewCount: prev.reviewCount,
       });
-      wx.showToast({
+      showToast({
         title: mapInteractionError(error),
         icon: 'none',
       });
@@ -489,8 +421,26 @@ Page({
     if (!this.data.id) return;
     if (this.data.feedLoading && !reset) return;
     if (!reset && !this.data.feedHasMore) return;
-    const page = reset ? 1 : this.data.feedPage + 1;
+
     const tab = this.data.feedTab;
+    const cached = this.feedCache[tab];
+    const page = reset ? 1 : (cached.page || this.data.feedPage) + 1;
+    const needed = page * FEED_PAGE_SIZE;
+
+    if (!reset && cached.items.length >= needed) {
+      const items = cached.items.slice(0, needed);
+      const hasMore = needed < cached.total;
+      this.feedCache[tab] = { ...cached, page, hasMore };
+      this.setData({
+        feedItems: items,
+        feedPage: page,
+        feedTotal: cached.total,
+        feedHasMore: hasMore,
+        feedBusinessDate: formatFeedDate(cached.businessDate),
+      });
+      return;
+    }
+
     const seq = ((this as { feedSeq?: number }).feedSeq || 0) + 1;
     (this as { feedSeq?: number }).feedSeq = seq;
     this.setData({ feedLoading: true, feedError: reset ? '' : this.data.feedError });
@@ -502,24 +452,36 @@ Page({
           : checkinFeedService.listByGroup(this.data.id, tab, page, FEED_PAGE_SIZE),
         guest ? Promise.resolve({}) : this.buildAvatarByUserId(),
       ]);
-      if ((this as { feedSeq?: number }).feedSeq !== seq) return;
-      const merged = mergeFeedPages(reset ? [] : this.data.feedItems, result.items || [], page);
+      if ((this as { feedSeq?: number }).feedSeq !== seq || this.data.feedTab !== tab) return;
+      const previous = reset ? [] : cached.items;
+      const merged = mergeFeedPages(previous, result.items || [], page);
       const withAvatars = backfillFeedAvatarUrls(merged, avatarByUserId);
       const withResolvedAvatars = await resolveFeedAvatars(withAvatars);
       const feedItems = guest ? withResolvedAvatars : await hydrateFeedLikeStates(withResolvedAvatars);
-      if ((this as { feedSeq?: number }).feedSeq !== seq) return;
+      if ((this as { feedSeq?: number }).feedSeq !== seq || this.data.feedTab !== tab) return;
+      const total = result.total || 0;
+      const hasMore = feedItems.length < total;
+      const businessDate = result.businessDate || '';
+      this.feedCache[tab] = {
+        items: feedItems.slice(),
+        page: result.page || page,
+        total,
+        hasMore,
+        businessDate,
+      };
       this.setData({
         feedItems,
         feedPage: result.page || page,
-        feedTotal: result.total || 0,
-        feedHasMore: feedItems.length < (result.total || 0),
-        feedBusinessDate: result.businessDate || '',
+        feedTotal: total,
+        feedHasMore: hasMore,
+        feedBusinessDate: formatFeedDate(businessDate),
         feedEmptyText: feedEmptyCopy(tab),
         feedError: '',
       });
     } catch (error) {
-      if ((this as { feedSeq?: number }).feedSeq !== seq) return;
+      if ((this as { feedSeq?: number }).feedSeq !== seq || this.data.feedTab !== tab) return;
       if (reset) {
+        this.feedCache[tab] = { items: [], page: 0, total: 0, hasMore: false, businessDate: '' };
         this.setData({
           feedItems: [],
           feedPage: 0,

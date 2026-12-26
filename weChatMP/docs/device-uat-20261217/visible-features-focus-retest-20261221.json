@@ -1,0 +1,30 @@
+{
+  "endedAt": "2026-12-21T05:41:52.805Z",
+  "signinActivityId": "5aade967-98e3-4438-8f46-0506f0de70a8",
+  "results": [
+    {
+      "name": "圈子任务",
+      "url": "/pages/group-tasks/index?groupId=1f55d744-89c2-43e3-beab-71009fb21d7f",
+      "actual": "pages/plan-list/index",
+      "status": "PASS"
+    },
+    {
+      "name": "打卡编辑",
+      "url": "/feature-pages/checkin-edit/index?id=79b69814-f474-4683-b10e-1f0fe9695214",
+      "actual": "feature-pages/checkin-edit/index",
+      "status": "PASS"
+    },
+    {
+      "name": "补卡请求列表",
+      "url": "/pages/makeup-requests/index",
+      "actual": "pages/makeup-requests/index",
+      "status": "PASS"
+    },
+    {
+      "name": "签到加入",
+      "url": "/pages/signin-join/index?activityId=5aade967-98e3-4438-8f46-0506f0de70a8",
+      "actual": "pages/signin-join/index",
+      "status": "PASS"
+    }
+  ]
+}

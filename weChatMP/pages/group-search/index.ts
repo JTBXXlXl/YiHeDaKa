@@ -170,15 +170,24 @@ Page({
       return;
     }
     if (action === 'pending') {
+      const version = authStore.getSessionVersion();
+      const applicationId = this.data.items.find(item => item.id === id)?.applicationId;
       this.setData({ busyId: id, notice: '', noticeKind: 'ok' });
       try {
-        await groupService.withdrawPending(id);
+        await groupService.withdrawPending(id, applicationId);
+        if (!authStore.isCurrentSession(version)) return;
+        await this.fetch(1);
+        if (!authStore.isCurrentSession(version)) return;
         const notice = '已撤销申请';
         this.setData({ notice, noticeKind: noticeKindOf(notice) });
-        await this.fetch(1);
       } catch (error) {
+        if (!authStore.isCurrentSession(version)) return;
+        if (error instanceof AppError && (error.code === 'CONFLICT' || error.code === 'RESOURCE_NOT_FOUND')) {
+          await this.fetch(1);
+          if (!authStore.isCurrentSession(version)) return;
+        }
         const notice = errorText(error);
-        this.setData({ notice, noticeKind: noticeKindOf(notice) });
+        this.setData({ notice, noticeKind: 'error' });
       } finally {
         this.setData({ busyId: '' });
       }

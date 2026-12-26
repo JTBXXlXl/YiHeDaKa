@@ -149,3 +149,53 @@
   width: calc(100% - 56rpx);
   margin: 20rpx 28rpx 28rpx;
 }
+
+
+/* Separate the search action from the bordered input. */
+.page.book-recommend-page .search-box {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  height: 76.8rpx;
+  min-height: 76.8rpx;
+  box-sizing: border-box;
+}
+.page.book-recommend-page .search-field {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  height: 76.8rpx;
+  padding: 0 24rpx;
+  gap: 16rpx;
+  box-sizing: border-box;
+  border: 1px solid var(--color-control-border);
+  border-radius: 24rpx;
+  background: var(--color-surface);
+}
+.page.book-recommend-page .search-action {
+  flex: 0 0 auto;
+  min-width: 112rpx;
+  height: 76.8rpx;
+  min-height: 76.8rpx;
+  padding: 0 20rpx;
+  box-sizing: border-box;
+  border-radius: 24rpx;
+  background: var(--color-primary-soft);
+}
+.page.book-recommend-page .search-action-text { color: var(--color-primary-strong); }
+
+.page.book-recommend-page .search-input {
+  height: 72rpx;
+  min-height: 0;
+  line-height: 72rpx;
+}
+.page.book-recommend-page .search-action-text {
+  min-height: 0;
+  line-height: 1.4;
+}
