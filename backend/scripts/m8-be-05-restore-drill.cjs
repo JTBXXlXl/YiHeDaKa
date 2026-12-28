@@ -375,7 +375,7 @@ async function main() {
     console.log(`PASS redis aof_enabled=${redis.aofEnabled}`);
     console.log(`wrote ${reportPath}`);
     // 可提交的摘要副本（不含 dump 二进制）
-    const docsReport = join(root, 'docs', 'm8-be-05-drill-report-latest.json');
+    const docsReport = join(root, 'docs', 'archive', 'reports', 'm8-be-05-drill-report-latest.json');
     writeFileSync(docsReport, `${JSON.stringify(report, null, 2)}\n`);
     console.log(`wrote ${docsReport}`);
     console.log('DRILL_OK');

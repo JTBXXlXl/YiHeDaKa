@@ -19,7 +19,7 @@ const { join, resolve } = require('node:path');
 const { PrismaClient } = require('@prisma/client');
 
 const root = resolve(__dirname, '..');
-const reportPath = join(root, 'docs', 'm8-be-02-reencrypt-latest.json');
+const reportPath = join(root, 'docs', 'archive', 'reports', 'm8-be-02-reencrypt-latest.json');
 const dryRun = process.argv.includes('--dry-run');
 
 function decodeKey(encoded) {

@@ -1,37 +1,37 @@
-# 微信媒体异步审核回调（开发中）
+# 微信媒体审核、跳审类别与回调契约
 
-- M8-SAFE-02 动态投影增量：作者在本人打卡动态中可看到仍为 `PENDING` 且正常绑定的媒体类型；非作者仍须文件人工状态及当前对象微信结果均为 `PASSED`。`REJECTED`、删除中或已解绑文件对任何人均不进入媒体类型摘要。被举报处理为屏蔽的记录即使仍向作者显示固定“已屏蔽”占位，也不返回媒体类型。
+## 哪些文件进入微信媒体审核
 
-- 回调地址：`GET/POST /api/v1/wechat/media-review-callback`，微信后台须设置相同的 Token 与 EncodingAESKey；生产环境 `WECHAT_CONTENT_SAFETY_MODE=live`，并提供可公网访问的 HTTPS 地址。
-- `GET`：微信验证签名后原样返回 `echostr`，绕过普通 API 响应信封；AES 模式验证 `msg_signature` 并解密。`POST`：验证签名、解密、核对 appid，处理 `wxa_media_check` 的 `trace_id` 和 `result.suggest`，成功时原样返回 `success`。无效签名/未知 trace 返回失败，使微信重试。
-- 回调路径专用文本解析器接受任意 Content-Type，限制请求体为 32 KiB；其余 API 保持 Nest 默认解析。2026-11-25 真实图片与音频请求已被微信受理，但微信 POST 回调在旧部署上因请求体未解析报 `invalid message`/HTTP 500；本机修复及 HTTP 回归测试通过，待部署并复核实际回调。
-- 图片/音频上传完成后记录 `PENDING`，异步请求受理后保存 `trace_id`；受理不代表通过。回调 `pass` 才改 `PASSED`，`risky` 改 `REJECTED`，`review` 保持待审。重复回调不重复改变状态；删除、对象被替换、文件已非待审时不放行。
-- M8 媒体通知开发增量（待迁移/联调）：`risky` 结果在文件状态事务内为作者写一条 `FILE_REVIEW_REJECTED` 站内信；持续 `PENDING` 满 30 分钟写一次 `FILE_REVIEW_DELAYED`，延迟后收到 `pass` 再写 `FILE_REVIEW_PASSED`。通知按 fileId 去重，不含原名、对象地址或微信原始响应；通知不改变文件放行状态。启用前必须先部署 `20261126093000_m8_media_review_inbox_kinds`，真实回调与用户端验收仍待完成。
-- 文件大于 10 MiB、非图片/音频、本地存储无法给微信公网抓取时保持待审。失败请求由 Worker 在上传后 60 分钟内重试；30 分钟未通过时提醒。上传后满 60 分钟仍无明确结果时，审核记录改为 `TIMED_OUT`，文件仍为不可公开使用的 `PENDING`，发送 `FILE_REVIEW_TIMED_OUT` 站内信并停止重试。上传后 24 小时内仍接收匹配对象与 etag 的有效微信回调；超过 24 小时的回调不改变文件状态，用户需重新上传。公开读取始终要求当前对象微信 `PASSED`。
-- 请求受理/失败写回以本次 `attempted_at` 为条件；过期请求与 Worker 重试交错时，旧请求不能覆盖新尝试的状态。微信返回 `review` 时文件保持待审，Worker 每分钟输出 `wechat_media_review_pending_decision` 数量告警，不自动放行。
-- live 模式下，新建上传会话拒绝视频、文档、压缩包及超过 10 MiB 的图片/音频；既有不支持审核的文件也不能绑定到打卡或互动内容。已存在的其他附件引用与列表仍需治理。
-- 打卡编辑复用旧附件生成新版本时，也检查附件未进入删除流程；live 模式下旧视频、文档、压缩包和超过 10 MiB 的图片/音频不能复制到新版本。用户需在编辑请求中移除不支持的旧附件；旧版本数据不改写。
-- 活动创建或编辑绑定封面/概述媒体时，按文件 ID 排序锁定文件并拒绝删除中对象；旧概述中保留的 `BOUND` 文件也要重新检查。类型与大小仍按 live 媒体限制；已存在关联不自动改写。
-- live 模式下，历史视频或超限媒体不能新绑定到活动封面/概述；历史超限图片不能新绑定为圈封面。已绑定的旧关联不会被此写入检查自动删除。
-- live 模式下，文件元数据、预览及访问链接对非作者要求同一对象快照的微信审核记录为 `PASSED`；历史人工 `PASSED` 文件不再仅凭 `files.audit_status` 向非作者放行。作者仍可查看自己的文件。列表、关联内容及旧文件的全量治理仍需单独验收。
-- live 模式下，头像展示也要求同一对象快照的微信 `PASSED` 记录；历史人工通过或对象已变化时不签发头像预览链接。
-- live 模式下，非作者动态媒体类型与圈主管理员的成员录音短期链接也要求当前对象快照的微信 `PASSED` 记录。其他打卡历史/摘要读取路径仍需逐项验收。
-- 任务动态和圈子动态的媒体类型摘要排除已进入删除流程的文件；历史微信通过结果不能让删除中文件重新出现在动态摘要中。
-- live 模式下，非作者打卡历史的附件/缩略图/录音摘要，以及圈成员打卡列表/详情的图片和录音摘要，要求当前对象快照的微信 `PASSED` 记录。本人历史可继续查看本人待审内容。
-- 圈主管理员读取成员打卡列表摘要与详情时，已删除或不再处于 `BOUND` 的图片和录音一律隐藏；历史微信 `PASSED` 不能恢复其展示。
-- 圈主管理员申请成员录音短期链接时，文件已进入删除流程即拒绝签发；微信 `PASSED` 结果不能覆盖删除状态。
-- live 模式下，评论/点评列表与详情对非文件作者隐藏尚未取得当前对象微信 `PASSED` 的附件，连同文件名、ID 与录音摘要一并隐藏；作者可查看本人待审附件。文件短期链接仍独立执行对象级鉴权。
-- live 模式下，活动详情和列表的封面及概述媒体 ID 对非文件作者仅在当前对象获微信 `PASSED` 且文件状态为 `PASSED` 时返回；文件作者仍可看到本人待审附件。列表批量读取审核状态，预览链接仍由文件接口单独鉴权。
-- 打卡历史与评论/点评附件读取排除已进入删除流程或不再绑定的文件，对文件作者也不返回这些文件的 ID 和元数据；微信审核 `PASSED` 不会覆盖删除状态。
-- 部署顺序：备份数据库 → `npm run db:migrate:deploy` → 配置回调密钥与 HTTPS 地址 → 启动 API/Worker → 微信后台验证 URL → 使用测试图片和音频验证 `pass/risky/review`。本地构建/单测不能代替真机推送和对象抓取验证。
-- 存量盘点：运行 `npm run inventory:wechat-media-review` 只读统计各文件类别的在用文件数、人工 `PASSED` 但无微信记录数、微信记录与当前对象不匹配数、当前对象微信通过数和回调逾期数。输出仅含聚合数量，不含文件 ID、用户信息或对象 key。盘点不补审、不改状态；历史人工 `PASSED` 仍不能绕过非作者读取时的微信通过门槛。
-- 2026-11-26 增量：同一盘点命令还按用户头像、圈/活动封面、活动概述、打卡版本、评论/点评、工单、书籍和模板封面统计附件关联数，以及其中已绑定文件的人工通过但缺当前对象微信通过、回调逾期数；类别统计增加未受理待审和微信 `review` 待决策数。头像只统计 `users.avatar_url` 精确匹配本地文件 ID 的引用，外部 URL 不计入。一个文件有多个关联时按关联次数计数。关联统计不等于可公开记录数，仍须逐入口核对业务可见性。
-- 代码回滚：先停用媒体入口并保持待审；数据库表只在确认无后续依赖且保存追踪记录后于隔离环境执行 `prisma/rollbacks/20261125150000_m8_wechat_media_reviews.down.sql`。历史 `PASSED` 文件需单独盘点，不因新表迁移自动撤回。
+IMAGE/AUDIO 为微信可审核类别，live 下最大 10 MiB。完成服务端对象校验/封存后初始 PENDING，异步受理只记 traceId，不等于通过。DOCUMENT/ARCHIVE/VIDEO 跳过微信媒体审核，完成逻辑将其按跳审政策处理；这些类别不等待微信回调，不因无微信记录而一律禁止绑定或访问。
 
-## 联调取证
+所有类别仍需满足上传用途、活动规则、大小/MIME/签名/ETag、文件状态和对象授权。无 activityId 的新上传仅允许 IMAGE。live 超限图片/音频新上传或新版本复用被拒绝，视频/文档/压缩包可在其他条件满足时合法保留或新增。
 
-`test/fixtures/wechat-safety-normal.png` 是不含用户数据的普通测试图片。用测试账号通过现有小程序上传入口提交后，记录返回的 `fileId`；音频使用小程序的短录音入口。文件需绑定可用的打卡活动，且服务器使用微信可抓取的云存储。只上传图片而不完成上传会话，不会触发媒体审核。
+## 回调接入与状态
 
-在服务器仓库根目录运行 `npm run verify:wechat-media-review -- <图片fileId> <音频fileId>`。此命令只读数据库，只输出文件类别、审核状态、是否有 traceId 和时间，不输出 openid、正文、对象 key、签名 URL 或密钥。`ACCEPTED` 表示微信已受理但尚无结果；`PASSED`/`REJECTED` 要与 `files.audit_status` 一致。0 条记录、缺少指定文件、状态矛盾或回调超过 30 分钟会返回非零退出码。该命令不生成或伪造微信回调。
+GET/POST /api/v1/wechat/media-review-callback 使用专门签名验证。GET 校验后返回 echostr；POST 验签、必要时解密、核对 appid，按 wxa_media_check 的 trace_id/result.suggest 处理，成功返回原始 success，不套普通 API 信封。
 
-请求受理/失败时 API 日志仅输出 `wechat_media_review_accepted` 或 `wechat_media_review_request_failed` 与 fileId，不记录微信响应正文或签名 URL。若测试文件停留在 `FAILED`，先检查云存储 HTTPS 抓取和微信接口错误；若停留在 `ACCEPTED`，检查消息推送回调与 Worker 的 `wechat_media_review_callback_stalled` 告警。
+API 仅对该路径启用任意 Content-Type 的受限文本解析（32 KiB），其他接口保留标准解析。公众平台配置的 Token/EncodingAESKey、HTTPS 可达性和服务端模式须在目标环境核对；配置存在不能证明真实回调成功。
+
+对匹配当前 objectKey/etag 的结果：pass 通过，risky 拒绝，review 保持待审。重复/过时/已删除或对象已变化回调不能放行新对象。普通访问、头像/封面展示、历史/动态/互动媒体投影都须应用当前对象策略，而不是只看旧人工 PASSED。
+
+## 待审重试、通知与时间边界
+
+图片/音频需可被微信公网抓取，local 不可抓取、外部请求失败或未确认结果不能伪造通过。当前 Worker 按分钟检查待审，在上传后 60 分钟内执行适用重试；30 分钟仍无结论时按 fileId 去重发送 FILE_REVIEW_DELAYED。超过 60 分钟仍无明确结果，审核记录 TIMED_OUT、文件维持不可向他人公开的 PENDING，发送 FILE_REVIEW_TIMED_OUT 并停止自动请求。
+
+上传后 24 小时内仍接受匹配对象的合法回调，超过期限不改变状态。拒绝发送 FILE_REVIEW_REJECTED；曾延迟后通过按当前通知逻辑发送 FILE_REVIEW_PASSED。通知不包含原名、对象地址、凭证或微信原始响应，也不改变授权状态。
+
+受理/失败写回以本次 attempted_at 为条件，避免旧请求覆盖新尝试。REVIEW 状态不自动放行，监视器输出数量告警。真实用户、模式和通知资格仍由服务复核。
+
+## 读取和人工审核边界
+
+对非文件作者，live 的 IMAGE/AUDIO 必须 auditStatus=PASSED 且微信记录匹配当前对象；跳审类别只按文件审核/对象授权检查，不要求虚构的微信 PASSED。作者可按当前业务路径看本人待审内容，但 REJECTED、删除中、非 BOUND 等仍限制各投影/访问。
+
+圈内共享有效记录和音频不再统一限制为作者/发起人；仍须 ACTIVE 圈资格、有效未屏蔽记录及文件可见性。个人活动按自身互看授权。精确位置不是媒体审核放行的附带权限。
+
+live 模式人工 review 返回 403，不能以平台人工通过替代图片/音频微信审核。平台 review-access 为受角色控制并留审计的审阅例外，不是普通公开读取。
+
+## 运维定位与源码
+
+后台审核功能依赖已部署的审核/通知迁移和当前 API/Worker；本次未核对运行环境迁移状态，不把历史“待部署”记录改成当前已部署。真实测试上传图片及短录音并完成会话，使用 npm run verify:wechat-media-review -- <图片fileId> <音频fileId> 按脚本规则读取结果；不要生成或伪造回调。
+
+源码：[媒体审核服务](../src/modules/file/wechat-media-review.service.ts)、[监视器](../src/modules/file/file-review-monitor.ts)、[类别可见策略](../src/modules/file/wechat-media-support.policy.ts)、[回调控制器](../src/modules/file/wechat-media-callback.controller.ts)。

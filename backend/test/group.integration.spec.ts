@@ -81,9 +81,14 @@ describe('M2-BE-01 groups against PostgreSQL', () => {
       await db.outboxEvent.count({ where: { aggregateId: group.id, eventType: 'Group.Updated' } }),
     ).toBe(1);
     await expect(service.get(stranger, group.id)).rejects.toMatchObject({
-      code: 'RESOURCE_NOT_FOUND',
+      status: 403,
+      code: 'GROUP_INVITE_REQUIRED',
     });
     await expect(service.apply(stranger, group.id, 'req_private_apply')).rejects.toMatchObject({
+      status: 403,
+      code: 'GROUP_INVITE_REQUIRED',
+    });
+    await expect(service.get(stranger, '00000000-0000-4000-8000-000000000000')).rejects.toMatchObject({
       code: 'RESOURCE_NOT_FOUND',
     });
     expect(

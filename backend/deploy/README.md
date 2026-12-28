@@ -1,6 +1,7 @@
 # 生产域名部署：`https://yhdk.yihetiancheng.top/api/v1`
 
-小程序正式版已指向该基址（`wechat-miniprogram/config/env.ts` → `production.apiBaseUrl`）。本目录只配置**服务端**入口。
+
+小程序开发、体验和正式版当前均指向该基址（`wechat-miniprogram/config/env.ts` → `production.apiBaseUrl`）。本目录只配置**服务端**入口。
 
 ## 架构
 
@@ -60,4 +61,4 @@ Docker Compose api（Nest `/api/v1`）+ worker + postgres + redis
 - 反代 **不要** 改写掉 `/api` 前缀。  
 - 本地 `COS_MODE=local` 时附件 URL 多为相对路径 `/api/v1/...`，由小程序用 `apiBaseUrl` 拼 origin；公网必须 HTTPS。  
 - 密钥只进服务器环境 / 密钥系统，**不要**写入本仓库或镜像层。  
-- 更完整的发布与告警见 [docs/m8-be-06-ops-runbook-20261120.md](../docs/m8-be-06-ops-runbook-20261120.md)。
+- 更完整的发布与告警见 [运行与故障排查](../docs/operations.md)。

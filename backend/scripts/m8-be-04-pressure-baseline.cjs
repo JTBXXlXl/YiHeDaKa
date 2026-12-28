@@ -3,7 +3,7 @@
  * 复用既有正确性并发套件并记录墙钟耗时；不发明产品规则，不做生产容量签收。
  *
  * 用法：node scripts/m8-be-04-pressure-baseline.cjs
- * 可选：EASYHE_M8_BE_04_OUT=docs/m8-be-04-baseline-run.json
+ * 可选：EASYHE_M8_BE_04_OUT=docs/archive/reports/m8-be-04-baseline-run.json
  */
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
@@ -12,7 +12,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const outPath =
   process.env.EASYHE_M8_BE_04_OUT ||
-  path.join(root, 'docs', 'm8-be-04-baseline-run.json');
+  path.join(root, 'docs', 'archive', 'reports', 'm8-be-04-baseline-run.json');
 
 /** @type {{ area: string; specs: string[]; note: string; extraArgs?: string[] }[]} */
 const suites = [

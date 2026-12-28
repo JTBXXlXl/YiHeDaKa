@@ -1,10 +1,10 @@
-# M2-BE-06 邀请渠道与转化契约 v1
+# 邀请渠道与转化契约 v1
 
 ## 产品口径与兼容
 
 同一邀请可按 `channelCode`（1–32 位 ASCII 字母/数字/`_`/`-`）和 `carrierType`（CARD、URL_LINK、MINI_CODE、POSTER）建立多个渠道。默认 `channelCode=default`。载体请求体新增可选 `channelCode`，返回 `channelId`；原请求仍有效。卡片路径与 URL Link 增加 `ch=<channelId>`，原 `c=<code>` 保留；小程序码 scene 映射到渠道，`resolve-scene` 响应增加 `channelId`，`join-scene` 自动归因。旧 scene 与无 `channelId` 的加入仍可用，统计归入 `unattributed`。
 
-前端需从卡片/URL Link 读取 `ch` 并在 `POST /invites/join` 请求体传 `channelId`；扫码使用 `join-scene` 即可。`channelId` 必须属于邀请码对应邀请，否则 404。受影响：M2-FE-04、M2-FE-05、M2-BE-04/05 的兼容契约。
+前端需从卡片/URL Link 读取 `ch` 并在 `POST /invites/join` 请求体传 `channelId`；扫码使用 `join-scene` 即可。`channelId` 必须属于邀请码对应邀请，否则 404。受影响：、、的兼容契约。
 
 ## 事件与统计
 

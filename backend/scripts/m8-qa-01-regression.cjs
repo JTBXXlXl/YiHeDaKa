@@ -9,7 +9,7 @@ const { writeFileSync } = require('node:fs');
 const { join, resolve } = require('node:path');
 
 const root = resolve(__dirname, '..');
-const reportPath = join(root, 'docs', 'm8-qa-01-regression-latest.json');
+const reportPath = join(root, 'docs', 'archive', 'reports', 'm8-qa-01-regression-latest.json');
 const steps = [
   { id: 'migrate_status', script: 'db:migrate:status', label: 'L0 migrate status' },
   { id: 'm8_be_01', script: 'integrate:m8-be-01', label: 'IDOR matrix' },

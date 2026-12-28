@@ -8,6 +8,7 @@
 | 400  | `VALIDATION_FAILED`      | DTO、枚举、长度或格式校验失败              |
 | 401  | `UNAUTHORIZED`           | 未登录、令牌无效或会话失效                 |
 | 403  | `FORBIDDEN`              | 已登录但无资源操作权限                     |
+| 403  | `GROUP_INVITE_REQUIRED`  | 私有圈子存在，但调用者非有效成员且无邀请上下文 |
 | 404  | `RESOURCE_NOT_FOUND`     | 资源不存在，或为防止泄露而隐藏其存在性     |
 | 405  | `METHOD_NOT_ALLOWED`     | 路径存在但 HTTP 方法不允许                 |
 | 409  | `CONFLICT`               | 并发、唯一约束或状态机冲突                 |
@@ -31,7 +32,7 @@
 
 业务模块新增错误码时使用大写下划线命名，将错误码、HTTP 状态、触发条件和前端动作同步到本目录。
 
-## 上传会话（M3-BE-01）
+## 上传会话
 
 | HTTP | code | 触发条件 | 前端动作 |
 | --- | --- | --- | --- |
@@ -42,18 +43,19 @@
 | 413 | `PAYLOAD_TOO_LARGE` | 本地替身上传请求超限 | 选择更小文件 |
 | 503 | `SERVICE_UNAVAILABLE` | COS/STS 超时、限流、凭证错误或桶权限不是私有 | 使用同一幂等键稍后重试 |
 
-## 群组（M2-BE-01）
+## 群组
 
 | HTTP | code | 触发条件 | 前端动作 |
 | --- | --- | --- | --- |
 | 400 | `VALIDATION_FAILED` | 名称、枚举、分页、UUID 或创建群的 `Idempotency-Key` 不合法 | 修正输入，不自动重试 |
 | 403 | `FORBIDDEN` | 已可读取群组但当前角色不可编辑、审核或查看成员目录；被禁用成员不可申请 | 隐藏操作入口并刷新权限 |
-| 404 | `RESOURCE_NOT_FOUND` | 群组/申请不存在，或调用方无读取权 | 返回通用不存在页，避免资源枚举 |
+| 403 | `GROUP_INVITE_REQUIRED` | ACTIVE 私有圈存在，调用者从未以有效成员身份加入；裸 `GET /groups/:id` 或 `POST .../applications`（无邀请） | 展示「私有圈子需通过邀请加入」，禁止当临时故障自动重试；引导扫码/邀请码流程 |
+| 404 | `RESOURCE_NOT_FOUND` | 群组/申请不存在、已解散/非 ACTIVE、退圈或禁用后再访详情、可发现圈无读取权的写操作等 | 返回通用不存在页；伪造 ID 与私有圈 `GROUP_INVITE_REQUIRED` 可区分 |
 | 409 | `CONFLICT` | 同幂等键异参、申请已处理、已过期或审核竞争失败 | 刷新服务端状态后再决定操作 |
 
 创建群重试须复用同一 `Idempotency-Key`；同键同参返回首次创建的群组。申请加入重复提交返回当前结果，不产生第二条待审申请。
 
-## 群组管理（M2-BE-02）
+## 群组管理
 
 | HTTP | code | 触发条件 | 前端动作 |
 | --- | --- | --- | --- |
@@ -64,7 +66,7 @@
 
 相同管理操作对已经达到目标状态的成员返回当前状态，不生成重复管理日志或事件；不同禁用原因/期限重复提交返回 409。
 
-## 活动（M2-BE-03）
+## 活动
 
 | HTTP | code | 触发条件 | 前端动作 |
 | --- | --- | --- | --- |
@@ -75,7 +77,7 @@
 
 创建重试使用原 `Idempotency-Key`；发布、结束、归档的重复请求返回当前状态且不重复发送事件。
 
-## 邀请（M2-BE-04）
+## 邀请
 
 | HTTP | code | 触发条件 | 前端动作 |
 | --- | --- | --- | --- |
@@ -86,7 +88,7 @@
 
 解析接口用 `status` 明确返回 EXPIRED/REVOKED/EXHAUSTED/UNAVAILABLE；不要从中文 message 推断。
 
-## 邀请载体（M2-BE-05）
+## 邀请载体
 
 | HTTP | code | 触发条件 | 前端动作 |
 | --- | --- | --- | --- |
@@ -110,7 +112,7 @@ URL Link 与临时素材路径属于敏感结果，不写普通日志；素材�
 | 409 | `PHONE_NOT_BOUND` | 换绑或解绑时账号无有效绑定 | 刷新绑定状态 |
 | 409 | `PHONE_UNBIND_BLOCKED` | 群主、管理员或强制手机号活动阻止解绑 | 按 reasons 完成转让、降级或退出 |
 
-## M2-BE-06 邀请事件与统计
+## 邀请事件与统计
 
 | HTTP | code | 触发条件 | 前端动作 |
 | --- | --- | --- | --- |
@@ -120,7 +122,7 @@ URL Link 与临时素材路径属于敏感结果，不写普通日志；素材�
 
 OPEN/LOGIN 只接受服务端定义的事件类型；JOIN_REQUEST、JOIN_SUCCESS、REJECTED 无客户端写入接口。
 
-## M2-BE-07 模板错误码
+## 模板错误码
 
 | HTTP | code | 场景 |
 | --- | --- | --- |
@@ -130,51 +132,30 @@ OPEN/LOGIN 只接受服务端定义的事件类型；JOIN_REQUEST、JOIN_SUCCESS
 | 404 | `RESOURCE_NOT_FOUND` | 模板不可见、分类失效、群组成员失效或模板已归档 |
 | 409 | `CONFLICT` | 同幂等键不同请求、模板状态冲突或活动创建约束冲突 |
 
-## M4-BE-02 打卡日上限错误码
+## 打卡日上限错误码
 
 | HTTP | code | 场景 |
 | --- | --- | --- |
 | 409 | `CHECKIN_DAILY_LIMIT_REACHED` | 用户在活动时区对应的业务日有效提交次数已达规则上限；原幂等键重试仍可取首次结果。 |
 
-## M4-BE-06 动态扫码签到
-
-| HTTP | code | 场景 | 前端动作 |
-| --- | --- | --- | --- |
-| 400 | `SIGNIN_TOKEN_INVALID` | 令牌格式、签名或活动/场次绑定无效 | 停止提交并重新扫码 |
-| 409 | `SIGNIN_TOKEN_EXPIRED` | 动态码已过期或尚未生效 | 让发起人刷新动态码 |
-| 409 | `SIGNIN_TOKEN_CONSUMED` | 当前成员已在该场次签到 | 展示已签到状态 |
-| 429 | `RATE_LIMITED` | 用户、IP 或设备扫码过于频繁 | 等待一分钟后重试 |
-| 503 | `SERVICE_UNAVAILABLE` | Redis 限流或签名密钥不可用 | 稍后重试并排查配置 |
-# M4-BE-08 补卡
-
-`MAKEUP_WINDOW_EXPIRED`：409，申请或补交超过目标日窗口；`MAKEUP_QUOTA_EXCEEDED`：409，月或活动额度已用尽。其他参数、权限、冲突及每日上限沿用 `VALIDATION_FAILED`、`RESOURCE_NOT_FOUND`、`CONFLICT`、`CHECKIN_DAILY_LIMIT_REACHED`。
-
-## M5-BE-05 汇总
+## 汇总
 
 `VALIDATION_FAILED`：400，日期范围超过 366 天、日期/枚举/字段/分页无效；`SESSION_INVALID`：401，无有效会话；`RESOURCE_NOT_FOUND`：404，无汇总对象权限或对象不存在；`FORBIDDEN`：403，独立脱敏手机号权限不足；`CONFLICT`：409，同名预设内容不同。
 
-## M5-BE-06 导出
+## 导出
 
 `VALIDATION_FAILED`：400，幂等键、日期、类型、字段组合或分页无效；`RESOURCE_NOT_FOUND`：404，活动或任务不存在/无权限；`FORBIDDEN`：403，敏感字段未二次确认或无独立权限；`CONFLICT`：409，幂等键与原请求不一致、不能取消的状态或下载未成功/已过期；`SERVICE_UNAVAILABLE`：503，私有存储暂不可用。
 
-## M9-BE-01 书本与绑定
+## 音频上传
 
-`VALIDATION_FAILED`：400，书名、作者、ISBN、幂等键、分页无效或超过单活动 50 本；`RESOURCE_NOT_FOUND`：404，书本/群/活动不存在或用户无对象读取权；`FORBIDDEN`：403，可读取但无归档、移除或绑书管理权；`CONFLICT`：409，同幂等键不同内容、活动状态不可变更或群已解散。M9-BE-03 提交校验另见 `docs/checkin-audio-book-contract.md`。
+`VALIDATION_FAILED`：400，AUDIO 扩展名/MIME 不匹配或大小超过 `UPLOAD_MAX_AUDIO_MB`；`CONFLICT`：409，批次 AUDIO 数量超过允许上限、服务端无法解析时长或超过 600000 ms；`RESOURCE_NOT_FOUND`：404，无上传会话/文件对象权限；`SERVICE_UNAVAILABLE`：503，私有存储或 COS 暂不可用。打卡接口另返回 `AUDIO_REQUIRED`（400）、`AUDIO_DURATION_OUT_OF_RANGE`（400）、`AUDIO_FILE_INVALID`（409）。
 
-## M9-BE-02 音频上传
-
-`VALIDATION_FAILED`：400，AUDIO 扩展名/MIME 不匹配或大小超过 `UPLOAD_MAX_AUDIO_MB`；`CONFLICT`：409，批次已有 AUDIO、服务端无法解析时长或超过 600000 ms；`RESOURCE_NOT_FOUND`：404，无上传会话/文件对象权限；`SERVICE_UNAVAILABLE`：503，私有存储或 COS 暂不可用。M9-BE-03 打卡接口另返回 `AUDIO_REQUIRED`（400）、`AUDIO_DURATION_OUT_OF_RANGE`（400）、`AUDIO_FILE_INVALID`（409）、`BOOK_REQUIRED`（400）、`BOOK_NOT_IN_ACTIVITY`（400）。
-
-## M9-BE-05 公开书
-
-沿用 VALIDATION_FAILED（非法字段或创建键）、RESOURCE_NOT_FOUND（无权访问书本）、CONFLICT（审核状态冲突或同键异内容）、BOOK_NOT_IN_ACTIVITY（撤回书不可由他人新打卡）。无新增错误码。
-
-## M11-BE-02 圈主管理录音 access
+## 圈主管理录音 access
 
 沿用 FORBIDDEN（非 ACTIVE 圈主/管理员）、RESOURCE_NOT_FOUND（非本群/非当前版本/无关文件）、CONFLICT（记录或文件不可播放）、SERVICE_UNAVAILABLE（存储不可用）、VALIDATION_FAILED（UUID 参数非法）。无新增错误码。
 
 - `ACTIVITY_MEMBERSHIP_REQUIRED` (403): 已是 ACTIVE 圈成员，但群组任务关闭全员参与且尚非 ACTIVE 活动成员；请先通过邀请加入本任务。
 
-## M8 微信文本内容安全（2026-11-25）
+## 微信文本内容安全
 
-`WECHAT_CONTENT_SAFETY_MODE=live` 时，资料、圈子、活动、打卡及评论等已接入入口可能返回：`CONTENT_REJECTED`（400，微信建议 risky）、`CONTENT_REVIEW_REQUIRED`（409，建议 review，当前不公开也不保存）、`CONTENT_CHECK_UNAVAILABLE`（503，微信接口/配置/响应异常）。`off` 与 `sandbox` 不调用微信；两者均不能作为上线审核通过的证据。当前仍有未接入入口，详见 [任务卡](m8-wechat-safety-task-cards-20261125.md)。
+`WECHAT_CONTENT_SAFETY_MODE=live` 时，资料、圈子、活动、打卡及评论等已接入入口可能返回：`CONTENT_REJECTED`（400，微信建议 risky）、`CONTENT_REVIEW_REQUIRED`（409，建议 review，当前不公开；本人私有修改稿按草稿契约保存）、`CONTENT_CHECK_UNAVAILABLE`（503，微信接口/配置/响应异常）。`off` 与 `sandbox` 不调用微信；两者均不能作为上线审核通过的证据。

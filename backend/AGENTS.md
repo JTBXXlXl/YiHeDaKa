@@ -48,7 +48,7 @@
 | --- | --- |
 | 可改范围 | 默认：`apps/`、`src/`、`prisma/`、`test/`、`scripts/`、相关 `docs/*-contract.md`／本卡验收记录、`package.json` 脚本、`docker-compose.yml`、`.env.example`（仅示例，无密钥） |
 | 禁区 | `.env` 与真实密钥；`storage/` 业务对象；无关基础设施；覆盖用户已有未提交改动；重写**已提交** Prisma 迁移；新建 Web 管理台作为产品交付 |
-| 需求与业务验收 | 用户／临时 PM；真源为 `../docx/EasyHe-任务卡.md`、`../docx/EasyHe-需求总览.md`、本仓 `docs/m*-pm-*-decisions*.md` |
+| 需求与业务验收 | 用户／临时 PM；真源为 `../docx/archive/planning/EasyHe-任务卡.md`、`../docx/EasyHe-需求总览.md`、本仓 `docs/archive/records/m*-pm-*-decisions*.md` |
 | 技术评审／安全／发布 | 用户决定或指定人类；AI 不代签 Accepted、不宣称生产已发布 |
 | 治理方式 | 默认单人会话；团队章节见附 A（按需） |
 | Git 与外部操作 | **未获用户明确授权**时禁止 commit、push、开 PR、合并、部署、强推、hard reset、跳过 hooks |
@@ -72,7 +72,7 @@
 
 ### 0.1 任务卡与状态语义
 
-1. **领卡／实现前**读取：`../docx/EasyHe-任务卡.md` 对应卡、相关 `docs/m*-pm-*-decisions*.md`、触达 `docs/*-contract.md` 与既有实现。
+1. **领卡／实现前**读取：`../docx/archive/planning/EasyHe-任务卡.md` 对应卡、相关 `docs/archive/records/m*-pm-*-decisions*.md`、触达 `docs/*-contract.md` 与既有实现。
 2. **未冻结的产品规则禁止实现**（`src/modules` 不提前发明业务）。PM 决策为「有条件冻结」时，可以开发，但交付状态必须带「有条件」，**不得**标里程碑 Accepted。
 3. 状态词不得混用：
    - **实现完成／Review（有条件）**：本机技术验证通过，待 FE／QA／门禁；
@@ -340,6 +340,6 @@ docs/                   契约、PM 决策、本机验收
 | `docs/api-contract.md` 与各 `*-contract.md` | 接口真源 |
 | `docs/database-migrations.md` | 迁移／回滚 |
 | `docs/outbox-contract.md` | Outbox |
-| `../docx/EasyHe-任务卡.md` | 任务状态与验收 |
+| `../docx/archive/planning/EasyHe-任务卡.md` | 任务状态与验收 |
 | [OWASP AI 编码安全](https://cheatsheetseries.owasp.org/cheatsheets/Secure_Coding_with_AI_Cheat_Sheet.html) | 提示注入与人类责任 |
 | 上游模板精神 | 迭代、证据、授权与 DoD（已按本仓裁剪） |

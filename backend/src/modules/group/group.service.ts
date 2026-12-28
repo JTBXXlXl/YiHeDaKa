@@ -32,6 +32,12 @@ import type {
 const notFound = () =>
   new AppException(ErrorCode.RESOURCE_NOT_FOUND, '资源不存在', HttpStatus.NOT_FOUND);
 const forbidden = () => new AppException(ErrorCode.FORBIDDEN, '无操作权限', HttpStatus.FORBIDDEN);
+const inviteRequired = () =>
+  new AppException(
+    ErrorCode.GROUP_INVITE_REQUIRED,
+    '私有圈子需通过邀请加入',
+    HttpStatus.FORBIDDEN,
+  );
 const conflict = () => new AppException(ErrorCode.CONFLICT, '状态冲突', HttpStatus.CONFLICT);
 const invalidTags = () =>
   new AppException(ErrorCode.VALIDATION_FAILED, '标签无效', HttpStatus.BAD_REQUEST);
@@ -300,7 +306,7 @@ export class GroupService {
     });
     const active = member?.status === GroupMemberStatus.ACTIVE;
     if (member && !active) throw notFound();
-    if (!active && group.visibility !== GroupVisibility.DISCOVERABLE) throw notFound();
+    if (!active && group.visibility !== GroupVisibility.DISCOVERABLE) throw inviteRequired();
     const pending = !active
       ? await client.groupApplication.findFirst({
           where: {
@@ -639,12 +645,8 @@ export class GroupService {
     return this.db.$transaction(async (tx) => {
       await this.lock(tx, id, userId);
       const group = await tx.group.findUnique({ where: { id } });
-      if (
-        !group ||
-        group.status !== GroupStatus.ACTIVE ||
-        group.visibility !== GroupVisibility.DISCOVERABLE
-      )
-        throw notFound();
+      if (!group || group.status !== GroupStatus.ACTIVE) throw notFound();
+      if (group.visibility !== GroupVisibility.DISCOVERABLE) throw inviteRequired();
       const member = await tx.groupMember.findUnique({
         where: { groupId_userId: { groupId: id, userId } },
       });

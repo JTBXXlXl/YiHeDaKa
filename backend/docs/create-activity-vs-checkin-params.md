@@ -1,6 +1,5 @@
 # 创建活动 vs 创建打卡：请求参数对照
 
-日期：2026-11-16。依据：`activity.dto.ts` / `activity-contract.md`、`checkin.dto.ts` / `checkin-contract.md`。  
 两者都是「写操作 + Bearer + Idempotency-Key」，但**业务对象完全不同**：活动是规则容器；打卡是在已发布 CHECKIN 活动下提交一条内容记录。
 
 ## 1. 一句话区别
@@ -9,7 +8,7 @@
 | --- | --- | --- |
 | 接口 | `POST /api/v1/activities` | `POST /api/v1/checkins` |
 | 在做什么 | 新建活动**草稿**（规则/时间/归属） | 向某活动提交一条**打卡记录**（正文/附件/位置） |
-| 核心必填 | `type` + `title` + `targetCheckinDays` | `activityId`（+ 规则要求的内容） |
+| 核心必填 | `type` + `title` + `targetCheckinDays` | `activityId` + `title`（及规则要求的内容） |
 | 头 | `Authorization`、`Idempotency-Key`（8–80） | 同左 |
 | 典型后续 | 再 `publish` 才能被成员打卡 | 无；提交即产生记录与版本 |
 
@@ -27,11 +26,12 @@
 
 | 字段 | 必填 | 说明 |
 | --- | --- | --- |
-| `type` | **是** | `CHECKIN`（需内容打卡）或 `SIGNIN`（签到类活动）；创建后不可改 |
+| `type` | **是** | `CHECKIN`；创建后不可改 |
 | `title` | **是** | 2–100 字，不能全空白 |
 | `targetCheckinDays` | **是** | 1–366；服务端据此推导 `startAt`/`endAt` 并固定每日打卡 |
 | `description` | 否 | 最多 2000 字 |
 | `groupId` | 否 | 有则为群组活动（创建者须为该群 ACTIVE OWNER/ADMIN）；无则为个人活动 |
+| `planId` | 圈子活动必填 | 同圈计划 UUID，须符合当前绑定与状态规则 |
 | `visibility` | 否 | 如 `PRIVATE` / `DISCOVERABLE` |
 | `joinPolicy` | 否 | 如 `DIRECT` / `APPROVAL` |
 | `rules` | 否 | 见下表；不传则按类型规范化默认规则 |
@@ -44,9 +44,9 @@
 | 字段 | 说明 |
 | --- | --- |
 | `dailyStartTime` / `dailyEndTime` | `HH:mm`，须成对且结束晚于开始 |
-| `dailySubmissionLimit` | 1–10；`SIGNIN` 固定按 1 处理 |
+| `dailySubmissionLimit` | 1–10 |
 | `contentRule` | 文字/图片/文件等启用与必填、上限、`minimumContentTypes` |
-| `allowViewOthers` | 成员是否可看他人内容，默认 false |
+| `allowViewOthers` | 个人活动互看设置，默认 false；有效圈成员共享圈内有效记录 |
 
 创建活动**不接收**打卡正文、`fileIds`、`batchId`、位置坐标。
 
@@ -55,10 +55,11 @@
 | 字段 | 必填 | 说明 |
 | --- | --- | --- |
 | `activityId` | **是** | 目标活动 UUID；须为已发布 `CHECKIN`，调用方为有效活动成员 |
+| `title` | **是** | 1–40 个 Unicode 字符 |
 | `text` | 视规则 | 最多 5000 字；规则要求文字时才有意义 |
 | `fileIds` | 视规则 | UUID 数组，最多 15，去重；对应已上传文件 |
 | `batchId` | 条件 | **有附件时必填**；与上传批次一致 |
-| `location` | 视规则 | 对象；规则启用位置时才接受 |
+| `location` | 视规则 | 对象；后端保留位置 DTO；当前小程序不提供定位输入 |
 
 `location`（`CheckinLocationDto`）：
 
@@ -69,7 +70,7 @@
 | `capturedAt` | 是 | ISO8601 |
 | `name` / `address` / `accuracyMeters` | 否 | 地点名/地址/精度 |
 
-创建打卡**不接收** `type`、`title`、`rules`、`groupId`、活动起止时间等活动配置字段。业务日 `targetDate`、是否在时段/频率内，一律由**服务端时间 + 活动时区/规则**计算。
+创建打卡**不接收** `type`、`rules`、`groupId`、活动起止时间等活动配置字段。业务日 `targetDate`、是否在时段/频率内，一律由**服务端时间 + 活动时区/规则**计算。
 
 ## 4. 最小请求示例
 
@@ -110,6 +111,7 @@ Content-Type: application/json
 
 {
   "activityId": "11111111-1111-4111-8111-111111111111",
+  "title": "今日阅读",
   "text": "今天读了第 3 章"
 }
 ```
@@ -119,6 +121,7 @@ Content-Type: application/json
 ```json
 {
   "activityId": "11111111-1111-4111-8111-111111111111",
+  "title": "配图记录",
   "text": "配图打卡",
   "fileIds": ["22222222-2222-4222-8222-222222222222"],
   "batchId": "33333333-3333-4333-8333-333333333333"
@@ -135,12 +138,7 @@ Content-Type: application/json
 | 幂等结果 | 同一活动草稿 | 同一提交记录（含 version） |
 | 响应要点 | 活动 id、status、rules、capabilities 等 | `id`、`versionId`、`targetDate`、`submittedAt`、`status` |
 
-## 6. 和「签到」的边界（避免混淆）
-
-- **创建 `type=SIGNIN` 的活动**：仍走 `POST /activities`，参数同「创建活动」，规则侧内容要求关闭、日限为 1。
-- **一键/扫码签到**：不是 `POST /checkins`，而是签到场次相关接口（如一键签到 / 扫码令牌）；与本文「创建打卡」参数不同。
-
-## 7. 相关文档
+## 6. 相关文档
 
 - [activity-contract.md](activity-contract.md)
 - [checkin-contract.md](checkin-contract.md)

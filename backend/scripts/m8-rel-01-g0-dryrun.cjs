@@ -5,7 +5,7 @@
  * 按 M8-PM-02 §7 评估 Go/No-Go（自动项 + 人工缺口）。
  *
  * 用法：npm run integrate:m8-rel-01
- * 证据：docs/m8-rel-01-g0-dryrun-latest.json
+ * 证据：docs/archive/reports/m8-rel-01-g0-dryrun-latest.json
  *
  * 成功退出 ≠ 正式灰度 / 生产 Accepted。正式发布须 PM 书面放行。
  */
@@ -15,8 +15,8 @@ const { existsSync, readFileSync, writeFileSync, mkdirSync } = require('node:fs'
 const { join, resolve } = require('node:path');
 
 const root = resolve(__dirname, '..');
-const reportPath = join(root, 'docs', 'm8-rel-01-g0-dryrun-latest.json');
-const qa02Path = join(root, 'docs', 'm8-qa-02-release-drill-latest.json');
+const reportPath = join(root, 'docs', 'archive', 'reports', 'm8-rel-01-g0-dryrun-latest.json');
+const qa02Path = join(root, 'docs', 'archive', 'reports', 'm8-qa-02-release-drill-latest.json');
 const fe01Baseline = resolve(
   root,
   '..',

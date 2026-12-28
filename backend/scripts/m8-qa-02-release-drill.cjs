@@ -5,7 +5,7 @@
  * 模拟坏变更 → 回滚恢复 → 再发布烟测。
  *
  * 用法：npm run integrate:m8-qa-02
- * 证据：docs/m8-qa-02-release-drill-latest.json
+ * 证据：docs/archive/reports/m8-qa-02-release-drill-latest.json
  *
  * 非目标：云上滚动、真实 COS、M8-FE-01 真机、正式 Accepted。
  */
@@ -17,7 +17,7 @@ const { PrismaClient } = require('@prisma/client');
 
 const root = resolve(__dirname, '..');
 const backupRoot = join(root, 'backups', 'm8-qa-02');
-const reportPath = join(root, 'docs', 'm8-qa-02-release-drill-latest.json');
+const reportPath = join(root, 'docs', 'archive', 'reports', 'm8-qa-02-release-drill-latest.json');
 const drillDb = 'easyhe_m8qa02_drill';
 const pgContainer = process.env.EASYHE_PG_CONTAINER || 'easyhe-postgres-1';
 const redisContainer = process.env.EASYHE_REDIS_CONTAINER || 'easyhe-redis-1';

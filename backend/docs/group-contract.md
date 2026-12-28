@@ -1,35 +1,26 @@
-# M2-BE-01 群组契约 v1（待联调）
+# 圈子契约
 
-> 2026-12-21：圈内独立任务和圈子必做/完成规则关闭；PUT /groups/:id/completion-rule 返回 404。个人活动、计划内任务和圈管理规则保留。见 [关闭契约](retired-features-contract.md)。
+## 发现与公开摘要
 
-P1-03（2026-12-21）：登录用户的圈详情公开摘要、搜索结果和我的圈子，在 `applicationStatus=PENDING` 旁新增可选 `applicationId`，只来自当前请求用户本人且尚未过期的待审申请。搜索游客该字段为 null；不会暴露其他申请人的 ID。无本人有效待审时为 null（完整成员详情可省略）。既有详情权限、申请有效期、审批和撤回规则保留，无新表或迁移。
+`GET /api/v1/groups/discover`、`GET /api/v1/groups/discover/:id` 提供 ACTIVE 且 DISCOVERABLE 圈子的推荐及公开摘要；私有或不存在返回 404。`GET /api/v1/groups/search` 使用可选认证，仅搜索可发现圈子；无效 Bearer 返回 401。
 
-撤回使用已知申请 ID 调用 `POST /groups/:id/applications/:applicationId/withdraw`；客户端缺 ID 时仅 GET 详情核查，不能调用 `POST /applications` 来获取 ID。后者在 DIRECT 会加入、在申请过期后可能重新创建申请。旧后端仍未提供 ID 时，客户端安全报错并要求刷新，不回退申请。明确 WITHDRAWN 才提示撤销成功；审批已完成、重复撤回等既有 409 须重读状态，不能转成重新申请或退出圈子。已知过期但数据库仍为 PENDING 的 ID 继续按原撤回语义处理，本轮没有修改其有效期规则。见 [P1-03 回归记录](p1-03-withdrawal-safety.md)。
+游客 myRole、applicationStatus 为 null。登录用户待审申请旁返回本人的 applicationId，用于撤回，不返回他人的申请 ID。公开封面仅签发符合审核要求的短期 PREVIEW URL；live 模式非作者只获得当前对象审核通过的封面标识。
 
-2026-11-25 访客增量：ACTIVE 且 DISCOVERABLE 圈子的推荐列表与公开详情增加 `coverUrl`，只返回审核通过的封面图片的短期 PREVIEW URL，无可用封面时为 null。微信审核 `live` 模式下，非封面作者的公开详情、搜索列表、成员详情与“我的圈子”列表也只在当前封面对象审核通过后返回 `coverFileId`；作者仍可看到本人待审封面 ID。`GET /api/v1/groups/discover/:id/completion-leaderboard` 仅接受 `scopeType=GROUP`，返回名次、成绩、昵称及头像，`userId` 为空；`GET /api/v1/groups/discover/:id/checkins/today|feed` 返回只读动态摘要（标题、作者昵称和头像、时间、互动计数；不含正文摘要、媒体类型和成员 ID），已隐藏内容不返回。非公开或非 ACTIVE 圈子返回 404。成员列表、打卡详情、互动写入及原成员排行榜的鉴权不变。
+公开圈排行 `GET /api/v1/groups/discover/:id/completion-leaderboard` 仅接受 GROUP 范围，返回名次、成绩、昵称和头像，userId 为空。公开 today/feed 仅返回脱敏动态摘要，不提供正文、媒体或成员 ID；完整记录和互动写入要求成员及对象授权。
 
-2026-11-25 增量：`GET /api/v1/groups/search` 允许未登录访问，仅搜索 ACTIVE 且 DISCOVERABLE 的圈子。游客的 `myRole`、`applicationStatus` 为 `null`；携带有效 Bearer token 时保留当前用户的成员和申请状态，无效 token 返回 401。`GET /groups/mine`、原圈详情与加入接口仍要求登录。原有游客入口 `GET /groups/discover` 保持可用。新增 `GET /groups/discover/:id`，游客仅可查看 ACTIVE 且 DISCOVERABLE 圈子的公开摘要；私有或不存在的圈子返回 404。文件访问授权接口仍需登录，公开圈封面的短期 URL 由圈子公开摘要提供。本增量覆盖下文“所有接口需要 access token”的旧描述。
+## 创建、加入与成员
 
-本地验收见 [M2-BE-01 本地验收记录](m2-be-01-local-acceptance-20261114.md)。本契约供 FE/联调使用，不代表里程碑已验收。
+路径前缀 /api/v1；除 discover 和可选认证 search 外需要微信会话。POST /groups 要求 8–80 位 Idempotency-Key，同用户同键同参复用，异参 409。名称 2–60 字、描述最多 500 字；可设置 visibility、joinPolicy、showMemberList、coverFileId、tags。tags 最多 5 个、每个最多 12 字；更新 coverFileId=null 清除封面。
 
-M12-BE-02 增量：创建/更新可提交 `coverFileId`（图片 UUID）与 `tags`（最多 5 个、每个最多 12 字）；更新时 `coverFileId: null` 清除封面。详情返回 `coverFileId`、`tags`、圈主昵称头像；旧圈默认无封面、空标签。`memberCount` 仍仅统计有效成员。私有圈非成员无法查看详情或访问封面；可发现圈的登录用户可见公开摘要及封面。`GET /groups/search?q=关键词&page=1&pageSize=20` 搜索可发现圈名；`GET /groups/mine` 返回有效成员圈及待审申请圈，均稳定倒序分页。
+- GET /groups/mine：有效成员圈及待审申请圈，稳定倒序分页。
+- GET /groups/:id：有效成员完整详情；可发现圈的登录非成员只得公开摘要；ACTIVE 私有圈且调用者从未以有效成员加入时返回 403 `GROUP_INVITE_REQUIRED`（与伪造/不存在 ID 的 404 可区分）；退圈、禁用后再访详情仍 404。
+- PATCH /groups/:id：OWNER/ADMIN 修改资料和设置。
+- GET /groups/:id/members：按成员目录与当前管理能力授权，分页返回有限资料。
+- POST /groups/:id/applications：仅可发现圈；DIRECT 直接加入；APPROVAL 建立或复用本人有效待审申请。私有圈裸申请返回 403 `GROUP_INVITE_REQUIRED`，须走 [邀请流程](invite-contract.md)。
+- GET /groups/:id/applications：管理者查看申请。
+- POST /groups/:id/applications/:applicationId/approve 或 reject：管理者处理。
+- POST /groups/:id/applications/:applicationId/withdraw：本人撤回待审申请。
 
-补充：`POST /groups` 必须携带 8–80 位的 `Idempotency-Key`。同一用户同键同参返回首次创建的群组；同键异参返回 409。此规则由同卡第二迁移 `20261114053000_m2_be_01_group_creation_idempotency` 的唯一约束保证。回滚须先执行第二迁移的 down，再执行第一迁移的 down。
+私有圈加入使用 [邀请流程](invite-contract.md)。重复加入和并发审核由事务、唯一约束与状态条件更新保护。已处理申请再次处理返回 409；其余不可读对象仍统一 404，有读无写返回 403；私有圈「存在但未受邀」单独使用 `GROUP_INVITE_REQUIRED`。请求体拒绝未声明字段，分页默认 1/20、最大 100。
 
-产品规则见 [产品决策](product-decisions-m1-m2-groups.md)。所有接口需要 access token，成功与错误使用公共响应信封、`requestId` 和 `/api/v1` 路径。无权读取与不存在均返回 `RESOURCE_NOT_FOUND`；可读取但角色不足返回 `FORBIDDEN`；已处理申请返回 `CONFLICT`。请求体严格拒绝未声明字段。分页 `page=1`、`pageSize=20`，最大 100。
-
-| 方法 | 路径 | 权限 | 结果 |
-| --- | --- | --- | --- |
-| POST | `/groups` | 登录 | 创建群和唯一 OWNER；`name` 2–60 字、`description` 至多 500 字，`visibility`、`joinPolicy`、`showMemberList` 可选 |
-| GET | `/groups/:id` | ACTIVE 成员，或可发现群的登录用户 | 成员得完整详情，非成员仅得公开摘要 |
-| PATCH | `/groups/:id` | OWNER/ADMIN | 修改基础设置，写审计与 `Group.Updated.v1` |
-| GET | `/groups/:id/members` | OWNER/ADMIN，或开启目录时的 ACTIVE MEMBER | 稳定分页，仅返用户 ID、昵称、头像、角色、状态、加入时间 |
-| POST | `/groups/:id/applications` | 可发现群登录用户 | DIRECT 立即成为成员（若仍有未过期 PENDING，先过期再直加）；APPROVAL 生成待审申请；APPROVAL 下重复请求返既有 PENDING |
-| GET | `/groups/:id/applications` | OWNER/ADMIN | 待审申请分页 |
-| POST | `/groups/:id/applications/:applicationId/approve` | OWNER/ADMIN | 原子批准并激活成员 |
-| POST | `/groups/:id/applications/:applicationId/reject` | OWNER/ADMIN | 驳回申请 |
-| POST | `/groups/:id/applications/:applicationId/withdraw` | 申请人 | 撤销待审申请 |
-
-私有群的邀请入口属于 M2-BE-04；本卡不接受裸群组 ID 加入私有群。重复 `POST /applications` 由 `(group_id,user_id)` 事务锁及待审唯一索引保证幂等；审核用状态条件更新，已处理申请再次提交返回 409。群组创建与更新、申请、批准/拒绝/撤销都在一个数据库事务内写业务、审计和 Outbox；不调用外部服务。事件使用原 Outbox v1 信封，新增 `Group.Created`、`Group.Updated`、`Group.MemberJoined`、`Group.JoinRequested`、`Group.JoinApproved`、`Group.JoinRejected`、`Group.JoinWithdrawn`，版本均为 1，payload 仅有 actorId、必要的 userId/applicationId，不含用户正文和隐私信息。Worker 当前消费为空操作，为后续通知/统计保留稳定扩展点。
-
-本卡新增迁移 `20261114045148_m2_be_01_groups`，回滚脚本仅供隔离库和无后续迁移时使用。M2-BE-02 将复用角色、成员和群状态；M2-BE-04 将通过群组领域服务接入私有邀请，不应绕过加入规则直接写表。前端 M2-FE-01 应区分公开摘要、待审、已加入、被拒绝、过期和权限不足。
+圈子创建、更新和成员申请状态变更在适用事务内写业务、审计和 Outbox。名称、描述和标签在写入前执行内容安全校验；失败修改稿见 [审核草稿](content-safety-draft-contract.md)。管理、分类、能力、转让与解散见 [管理契约](group-management-contract.md)。

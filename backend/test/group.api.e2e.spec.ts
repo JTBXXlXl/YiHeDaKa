@@ -204,8 +204,8 @@ describe('M2-BE-01 group API', () => {
     const hidden = await fetch(`${baseUrl}/api/v1/groups/${body.data.id}`, {
       headers: { 'x-test-user': outsider },
     });
-    expect(hidden.status).toBe(404);
-    expect(((await hidden.json()) as { code: string }).code).toBe('RESOURCE_NOT_FOUND');
+    expect(hidden.status).toBe(403);
+    expect(((await hidden.json()) as { code: string }).code).toBe('GROUP_INVITE_REQUIRED');
     const denied = await fetch(`${baseUrl}/api/v1/groups/${body.data.id}`, {
       method: 'PATCH',
       headers: { 'x-test-user': outsider, 'content-type': 'application/json' },

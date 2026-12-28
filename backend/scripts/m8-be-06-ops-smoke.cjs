@@ -12,7 +12,7 @@ const Redis = require('ioredis');
 
 const root = resolve(__dirname, '..');
 const apiBase = (process.env.EASYHE_API || 'http://127.0.0.1:3000/api/v1').replace(/\/$/, '');
-const reportPath = join(root, 'docs', 'm8-be-06-ops-smoke-latest.json');
+const reportPath = join(root, 'docs', 'archive', 'reports', 'm8-be-06-ops-smoke-latest.json');
 
 function assert(cond, message) {
   if (!cond) throw new Error(message);

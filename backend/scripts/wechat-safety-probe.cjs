@@ -19,7 +19,7 @@ const APP_SECRET = process.env.WECHAT_APP_SECRET || '';
 const MEDIA_URL =
   process.env.WECHAT_PROBE_MEDIA_URL ||
   'https://developers.weixin.qq.com/miniprogram/assets/images/head_global_z_@all.png';
-const OUT = join(__dirname, '..', 'docs', 'm8-wechat-safety-probe-latest.json');
+const OUT = join(__dirname, '..', 'docs', 'archive', 'reports', 'm8-wechat-safety-probe-latest.json');
 
 function maskId(value) {
   if (!value || typeof value !== 'string') return null;

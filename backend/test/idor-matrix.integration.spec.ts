@@ -274,7 +274,10 @@ describe('M8-BE-01 IDOR matrix (object-level auth)', () => {
   });
 
   it('hides group and activity from outsiders; forged ids look the same; member cannot manage', async () => {
-    await expect(groups.get(outsiderId, groupId)).rejects.toMatchObject(hidden);
+    await expect(groups.get(outsiderId, groupId)).rejects.toMatchObject({
+      status: 403,
+      code: ErrorCode.GROUP_INVITE_REQUIRED,
+    });
     await expect(groups.get(outsiderId, unknownId)).rejects.toMatchObject(hidden);
     await expect(
       groups.update(outsiderId, groupId, { name: '篡改' }, `req-${randomUUID()}`),

@@ -1,0 +1,18 @@
+---
+description: 每次 AI 开发前必须阅读并遵守根目录 AGENTS.md
+alwaysApply: true
+---
+
+# EasyHe 后端：先读 AGENTS.md
+
+在规划、改代码、跑验证或交付前，**必须先阅读**仓库根目录 [`AGENTS.md`](../../AGENTS.md)（至少：执行入口、【项目适配区】、§0、§1、§3、§6–§8）。
+
+硬约束速记（细节以 AGENTS.md 为准）：
+
+- 任务卡／PM 决策未冻结的规则不实现；「有条件」不得写成 Accepted
+- 已提交 Prisma 迁移不重写；写路径同事务 Outbox／审计（适用时）
+- 未获用户明确授权：不 commit／push／PR／部署
+- 密钥不入库、不进日志；验证用真实命令，禁止伪 PASS
+- 契约变更同步 `docs/*-contract.md` 与任务卡状态
+
+本规则只做加载指引，**不**另建冲突政策；完整条款以 `AGENTS.md` 为唯一政策源。

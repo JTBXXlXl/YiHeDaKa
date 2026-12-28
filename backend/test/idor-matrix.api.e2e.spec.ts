@@ -111,7 +111,7 @@ describe('M8-BE-01 IDOR HTTP envelope', () => {
     await db.$disconnect();
   });
 
-  it('returns 403 without auth and 404 RESOURCE_NOT_FOUND for outsider or forged group id', async () => {
+  it('returns 403 without auth; private outsider gets GROUP_INVITE_REQUIRED; forged id stays 404', async () => {
     expect((await fetch(`${baseUrl}/api/v1/groups/${groupId}`)).status).toBe(403);
 
     const outsiderReal = await fetch(`${baseUrl}/api/v1/groups/${groupId}`, {
@@ -120,11 +120,11 @@ describe('M8-BE-01 IDOR HTTP envelope', () => {
     const outsiderFake = await fetch(`${baseUrl}/api/v1/groups/${unknownId}`, {
       headers: { 'x-test-user': outsiderId },
     });
-    expect(outsiderReal.status).toBe(404);
+    expect(outsiderReal.status).toBe(403);
     expect(outsiderFake.status).toBe(404);
     const realBody = (await outsiderReal.json()) as { code?: string };
     const fakeBody = (await outsiderFake.json()) as { code?: string };
-    expect(realBody.code).toBe(ErrorCode.RESOURCE_NOT_FOUND);
+    expect(realBody.code).toBe(ErrorCode.GROUP_INVITE_REQUIRED);
     expect(fakeBody.code).toBe(ErrorCode.RESOURCE_NOT_FOUND);
 
     const patch = await fetch(`${baseUrl}/api/v1/groups/${groupId}`, {
