@@ -20,7 +20,7 @@ describe('M7-FE-02 feedback tickets', () => {
     assert.equal(FEEDBACK_CATEGORIES.length, 6);
     assert.deepEqual(
       FEEDBACK_CATEGORIES.map((row) => row.value),
-      ['BUG', 'ACCOUNT', 'CHECKIN_UPLOAD', 'REMINDER_NOTIFY', 'PRIVACY_SAFETY', 'OTHER'],
+      ['CHECKIN_UPLOAD', 'BUG', 'ACCOUNT', 'REMINDER_NOTIFY', 'PRIVACY_SAFETY', 'OTHER'],
     );
     assert.match(feedbackCopy.success, /已提交/);
     assert.equal(feedbackCopy.emptyList, '还没有反馈记录');

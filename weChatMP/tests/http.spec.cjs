@@ -37,6 +37,21 @@ const { phoneService } = require('../.test-build/services/phone.js');
 const { activityService, defaultRules } = require('../.test-build/services/activities.js');
 
 describe('request', { concurrency: false }, () => {
+  it('uploads a list HTTP failure through realtime diagnostics without its response body', async () => {
+    const records = [];
+    wx.getRealtimeLogManager = () => ({ addFilterMsg() {}, info: (...args) => records.push(args), error: (...args) => records.push(args) });
+    requestImplementation = input => input.success({
+      statusCode: 503, header: { 'x-request-id': 'req-review' }, data: 'private gateway body',
+    });
+    try {
+      await assert.rejects(request({ path: '/groups/discover?page=1', showErrorToast: false }));
+      const failure = records.find(([, record]) => record.phase === 'failure')[1];
+      assert.equal(failure.statusCode, 503);
+      assert.equal(failure.requestId, 'req-review');
+      assert.ok(!JSON.stringify(records).includes('private gateway body'));
+    } finally { delete wx.getRealtimeLogManager; }
+  });
+
   beforeEach(() => {
     storage.clear();
     calls.requests.length = 0;

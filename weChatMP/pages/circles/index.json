@@ -1,7 +1,9 @@
 {
   "navigationStyle": "custom",
   "navigationBarTitleText": "",
-  "usingComponents": {},
+  "usingComponents": {
+    "visitor-tour": "/components/visitor-tour/index"
+  },
   "navigationBarBackgroundColor": "#F7F8FC",
   "backgroundColor": "#F7F8FC"
 }

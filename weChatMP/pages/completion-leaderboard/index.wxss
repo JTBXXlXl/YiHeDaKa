@@ -112,3 +112,9 @@
 }
 .v4-page.page.v4-secondary-page.board-page .board-locate::after { border: 0; }
 .v4-page.page.v4-secondary-page.board-page .board-locate[disabled] { color: var(--color-text-tertiary); }
+
+.tour-next { display:flex; align-items:center; gap:16rpx; padding:18rpx 22rpx; margin-bottom:20rpx; background:var(--color-primary-soft); border-radius:24rpx; color:var(--color-text); }
+.tour-icon { width:74rpx; height:74rpx; flex-shrink:0; }
+.tour-continue { flex:1; padding:18rpx 0; font-size:28rpx; font-weight:600; }
+.tour-next .tour-exit { width:auto; margin:0; padding:14rpx; font-size:25rpx; color:var(--color-text-secondary); background:transparent; }
+.tour-exit::after { border:0; }

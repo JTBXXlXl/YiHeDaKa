@@ -1,7 +1,7 @@
 import {
   SERVICE_AGREEMENT_BLOCKS,
   SERVICE_AGREEMENT_META,
-} from '../../constants/service-agreement';
+} from './content';
 
 Page({
   data: {

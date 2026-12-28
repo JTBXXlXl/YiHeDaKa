@@ -1,26 +1,65 @@
 <page-meta page-style="{{appThemeStyle}}" />
 <view class="page v4-page v4-light-page v4-secondary-page guide-page {{appThemeClass}}">
-  <theme-scene id="appThemeScene" theme-id="{{appThemeId}}" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
-
-
+  <theme-scene id="appThemeScene" theme-id="{{appThemeId}}" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{true}}" />
+  <view class="heading">
+    <text>{{visitor ? '新手引导' : '新手练习室'}}</text>
+    <text>{{completed ? '练习完成' : (visitor ? (offset + stepIndex) + ' / ' + total : (stepIndex ? stepIndex + ' / 4' : '全程 4 步'))}}</text>
+  </view>
+  <view class="progress">
+    <block wx:if="{{visitor}}"><view wx:for="{{offset}}" wx:key="*this" class="segment active" /></block>
+    <view wx:for="{{steps}}" wx:key="step" wx:if="{{index > 0}}" class="segment {{index <= stepIndex ? 'active' : ''}}" />
+  </view>
+  <view class="intro">
+    <view class="buddy-box"><guide-buddy happy="{{completed}}" /></view>
+    <view class="speech">
+      <text class="guide-title">{{completed ? '打卡成功！' : current.title}}</text>
+      <text>{{completed ? '你已经走完全部四步。下次可以在帮助页重新练习。' : current.body}}</text>
+    </view>
+  </view>
   <view class="guide-card">
-
-    <view class="guide-content">
-
-      <text class="step-title">{{current.title}}</text>
-      <text class="step-body">{{current.body}}</text>
-      <view class="step-meta"><text class="step-count">0{{stepIndex + 1}}<text class="step-total"> / 0{{steps.length}}</text></text></view>
-    </view>
-    <view class="progress-bar" aria-label="第 {{stepIndex + 1}} 步，共 {{steps.length}} 步">
-      <view wx:for="{{steps}}" wx:key="step" class="progress-dot {{index === stepIndex ? 'progress-dot--on' : ''}} {{index < stepIndex ? 'progress-dot--done' : ''}}"></view>
-    </view>
+    <block wx:if="{{!stepIndex}}">
+      <view class="route-row" wx:for="{{exercises}}" wx:key="label" wx:if="{{index > 0}}">
+        <text class="number">{{index}}</text>{{item.label}}
+        <text class="role">{{index === 2 || index === 3 ? '圈主' : '成员'}}</text>
+      </view>
+    </block>
+    <block wx:else>
+      <view class="context">
+        <text>{{stepIndex === 1 ? '公开圈子' : '已加入 · 小禾读书会'}}</text>
+        <text>{{stepIndex === 2 || stepIndex === 3 ? '圈主视角' : '成员视角'}}</text>
+      </view>
+      <block wx:if="{{stepIndex === 1}}">
+        <text class="headline">小禾读书会</text>
+        <text>每天留一点时间给书，和 26 位伙伴分享读书心得。</text>
+        <text class="field">阅读 · 公开 · 可直接加入</text>
+      </block>
+      <block wx:elif="{{stepIndex === 2}}">
+        <text class="headline">计划 / 添加计划</text>
+        <text class="field">选择计划名称</text>
+      </block>
+      <block wx:elif="{{stepIndex === 3}}">
+        <text class="field">计划已发布 · {{exercises[2].options[choices[2]]}}</text>
+        <text class="headline">计划内活动 / 每日阅读</text>
+        <text>每天打卡 1 次，写下读书心得</text>
+        <text class="field">每天阅读多久？</text>
+      </block>
+      <block wx:else>
+        <text class="field">{{exercises[2].options[choices[2]]}} · 活动已发布</text>
+        <text class="headline">每日阅读 {{exercises[3].options[choices[3]]}}</text>
+        <text class="field">{{completed ? '今日 · 已打卡 1 次' : '选择一条读书心得'}}</text>
+        <text wx:if="{{completed}}" class="record">{{exercises[4].options[choices[4]]}}</text>
+      </block>
+      <view wx:if="{{!completed}}" class="options">
+        <button wx:for="{{exercises[stepIndex].options}}" wx:key="*this" class="choice {{choices[stepIndex] === index ? 'selected' : ''}}" data-index="{{index}}" bindtap="selectOption">{{choices[stepIndex] === index ? '✓ ' : ''}}{{item}}</button>
+      </view>
+    </block>
+    <button class="guide-primary" bindtap="onNext" loading="{{saving}}" disabled="{{saving}}">{{completed ? (visitor ? '完成引导' : practice ? '返回帮助' : '完成引导') : exercises[stepIndex].action}}</button>
   </view>
+  <text class="note">{{completed ? '这是模拟记录，退出后不会保留。' : current.tip}}</text>
   <view wx:if="{{error}}" class="notice-banner" aria-role="alert">{{error}}</view>
-  <view class="action-stack">
-    <button class="guide-primary" hover-class="guide-primary--pressed" bindtap="onNext" loading="{{saving}}" disabled="{{saving}}"><text>{{isLast ? doneLabel : nextLabel}}</text></button>
-    <button class="guide-skip" hover-class="guide-skip--pressed" bindtap="onSkip" disabled="{{saving}}">{{skipLabel}}</button>
+  <view class="controls">
+    <button wx:if="{{stepIndex}}" class="minor" bindtap="onPrevious" disabled="{{saving}}">{{completed ? '修改心得' : '上一步'}}</button>
+    <button wx:if="{{!completed}}" class="minor" bindtap="onSkip" disabled="{{saving}}">{{practice && !visitor ? '退出练习' : skipLabel}}</button>
   </view>
-
-  <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>
 <app-overlay theme-icons="{{appThemeIcons}}" id="appOverlay" theme-style="{{appThemeStyle}}" />

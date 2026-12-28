@@ -1,0 +1,23 @@
+:host { display:block; width:100%; height:100%; pointer-events:none; }
+.buddy { position:relative; width:100%; height:100%; animation:buddy-hop 3s ease-in-out infinite; }
+.buddy view { position:absolute; box-sizing:border-box; }
+.chick { left:13%; top:18%; width:74%; height:74%; background:radial-gradient(circle at 44% 32%,#fff6bd,#ffd559 75%); border-radius:50% 50% 43% 43%; box-shadow:inset 0 -5rpx #f5b345; }
+.leaf { width:30%; height:25%; top:-21%; left:48%; background:#4caa80; border-radius:100% 10%; transform:rotate(9deg); }
+.small { left:29%; top:-16%; transform:scaleX(-1) rotate(5deg); background:#83c978; }
+.eye { top:36%; width:10%; height:14%; background:#543321; border-radius:50%; animation:buddy-blink 4s infinite; }
+.left { left:24%; }
+.right { right:24%; }
+.happy .eye { height:12%; border-top:4rpx solid #543321; background:transparent; animation:none; }
+.blush { top:51%; width:17%; height:10%; background:#ff9982; border-radius:50%; }
+.blush.left { left:10%; }
+.blush.right { right:10%; }
+.beak { top:47%; left:41%; width:18%; height:13%; background:#ee772e; border-radius:50% 50% 70% 70%; }
+.scarf { top:73%; left:8%; width:84%; height:12%; background:#32978e; border-radius:35% 35% 65% 65%; transform:rotate(-6deg); }
+.wing,.foot { background:#f59b37; border-radius:60%; width:20%; height:14%; bottom:2%; }
+.wing { height:35%; background:#ffc044; bottom:20%; }
+.wave { right:9%; bottom:34%; transform-origin:50% 92%; animation:buddy-wave 1.6s ease-in-out infinite alternate; }
+.resting { left:5%; transform:rotate(21deg); }
+@keyframes buddy-wave { from { transform:rotate(22deg); } to { transform:rotate(57deg); } }
+@keyframes buddy-hop { 50% { transform:translateY(-5%); } }
+@keyframes buddy-blink { 0%,44%,50%,100% { transform:scaleY(1); } 47% { transform:scaleY(.08); } }
+@media (prefers-reduced-motion: reduce) { .buddy,.eye,.wave { animation:none; } }

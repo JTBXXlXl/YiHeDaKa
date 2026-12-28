@@ -34,6 +34,20 @@
   box-shadow: var(--shadow-card);
 }
 
+.state-block--soft {
+  background: linear-gradient(180deg, var(--color-focus-surface, #fff7f2) 0%, #ffffff 55%);
+  border-color: var(--color-primary-border, var(--color-border));
+}
+
+.state-eyebrow {
+  display: block;
+  margin-bottom: 10rpx;
+  color: var(--color-primary);
+  font-size: 22rpx;
+  font-weight: 500;
+  letter-spacing: 2rpx;
+}
+
 .state-title {
   display: block;
   color: var(--color-text);
@@ -53,6 +67,10 @@
 .state-desc--error,
 .inline-error {
   color: var(--color-danger);
+}
+
+.state-block--soft .state-desc {
+  color: var(--color-text-secondary);
 }
 
 .state-action {

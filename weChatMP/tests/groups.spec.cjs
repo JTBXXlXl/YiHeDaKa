@@ -10,10 +10,34 @@ global.wx = {
   request: (input) => { global.lastRequest = input; input.success({ statusCode: 201, header: {}, data: { code: 'OK', data: { id: 'g1', name: '读书会', memberCount: 1 }, message: 'success' } }); },
 };
 
-const { groupService, validateGroup, canManageGroup, canViewMembers } = require('../.test-build/services/groups.js');
+const {
+  groupService,
+  validateGroup,
+  canManageGroup,
+  canViewMembers,
+  mapGroupError,
+  resolveGroupAccessError,
+} = require('../.test-build/services/groups.js');
+const { AppError } = require('../.test-build/services/http.js');
 const { newIdempotencyKey } = require('../.test-build/utils/idempotency.js');
 
 describe('group contract adapter', () => {
+  it('maps private-circle access to invite-required soft state', () => {
+    const access = resolveGroupAccessError(new AppError('私有圈子需通过邀请加入', 'GROUP_INVITE_REQUIRED'));
+    assert.equal(access.kind, 'invite_required');
+    assert.equal(access.title, '需邀请加入');
+    assert.equal(access.canRetry, false);
+    assert.match(access.message, /邀请/);
+    assert.equal(mapGroupError(new AppError('x', 'GROUP_INVITE_REQUIRED')), '该圈子仅能通过邀请加入');
+  });
+
+  it('keeps missing circles on the generic not-found path', () => {
+    const access = resolveGroupAccessError(new AppError('资源不存在', 'RESOURCE_NOT_FOUND'));
+    assert.equal(access.kind, 'not_found');
+    assert.equal(access.message, '圈子不存在或无权查看');
+    assert.equal(access.canRetry, true);
+  });
+
   it('validates name and description before submission', () => {
     const base = { name: '读书会', description: '', visibility: 'PRIVATE', joinPolicy: 'APPROVAL', showMemberList: false };
     assert.equal(validateGroup(base), '');

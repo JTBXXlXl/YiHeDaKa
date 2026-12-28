@@ -1,0 +1,13 @@
+{
+  "runId": "my6wy3h3",
+  "renderer": "WeChat DevTools native simulator",
+  "checkpoints": [],
+  "practice": [],
+  "exceptions": [],
+  "status": "FAILED",
+  "harness": "D:\\project\\EasyHe\\wechat-miniprogram\\tmp\\visitor-tour-native-my6wy3h3",
+  "fixturePort": 53297,
+  "projectname": "新手引导全量验收-my6wy3h3",
+  "autoPort": 9473,
+  "lastError": "Error: Traceback (most recent call last):\r\n  File \"D:\\project\\EasyHe\\wechat-miniprogram\\scripts\\lib\\visitor-tour-desktop.py\", line 16, in <module>\r\n    assert choices,'Visible test project window missing'\r\n           ^^^^^^^\r\nAssertionError: Visible test project window missing\r\n\n    at D:\\project\\EasyHe\\wechat-miniprogram\\scripts\\test-guide-all-simulator.cjs:162:20\n    at ChildProcess.exithandler (node:child_process:424:5)\n    at ChildProcess.emit (node:events:508:28)\n    at maybeClose (node:internal/child_process:1100:16)\n    at ChildProcess._handle.onexit (node:internal/child_process:305:5)"
+}

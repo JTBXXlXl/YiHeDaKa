@@ -2,20 +2,7 @@
   "pages": [
     "pages/circles/index",
     "pages/profile/index",
-    "pages/login/index",
-    "pages/notifications/index",
-    "pages/help-article/index",
-    "pages/onboarding-guide/index",
-    "pages/platform-ops/index",
-    "pages/platform-reports/index",
-    "pages/platform-help/index",
-    "pages/my-circles/index",
-    "pages/activity-entry/index",
-    "pages/invite/index",
-    "pages/checkin-versions/index",
-    "pages/legal/index",
-    "pages/service-agreement/index",
-    "pages/privacy-policy/index"
+    "pages/login/index"
   ],
   "permission": {
     "scope.record": {
@@ -168,6 +155,84 @@
     },
     {
       "root": "pages/themes",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/notifications",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/help-article",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/onboarding-guide",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/platform-ops",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/platform-reports",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/platform-help",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/my-circles",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/activity-entry",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/invite",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/checkin-versions",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/legal",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/service-agreement",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "pages/privacy-policy",
       "pages": [
         "index"
       ]

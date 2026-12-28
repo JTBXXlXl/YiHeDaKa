@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const automator = require('miniprogram-automator');
-const out = path.resolve(__dirname, '../docs/theme-review-grow-together/layout-refinement');
+const out = path.resolve(__dirname, '../docs/archive/design/theme-review-grow-together/layout-refinement');
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 async function main() {
   fs.mkdirSync(out, { recursive: true });

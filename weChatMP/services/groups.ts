@@ -178,6 +178,62 @@ export function membershipActionLabel(action: GroupMembershipAction): string {
   return '';
 }
 
+/** 详情页访问态：私有圈需邀请 vs 不存在 vs 其它加载失败。 */
+export type GroupAccessErrorKind = 'invite_required' | 'not_found' | 'load';
+
+export interface GroupAccessErrorView {
+  kind: GroupAccessErrorKind;
+  title: string;
+  message: string;
+  canRetry: boolean;
+}
+
+/** 后端：私有圈非成员 → GROUP_INVITE_REQUIRED；不存在/已解散 → RESOURCE_NOT_FOUND。 */
+export function resolveGroupAccessError(error: unknown): GroupAccessErrorView {
+  if (error instanceof AppError) {
+    if (error.code === 'GROUP_INVITE_REQUIRED') {
+      return {
+        kind: 'invite_required',
+        title: '需邀请加入',
+        message: '该圈子为私有圈，仅能通过邀请加入。请向圈主或成员索取邀请。',
+        canRetry: false,
+      };
+    }
+    if (error.code === 'RESOURCE_NOT_FOUND') {
+      return {
+        kind: 'not_found',
+        title: '圈子暂时无法加载',
+        message: '圈子不存在或无权查看',
+        canRetry: true,
+      };
+    }
+    return {
+      kind: 'load',
+      title: '圈子暂时无法加载',
+      message: error.message || '加载失败，请检查网络后重试',
+      canRetry: true,
+    };
+  }
+  return {
+    kind: 'load',
+    title: '圈子暂时无法加载',
+    message: '加载失败，请检查网络后重试',
+    canRetry: true,
+  };
+}
+
+/** 申请/加入等操作的轻提示文案。 */
+export function mapGroupError(error: unknown): string {
+  if (error instanceof AppError) {
+    if (error.code === 'GROUP_INVITE_REQUIRED') return '该圈子仅能通过邀请加入';
+    if (error.code === 'RESOURCE_NOT_FOUND') return '圈子不存在或无权查看';
+    if (error.code === 'FORBIDDEN') return '当前角色无权执行此操作';
+    if (error.code === 'CONFLICT') return '状态已变化，请刷新后重试';
+    return error.message;
+  }
+  return '操作失败，请检查网络后重试';
+}
+
 export function roleOrPendingLabel(group: Pick<Group, 'myRole' | 'applicationStatus'>): string {
   if (group.myRole === 'OWNER') return '圈主';
   if (group.myRole === 'ADMIN') return '管理员';
@@ -229,6 +285,7 @@ export const groupService = {
   get: (id: string) => request<Group>({ path: groupPath(id), showErrorToast: false }),
   discoverDetail: (id: string) => request<Group>({
     path: `/groups/discover/${encodeURIComponent(id)}`,
+    anonymous: true,
     showErrorToast: false,
     skipAuthRefresh: true,
   }),
@@ -247,6 +304,7 @@ export const groupService = {
     if (keyword) parts.push(`q=${encodeURIComponent(keyword)}`);
     return request<PageResult<Group>>({
       path: `/groups/discover?${parts.join('&')}`,
+      anonymous: true,
       showErrorToast: false,
       skipAuthRefresh: true,
     });

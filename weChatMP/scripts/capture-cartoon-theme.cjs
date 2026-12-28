@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const automator = require('miniprogram-automator');
 const root = path.resolve(__dirname, '..');
-const output = path.join(root, 'docs/theme-review-grow-together/implementation');
+const output = path.join(root, 'docs/archive/design/theme-review-grow-together/implementation');
 const appConfig = JSON.parse(fs.readFileSync(path.join(root, 'app.json'), 'utf8'));
 const routes = [...appConfig.pages, ...appConfig.subPackages.flatMap(pkg => pkg.pages.map(page => pkg.root + '/' + page))];
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));

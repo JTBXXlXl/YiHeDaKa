@@ -32,7 +32,8 @@ async function verify(){
       for(const file of files)results.push({file:file.slice(1),...(received[file]||{ok:false,detail:'image event timeout'})});
       console.log(`Loaded ${Math.min(offset+40,assets.length)}/${assets.length}`);
     }
-    const failed=results.filter(result=>!result.ok),out=path.join(root,'docs/theme-asset-packaging/runtime-image-load.json');
+    const failed=results.filter(result=>!result.ok),out=path.join(root,'docs/archive/reports/theme-asset-packaging/runtime-image-load.json');
+    fs.mkdirSync(path.dirname(out),{recursive:true});
     fs.writeFileSync(out,JSON.stringify({scope:'DevTools isolated native image component load events; not experience-version phone verification or full-page visual review.',total:results.length,failures:failed.length,results},null,2));
     assert.deepEqual(failed,[]);console.log('All runtime image load events passed.');
   }finally{await app.disconnect();}

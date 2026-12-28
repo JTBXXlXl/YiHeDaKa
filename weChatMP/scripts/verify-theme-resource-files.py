@@ -34,5 +34,7 @@ for item in manifest['assets']:
             image.load()
             assert image.width > 0 and image.height > 0, str(file)
             results.append({'file': item['file'], 'check': 'raster fully decoded', 'width': image.width, 'height': image.height})
-(folder / 'file-validation.json').write_text(json.dumps({'scope': 'Local decoding/structure checks; not a device rendering claim.', 'files': results}, ensure_ascii=False, indent=2), encoding='utf-8')
+report = ROOT / 'docs/archive/reports/theme-asset-packaging/file-validation.json'
+report.parent.mkdir(parents=True, exist_ok=True)
+report.write_text(json.dumps({'scope': 'Local decoding/structure checks; not a device rendering claim.', 'files': results}, ensure_ascii=False, indent=2), encoding='utf-8')
 print(f'Validated {len(results)} theme resource files.')

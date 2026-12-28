@@ -1,0 +1,341 @@
+{
+  "runId": "my6onm0a",
+  "renderer": "WeChat DevTools native simulator",
+  "checkpoints": [
+    {
+      "name": "01-search-entry",
+      "shot": "D:\\project\\EasyHe\\wechat-miniprogram\\docs\\archive\\design\\visitor-tour\\guide-all-my6onm0a\\01-search-entry.png",
+      "path": "pages/circles/index",
+      "boot": "1798426461189-0.8520309428297472",
+      "storage": {
+        "status": "ACTIVE",
+        "step": 0
+      },
+      "auth": false,
+      "loading": false,
+      "error": "",
+      "items": 0,
+      "guide": {
+        "error": ""
+      },
+      "tour": {
+        "visible": true,
+        "step": 0,
+        "busy": false,
+        "fallback": false,
+        "title": "先发现感兴趣的圈子",
+        "body": "点击高亮的搜索图标，看看有哪些公开圈子。浏览时无需登录。",
+        "layout": {
+          "left": 248.40000915527344,
+          "top": 45,
+          "width": 44,
+          "height": 44,
+          "cardLeft": 46,
+          "cardTop": 109,
+          "cardWidth": 328,
+          "below": true,
+          "arrowLeft": 224.40000915527344
+        }
+      }
+    },
+    {
+      "name": "02-circle-card",
+      "shot": "D:\\project\\EasyHe\\wechat-miniprogram\\docs\\archive\\design\\visitor-tour\\guide-all-my6onm0a\\02-circle-card.png",
+      "path": "pages/group-search/index",
+      "boot": "1798426461189-0.8520309428297472",
+      "storage": {
+        "status": "ACTIVE",
+        "step": 1
+      },
+      "loading": false,
+      "error": "",
+      "items": 1,
+      "guide": {
+        "error": ""
+      },
+      "tour": {
+        "visible": true,
+        "step": 1,
+        "busy": false,
+        "fallback": false,
+        "title": "打开圈子，了解伙伴们",
+        "body": "点这张卡片，看看圈子简介和公开动态。想找指定圈子，也可以稍后回来按圈名搜索。",
+        "layout": {
+          "left": 30.799999237060547,
+          "top": 359.3999938964844,
+          "width": 328.8000183105469,
+          "height": 125,
+          "cardLeft": 31.200008392333984,
+          "cardTop": 504.3999938964844,
+          "cardWidth": 328,
+          "below": true,
+          "arrowLeft": 164
+        }
+      }
+    },
+    {
+      "name": "03-ranking-entry",
+      "shot": "D:\\project\\EasyHe\\wechat-miniprogram\\docs\\archive\\design\\visitor-tour\\guide-all-my6onm0a\\03-ranking-entry.png",
+      "path": "pages/group-detail/index",
+      "boot": "1798426461189-0.8520309428297472",
+      "storage": {
+        "status": "ACTIVE",
+        "step": 2
+      },
+      "auth": false,
+      "loading": false,
+      "error": "",
+      "guide": {
+        "error": ""
+      },
+      "tour": {
+        "visible": true,
+        "step": 2,
+        "busy": false,
+        "fallback": false,
+        "title": "看看大家的坚持",
+        "body": "点「排行」查看伙伴的打卡情况。接下来可以模拟加入圈子、添加计划、创建活动和打卡。",
+        "layout": {
+          "left": 18.80000114440918,
+          "top": 471.8000183105469,
+          "width": 352.8000183105469,
+          "height": 71,
+          "cardLeft": 31.200010299682617,
+          "cardTop": 231.80001831054688,
+          "cardWidth": 328,
+          "below": false,
+          "arrowLeft": 164
+        }
+      }
+    },
+    {
+      "name": "04-ranking-continue",
+      "shot": "D:\\project\\EasyHe\\wechat-miniprogram\\docs\\archive\\design\\visitor-tour\\guide-all-my6onm0a\\04-ranking-continue.png",
+      "path": "pages/completion-leaderboard/index",
+      "boot": "1798426461189-0.8520309428297472",
+      "storage": {
+        "status": "ACTIVE",
+        "step": 3
+      },
+      "auth": false,
+      "loading": false,
+      "error": "",
+      "canView": true,
+      "guide": {
+        "error": ""
+      },
+      "tour": null
+    },
+    {
+      "name": "05-practice-join",
+      "shot": "D:\\project\\EasyHe\\wechat-miniprogram\\docs\\archive\\design\\visitor-tour\\guide-all-my6onm0a\\05-practice-join.png",
+      "path": "pages/onboarding-guide/index",
+      "boot": "1798426461189-0.8520309428297472",
+      "storage": {
+        "status": "ACTIVE",
+        "step": 3
+      },
+      "error": "",
+      "guide": {
+        "stepIndex": 1,
+        "completed": false,
+        "practice": true,
+        "title": "加入圈子",
+        "choices": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "saving": false,
+        "error": ""
+      },
+      "tour": null
+    },
+    {
+      "name": "06-practice-plan",
+      "shot": "D:\\project\\EasyHe\\wechat-miniprogram\\docs\\archive\\design\\visitor-tour\\guide-all-my6onm0a\\06-practice-plan.png",
+      "path": "pages/onboarding-guide/index",
+      "boot": "1798426461189-0.8520309428297472",
+      "storage": {
+        "status": "ACTIVE",
+        "step": 3
+      },
+      "error": "",
+      "guide": {
+        "stepIndex": 2,
+        "completed": false,
+        "practice": true,
+        "title": "添加计划",
+        "choices": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "saving": false,
+        "error": ""
+      },
+      "tour": null
+    },
+    {
+      "name": "07-practice-activity",
+      "shot": "D:\\project\\EasyHe\\wechat-miniprogram\\docs\\archive\\design\\visitor-tour\\guide-all-my6onm0a\\07-practice-activity.png",
+      "path": "pages/onboarding-guide/index",
+      "boot": "1798426461189-0.8520309428297472",
+      "storage": {
+        "status": "ACTIVE",
+        "step": 3
+      },
+      "error": "",
+      "guide": {
+        "stepIndex": 3,
+        "completed": false,
+        "practice": true,
+        "title": "创建活动",
+        "choices": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "saving": false,
+        "error": ""
+      },
+      "tour": null
+    },
+    {
+      "name": "08-practice-checkin",
+      "shot": "D:\\project\\EasyHe\\wechat-miniprogram\\docs\\archive\\design\\visitor-tour\\guide-all-my6onm0a\\08-practice-checkin.png",
+      "path": "pages/onboarding-guide/index",
+      "boot": "1798426461189-0.8520309428297472",
+      "storage": {
+        "status": "ACTIVE",
+        "step": 3
+      },
+      "error": "",
+      "guide": {
+        "stepIndex": 4,
+        "completed": false,
+        "practice": true,
+        "title": "完成第一次打卡",
+        "choices": [
+          0,
+          0,
+          1,
+          2,
+          0
+        ],
+        "saving": false,
+        "error": ""
+      },
+      "tour": null
+    },
+    {
+      "name": "09-practice-done",
+      "shot": "D:\\project\\EasyHe\\wechat-miniprogram\\docs\\archive\\design\\visitor-tour\\guide-all-my6onm0a\\09-practice-done.png",
+      "path": "pages/onboarding-guide/index",
+      "boot": "1798426461189-0.8520309428297472",
+      "storage": {
+        "status": "ACTIVE",
+        "step": 3
+      },
+      "error": "",
+      "guide": {
+        "stepIndex": 4,
+        "completed": true,
+        "practice": true,
+        "title": "完成第一次打卡",
+        "choices": [
+          0,
+          0,
+          1,
+          2,
+          1
+        ],
+        "saving": false,
+        "error": ""
+      },
+      "tour": null
+    },
+    {
+      "name": "10-tour-completed",
+      "shot": "D:\\project\\EasyHe\\wechat-miniprogram\\docs\\archive\\design\\visitor-tour\\guide-all-my6onm0a\\10-tour-completed.png",
+      "path": "pages/completion-leaderboard/index",
+      "boot": "1798426461189-0.8520309428297472",
+      "storage": {
+        "status": "COMPLETED",
+        "step": 3
+      },
+      "auth": false,
+      "loading": false,
+      "error": "",
+      "canView": true,
+      "guide": {
+        "error": ""
+      },
+      "tour": null
+    },
+    {
+      "name": "11-completed-no-tour",
+      "shot": "D:\\project\\EasyHe\\wechat-miniprogram\\docs\\archive\\design\\visitor-tour\\guide-all-my6onm0a\\11-completed-no-tour.png",
+      "path": "pages/circles/index",
+      "boot": "1798426461189-0.8520309428297472",
+      "storage": {
+        "status": "COMPLETED",
+        "step": 3
+      },
+      "auth": false,
+      "loading": false,
+      "error": "",
+      "items": 0,
+      "guide": {
+        "error": ""
+      },
+      "tour": {
+        "visible": false,
+        "step": 0,
+        "busy": false,
+        "fallback": false,
+        "title": "先发现感兴趣的圈子",
+        "body": "点击高亮的搜索图标，看看有哪些公开圈子。浏览时无需登录。",
+        "layout": {
+          "left": 248.40000915527344,
+          "top": 45,
+          "width": 44,
+          "height": 44,
+          "cardLeft": 46,
+          "cardTop": 109,
+          "cardWidth": 328,
+          "below": true,
+          "arrowLeft": 224.40000915527344
+        }
+      }
+    }
+  ],
+  "practice": [
+    {
+      "path": "visitor-7-step",
+      "steps": [
+        "搜索",
+        "公开圈子",
+        "排行",
+        "加入圈子",
+        "添加计划",
+        "创建活动",
+        "提交打卡",
+        "完成"
+      ]
+    }
+  ],
+  "exceptions": [],
+  "status": "FAILED",
+  "harness": "D:\\project\\EasyHe\\wechat-miniprogram\\tmp\\visitor-tour-native-my6onm0a",
+  "fixturePort": 50788,
+  "projectname": "新手引导全量验收-my6onm0a",
+  "autoPort": 9472,
+  "lastError": "Error: 12-skip-start failed: {\"path\":\"pages/circles/index\",\"boot\":\"1798426500896-0.0800539328677704\",\"storage\":\"\",\"auth\":false,\"loading\":false,\"error\":\"\",\"items\":0,\"guide\":{\"error\":\"\"},\"tour\":{\"visible\":false,\"step\":0,\"busy\":false,\"fallback\":false,\"title\":\"\",\"body\":\"\",\"layout\":{\"left\":8,\"top\":8,\"width\":14,\"height\":14,\"cardLeft\":16,\"cardTop\":42,\"cardWidth\":328,\"below\":true,\"arrowLeft\":24}}}\n    at checkpoint (D:\\project\\EasyHe\\wechat-miniprogram\\scripts\\test-guide-all-simulator.cjs:275:9)\n    at async runVisitorTourSkip (D:\\project\\EasyHe\\wechat-miniprogram\\scripts\\test-guide-all-simulator.cjs:385:3)\n    at async main (D:\\project\\EasyHe\\wechat-miniprogram\\scripts\\test-guide-all-simulator.cjs:432:3)"
+}

@@ -128,7 +128,7 @@ async function main() {
     startedAt,
     endedAt: new Date().toISOString(),
     suite: 'p0-fe-automator-smoke',
-    relatedDocs: ['docs/P0-04-unknown-result-retry.md', 'docs/P0-05-response-safety.md', 'tests/session-isolation.spec.cjs'],
+    relatedDocs: ['docs/archive/records/P0-04-unknown-result-retry.md', 'docs/archive/records/P0-05-response-safety.md', 'tests/session-isolation.spec.cjs'],
     counts,
     results,
   };

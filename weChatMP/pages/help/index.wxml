@@ -3,6 +3,11 @@
   <theme-scene id="appThemeScene" theme-id="{{appThemeId}}" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
 
 
+  <navigator wx:if="{{mode === 'browse'}}" class="practice-link" url="/pages/onboarding-guide/index?practice=1">
+    <view class="practice-icon"><guide-buddy /></view>
+    <view><text class="practice-title">新手练习室</text><text>从加入圈子到首次打卡，动手试一遍</text></view>
+    <text class="practice-arrow">›</text>
+  </navigator>
   <view class="search-box">
     <view class="search-field">
       <image class="search-icon" src="{{appThemeIcons['search']}}" mode="aspectFit" aria-hidden="true"></image>

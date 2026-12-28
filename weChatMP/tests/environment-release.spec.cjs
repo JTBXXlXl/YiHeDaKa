@@ -1,15 +1,16 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const source=fs.readFileSync(path.resolve(__dirname,'../.test-build/config/env.js'),'utf8');
+const envModule=require.resolve('../.test-build/config/env.js');
+const source=fs.readFileSync(envModule,'utf8');
 const API='https://yhdk.yihetiancheng.top/api/v1';
-const LOCAL=require('../.test-build/config/local-api.override.js').localApiOverride.replace(/\/+$/,'');
+const LOCAL='http://192.168.31.18:3000/api/v1';
 function localRequire(id){
   assert.equal(id,'./local-api.override');
   return {localApiOverride:LOCAL};
 }
 
-test('only develop selects the local API; all other versions and missing APIs select public HTTPS',()=>{
+test('every version and missing APIs select public HTTPS and ignore local overrides',()=>{
   const versions=['develop','trial','release','audit','',undefined];
   for(const envVersion of versions)for(const platform of ['android','ios','devtools',undefined]){
     const exports={};
@@ -18,7 +19,7 @@ test('only develop selects the local API; all other versions and missing APIs se
       getDeviceInfo:()=>({platform}),getSystemInfoSync:()=>({platform}),
       getStorageSync:()=> 'http://192.168.31.18:3000/api/v1',
     },require:localRequire});
-    assert.equal(exports.env.apiBaseUrl,envVersion==='develop'?LOCAL:API,`${envVersion}/${platform}`);
+    assert.equal(exports.env.apiBaseUrl,API,`${envVersion}/${platform}`);
   }
   for(const wx of [{},{getAccountInfoSync(){throw new Error('API unavailable')}},{getAccountInfoSync:()=>({})}]){
     const exports={};vm.runInNewContext(source,{exports,wx,require:localRequire,console:{info(){}}});
@@ -26,9 +27,9 @@ test('only develop selects the local API; all other versions and missing APIs se
   }
 });
 
-test('homepage and login use the local API only in develop and public API in other versions',async()=>{
+test('homepage and login use the server API in every version',async()=>{
   for(const envVersion of ['develop','trial','release','audit']){
-    const build=path.resolve(__dirname,'../.test-build')+path.sep;
+    const build=path.resolve(path.dirname(envModule),'..')+path.sep;
     for(const file of Object.keys(require.cache))if(file.startsWith(build))delete require.cache[file];
     const storage=new Map(),calls=[];
     global.getCurrentPages=()=>[];
@@ -49,7 +50,7 @@ test('homepage and login use the local API only in develop and public API in oth
     const {login}=require('../.test-build/services/auth.js');
     await groupService.discover('',1,5);
     await login();
-    const base=envVersion==='develop'?LOCAL:API;
+    const base=API;
     assert.equal(calls[0].url,base+'/groups/discover?page=1&pageSize=5');
     const auth=calls.find(call=>call.url===base+'/auth/wechat-login');
     assert.ok(auth,envVersion);assert.equal(auth.method,'POST');
@@ -62,7 +63,7 @@ test('public domain validation remains enabled',()=>{
   assert.equal(require('../project.config.json').setting.urlCheck,true);
 });
 
-test('native runtime dependencies retain the required development API configuration',()=>{
-  const graph=require('../docs/package-size-review/dependencies.json');
-  assert.ok(graph.modules.some(module=>module.path==='config/local-api.override.js'));
+test('runtime environment no longer imports the disabled local override',()=>{
+  assert.doesNotMatch(source,/local-api\.override|127\.0\.0\.1|192\.168\./);
+  assert.equal(require('../.test-build/config/local-api.override.js').localApiOverride,null);
 });

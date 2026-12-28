@@ -108,7 +108,7 @@ describe('completion-leaderboard helpers (M14-FE-03)', () => {
         scopeType: 'GROUP',
         metric: 'CURRENT_STREAK',
       }),
-      /规则/,
+      /参数无效/,
     );
     assert.match(mapCompletionLeaderboardError(new AppError('x', 'CONFLICT')), /校准/);
     assert.match(mapCompletionLeaderboardError(new AppError('x', 'RESOURCE_NOT_FOUND')), /无权|不存在/);

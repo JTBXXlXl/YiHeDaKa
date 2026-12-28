@@ -1,0 +1,42 @@
+const { it } = require('node:test');
+const assert = require('node:assert/strict');
+const { helpService } = require('../.test-build/services/help.js');
+
+it('keeps the four practice actions local and supports changing a selection', async (t) => {
+  let page;
+  let exits = 0;
+  global.Page = config => { page = config; };
+  global.wx = { redirectTo() {}, pageScrollTo() {}, navigateBack() { exits++; } };
+  t.after(() => { delete global.Page; delete global.wx; });
+  const put = t.mock.method(helpService, 'putGuide', async () => ({}));
+  require('../.test-build/pages/onboarding-guide/index.js');
+  page.setData = patch => Object.assign(page.data, patch);
+  page.onLoad({ practice: '1' });
+  const choose = index => page.selectOption({ currentTarget: { dataset: { index } } });
+  page.onNext();
+  page.onSkip();
+  assert.equal(exits, 1);
+  page.onNext();
+  choose(1);
+  page.onNext();
+  choose(2);
+  page.onPrevious();
+  assert.equal(page.data.choices[2], 1);
+  page.onNext();
+  page.onNext();
+  choose(1);
+  page.onNext();
+  assert.equal(page.data.completed, true);
+  assert.deepEqual(page.data.choices.slice(2), [1, 2, 1]);
+  page.onPrevious();
+  choose(0);
+  page.onNext();
+  assert.equal(page.data.choices[4], 0);
+  page.onNext();
+  assert.equal(exits, 2);
+  assert.equal(put.mock.callCount(), 0);
+  page.onLoad({});
+  await page.finish('COMPLETED');
+  assert.equal(put.mock.callCount(), 1);
+});
+

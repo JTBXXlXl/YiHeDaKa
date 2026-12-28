@@ -1,0 +1,14 @@
+<view wx:if="{{visible}}" class="tour" style="{{colors}}" catchtouchmove="noop">
+  <view class="tour-blocker" catchtap="noop" />
+  <view wx:if="{{!fallbackMode}}" class="tour-target" style="left:{{layout.left}}px;top:{{layout.top}}px;width:{{layout.width}}px;height:{{layout.height}}px;" catchtap="onTarget" aria-role="button" aria-label="{{action}}" aria-disabled="{{busy}}">
+    <view class="tour-ring" aria-hidden="true" />
+  </view>
+  <view class="tour-card {{fallbackMode ? 'tour-card--center' : ''}} {{layout.below ? 'tour-card--below' : 'tour-card--above'}}" style="{{fallbackMode ? '' : 'left:' + layout.cardLeft + 'px;top:' + layout.cardTop + 'px;width:' + layout.cardWidth + 'px;'}}" catchtap="noop" aria-role="dialog" aria-label="新手引导">
+    <view wx:if="{{!fallbackMode}}" class="tour-arrow" style="left:{{layout.arrowLeft}}px;" />
+    <view class="tour-heading"><view class="tour-buddy"><guide-buddy /></view><text class="tour-count">新手引导 · {{step + 1}} / {{total}}</text><button class="tour-skip" bindtap="onSkip">跳过</button></view>
+    <text class="tour-title">{{title}}</text>
+    <text class="tour-body">{{body}}</text>
+    <button wx:if="{{fallbackMode}}" class="tour-finish" bindtap="onPractice">继续引导</button>
+    <view wx:else class="tour-footer"><view class="tour-dots"><view wx:for="{{dots}}" wx:key="*this" class="tour-dot {{index === step ? 'tour-dot--active' : ''}}" /></view><text class="tour-hint">{{busy ? '正在打开…' : '点击高亮入口继续'}}</text></view>
+  </view>
+</view>

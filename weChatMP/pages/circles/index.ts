@@ -10,7 +10,7 @@ import {
 import { AppError } from '../../services/http';
 import { inboxService } from '../../services/inbox';
 import { COVER_PLACEHOLDER, isCoverPlaceholder, resolvePreviewUrl } from '../../services/profile-media';
-import { maybeOpenOnboardingGuide } from '../../utils/onboarding';
+import { startVisitorTour, navigateTour, clearVisitorTour } from '../../utils/onboarding';
 
 interface MineRow extends Group {
   coverUrl: string;
@@ -131,12 +131,12 @@ Page({
     if (isAuthenticated) {
       void this.loadInboxUnread();
       void this.loadMine();
-      void maybeOpenOnboardingGuide();
     } else {
       this.inboxVersion++;
       this.mineVersion++;
       this.setData({ items: [], previewItems: [], mineScrollable: false, hasUnreadInbox: false });
     }
+    startVisitorTour(isAuthenticated);
     void this.loadRecommend();
   },
 
@@ -250,7 +250,8 @@ Page({
           ? groupService.search('', page, RECOMMEND_PAGE_SIZE)
           : groupService.discover('', page, RECOMMEND_PAGE_SIZE));
         if (!current()) return;
-        all.push(...result.items.filter((item) => !item.myRole));
+        // 推荐仅展示可发现圈；后端 search/discover 已过滤 PRIVATE，前端再挡一层。
+        all.push(...result.items.filter((item) => !item.myRole && item.visibility !== 'PRIVATE'));
         if (
           all.length >= RECOMMEND_LIMIT ||
           result.items.length < RECOMMEND_PAGE_SIZE ||
@@ -276,14 +277,14 @@ Page({
       });
       this.setData({ recommendItems: rows });
       rows.forEach((item, index) => {
-        if (!userId) return;
+        if (!userId || item.coverUrl !== COVER_PLACEHOLDER) return;
         void resolvePreviewUrl(item.coverFileId).then((coverUrl) => {
           if (!current()) return;
           this.setData({
             [`recommendItems[${index}].coverUrl`]: coverUrl,
             [`recommendItems[${index}].isPlaceholder`]: isCoverPlaceholder(coverUrl),
           });
-        });
+        }).catch(() => { /* Optional cover failures must not become unhandled rejections. */ });
       });
     } catch (error) {
       if (current()) {
@@ -322,6 +323,17 @@ Page({
   createGroup() {
     if (!this.ensureAuth()) return;
     wx.navigateTo({ url: ROUTES.groupCreate });
+  },
+
+  onTourTarget() {
+    navigateTour(ROUTES.groupSearch, 0, () => this.selectComponent('#visitorTour')?.release());
+  },
+
+  /** Automator helper: wipe tour state and restart guest guide. */
+  resetVisitorTourForTest() {
+    clearVisitorTour();
+    startVisitorTour(false);
+    this.selectComponent('#visitorTour')?.refresh?.();
   },
 
   openSearch() {

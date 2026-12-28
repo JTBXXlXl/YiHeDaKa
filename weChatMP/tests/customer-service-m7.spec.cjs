@@ -14,7 +14,7 @@ describe('M7-FE-03 customer service context', () => {
     assert.equal(SUPPORT_TOPICS.length, 6);
     assert.deepEqual(
       SUPPORT_TOPICS.map((row) => row.value),
-      ['BUG', 'ACCOUNT', 'CHECKIN_UPLOAD', 'REMINDER_NOTIFY', 'PRIVACY_SAFETY', 'OTHER'],
+      ['CHECKIN_UPLOAD', 'BUG', 'ACCOUNT', 'REMINDER_NOTIFY', 'PRIVACY_SAFETY', 'OTHER'],
     );
   });
 

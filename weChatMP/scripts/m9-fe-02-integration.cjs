@@ -1,7 +1,7 @@
 /**
  * M9-FE-02 朗读录音 / 带书打卡本机接口联调。
  * 对齐 services/uploads.ts、services/checkins.ts 与
- * backend/docs/audio-upload-contract.md、checkin-audio-book-contract.md。
+ * backend/docs/audio-upload-contract.md、checkin-audio-contract.md。
  * 用法：node scripts/m9-fe-02-integration.cjs
  *
  * 真机 RecorderManager → aac/m4a 仍属手工/M9-QA；本脚本用最小 M4A 容器走 local 上传链路。

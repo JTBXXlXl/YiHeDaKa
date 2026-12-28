@@ -1,10 +1,15 @@
+import { navigateTour, returnToTourStep } from '../../utils/onboarding';
 import { showModal, showToast } from '../../utils/ui-overlay';
 import { AppError } from '../../services/http';
+import { beginPageRequest, pausePageRequests, resumePageRequests, disposePageRequests } from '../../utils/page-requests';
 import { canViewGroupBookshelf } from '../../services/books';
 import {
   canManageGroup,
   canViewMembers,
   groupService,
+  mapGroupError,
+  resolveGroupAccessError,
+  type GroupAccessErrorKind,
   Group,
 } from '../../services/groups';
 import { canViewGroupLeaderboard } from '../../services/leaderboard';
@@ -60,20 +65,10 @@ function emptyFeedCache(): Record<FeedTab, FeedCacheBucket> {
   };
 }
 
-function errorText(error: unknown): string {
-  if (error instanceof AppError) {
-    if (error.code === 'RESOURCE_NOT_FOUND') return '圈子不存在或无权查看';
-    if (error.code === 'FORBIDDEN') return '当前角色无权执行此操作';
-    if (error.code === 'CONFLICT') return '状态已变化，请刷新后重试';
-    return error.message;
-  }
-  return '加载失败，请检查网络后重试';
-}
-
 Page({
   feedCache: emptyFeedCache(),
   data: {
-    id: '', loading: true, error: '', notice: '', busy: false, group: {} as Group, roleText: '', canManage: false, canViewMembers: false, canViewLeaderboard: false, canApply: false, isAuthenticated: false, applyText: '申请加入',
+    id: '', loading: true, error: '', errorKind: '' as GroupAccessErrorKind | '', errorTitle: '', errorCanRetry: true, notice: '', busy: false, group: {} as Group, roleText: '', canManage: false, canViewMembers: false, canViewLeaderboard: false, canApply: false, isAuthenticated: false, applyText: '申请加入',
     coverUrl: COVER_PLACEHOLDER,
     coverIsPlaceholder: true,
     nameInitial: '圈',
@@ -93,11 +88,20 @@ Page({
     feedScrollHeight: FEED_SCROLL_HEIGHT_RPX,
     isOwner: false,
   },
-  onLoad(options: { id?: string }) { this.setData({ id: options.id || '' }); void this.load(); },
+  onLoad(options: { id?: string }) { this.setData({ id: options.id || '' }); },
   onShow() {
-    if (!this.data.id || !this.data.group.id) return;
+    returnToTourStep(2);
+    resumePageRequests(this);
+    if (!this.data.id) return;
     void this.load();
   },
+  onHide() { pausePageRequests(this); },
+  onUnload() { disposePageRequests(this); },
+  onTourTarget() {
+    if (!this.data.canViewLeaderboard) return;
+    navigateTour(`${ROUTES.completionLeaderboard}?groupId=${encodeURIComponent(this.data.id)}&tour=1`, 2, () => this.selectComponent('#visitorTour')?.release());
+  },
+
   onFeedScrollToLower() {
     if ((!this.data.group.myRole && !this.data.canViewLeaderboard) || this.data.group.status === 'DISSOLVED') return;
     if (this.data.feedHasMore && !this.data.feedLoading) {
@@ -145,7 +149,7 @@ Page({
       showToast({ title: '已退出圈子', icon: 'none' });
       wx.navigateBack({ fail: () => wx.switchTab({ url: ROUTES.circles }) });
     } catch (error) {
-      this.setData({ notice: errorText(error) });
+      this.setData({ notice: mapGroupError(error) });
       if (
         error instanceof AppError &&
         (error.code === 'FORBIDDEN' || error.code === 'CONFLICT' || error.code === 'RESOURCE_NOT_FOUND')
@@ -155,6 +159,9 @@ Page({
     } finally {
       this.setData({ busy: false });
     }
+  },
+  goBack() {
+    wx.navigateBack({ fail: () => wx.switchTab({ url: ROUTES.circles }) });
   },
   openSummary() {
     if (!this.data.canManage) return;
@@ -183,26 +190,35 @@ Page({
     });
   },
   async load() {
-    if (!this.data.id) { this.setData({ loading: false, error: '缺少圈子 ID' }); return; }
-    this.setData({ loading: true, error: '', notice: '' });
+    const run = beginPageRequest(this, 'detail', () => this.data.id);
+    if (!this.data.id) {
+      this.setData({
+        loading: false,
+        error: '缺少圈子 ID',
+        errorKind: 'load',
+        errorTitle: '圈子暂时无法加载',
+        errorCanRetry: false,
+      });
+      return;
+    }
+    this.setData({ loading: true, error: '', errorKind: '', errorTitle: '', errorCanRetry: true, notice: '' });
     try {
       const group = await (authStore.getState().isAuthenticated
         ? groupService.get(this.data.id)
         : groupService.discoverDetail(this.data.id));
+      if (!run.current()) return;
       if (group.myRole) wx.setStorageSync('easyhe_recent_group_id', group.id);
       const canManage = canManageGroup(group);
       const isOwner = group.myRole === 'OWNER';
       const pending = group.applicationStatus === 'PENDING';
-      const coverUrl = authStore.getState().isAuthenticated
-        ? await resolvePreviewUrl(group.coverFileId)
-        : group.coverUrl || COVER_PLACEHOLDER;
+      const coverUrl = group.coverUrl || COVER_PLACEHOLDER;
       this.setData({
         group,
         isAuthenticated: authStore.getState().isAuthenticated,
         canManage,
         isOwner,
         canViewMembers: canViewMembers(group),
-        canViewLeaderboard: canViewGroupLeaderboard(group) || (!authStore.getState().isAuthenticated && group.visibility === 'DISCOVERABLE'),
+        canViewLeaderboard: canViewGroupLeaderboard(group) || (group.visibility === 'DISCOVERABLE' && group.status !== 'DISSOLVED'),
         canApply:
           group.visibility === 'DISCOVERABLE' &&
           !group.myRole &&
@@ -230,6 +246,14 @@ Page({
         visibilityLabel: group.visibility === 'PRIVATE' ? '私有圈' : '可发现圈',
         ownerLabel: group.ownerNickname || '',
       });
+      if (!group.coverUrl && authStore.getState().isAuthenticated && group.coverFileId) {
+        const session = authStore.getSessionVersion();
+        void resolvePreviewUrl(group.coverFileId).then(url => {
+          if (run.current() && authStore.isCurrentSession(session) && this.data.group.id === group.id) {
+            this.setData({ coverUrl: url, coverIsPlaceholder: isCoverPlaceholder(url) });
+          }
+        }).catch(() => { /* The circle remains readable when its cover cannot load. */ });
+      }
       this.feedCache = emptyFeedCache();
       if (group.myRole && group.status !== 'DISSOLVED') {
         void this.loadFeed(true);
@@ -244,8 +268,17 @@ Page({
         });
         if (group.visibility === 'DISCOVERABLE' && group.status !== 'DISSOLVED') void this.loadFeed(true);
       }
-    } catch (error) { this.setData({ error: errorText(error) }); }
-    finally { this.setData({ loading: false }); }
+    } catch (error) {
+      if (!run.current()) return;
+      const access = resolveGroupAccessError(error);
+      this.setData({
+        error: access.message,
+        errorKind: access.kind,
+        errorTitle: access.title,
+        errorCanRetry: access.canRetry,
+      });
+    }
+    finally { if (run.current()) this.setData({ loading: false }); }
   },
 
   onFeedTab(event: WechatMiniprogram.TouchEvent) {
@@ -405,7 +438,9 @@ Page({
     if (myId && myAvatar) map[myId] = myAvatar;
 
     try {
-      const members = await groupService.members(this.data.id, 1, { pageSize: 100 });
+      const members = canViewMembers(this.data.group)
+        ? await groupService.members(this.data.id, 1, { pageSize: 100 })
+        : { items: [] };
       (members.items || []).forEach((member) => {
         const avatar = pickAvatarRaw(member as unknown as Record<string, unknown>) || (member.avatarUrl || '').trim();
         if (member.userId && avatar) map[member.userId] = avatar;
@@ -421,6 +456,7 @@ Page({
     if (!this.data.id) return;
     if (this.data.feedLoading && !reset) return;
     if (!reset && !this.data.feedHasMore) return;
+    const run = beginPageRequest(this, 'feed', () => [this.data.id, this.data.feedTab]);
 
     const tab = this.data.feedTab;
     const cached = this.feedCache[tab];
@@ -445,20 +481,20 @@ Page({
     (this as { feedSeq?: number }).feedSeq = seq;
     this.setData({ feedLoading: true, feedError: reset ? '' : this.data.feedError });
     try {
-      const guest = !authStore.getState().isAuthenticated;
+      const guest = !authStore.getState().isAuthenticated || !this.data.group.myRole;
       const [result, avatarByUserId] = await Promise.all([
         guest
           ? checkinFeedService.publicListByGroup(this.data.id, tab, page, FEED_PAGE_SIZE)
           : checkinFeedService.listByGroup(this.data.id, tab, page, FEED_PAGE_SIZE),
         guest ? Promise.resolve({}) : this.buildAvatarByUserId(),
       ]);
-      if ((this as { feedSeq?: number }).feedSeq !== seq || this.data.feedTab !== tab) return;
+      if (!run.current() || (this as { feedSeq?: number }).feedSeq !== seq || this.data.feedTab !== tab) return;
       const previous = reset ? [] : cached.items;
       const merged = mergeFeedPages(previous, result.items || [], page);
       const withAvatars = backfillFeedAvatarUrls(merged, avatarByUserId);
       const withResolvedAvatars = await resolveFeedAvatars(withAvatars);
       const feedItems = guest ? withResolvedAvatars : await hydrateFeedLikeStates(withResolvedAvatars);
-      if ((this as { feedSeq?: number }).feedSeq !== seq || this.data.feedTab !== tab) return;
+      if (!run.current() || (this as { feedSeq?: number }).feedSeq !== seq || this.data.feedTab !== tab) return;
       const total = result.total || 0;
       const hasMore = feedItems.length < total;
       const businessDate = result.businessDate || '';
@@ -479,7 +515,7 @@ Page({
         feedError: '',
       });
     } catch (error) {
-      if ((this as { feedSeq?: number }).feedSeq !== seq || this.data.feedTab !== tab) return;
+      if (!run.current() || (this as { feedSeq?: number }).feedSeq !== seq || this.data.feedTab !== tab) return;
       if (reset) {
         this.feedCache[tab] = { items: [], page: 0, total: 0, hasMore: false, businessDate: '' };
         this.setData({
@@ -493,7 +529,7 @@ Page({
         this.setData({ feedError: mapFeedError(error, 'group') });
       }
     } finally {
-      if ((this as { feedSeq?: number }).feedSeq === seq) {
+      if (run.current() && (this as { feedSeq?: number }).feedSeq === seq) {
         this.setData({ feedLoading: false });
       }
     }
@@ -507,7 +543,7 @@ Page({
     }
     this.setData({ busy: true, notice: '' });
     try { await harvestSubscribeQuota(); const result = await groupService.apply(this.data.id); this.setData({ notice: result.status === 'PENDING' ? '申请已提交，等待审核' : '已加入圈子', canApply: false }); if (result.status !== 'PENDING') void this.load(); }
-    catch (error) { this.setData({ notice: errorText(error) }); }
+    catch (error) { this.setData({ notice: mapGroupError(error) }); }
     finally { this.setData({ busy: false }); }
   },
 });

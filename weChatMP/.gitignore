@@ -1,4 +1,4 @@
-﻿node_modules/
+node_modules/
 miniprogram_npm/
 .test-build/
 .DS_Store
@@ -7,9 +7,7 @@ Thumbs.db
 .idea/
 .vscode/
 project.private.config.json
-
 tmp/
 .manual-capture/
-
 *.zip
-
+scripts/__pycache__/

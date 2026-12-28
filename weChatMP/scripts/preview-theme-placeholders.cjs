@@ -16,6 +16,6 @@ async function main(){
       const image=await loadImage(path.join(root,themeImages(t.id)[kind]));const [dx,dy,w,h]=boxes[j];ctx.save();ctx.beginPath();ctx.roundRect(x+dx,y+dy,w,h,kind==='avatar'?44:10);ctx.clip();ctx.fillStyle=t.background;ctx.fillRect(x+dx,y+dy,w,h);const scale=Math.min(w/image.width,h/image.height),iw=image.width*scale,ih=image.height*scale;ctx.drawImage(image,x+dx+(w-iw)/2,y+dy+(h-ih)/2,iw,ih);ctx.restore();
     }
   }
-  fs.mkdirSync(path.join(root,'docs/theme-placeholders'),{recursive:true});fs.writeFileSync(path.join(root,'docs/theme-placeholders/overview.png'),canvas.toBuffer('image/png'));
+  fs.mkdirSync(path.join(root,'docs/theme-placeholders'),{recursive:true});fs.writeFileSync(path.join(root,'docs/archive/design/theme-placeholders/overview.png'),canvas.toBuffer('image/png'));
 }
 main().catch(e=>{console.error(e);process.exitCode=1});

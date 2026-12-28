@@ -1,6 +1,6 @@
 /**
  * M10-FE-02 个人阅读统计与全站用户榜本机联调。
- * 对齐 services/personal-reading.ts 与 backend/docs/personal-reading-contract.md / M10-PM-02。
+ * 对齐 services/personal-reading.ts 与 backend/docs/personal-statistics-contract.md / M10-PM-02。
  * 用法：node scripts/m10-fe-02-integration.cjs
  */
 const path = require('path');

@@ -1,0 +1,50 @@
+{
+  "runId": "my6wvry5",
+  "renderer": "WeChat DevTools native simulator",
+  "checkpoints": [
+    {
+      "name": "01-search-entry",
+      "shot": "D:\\project\\EasyHe\\wechat-miniprogram\\docs\\archive\\design\\visitor-tour\\guide-all-my6wvry5\\01-search-entry.png",
+      "path": "pages/circles/index",
+      "boot": "1798440284394-0.6945231910415786",
+      "storage": {
+        "status": "ACTIVE",
+        "step": 0
+      },
+      "auth": false,
+      "loading": false,
+      "error": "",
+      "items": 0,
+      "guide": {
+        "error": ""
+      },
+      "tour": {
+        "visible": true,
+        "step": 0,
+        "busy": false,
+        "fallback": false,
+        "title": "先发现感兴趣的圈子",
+        "body": "点击高亮的搜索图标，看看有哪些公开圈子。浏览时无需登录。",
+        "layout": {
+          "left": 248.40000915527344,
+          "top": 45,
+          "width": 44,
+          "height": 44,
+          "cardLeft": 46,
+          "cardTop": 109,
+          "cardWidth": 328,
+          "below": true,
+          "arrowLeft": 224.40000915527344
+        }
+      }
+    }
+  ],
+  "practice": [],
+  "exceptions": [],
+  "status": "FAILED",
+  "harness": "D:\\project\\EasyHe\\wechat-miniprogram\\tmp\\visitor-tour-native-my6wvry5",
+  "fixturePort": 63283,
+  "projectname": "新手引导全量验收-my6wvry5",
+  "autoPort": 9471,
+  "lastError": "Error: Traceback (most recent call last):\r\n  File \"D:\\project\\EasyHe\\wechat-miniprogram\\scripts\\lib\\visitor-tour-desktop.py\", line 55, in <module>\r\n    assert u.GetAncestor(target,2)==h,'Refusing native click outside verified project'\r\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\r\nAssertionError: Refusing native click outside verified project\r\n\n    at D:\\project\\EasyHe\\wechat-miniprogram\\scripts\\test-guide-all-simulator.cjs:337:42\n    at ChildProcess.exithandler (node:child_process:424:5)\n    at ChildProcess.emit (node:events:508:28)\n    at maybeClose (node:internal/child_process:1100:16)\n    at ChildProcess._handle.onexit (node:internal/child_process:305:5)"
+}

@@ -1,7 +1,7 @@
 /**
  * M11-FE-01 圈主/管理员成员录音播放本机联调。
  * 对齐 services/group-member-checkins.ts 与
- * backend/docs/m11-be-02-audio-access-contract.md / group-member-checkin-contract.md。
+ * backend/docs/group-member-audio-contract.md / group-member-checkin-contract.md。
  *
  * 用法：node scripts/m11-fe-01-integration.cjs
  * 前置：backend start:dev，Postgres/Redis 健康，COS_MODE=local，local 登录可用。

@@ -3,7 +3,7 @@
   "usingComponents": {
     "attachment-uploader": "/components/attachment-uploader/index",
     "video-uploader": "/components/video-uploader/index",
-    "audio-recorder": "/components/audio-recorder/index"
+    "audio-recorder": "/feature-pages/audio-recorder/index"
   },
   "navigationBarBackgroundColor": "#F7F8FC",
   "backgroundColor": "#F7F8FC"

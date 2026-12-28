@@ -27,7 +27,7 @@ test('folder inclusion cannot silently ship unsupported image formats',()=>{
   visit('assets');
 });
 test('runtime resources occur in the native release file list, not only the source filesystem',()=>{
-  const graph=require('../docs/package-size-review/dependencies.json');
+  const graph=require('../docs/theme-asset-packaging/current/dependencies.json');
   const nativeFiles=new Map(graph.files.filter(file=>!file.ignored).map(file=>[file.path,file]));
   for(const file of themeRuntimeAssets()){
     assert.ok(!file.endsWith('.webp'),'package assets use release-supported formats: '+file);

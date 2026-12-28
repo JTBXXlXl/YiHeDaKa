@@ -1,6 +1,6 @@
 /**
  * 个人读书打卡本机 HTTP 联调（写入库内测试数据）。
- * 对齐 docs/reading-checkin-flow-design.md、backend/docs/book-contract.md 个人阅读补充、
+ * 对齐 docs/archive/records/reading-checkin-flow-design.md、backend/docs/archive/retired/book-contract.md 个人阅读补充、
  * 以及 WebM（开发者工具）/M4A（真机常见）上传验收口径。
  *
  * 用法：

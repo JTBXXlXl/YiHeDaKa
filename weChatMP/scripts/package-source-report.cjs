@@ -49,16 +49,16 @@ function measure(graph,app,config){
  return {packages,preparedPackages,files:files.sort((a,b)=>b.bytes-a.bytes),dependencyErrors:errors.length};
 }
 function main(){
- const before=measure(JSON.parse(fs.readFileSync(path.join(root,'tmp/native-package-analysis-baseline-repaired.json'))),JSON.parse(fs.readFileSync(path.join(root,'tmp/package-app-before.json'))),JSON.parse(fs.readFileSync(path.join(root,'tmp/package-project-before.json'))));
- const after=measure(JSON.parse(fs.readFileSync(path.join(root,'tmp/native-package-analysis-final.json'))),JSON.parse(fs.readFileSync(path.join(root,'app.json'))),JSON.parse(fs.readFileSync(path.join(root,'project.config.json'))));
- const report={method:'TypeScript first compiled to CommonJS ES2018, then DevTools bundled Analyzer. Any buildError or dependency error fails analysis. Prepared bytes minify only JS whitespace/comments with UglifyJS; CSS/WXML/assets remain raw. This is a local build estimate, not an official upload receipt.',
-  reportedUploadBeforeKiB:2662,limitBytes:2*1024*1024,beforeMainSourceBytes:before.packages.main,afterMainSourceBytes:after.packages.main,savedMainSourceBytes:before.packages.main-after.packages.main,
-  afterMainPreparedBytes:after.preparedPackages.main,localPreparedBudgetPass:after.preparedPackages.main<2*1024*1024,registeredPages:39,dependencyErrors:after.dependencyErrors,buildErrors:0,packages:after.packages,preparedPackages:after.preparedPackages,largestMainFiles:after.files.filter(f=>f.package==='main').slice(0,16)};
- const folder=path.join(root,'docs/package-size-review');fs.mkdirSync(folder,{recursive:true});
+ const source=process.argv[2];
+ if(!source)throw new Error('Pass a fresh DevTools dependency graph JSON as the first argument');
+ const graph=JSON.parse(fs.readFileSync(source,'utf8'));
+ const after=measure(graph,require('../app.json'),require('../project.config.json'));
+ const report={method:graph.preparation,limitBytes:2097152,afterMainSourceBytes:after.packages.main,afterMainPreparedBytes:after.preparedPackages.main,localPreparedBudgetPass:after.preparedPackages.main<2097152,packages:after.packages,preparedPackages:after.preparedPackages,dependencyErrors:after.dependencyErrors};
+ const folder=path.join(root,'docs/theme-asset-packaging/current');fs.mkdirSync(folder,{recursive:true});
  fs.writeFileSync(path.join(folder,'report.json'),JSON.stringify(report,null,2));
  fs.writeFileSync(path.join(folder,'files.csv'),'package,kind,raw_bytes,prepared_bytes,file\n'+after.files.map(f=>[f.package,f.kind,f.bytes,f.preparedBytes,f.path].join(',')).join('\n')+'\n');
- fs.copyFileSync(path.join(root,'tmp/native-package-analysis-final.json'),path.join(folder,'dependencies.json'));
- console.log(JSON.stringify({...report,largestMainFiles:report.largestMainFiles.slice(0,5)},null,2));
+ fs.writeFileSync(path.join(folder,'dependencies.json'),JSON.stringify(graph,null,2));
+ console.log(JSON.stringify({...report},null,2));
  if(!report.localPreparedBudgetPass)process.exitCode=1;
 }
 module.exports={isIgnored,isExplicitlyIncluded,packageOf,measure};if(require.main===module)main();

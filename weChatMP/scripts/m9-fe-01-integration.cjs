@@ -1,6 +1,6 @@
 /**
  * M9-FE-01 书本/书架/活动绑书本机接口联调。
- * 对齐 services/books.ts 与 backend/docs/book-contract.md。
+ * 对齐 services/books.ts 与 backend/docs/archive/retired/book-contract.md。
  * 用法：node scripts/m9-fe-01-integration.cjs
  */
 const {

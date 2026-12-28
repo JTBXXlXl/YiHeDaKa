@@ -513,3 +513,8 @@
   min-height: 0;
   line-height: 1.4;
 }
+
+.practice-link { display:flex; align-items:center; gap:20rpx; margin-bottom:26rpx; background:var(--color-primary-soft); border-radius:28rpx; padding:24rpx; color:var(--color-text-secondary); font-size:24rpx; }
+.practice-icon { width:80rpx; height:80rpx; flex-shrink:0; }
+.practice-title { display:block; font-size:30rpx; font-weight:600; color:var(--color-text); margin-bottom:6rpx; }
+.practice-arrow { margin-left:auto; font-size:42rpx; }

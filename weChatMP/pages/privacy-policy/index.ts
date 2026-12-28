@@ -1,7 +1,7 @@
 import {
   PRIVACY_POLICY_BLOCKS,
   PRIVACY_POLICY_META,
-} from '../../constants/privacy-policy';
+} from './content';
 
 Page({
   data: {

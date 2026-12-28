@@ -217,7 +217,7 @@ export function mapCompletionLeaderboardError(
         context?.scopeType === 'GROUP' &&
         groupMetricNeedsRule(context.metric || '')
       ) {
-        return completionLeaderboardCopy.emptyRule;
+        return '排行榜参数无效，请调整筛选条件后重试';
       }
       return error.message || '排行榜参数无效';
     }
@@ -257,6 +257,7 @@ export const completionLeaderboardService = {
     if (invalid || query.scopeType !== 'GROUP') return Promise.reject(new AppError(invalid || '范围无效', 'VALIDATION_FAILED'));
     return request<CompletionLeaderboardPage>({
       path: `/groups/discover/${encodeURIComponent(groupId)}/completion-leaderboard${qs(query)}`,
+      anonymous: true,
       showErrorToast: false,
       skipAuthRefresh: true,
     });

@@ -37,7 +37,7 @@ App<IAppOption>({
       authStore.restore();
     };
 
-    // 仅 develop 使用本机 API；其它版本及识别异常均使用服务器（见 config/env.ts）。
+    // 所有版本统一使用服务器 API（见 config/env.ts）。
     // eslint-disable-next-line no-console
     console.info('[boot] api', env.name, env.apiBaseUrl);
 

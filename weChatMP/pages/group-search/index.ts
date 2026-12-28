@@ -1,15 +1,18 @@
+import { readTour, navigateTour, returnToTourStep } from '../../utils/onboarding';
 import { ROUTES } from '../../constants/routes';
 import { authStore } from '../../stores/auth';
 import { AppError } from '../../services/http';
 import {
   groupMembershipAction,
   groupService,
+  mapGroupError,
   membershipActionLabel,
   type Group,
   type GroupMembershipAction,
 } from '../../services/groups';
 import { isCoverPlaceholder, resolvePreviewUrl } from '../../services/profile-media';
 import { harvestSubscribeQuota } from '../../services/reminders';
+import { beginPageRequest, pausePageRequests, resumePageRequests, disposePageRequests } from '../../utils/page-requests';
 
 interface SearchRow extends Group {
   coverUrl: string;
@@ -29,7 +32,7 @@ interface SearchRow extends Group {
 function errorText(error: unknown): string {
   if (error instanceof AppError) {
     if (error.code === 'UNAUTHORIZED' || error.code === 'SESSION_INVALID') return '请先登录';
-    return error.message;
+    return mapGroupError(error);
   }
   return '搜索失败，请检查网络后重试';
 }
@@ -53,6 +56,14 @@ function noticeKindOf(text: string): 'ok' | 'error' {
 }
 
 Page({
+  reloadOnShow: false,
+  onShow() {
+    resumePageRequests(this);
+    returnToTourStep(1);
+    if (this.reloadOnShow) { this.reloadOnShow = false; void this.fetch(1); }
+  },
+  onHide() { this.reloadOnShow = this.data.loading; pausePageRequests(this); },
+  onUnload() { disposePageRequests(this); },
   data: {
     q: '',
     loading: false,
@@ -75,7 +86,7 @@ Page({
       void this.fetch(1);
       return;
     }
-    this.setData({ inputFocus: true });
+    this.setData({ inputFocus: readTour()?.status !== 'ACTIVE' });
     void this.fetch(1);
   },
 
@@ -93,18 +104,17 @@ Page({
   },
 
   async fetch(page: number) {
+    const run = beginPageRequest(this, 'search', () => this.data.q.trim());
     this.setData({ loading: true, error: '', notice: '' });
     try {
       const keyword = this.data.q.trim();
       const result = await (authStore.getState().isAuthenticated
         ? groupService.search(keyword, page, 20)
         : groupService.discover(keyword, page, 20));
-      const rows = await Promise.all(
-        result.items.map(async (item) => {
+      if (!run.current()) return;
+      const rows = result.items.map((item) => {
           const action = groupMembershipAction(item);
-          const coverUrl = authStore.getState().isAuthenticated
-            ? await resolvePreviewUrl(item.coverFileId)
-            : item.coverUrl || '';
+          const coverUrl = item.coverUrl || '';
           const ownerLabel = (item.ownerNickname || '').trim() || '圈主';
           const showAction = action === 'join' || action === 'apply' || action === 'pending';
           return {
@@ -122,8 +132,7 @@ Page({
             ownerInitial: nameInitial(ownerLabel),
             ownerAvatarUrl: (item.ownerAvatarUrl || '').trim(),
           } as SearchRow;
-        }),
-      );
+        });
       const total = result.total || 0;
       const hint = keyword
         ? total > 0
@@ -139,7 +148,18 @@ Page({
         searched: true,
         resultHint: hint,
       });
+      const offset = page === 1 ? 0 : this.data.items.length - rows.length;
+      rows.forEach((item, position) => {
+        if (item.coverUrl || !authStore.getState().isAuthenticated || !item.coverFileId) return;
+        void resolvePreviewUrl(item.coverFileId).then(coverUrl => {
+          const index = offset + position;
+          if (!run.current() || this.data.items[index]?.id !== item.id) return;
+          this.setData({ [`items[${index}].coverUrl`]: coverUrl,
+            [`items[${index}].isPlaceholder`]: isCoverPlaceholder(coverUrl) });
+        }).catch(() => { /* Text remains available when an optional cover fails. */ });
+      });
     } catch (error) {
+      if (!run.current()) return;
       const guestUnauthorized = !authStore.getState().isAuthenticated && error instanceof AppError &&
         (error.code === 'UNAUTHORIZED' || error.code === 'SESSION_INVALID');
       this.setData({
@@ -148,8 +168,14 @@ Page({
         resultHint: '暂时无法完成搜索',
       });
     } finally {
-      this.setData({ loading: false });
+      if (run.current()) this.setData({ loading: false });
     }
+  },
+
+  onTourTarget() {
+    const id = this.data.items[0]?.id;
+    if (!id) return;
+    navigateTour(`${ROUTES.groupDetail}?id=${encodeURIComponent(id)}`, 1, () => this.selectComponent('#visitorTour')?.release());
   },
 
   openGroup(event: WechatMiniprogram.TouchEvent) {

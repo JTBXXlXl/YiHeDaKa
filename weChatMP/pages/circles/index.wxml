@@ -3,6 +3,7 @@
   <view class="custom-nav" style="padding-top: {{statusBarHeight}}px; height: {{navHeight}}px;">
     <view class="custom-nav-inner" style="height: {{navBarHeight}}px;">
       <view
+        id="tour-search"
         class="nav-search pressable"
         style="top: {{searchTop}}px; right: {{searchRight}}px; width: {{searchSize}}px; height: {{searchSize}}px;"
         bindtap="openSearch"
@@ -193,3 +194,5 @@
   <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>
 <app-overlay theme-icons="{{appThemeIcons}}" id="appOverlay" theme-style="{{appThemeStyle}}" />
+
+<visitor-tour id="visitorTour" page-key="circles" ready="{{true}}" bindtarget="onTourTarget" />

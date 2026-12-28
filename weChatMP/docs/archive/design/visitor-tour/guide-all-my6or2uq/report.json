@@ -1,0 +1,291 @@
+{
+  "runId": "my6or2uq",
+  "renderer": "WeChat DevTools native simulator",
+  "checkpoints": [
+    {
+      "name": "01-search-entry",
+      "shot": "D:\\project\\EasyHe\\wechat-miniprogram\\docs\\archive\\design\\visitor-tour\\guide-all-my6or2uq\\01-search-entry.png",
+      "path": "pages/circles/index",
+      "boot": "1798426631728-0.6408851872488277",
+      "storage": {
+        "status": "ACTIVE",
+        "step": 0
+      },
+      "auth": false,
+      "loading": false,
+      "error": "",
+      "items": 0,
+      "guide": {
+        "error": ""
+      },
+      "tour": {
+        "visible": true,
+        "step": 0,
+        "busy": false,
+        "fallback": false,
+        "title": "先发现感兴趣的圈子",
+        "body": "点击高亮的搜索图标，看看有哪些公开圈子。浏览时无需登录。",
+        "layout": {
+          "left": 248.40000915527344,
+          "top": 45,
+          "width": 44,
+          "height": 44,
+          "cardLeft": 46,
+          "cardTop": 109,
+          "cardWidth": 328,
+          "below": true,
+          "arrowLeft": 224.40000915527344
+        }
+      }
+    },
+    {
+      "name": "02-circle-card",
+      "shot": "D:\\project\\EasyHe\\wechat-miniprogram\\docs\\archive\\design\\visitor-tour\\guide-all-my6or2uq\\02-circle-card.png",
+      "path": "pages/group-search/index",
+      "boot": "1798426631728-0.6408851872488277",
+      "storage": {
+        "status": "ACTIVE",
+        "step": 1
+      },
+      "loading": false,
+      "error": "",
+      "items": 1,
+      "guide": {
+        "error": ""
+      },
+      "tour": {
+        "visible": true,
+        "step": 1,
+        "busy": false,
+        "fallback": false,
+        "title": "打开圈子，了解伙伴们",
+        "body": "点这张卡片，看看圈子简介和公开动态。想找指定圈子，也可以稍后回来按圈名搜索。",
+        "layout": {
+          "left": 30.799999237060547,
+          "top": 359.3999938964844,
+          "width": 328.8000183105469,
+          "height": 125,
+          "cardLeft": 31.200008392333984,
+          "cardTop": 504.3999938964844,
+          "cardWidth": 328,
+          "below": true,
+          "arrowLeft": 164
+        }
+      }
+    },
+    {
+      "name": "03-ranking-entry",
+      "shot": "D:\\project\\EasyHe\\wechat-miniprogram\\docs\\archive\\design\\visitor-tour\\guide-all-my6or2uq\\03-ranking-entry.png",
+      "path": "pages/group-detail/index",
+      "boot": "1798426631728-0.6408851872488277",
+      "storage": {
+        "status": "ACTIVE",
+        "step": 2
+      },
+      "auth": false,
+      "loading": false,
+      "error": "",
+      "guide": {
+        "error": ""
+      },
+      "tour": {
+        "visible": true,
+        "step": 2,
+        "busy": false,
+        "fallback": false,
+        "title": "看看大家的坚持",
+        "body": "点「排行」查看伙伴的打卡情况。接下来可以模拟加入圈子、添加计划、创建活动和打卡。",
+        "layout": {
+          "left": 18.80000114440918,
+          "top": 471.8000183105469,
+          "width": 352.8000183105469,
+          "height": 71,
+          "cardLeft": 31.200010299682617,
+          "cardTop": 260.1000213623047,
+          "cardWidth": 328,
+          "below": false,
+          "arrowLeft": 164
+        }
+      }
+    },
+    {
+      "name": "04-ranking-continue",
+      "shot": "D:\\project\\EasyHe\\wechat-miniprogram\\docs\\archive\\design\\visitor-tour\\guide-all-my6or2uq\\04-ranking-continue.png",
+      "path": "pages/completion-leaderboard/index",
+      "boot": "1798426631728-0.6408851872488277",
+      "storage": {
+        "status": "ACTIVE",
+        "step": 3
+      },
+      "auth": false,
+      "loading": false,
+      "error": "",
+      "canView": true,
+      "guide": {
+        "error": ""
+      },
+      "tour": null
+    },
+    {
+      "name": "05-practice-join",
+      "shot": "D:\\project\\EasyHe\\wechat-miniprogram\\docs\\archive\\design\\visitor-tour\\guide-all-my6or2uq\\05-practice-join.png",
+      "path": "pages/onboarding-guide/index",
+      "boot": "1798426631728-0.6408851872488277",
+      "storage": {
+        "status": "ACTIVE",
+        "step": 3
+      },
+      "error": "",
+      "guide": {
+        "stepIndex": 1,
+        "completed": false,
+        "practice": true,
+        "title": "加入圈子",
+        "choices": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "saving": false,
+        "error": ""
+      },
+      "tour": null
+    },
+    {
+      "name": "06-practice-plan",
+      "shot": "D:\\project\\EasyHe\\wechat-miniprogram\\docs\\archive\\design\\visitor-tour\\guide-all-my6or2uq\\06-practice-plan.png",
+      "path": "pages/onboarding-guide/index",
+      "boot": "1798426631728-0.6408851872488277",
+      "storage": {
+        "status": "ACTIVE",
+        "step": 3
+      },
+      "error": "",
+      "guide": {
+        "stepIndex": 2,
+        "completed": false,
+        "practice": true,
+        "title": "添加计划",
+        "choices": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "saving": false,
+        "error": ""
+      },
+      "tour": null
+    },
+    {
+      "name": "07-practice-activity",
+      "shot": "D:\\project\\EasyHe\\wechat-miniprogram\\docs\\archive\\design\\visitor-tour\\guide-all-my6or2uq\\07-practice-activity.png",
+      "path": "pages/onboarding-guide/index",
+      "boot": "1798426631728-0.6408851872488277",
+      "storage": {
+        "status": "ACTIVE",
+        "step": 3
+      },
+      "error": "",
+      "guide": {
+        "stepIndex": 3,
+        "completed": false,
+        "practice": true,
+        "title": "创建活动",
+        "choices": [
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "saving": false,
+        "error": ""
+      },
+      "tour": null
+    },
+    {
+      "name": "08-practice-checkin",
+      "shot": "D:\\project\\EasyHe\\wechat-miniprogram\\docs\\archive\\design\\visitor-tour\\guide-all-my6or2uq\\08-practice-checkin.png",
+      "path": "pages/onboarding-guide/index",
+      "boot": "1798426631728-0.6408851872488277",
+      "storage": {
+        "status": "ACTIVE",
+        "step": 3
+      },
+      "error": "",
+      "guide": {
+        "stepIndex": 4,
+        "completed": false,
+        "practice": true,
+        "title": "完成第一次打卡",
+        "choices": [
+          0,
+          0,
+          1,
+          2,
+          0
+        ],
+        "saving": false,
+        "error": ""
+      },
+      "tour": null
+    },
+    {
+      "name": "09-practice-done",
+      "shot": "D:\\project\\EasyHe\\wechat-miniprogram\\docs\\archive\\design\\visitor-tour\\guide-all-my6or2uq\\09-practice-done.png",
+      "path": "pages/onboarding-guide/index",
+      "boot": "1798426631728-0.6408851872488277",
+      "storage": {
+        "status": "ACTIVE",
+        "step": 3
+      },
+      "error": "",
+      "guide": {
+        "stepIndex": 4,
+        "completed": true,
+        "practice": true,
+        "title": "完成第一次打卡",
+        "choices": [
+          0,
+          0,
+          1,
+          2,
+          1
+        ],
+        "saving": false,
+        "error": ""
+      },
+      "tour": null
+    },
+    {
+      "name": "10-tour-completed",
+      "shot": "D:\\project\\EasyHe\\wechat-miniprogram\\docs\\archive\\design\\visitor-tour\\guide-all-my6or2uq\\10-tour-completed.png",
+      "path": "pages/completion-leaderboard/index",
+      "boot": "1798426631728-0.6408851872488277",
+      "storage": {
+        "status": "COMPLETED",
+        "step": 3
+      },
+      "auth": false,
+      "loading": false,
+      "error": "",
+      "canView": true,
+      "guide": {
+        "error": ""
+      },
+      "tour": null
+    }
+  ],
+  "practice": [],
+  "exceptions": [],
+  "status": "FAILED",
+  "harness": "D:\\project\\EasyHe\\wechat-miniprogram\\tmp\\visitor-tour-native-my6or2uq",
+  "fixturePort": 63007,
+  "projectname": "新手引导全量验收-my6or2uq",
+  "autoPort": 9472,
+  "lastError": "Error: Connection closed, check if wechat web devTools is still running\n    at D:\\project\\EasyHe\\wechat-miniprogram\\node_modules\\miniprogram-automator\\out\\Connection.js:1:1514\n    at new Promise (<anonymous>)\n    at Connection.send (D:\\project\\EasyHe\\wechat-miniprogram\\node_modules\\miniprogram-automator\\out\\Connection.js:1:1455)\n    at MiniProgram.send (D:\\project\\EasyHe\\wechat-miniprogram\\node_modules\\miniprogram-automator\\out\\MiniProgram.js:1:5258)\n    at MiniProgram.screenshot (D:\\project\\EasyHe\\wechat-miniprogram\\node_modules\\miniprogram-automator\\out\\MiniProgram.js:1:4326)\n    at checkpoint (D:\\project\\EasyHe\\wechat-miniprogram\\scripts\\test-guide-all-simulator.cjs:267:17)\n    at async runVisitorTourFinish (D:\\project\\EasyHe\\wechat-miniprogram\\scripts\\test-guide-all-simulator.cjs:370:3)\n    at async main (D:\\project\\EasyHe\\wechat-miniprogram\\scripts\\test-guide-all-simulator.cjs:426:3)"
+}

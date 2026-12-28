@@ -46,11 +46,12 @@ export interface GuideStep {
   step: number;
   title: string;
   body: string;
+  tip: string;
 }
 
 export const helpCopy = {
   homeTitle: '帮助中心',
-  searchPlaceholder: '搜索问题关键词',
+  searchPlaceholder: '搜索问题，如加入圈子、上传失败',
   emptyCategory: '暂时没有内容，请稍后再看',
   emptySearch: '没有找到相关问题，试试其他关键词或联系小程序客服',
   unavailable: '帮助内容暂时无法加载',
@@ -62,29 +63,29 @@ export const helpCopy = {
 
 export const GUIDE_STEPS: GuideStep[] = [
   {
-    step: 1,
-    title: '欢迎使用 EasyHe',
-    body: '用打卡记录学习习惯；进度与记录以服务端为准；提醒需本人授权一次性订阅（加入/打卡等操作会自动申请额度）。',
+    step: 1, title: '欢迎使用 EasyHe',
+    body: '我是小禾。一起开个读书圈，试着完成第一条阅读打卡吧！',
+    tip: '练习只在本页生效，退出后清空。不会加入真实圈子，也不会发布内容。',
   },
   {
-    step: 2,
-    title: '查看学习活动',
-    body: '从圈子进入计划，打开活动详情继续学习。',
+    step: 2, title: '加入圈子',
+    body: '在「圈子」搜索圈名，打开圈子详情。试着加入这个公开读书圈。',
+    tip: '有些圈子需要审核。提交申请后，请等待圈主通过。',
   },
   {
-    step: 3,
-    title: '创建或加入',
-    body: '可创建个人活动，或通过邀请链接/码加入圈子。',
+    step: 3, title: '添加计划',
+    body: '现在体验圈主的操作。在圈子里打开「计划」，为伙伴们定一个阅读目标。',
+    tip: '普通成员可直接查看已有计划。没有「添加计划」入口时，请联系圈主。',
   },
   {
-    step: 4,
-    title: '提交打卡',
-    body: '按活动规则组合文字、附件等内容；附件上传完成后再提交。',
+    step: 4, title: '创建活动',
+    body: '在「计划内活动」中选择创建活动，设定每天的阅读时长。',
+    tip: '计划和活动需要分别发布。发布活动前，请核对打卡日期和时段。',
   },
   {
-    step: 5,
-    title: '需要帮助时',
-    body: '在「我的」打开「帮助」查找问题；需要人工协助时，可在帮助页底部联系小程序客服。',
+    step: 5, title: '完成第一次打卡',
+    body: '回到成员身份，在活动里选一句读书心得，试试提交打卡。',
+    tip: '没看到成功提示？先查看活动的「今日」记录，避免重复提交。更多说明见「我的」→「帮助」。',
   },
 ];
 

@@ -11,7 +11,7 @@ const { APP_THEMES } = require('../.test-build/constants/themes.js');
 const { themeData } = require('../.test-build/utils/theme.js');
 const { pageThemeScene } = require('../.test-build/constants/theme-scenes.js');
 const root = path.resolve(__dirname, '..');
-const output = path.join(root, 'docs/theme-review-peach-soda/acceptance');
+const output = path.join(root, 'docs/archive/design/theme-review-peach-soda/acceptance');
 const config = JSON.parse(fs.readFileSync(path.join(root, 'app.json'), 'utf8'));
 const routes = [...config.pages, ...config.subPackages.flatMap(p => p.pages.map(r => p.root + '/' + r))];
 assert.deepEqual(Object.keys(fixtures.byRoute).sort(), [...routes].sort(), 'fixture coverage');

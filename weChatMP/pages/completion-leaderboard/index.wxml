@@ -1,5 +1,10 @@
 <page-meta page-style="{{appThemeStyle}}" />
 <view class="page v4-page v4-light-page v4-secondary-page safe-bottom board-page {{appThemeClass}}">
+  <view wx:if="{{showPractice}}" class="tour-next">
+    <view class="tour-icon"><guide-buddy /></view>
+    <navigator class="tour-continue" url="{{practiceUrl}}">继续练习 · 加入圈子 ›</navigator>
+    <button class="tour-exit" bindtap="skipPractice">跳过</button>
+  </view>
   <theme-scene id="appThemeScene" theme-id="{{appThemeId}}" class="cartoon-scene-host" wx:if="{{appThemeCategory === 'cartoon'}}" scene="{{appThemeScene}}" title="{{appThemeSceneTitle}}" subtitle="{{appThemeSceneSubtitle}}" compact="{{appThemeSceneCompact}}" />
 
 

@@ -1,0 +1,10 @@
+<view class="buddy {{happy ? 'happy' : ''}}" aria-hidden="true">
+  <view class="foot left"/><view class="foot right"/>
+  <view class="wing wave"/><view class="wing resting"/>
+  <view class="chick">
+    <view class="leaf"/><view class="leaf small"/>
+    <view class="eye left"/><view class="eye right"/>
+    <view class="blush left"/><view class="blush right"/>
+    <view class="beak"/><view class="scarf"/>
+  </view>
+</view>

@@ -30,7 +30,7 @@ test('all dynamically selected theme images, scenes, navigation icons and shared
  for(const component of Object.values(app.usingComponents))for(const ext of ['ts','json','wxml','wxss'])assert.equal(isIgnored(component.slice(1)+'.'+ext,config),false);
 });
 test('the final dependency graph has no unresolved or prohibited cross-package static imports',()=>{
- const graph=require('../docs/package-size-review/dependencies.json');
+ const graph=require('../docs/theme-asset-packaging/current/dependencies.json');
  const modules=new Map(graph.modules.map(m=>[m.id,m]));
  const owner=file=>app.subPackages.find(p=>file.startsWith(p.root+'/'))?.root||'main';
  for(const m of graph.modules){assert.ok(!m.buildError,m.buildError);for(const dep of m.deps||[]){
@@ -39,7 +39,7 @@ test('the final dependency graph has no unresolved or prohibited cross-package s
   const a=owner(m.path),b=owner(target.path);assert.ok(b==='main'||a===b,`${m.path} cannot import ${target.path} from another package`);
   assert.equal(isIgnored(target.path,config),false,'reachable dependency is not excluded: '+target.path);
  }}
- const report=require('../docs/package-size-review/report.json');
+ const report=require('../docs/theme-asset-packaging/current/report.json');
  assert.ok(report.localPreparedBudgetPass);assert.ok(report.afterMainPreparedBytes<report.limitBytes);
 });
 test('a parser build failure cannot be mistaken for an empty unused module',()=>{
@@ -52,4 +52,18 @@ test('runtime code and shared global WXSS are never manually excluded from packa
  assert.ok(config.packOptions.include.some(r=>r.type==='file'&&r.value==='app.wxss'));
  assert.ok(config.packOptions.include.some(r=>r.type==='folder'&&r.value==='styles'));
  assert.equal(config.setting.ignoreDevUnusedFiles,false);
+});
+
+test('live assets stay within budget and both guide entries retain the shared buddy',()=>{
+ const graph=require('../docs/theme-asset-packaging/current/dependencies.json');
+ const current=measure(graph,app,config);
+ assert.ok(current.preparedPackages.main<2*1024*1024,current.preparedPackages.main);
+ for(const file of current.files)assert.ok(!file.path.startsWith('assets/brand/'),file.path);
+ const buddy='components/guide-buddy/index';
+ for(const entry of ['pages/onboarding-guide/index','components/visitor-tour/index']){
+  assert.equal(require('../'+entry+'.json').usingComponents['guide-buddy'],'/'+buddy);
+  assert.ok(graph.modules.find(m=>m.path===entry+'.json')?.deps.some(d=>d.path===buddy+'.json'),entry);
+ }
+ for(const ext of ['js','json','wxml','wxss'])assert.ok(current.files.some(f=>f.path===buddy+'.'+ext&&f.package==='main'),ext);
+ assert.equal(PAGE_THEME_SCENES['pages/onboarding-guide/index'].scene,'guide');
 });

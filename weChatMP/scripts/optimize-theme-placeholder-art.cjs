@@ -4,7 +4,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const { createCanvas, loadImage } = require(require.resolve('@napi-rs/canvas', { paths:[root, path.resolve(root,'../backend')] }));
 async function main() {
-  const entries = JSON.parse(fs.readFileSync(path.join(root,'docs/theme-placeholders/generated-art.json'),'utf8'));
+  const entries = JSON.parse(fs.readFileSync(path.join(root,'docs/archive/design/theme-placeholders/generated-art.json'),'utf8'));
   for (const entry of entries) {
     const image = await loadImage(entry.source);
     const width = entry.kind === 'cover' ? 480 : entry.kind === 'avatar' ? 256 : 320;

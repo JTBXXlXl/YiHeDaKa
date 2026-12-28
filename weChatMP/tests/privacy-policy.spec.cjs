@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const {
   PRIVACY_POLICY_BLOCKS,
   PRIVACY_POLICY_META,
-} = require('../.test-build/constants/privacy-policy.js');
+} = require('../.test-build/pages/privacy-policy/content.js');
 
 describe('privacy policy content', () => {
   it('exposes meta dates and full article structure', () => {

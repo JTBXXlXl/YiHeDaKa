@@ -30,4 +30,4 @@ for(const theme of APP_THEMES)for(const src of Object.values(themeImages(theme.i
 const report={registeredPages:routes.length,unchangedRegisteredPageHandlersAndControls:routes.length,
  unchangedPageServiceStoreTypeScriptFiles:unchangedBusiness.length,unchangedExistingAssets:assets.length,
  changedExistingFiles:changed,unexpectedChanges:unexpected,themes:APP_THEMES.length,placeholderAssets:APP_THEMES.length*4,placeholderBytes:assetBytes,finalHarnessMatchesSource:true};
-fs.writeFileSync(path.join(root,'docs/theme-placeholders/isolation.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));
+fs.writeFileSync(path.join(root,'docs/archive/design/theme-placeholders/isolation.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));

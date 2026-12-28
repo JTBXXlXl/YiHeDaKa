@@ -7,10 +7,17 @@
     <text class="state-desc">请稍候，马上为你呈现圈子信息。</text>
   </view>
 
+  <view wx:elif="{{errorKind === 'invite_required'}}" class="state-block state-block--soft">
+    <text class="state-eyebrow">私有圈子</text>
+    <text class="state-title">需邀请加入</text>
+    <text class="state-desc">{{error}}</text>
+    <button class="secondary-button state-action pressable" bindtap="goBack">返回</button>
+  </view>
+
   <view wx:elif="{{error}}" class="state-block">
-    <text class="state-title">圈子暂时无法加载</text>
+    <text class="state-title">{{errorTitle || '圈子暂时无法加载'}}</text>
     <text class="state-desc state-desc--error">{{error}}</text>
-    <button class="secondary-button state-action pressable" bindtap="load">重新加载</button>
+    <button wx:if="{{errorCanRetry}}" class="secondary-button state-action pressable" bindtap="load">重新加载</button>
   </view>
 
   <block wx:else>
@@ -75,6 +82,7 @@
       <view class="tool-menu-block">
         <view class="tool-menu">
           <view
+            id="tour-leaderboard"
             class="tool-item pressable {{canViewLeaderboard ? '' : 'tool-item--muted'}}"
             bindtap="openLeaderboard"
             aria-role="button"
@@ -236,3 +244,5 @@
   <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>
 <app-overlay theme-icons="{{appThemeIcons}}" id="appOverlay" theme-style="{{appThemeStyle}}" />
+
+<visitor-tour id="visitorTour" page-key="detail" ready="{{!loading}}" fallback="{{!!error || errorKind === 'invite_required' || !canViewLeaderboard}}" bindtarget="onTourTarget" />

@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const automator = require('miniprogram-automator');
 const delay = ms => new Promise(r => setTimeout(r, ms));
-const out = path.resolve(__dirname, '../docs/theme-review-grow-together/full-layout-review');
+const out = path.resolve(__dirname, '../docs/archive/design/theme-review-grow-together/full-layout-review');
 async function main() {
   fs.mkdirSync(out, { recursive: true });
   const app = await automator.connect({ wsEndpoint: 'ws://127.0.0.1:9450' });

@@ -63,6 +63,7 @@ function downloadViaWx(url: string, header: Record<string, string>): Promise<str
     wx.downloadFile({
       url,
       header,
+      timeout: env.requestTimeout,
       success: (result) => {
         if (result.statusCode === 200 && result.tempFilePath) {
           resolve(result.tempFilePath);
@@ -83,6 +84,7 @@ function fetchMediaToTempFile(url: string, header: Record<string, string>): Prom
       method: 'GET',
       header,
       responseType: 'arraybuffer',
+      timeout: env.requestTimeout,
       success: (res) => {
         if (res.statusCode !== 200 || !res.data) {
           reject(new MediaHttpError(res.statusCode));
@@ -163,7 +165,7 @@ export async function resolveRemoteMediaSrc(raw: string | null | undefined): Pro
   try {
     // Local signed URLs rotate; authorize by file ID before reusing saved bytes.
     const fileId = isLocalFileProxyUrl(absolute) ? extractFileIdFromUrl(absolute) : '';
-    if (fileId) return await resolvePreviewMedia(fileId);
+    if (fileId && authStore.getState().isAuthenticated) return await resolvePreviewMedia(fileId);
     // Full URL is deliberate: external signed URLs may represent different variants.
     const userId = authStore.getState().user?.id;
     return await cachedMedia(userId ? `${env.apiBaseUrl}:${userId}` : '', absolute, () => downloadMediaOrRemote(absolute));
@@ -194,6 +196,7 @@ export async function resolveUserAvatarSrc(raw: string | null | undefined): Prom
   if (isLocalMiniProgramPath(trimmed)) return trimmed;
 
   const tryAccessAndDownload = async (fileId: string): Promise<string> => {
+    if (!authStore.getState().isAuthenticated) return '';
     const id = (fileId || '').trim();
     if (!id) return '';
     return resolvePreviewMedia(id);

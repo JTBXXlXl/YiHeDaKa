@@ -23,7 +23,7 @@ describe('M6-FE-01 personal reminder helpers', () => {
   it('keeps coexistence and no-infinite copy', () => {
     assert.match(reminderCopy.personalHelp, /不等于无限推送/);
     assert.match(reminderCopy.coexistHelp, /个人设置优先/);
-    assert.match(reminderCopy.optOutHelp, /不影响你自设的个人打卡提醒/);
+    assert.match(reminderCopy.optOutHelp, /不影响你自己设的个人提醒/);
     assert.equal(
       deliveryStatusLabel({
         activityId: 'a1',
@@ -32,7 +32,7 @@ describe('M6-FE-01 personal reminder helpers', () => {
         status: 'SKIPPED',
         skipReason: 'COMPLETED',
       }),
-      '2026-11-19 · 个人 · 已跳过（COMPLETED）',
+      '2026-11-19 · 个人提醒 · 未发送',
     );
   });
 });

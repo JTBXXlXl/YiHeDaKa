@@ -1,6 +1,6 @@
 /**
  * M9-FE-04 三来源选书与公开申请本机 HTTP 联调。
- * 对齐 services/books.ts 与 backend/docs/m9-be-05-public-book-contract.md。
+ * 对齐 services/books.ts 与 backend/docs/archive/retired/m9-be-05-public-book-contract.md。
  * 用法：node scripts/m9-fe-04-integration.cjs
  * 前置：API 已启动；脚本会临时授予 PLATFORM_SUPER 完成审核与系统书硬路径。
  */
@@ -294,6 +294,3 @@ main().catch(async (error) => {
   } catch (_) {}
   process.exit(1);
 });
-
-
-

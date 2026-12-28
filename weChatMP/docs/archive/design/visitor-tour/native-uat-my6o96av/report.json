@@ -1,0 +1,29 @@
+{
+  "runId": "my6o96av",
+  "renderer": "WeChat DevTools native WXML/WXSS",
+  "data": "Isolated project with local HTTP public-circle fixtures; production API is not contacted",
+  "checkpoints": [],
+  "clicks": [],
+  "requests": [],
+  "exceptions": [],
+  "sourceHashes": {
+    "utils/onboarding.ts": "f339079ceec1be22692facbd625fdcf5248565bcf3c94b4ce2848bca4f128e0e",
+    "components/visitor-tour/index.ts": "556e0f761327aa9754cc41865563b0c2b84174827934144f99023aced2e0dd64",
+    "components/visitor-tour/index.wxml": "a3339831b54c264b45cc5052ad8da97931f0e700a3e434d46ff02864a4fdca09",
+    "components/visitor-tour/index.wxss": "5b620f5544f534df085c7cbb821049f89bf24b6775c9489e7fd552e667b18fe9",
+    "pages/circles/index.ts": "119311b72c9059982256399218c2e744c5cbd9217215a374ab41aa4a66ed2673",
+    "pages/circles/index.wxml": "13dee9e2f180de40ffb8e8ceef5e62e73eb20505763bbd5924f3d80983484862",
+    "pages/circles/index.json": "f292c621f1793c888b04739aa8473260710860cd7a96f9ecb79a6fd956e27d1f",
+    "pages/group-search/index.ts": "8a961c28f2dbbd1c179ebab060376e34bb30a2512f9831a91cd2f77190a475fa",
+    "pages/group-search/index.wxml": "8cbe5a810f89529b03cf72bed02df7202e5c524123981f4287f6dd069d107ae3",
+    "pages/group-search/index.json": "6346763210c8175e2b414da8ca68d7427098ba3148c32a61c7df78fed43f8b50",
+    "pages/group-detail/index.ts": "f3873f184976e0b172f9e2fa4ab42df26d5902e004fd6b7f4f655ae21c4cc5a1",
+    "pages/group-detail/index.wxml": "2b1eb34d7d91f4236b712cadea4498120030268c2545de6316dbdc98a6b8494b",
+    "pages/group-detail/index.json": "4cc814d8130035d7431810b5fb72291c385093eaba82d262a7273fe31e858317",
+    "pages/completion-leaderboard/index.ts": "65225648939c661f192d82fe9978b93e44afded1f16047c294291518715bdc87",
+    "pages/completion-leaderboard/index.wxml": "ce4cab5a706a3269253003ed3c719d65ef02d45668f0ca8d7dd6c213ae4caa30",
+    "pages/completion-leaderboard/index.json": "8b4ac1a2b0b1f31b4e3b4873a71c38369b8d12cf23c3e96feb294a82a4e71968"
+  },
+  "harness": "D:\\project\\EasyHe\\wechat-miniprogram\\tmp\\visitor-tour-native-my6o96av",
+  "fixturePort": 54284
+}

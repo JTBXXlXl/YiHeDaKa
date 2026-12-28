@@ -3,6 +3,7 @@ import { env } from '../config/env';
 import { ROUTES } from '../constants/routes';
 import { authStore } from '../stores/auth';
 import { logger } from '../utils/logger';
+import { beginRequestDiagnostic, networkFailureKind } from '../utils/request-diagnostics';
 
 export interface ApiEnvelope<T> {
   code: number | string;
@@ -24,6 +25,8 @@ interface RequestOptions<TBody extends RequestBody> {
   header?: Record<string, string>;
   showErrorToast?: boolean;
   skipAuthRefresh?: boolean;
+  /** Public resources must not inherit stale credentials or refresh a session. */
+  anonymous?: boolean;
 }
 
 export class AppError extends Error {
@@ -158,6 +161,7 @@ export async function request<TResponse, TBody extends RequestBody = Record<stri
   options: RequestOptions<TBody>,
 ): Promise<TResponse> {
   const version = authStore.getSessionVersion();
+  if (options.anonymous) return sendRequest<TResponse, TBody>(options, version);
   try {
     if (!options.skipAuthRefresh && authStore.getState().refreshToken && isExpired(authStore.getState().accessExpiresAt)) {
       await refreshSession(version);
@@ -199,16 +203,20 @@ export function revokeSessionWithoutRefresh(accessToken: string): Promise<void> 
 
 function sendRequest<TResponse, TBody extends RequestBody>(options: RequestOptions<TBody>, version: number, revocationOnly = false): Promise<TResponse> {
   assertCurrentSession(version);
-  const accessToken = revocationOnly ? '' : authStore.getState().accessToken;
+  const accessToken = revocationOnly || options.anonymous ? '' : authStore.getState().accessToken;
   const headers: Record<string, string> = {
     'content-type': 'application/json',
     ...options.header,
   };
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+  if (options.anonymous) {
+    Object.keys(headers).forEach(key => { if (key.toLowerCase() === 'authorization') delete headers[key]; });
+  }
 
   const method = (options.method ?? 'GET') as WechatMiniprogram.RequestOption['method'];
   const url = `${env.apiBaseUrl}${options.path}`;
   const data = omitUndefinedData(options.data);
+  const diagnostic = beginRequestDiagnostic(options.path, method || 'GET', Boolean(accessToken));
 
   if (env.enableDebugLog) {
     const safeHeader = { ...headers };
@@ -224,11 +232,16 @@ function sendRequest<TResponse, TBody extends RequestBody>(options: RequestOptio
 
   return new Promise<TResponse>((resolve, reject) => {
     let settled = false;
+    let diagnosticStatus: number | undefined;
+    let diagnosticCode: number | string | undefined;
+    let failureKind: string | undefined;
     const rejectOnce = (error: AppError, toast = true) => {
       if (settled) return;
       settled = true;
       // Settle before any optional UI work, including on asynchronous SDK callbacks.
       reject(error);
+      diagnostic?.finish({ statusCode: diagnosticStatus, responseCode: diagnosticCode,
+        errorCode: error.code, requestId: error.requestId, failureKind }, true);
       if (toast && options.showErrorToast !== false) showError(error.message);
     };
     const identityChanged = () => {
@@ -252,6 +265,7 @@ function sendRequest<TResponse, TBody extends RequestBody>(options: RequestOptio
         isTimeout = isRecord(error) && typeof error.errMsg === 'string' && /timeout/i.test(error.errMsg);
       } catch { /* Malformed SDK failure payload: use the generic network error. */ }
       const code = isTimeout ? 'TIMEOUT' : 'NETWORK_ERROR';
+      failureKind = networkFailureKind(error);
       const message = isTimeout ? '请求超时，请稍后重试' : '网络连接异常，请检查网络';
       rejectOnce(new AppError(message, code));
       // Do not log untrusted error payloads, which can contain URLs or user data.
@@ -275,6 +289,7 @@ function sendRequest<TResponse, TBody extends RequestBody>(options: RequestOptio
               return;
             }
             const statusCode = response.statusCode;
+            diagnosticStatus = statusCode;
             const header = response.header;
             if (isRecord(header)) {
               const key = Object.keys(header).find((name) => name.toLowerCase() === 'x-request-id');
@@ -283,6 +298,7 @@ function sendRequest<TResponse, TBody extends RequestBody>(options: RequestOptio
             const body = responseBody(response.data);
             requestId = responseRequestId(ownValue(body, 'requestId')) || requestId;
             const code = businessCode(ownValue(body, 'code'));
+            diagnosticCode = code;
             const rawMessage = ownValue(body, 'message');
             const message = typeof rawMessage === 'string' ? rawMessage : undefined;
 
@@ -317,6 +333,8 @@ function sendRequest<TResponse, TBody extends RequestBody>(options: RequestOptio
             }
             settled = true;
             resolve(result as TResponse);
+            diagnostic?.finish({ statusCode, responseCode: code, requestId,
+              itemCount: isRecord(result) && Array.isArray(result.items) ? result.items.length : undefined }, false);
             if (env.enableDebugLog) bestEffort(() => logger.debug('http response', {
               method, url, path: options.path, statusCode, responseCode: code, requestId,
             }));

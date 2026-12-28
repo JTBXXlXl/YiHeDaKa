@@ -71,14 +71,20 @@ describe('reminders helpers (M15-FE-01)', () => {
     );
   });
 
-  it('treats long-term accept as durable subscription', () => {
+  it('requires remaining quota for an accepted one-time subscription', () => {
     assert.equal(hasAcceptedSubscription({ subscriptions: [] }), false);
     assert.equal(
       hasAcceptedSubscription({
         subscriptions: [{ templateId: '', grantStatus: 'ACCEPT', availableCount: 0 }],
       }),
-      true,
+      false,
     );
+    assert.equal(hasAcceptedSubscription({
+      subscriptions: [{ templateId: '', grantStatus: 'ACCEPT', availableCount: 1 }],
+    }), true);
+    assert.equal(hasAcceptedSubscription({
+      subscriptions: [{ templateId: '', grantStatus: 'REJECT', availableCount: 1 }],
+    }), false);
     assert.equal(
       subscriptionStatusLabel({
         subscriptions: [{ templateId: '', grantStatus: 'REJECT', availableCount: 0 }],

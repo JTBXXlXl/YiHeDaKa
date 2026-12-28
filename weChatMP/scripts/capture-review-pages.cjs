@@ -4,7 +4,7 @@ const automator = require('miniprogram-automator');
 const MiniProgram = require('miniprogram-automator/out/MiniProgram').default;
 MiniProgram.prototype.checkVersion = async function () {};
 const root = path.resolve(__dirname, '..');
-const out = path.join(root, 'docs', 'user-manual-images', 'review-core');
+const out = path.join(root, 'docs', 'archive', 'reference', 'user-manual-images', 'review-core');
 fs.mkdirSync(out, { recursive: true });
 const pages = [
   ['圈子成员', '/pages/group-members/index?groupId=demo'],

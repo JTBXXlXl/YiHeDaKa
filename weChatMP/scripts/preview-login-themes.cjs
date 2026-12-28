@@ -11,6 +11,6 @@ async function main(){
   const image=await loadImage(path.join(root,'docs/login-redesign/native',t.id+'-ready.png'));
   ctx.save();ctx.beginPath();ctx.roundRect(x,y+30,232,502,20);ctx.clip();ctx.drawImage(image,x,y+30,232,502);ctx.restore();
  }
- fs.writeFileSync(path.join(root,'docs/login-redesign/overview.png'),canvas.toBuffer('image/png'));
+ fs.writeFileSync(path.join(root,'docs/archive/design/login-redesign/overview.png'),canvas.toBuffer('image/png'));
 }
 main().catch(e=>{console.error(e);process.exitCode=1});

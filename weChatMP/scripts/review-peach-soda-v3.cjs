@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const automator = require('miniprogram-automator');
 const root = path.resolve(__dirname, '..');
-const output = path.join(root, 'docs/theme-review-peach-soda/v3');
+const output = path.join(root, 'docs/archive/design/theme-review-peach-soda/v3');
 const config = JSON.parse(fs.readFileSync(path.join(root, 'app.json'), 'utf8'));
 const allRoutes = [...config.pages, ...config.subPackages.flatMap(pkg => pkg.pages.map(route => pkg.root + '/' + route))];
 const routes = process.argv.includes('--roots') ? allRoutes.slice(0, 2) : process.argv.includes('--all') ? allRoutes : [

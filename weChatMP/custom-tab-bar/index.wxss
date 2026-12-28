@@ -12,6 +12,7 @@
   background: #ffffff;
   border-top: 1rpx solid rgba(0, 0, 0, 0.06);
 }
+.tabbar-tour-mask { position:absolute; top:0; right:0; bottom:0; left:0; z-index:10; background:rgba(36,31,25,.62); }
 
 .tabbar--plain {
   height: calc(100rpx + env(safe-area-inset-bottom));

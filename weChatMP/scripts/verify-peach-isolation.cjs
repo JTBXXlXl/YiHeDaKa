@@ -38,5 +38,5 @@ assert.ok(otherThemes.every(file => hash(fs.readFileSync(path.join(root, file)))
 const report = { registeredPages: routes.length, unchangedBusinessTemplates: routes.length,
   unchangedApplicationTypeScriptFiles: business.length, unchangedOtherThemeFiles: otherThemes.length,
   changedExistingPresentationFiles: changed, unexpectedChanges: unexpected, finalHarnessMatchesSource: true };
-fs.writeFileSync(path.join(root, 'docs/theme-review-peach-soda/acceptance/isolation.json'), JSON.stringify(report, null, 2));
+fs.writeFileSync(path.join(root, 'docs/archive/design/theme-review-peach-soda/acceptance/isolation.json'), JSON.stringify(report, null, 2));
 console.log(JSON.stringify(report));

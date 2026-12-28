@@ -17,4 +17,5 @@
     />
     <text class="tab-text">{{item.text}}</text>
   </view>
+  <view wx:if="{{tourBlocking}}" class="tabbar-tour-mask" catchtap="noop" catchtouchmove="noop" aria-hidden="true" />
 </view>

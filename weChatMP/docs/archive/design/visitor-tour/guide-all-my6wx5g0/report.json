@@ -1,0 +1,12 @@
+{
+  "runId": "my6wx5g0",
+  "renderer": "WeChat DevTools native simulator",
+  "checkpoints": [],
+  "practice": [],
+  "exceptions": [],
+  "status": "RUNNING",
+  "harness": "D:\\project\\EasyHe\\wechat-miniprogram\\tmp\\visitor-tour-native-my6wx5g0",
+  "fixturePort": 57754,
+  "projectname": "新手引导全量验收-my6wx5g0",
+  "autoPort": 9472
+}

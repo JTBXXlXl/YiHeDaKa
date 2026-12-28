@@ -1,5 +1,8 @@
 import { getTheme } from '../utils/theme';
 import { DEFAULT_THEME } from '../constants/themes';
+import { readTour, subscribeTour } from '../utils/onboarding';
+
+const tourSubscriptions = new WeakMap<object, () => void>();
 
 type TabItem = {
   pagePath: string;
@@ -75,6 +78,7 @@ function tabsForTheme(themeId: string, category: string): TabItem[] {
 
 Component({
   data: {
+    tourBlocking: false,
     selected: 0,
     themeId: 'lavender',
     selectedColor: DEFAULT_THEME.strong,
@@ -84,7 +88,10 @@ Component({
   lifetimes: {
     attached() {
       this.refreshTheme();
+      tourSubscriptions.set(this, subscribeTour(() => this.refreshTour()));
+      this.refreshTour();
     },
+    detached() { tourSubscriptions.get(this)?.(); tourSubscriptions.delete(this); },
   },
   pageLifetimes: {
     show() {
@@ -92,6 +99,11 @@ Component({
     },
   },
   methods: {
+    noop() {},
+    refreshTour() {
+      const state = readTour();
+      this.setData({ tourBlocking: state?.status === 'ACTIVE' && state.step === 0 && this.data.selected === 0 });
+    },
     refreshTheme() {
       const theme = getTheme();
       this.setData({
@@ -104,8 +116,10 @@ Component({
     setSelected(index: number) {
       this.setData({ selected: index });
       this.refreshTheme();
+      this.refreshTour();
     },
     onSwitch(event: WechatMiniprogram.TouchEvent) {
+      if (this.data.tourBlocking) return;
       const index = Number(event.currentTarget.dataset.index);
       const item = this.data.list[index];
       if (!item || index === this.data.selected) return;

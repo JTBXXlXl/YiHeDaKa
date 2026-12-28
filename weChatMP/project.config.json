@@ -48,6 +48,14 @@
   "packOptions": {
     "ignore": [
       {
+        "value": "assets/brand",
+        "type": "folder"
+      },
+      {
+        "value": ".log",
+        "type": "suffix"
+      },
+      {
         "value": ".git",
         "type": "folder"
       },

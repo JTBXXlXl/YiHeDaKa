@@ -2,6 +2,8 @@
   "navigationBarTitleText": "新手引导",
   "navigationBarBackgroundColor": "#F7F8FC",
   "navigationBarTextStyle": "black",
-  "usingComponents": {},
+  "usingComponents": {
+    "guide-buddy": "/components/guide-buddy/index"
+  },
   "backgroundColor": "#F7F8FC"
 }

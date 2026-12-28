@@ -340,6 +340,7 @@ export const checkinFeedService = {
   publicListByGroup(groupId: string, tab: FeedTab, page = 1, pageSize = 5) {
     return request<CheckinFeedPage>({
       path: `/groups/discover/${encodeURIComponent(groupId)}/checkins/${tab}${qs({ page, pageSize })}`,
+      anonymous: true,
       showErrorToast: false,
       skipAuthRefresh: true,
     });

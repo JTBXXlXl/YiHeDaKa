@@ -1,3 +1,4 @@
+import { readTour, finishTour, TOUR_PRACTICE_URL } from '../../utils/onboarding';
 import { groupService, type Group } from '../../services/groups';
 import {
   canViewGroupLeaderboard,
@@ -51,6 +52,8 @@ Page({
   locateSeq: 0,
   data: {
     isAuthenticated: false,
+    showPractice: false,
+    practiceUrl: TOUR_PRACTICE_URL,
     groupId: '',
     loading: true,
     error: '',
@@ -68,11 +71,17 @@ Page({
     myRank: { visible: false, rankLabel: '', valueLabel: '', hint: '' } as MyRankView,
   },
 
-  onLoad(options: { groupId?: string; id?: string }) {
-    this.setData({ groupId: options.groupId || options.id || '' });
+  onLoad(options: { groupId?: string; id?: string; tour?: string }) {
+    this.setData({ showPractice: options.tour === '1', groupId: options.groupId || options.id || '' });
+  },
+
+  skipPractice() {
+    finishTour('DISMISSED');
+    this.setData({ showPractice: false });
   },
 
   onShow() {
+    if (this.data.showPractice && readTour()?.status !== 'ACTIVE') this.setData({ showPractice: false });
     this.setData({ isAuthenticated: authStore.getState().isAuthenticated });
     if (!this.data.groupId) return;
     void this.load();
@@ -135,7 +144,8 @@ Page({
     try {
       const isGuest = !authStore.getState().isAuthenticated;
       const group = await (isGuest ? groupService.discoverDetail(this.data.groupId) : groupService.get(this.data.groupId));
-      const canView = isGuest ? group.visibility === 'DISCOVERABLE' : canViewGroupLeaderboard(group);
+      const canView = canViewGroupLeaderboard(group) ||
+        (group.visibility === 'DISCOVERABLE' && group.status !== 'DISSOLVED');
       this.setData({
         group,
         canView,
@@ -195,7 +205,7 @@ Page({
       error: reset ? '' : this.data.error,
     });
     try {
-      const guest = !authStore.getState().isAuthenticated;
+      const guest = !authStore.getState().isAuthenticated || !this.data.group.myRole;
       const result = await (guest ? completionLeaderboardService.publicList : completionLeaderboardService.list)(
         this.data.groupId,
         {

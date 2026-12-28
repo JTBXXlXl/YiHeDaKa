@@ -209,7 +209,7 @@ describe('M4-FE-01 checkin submit helpers', () => {
     );
     assert.match(
       checkinSuccessCopy({ hasAudio: true, isRepeatSameDay: true }).subtitle,
-      /完成日仍计 1 天/,
+      /今日该活动已完成/,
     );
     assert.equal(mapCheckinError(new AppError('x', 'AUDIO_REQUIRED')), '请完成录音后再提交');
     assert.equal(mapCheckinError(new AppError('x', 'BOOK_NOT_IN_ACTIVITY')), '该书不在本活动允许范围内，请重新选书');

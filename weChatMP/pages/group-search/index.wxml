@@ -57,7 +57,7 @@
         wx:key="id"
         class="result-row"
       >
-        <view class="result-main pressable" data-id="{{item.id}}" bindtap="openGroup">
+        <view id="{{index === 0 ? 'tour-first-group' : ''}}" class="result-main pressable" data-id="{{item.id}}" bindtap="openGroup">
           <view class="result-cover-wrap">
             <theme-image theme-id="{{appThemeId}}" kind="cover"
               class="result-cover"
@@ -111,3 +111,5 @@
   <image wx:if="{{appThemeCategory === 'cartoon'}}" class="cartoon-page-tail" src="/assets/cartoon/trail.svg" mode="widthFix" aria-hidden="true" />
 </view>
 <app-overlay theme-icons="{{appThemeIcons}}" id="appOverlay" theme-style="{{appThemeStyle}}" />
+
+<visitor-tour id="visitorTour" page-key="search" ready="{{searched && !loading}}" fallback="{{!!error || !items.length}}" bindtarget="onTourTarget" />

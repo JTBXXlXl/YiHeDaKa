@@ -1,0 +1,692 @@
+{
+  "runId": "my44gyn4",
+  "renderer": "WeChat DevTools native WXML/WXSS",
+  "data": "Isolated project with local HTTP public-circle fixtures; production API is not contacted",
+  "checkpoints": [
+    {
+      "name": "01-search-entry",
+      "path": "pages/circles/index",
+      "boot": "1798271593081-0.5804974851782913",
+      "storage": {
+        "status": "ACTIVE",
+        "step": 0
+      },
+      "auth": false,
+      "loading": false,
+      "error": "",
+      "items": 0,
+      "theme": "grow-together",
+      "tour": {
+        "visible": true,
+        "step": 0,
+        "busy": false,
+        "fallback": false,
+        "layout": {
+          "left": 260.3999938964844,
+          "top": 52,
+          "width": 44,
+          "height": 44,
+          "cardLeft": 58,
+          "cardTop": 116,
+          "cardWidth": 328,
+          "below": true,
+          "arrowLeft": 224.39999389648438
+        }
+      }
+    },
+    {
+      "name": "02-circle-card",
+      "path": "pages/group-search/index",
+      "boot": "1798271593081-0.5804974851782913",
+      "storage": {
+        "status": "ACTIVE",
+        "step": 1
+      },
+      "loading": false,
+      "error": "",
+      "items": 1,
+      "theme": "grow-together",
+      "tour": {
+        "visible": true,
+        "step": 1,
+        "busy": false,
+        "fallback": false,
+        "layout": {
+          "left": 32.79999923706055,
+          "top": 373.3999938964844,
+          "width": 336.8000183105469,
+          "height": 108,
+          "cardLeft": 37.200008392333984,
+          "cardTop": 501.3999938964844,
+          "cardWidth": 328,
+          "below": true,
+          "arrowLeft": 164
+        }
+      }
+    },
+    {
+      "name": "03-public-ranking-entry",
+      "path": "pages/group-detail/index",
+      "boot": "1798271593081-0.5804974851782913",
+      "storage": {
+        "status": "ACTIVE",
+        "step": 2
+      },
+      "auth": false,
+      "loading": false,
+      "error": "",
+      "canViewLeaderboard": true,
+      "theme": "grow-together",
+      "tour": {
+        "visible": true,
+        "step": 2,
+        "busy": false,
+        "fallback": false,
+        "layout": {
+          "left": 20.80000114440918,
+          "top": 488.8000183105469,
+          "width": 360.8000183105469,
+          "height": 73,
+          "cardLeft": 37.20001029968262,
+          "cardTop": 248.80001831054688,
+          "cardWidth": 328,
+          "below": false,
+          "arrowLeft": 164
+        }
+      }
+    },
+    {
+      "name": "04-completed-ranking",
+      "path": "pages/completion-leaderboard/index",
+      "boot": "1798271593081-0.5804974851782913",
+      "storage": {
+        "status": "COMPLETED",
+        "step": 3
+      },
+      "auth": false,
+      "loading": false,
+      "error": "",
+      "canView": true,
+      "theme": "grow-together",
+      "tour": null
+    },
+    {
+      "name": "05-completed-return",
+      "path": "pages/circles/index",
+      "boot": "1798271593081-0.5804974851782913",
+      "storage": {
+        "status": "COMPLETED",
+        "step": 3
+      },
+      "auth": false,
+      "loading": false,
+      "error": "",
+      "items": 0,
+      "theme": "grow-together",
+      "tour": {
+        "visible": false,
+        "step": 0,
+        "busy": false,
+        "fallback": false,
+        "layout": {
+          "left": 260.3999938964844,
+          "top": 52,
+          "width": 44,
+          "height": 44,
+          "cardLeft": 58,
+          "cardTop": 116,
+          "cardWidth": 328,
+          "below": true,
+          "arrowLeft": 224.39999389648438
+        }
+      }
+    },
+    {
+      "name": "06-completed-reenter",
+      "path": "pages/circles/index",
+      "boot": "1798271593081-0.5804974851782913",
+      "storage": {
+        "status": "COMPLETED",
+        "step": 3
+      },
+      "auth": false,
+      "loading": false,
+      "error": "",
+      "items": 0,
+      "theme": "grow-together",
+      "tour": {
+        "visible": false,
+        "step": 0,
+        "busy": false,
+        "fallback": false,
+        "layout": {
+          "left": 260.3999938964844,
+          "top": 52,
+          "width": 44,
+          "height": 44,
+          "cardLeft": 58,
+          "cardTop": 116,
+          "cardWidth": 328,
+          "below": true,
+          "arrowLeft": 224.39999389648438
+        }
+      }
+    },
+    {
+      "name": "cold-restart",
+      "oldBoot": "1798271593081-0.5804974851782913",
+      "newBoot": "1798271644826-0.10651144033356719"
+    },
+    {
+      "name": "07-completed-cold-start",
+      "path": "pages/circles/index",
+      "boot": "1798271644826-0.10651144033356719",
+      "storage": {
+        "status": "COMPLETED",
+        "step": 3
+      },
+      "auth": false,
+      "loading": false,
+      "error": "",
+      "items": 0,
+      "theme": "grow-together",
+      "tour": {
+        "visible": false,
+        "step": 0,
+        "busy": false,
+        "fallback": false,
+        "layout": {
+          "left": 8,
+          "top": 8,
+          "width": 14,
+          "height": 14,
+          "cardLeft": 16,
+          "cardTop": 42,
+          "cardWidth": 328,
+          "below": true,
+          "arrowLeft": 24
+        }
+      }
+    },
+    {
+      "name": "cold-restart",
+      "oldBoot": "1798271644826-0.10651144033356719",
+      "newBoot": "1798271655051-0.028518956196581402"
+    },
+    {
+      "name": "08-skip-new-start",
+      "path": "pages/circles/index",
+      "boot": "1798271655051-0.028518956196581402",
+      "storage": {
+        "status": "ACTIVE",
+        "step": 0
+      },
+      "auth": false,
+      "loading": false,
+      "error": "",
+      "items": 0,
+      "theme": "grow-together",
+      "tour": {
+        "visible": true,
+        "step": 0,
+        "busy": false,
+        "fallback": false,
+        "layout": {
+          "left": 260.3999938964844,
+          "top": 52,
+          "width": 44,
+          "height": 44,
+          "cardLeft": 58,
+          "cardTop": 116,
+          "cardWidth": 328,
+          "below": true,
+          "arrowLeft": 224.39999389648438
+        }
+      }
+    },
+    {
+      "name": "09-before-skip",
+      "path": "pages/group-search/index",
+      "boot": "1798271655051-0.028518956196581402",
+      "storage": {
+        "status": "ACTIVE",
+        "step": 1
+      },
+      "loading": false,
+      "error": "",
+      "items": 1,
+      "theme": "grow-together",
+      "tour": {
+        "visible": true,
+        "step": 1,
+        "busy": false,
+        "fallback": false,
+        "layout": {
+          "left": 32.79999923706055,
+          "top": 373.3999938964844,
+          "width": 336.8000183105469,
+          "height": 108,
+          "cardLeft": 37.200008392333984,
+          "cardTop": 501.3999938964844,
+          "cardWidth": 328,
+          "below": true,
+          "arrowLeft": 164
+        }
+      }
+    },
+    {
+      "name": "10-skipped",
+      "path": "pages/group-search/index",
+      "boot": "1798271655051-0.028518956196581402",
+      "storage": {
+        "status": "DISMISSED",
+        "step": 1
+      },
+      "loading": false,
+      "error": "",
+      "items": 1,
+      "theme": "grow-together",
+      "tour": {
+        "visible": false,
+        "step": 1,
+        "busy": false,
+        "fallback": false,
+        "layout": {
+          "left": 32.79999923706055,
+          "top": 373.3999938964844,
+          "width": 336.8000183105469,
+          "height": 108,
+          "cardLeft": 37.200008392333984,
+          "cardTop": 501.3999938964844,
+          "cardWidth": 328,
+          "below": true,
+          "arrowLeft": 164
+        }
+      }
+    },
+    {
+      "name": "11-skipped-return",
+      "path": "pages/circles/index",
+      "boot": "1798271655051-0.028518956196581402",
+      "storage": {
+        "status": "DISMISSED",
+        "step": 1
+      },
+      "auth": false,
+      "loading": false,
+      "error": "",
+      "items": 0,
+      "theme": "grow-together",
+      "tour": {
+        "visible": false,
+        "step": 0,
+        "busy": false,
+        "fallback": false,
+        "layout": {
+          "left": 260.3999938964844,
+          "top": 52,
+          "width": 44,
+          "height": 44,
+          "cardLeft": 58,
+          "cardTop": 116,
+          "cardWidth": 328,
+          "below": true,
+          "arrowLeft": 224.39999389648438
+        }
+      }
+    },
+    {
+      "name": "12-skipped-reenter",
+      "path": "pages/circles/index",
+      "boot": "1798271655051-0.028518956196581402",
+      "storage": {
+        "status": "DISMISSED",
+        "step": 1
+      },
+      "auth": false,
+      "loading": false,
+      "error": "",
+      "items": 0,
+      "theme": "grow-together",
+      "tour": {
+        "visible": false,
+        "step": 0,
+        "busy": false,
+        "fallback": false,
+        "layout": {
+          "left": 260.3999938964844,
+          "top": 52,
+          "width": 44,
+          "height": 44,
+          "cardLeft": 58,
+          "cardTop": 116,
+          "cardWidth": 328,
+          "below": true,
+          "arrowLeft": 224.39999389648438
+        }
+      }
+    },
+    {
+      "name": "cold-restart",
+      "oldBoot": "1798271655051-0.028518956196581402",
+      "newBoot": "1798271688351-0.12397110881590578"
+    },
+    {
+      "name": "13-skipped-cold-start",
+      "path": "pages/circles/index",
+      "boot": "1798271688351-0.12397110881590578",
+      "storage": {
+        "status": "DISMISSED",
+        "step": 1
+      },
+      "auth": false,
+      "loading": false,
+      "error": "",
+      "items": 0,
+      "theme": "grow-together",
+      "tour": {
+        "visible": false,
+        "step": 0,
+        "busy": false,
+        "fallback": false,
+        "layout": {
+          "left": 8,
+          "top": 8,
+          "width": 14,
+          "height": 14,
+          "cardLeft": 16,
+          "cardTop": 42,
+          "cardWidth": 328,
+          "below": true,
+          "arrowLeft": 24
+        }
+      }
+    }
+  ],
+  "clicks": [
+    {
+      "method": "Windows native WM_MOUSEMOVE / WM_LBUTTONDOWN / WM_LBUTTONUP",
+      "x": 2557,
+      "y": 335,
+      "previewOrigin": [
+        82,
+        184
+      ],
+      "previewScale": 0.46766169154228854,
+      "selector": ".tour-target",
+      "point": {
+        "x": 282.3999938964844,
+        "y": 74
+      },
+      "screenPoint": {
+        "x": 282.3999938964844,
+        "y": 74
+      },
+      "windowInfo": {
+        "pixelRatio": 3,
+        "safeArea": {
+          "top": 54,
+          "left": 0,
+          "right": 402,
+          "bottom": 840,
+          "width": 402,
+          "height": 786
+        },
+        "screenWidth": 402,
+        "screenHeight": 874,
+        "screenTop": 0,
+        "windowWidth": 402,
+        "windowHeight": 874,
+        "statusBarHeight": 54
+      },
+      "before": "pages/circles/index",
+      "after": "pages/group-search/index"
+    },
+    {
+      "method": "Windows native WM_MOUSEMOVE / WM_LBUTTONDOWN / WM_LBUTTONUP",
+      "x": 2519,
+      "y": 546,
+      "previewOrigin": [
+        82,
+        184
+      ],
+      "previewScale": 0.46766169154228854,
+      "selector": ".tour-target",
+      "point": {
+        "x": 201.20000839233398,
+        "y": 427.3999938964844
+      },
+      "screenPoint": {
+        "x": 201.20000839233398,
+        "y": 525.3999938964844
+      },
+      "windowInfo": {
+        "pixelRatio": 3,
+        "safeArea": {
+          "top": 54,
+          "left": 0,
+          "right": 402,
+          "bottom": 840,
+          "width": 402,
+          "height": 786
+        },
+        "screenWidth": 402,
+        "screenHeight": 874,
+        "screenTop": 98,
+        "windowWidth": 402,
+        "windowHeight": 776,
+        "statusBarHeight": 54
+      },
+      "before": "pages/group-search/index",
+      "after": "pages/group-detail/index"
+    },
+    {
+      "method": "Windows native WM_MOUSEMOVE / WM_LBUTTONDOWN / WM_LBUTTONUP",
+      "x": 2519,
+      "y": 591,
+      "previewOrigin": [
+        82,
+        184
+      ],
+      "previewScale": 0.46766169154228854,
+      "selector": ".tour-target",
+      "point": {
+        "x": 201.20001029968262,
+        "y": 525.3000183105469
+      },
+      "screenPoint": {
+        "x": 201.20001029968262,
+        "y": 623.3000183105469
+      },
+      "windowInfo": {
+        "pixelRatio": 3,
+        "safeArea": {
+          "top": 54,
+          "left": 0,
+          "right": 402,
+          "bottom": 840,
+          "width": 402,
+          "height": 786
+        },
+        "screenWidth": 402,
+        "screenHeight": 874,
+        "screenTop": 98,
+        "windowWidth": 402,
+        "windowHeight": 776,
+        "statusBarHeight": 54
+      },
+      "before": "pages/group-detail/index",
+      "after": "pages/completion-leaderboard/index"
+    },
+    {
+      "method": "Windows native WM_MOUSEMOVE / WM_LBUTTONDOWN / WM_LBUTTONUP",
+      "x": 2557,
+      "y": 335,
+      "previewOrigin": [
+        82,
+        184
+      ],
+      "previewScale": 0.46766169154228854,
+      "selector": ".tour-target",
+      "point": {
+        "x": 282.3999938964844,
+        "y": 74
+      },
+      "screenPoint": {
+        "x": 282.3999938964844,
+        "y": 74
+      },
+      "windowInfo": {
+        "pixelRatio": 3,
+        "safeArea": {
+          "top": 54,
+          "left": 0,
+          "right": 402,
+          "bottom": 840,
+          "width": 402,
+          "height": 786
+        },
+        "screenWidth": 402,
+        "screenHeight": 874,
+        "screenTop": 0,
+        "windowWidth": 402,
+        "windowHeight": 874,
+        "statusBarHeight": 54
+      },
+      "before": "pages/circles/index",
+      "after": "pages/group-search/index"
+    },
+    {
+      "method": "Windows native WM_MOUSEMOVE / WM_LBUTTONDOWN / WM_LBUTTONUP",
+      "x": 2542,
+      "y": 595,
+      "previewOrigin": [
+        82,
+        184
+      ],
+      "previewScale": 0.46766169154228854,
+      "selector": ".tour-skip",
+      "point": {
+        "x": 251.22500610351562,
+        "y": 532.2000122070312
+      },
+      "screenPoint": {
+        "x": 251.22500610351562,
+        "y": 630.2000122070312
+      },
+      "windowInfo": {
+        "pixelRatio": 3,
+        "safeArea": {
+          "top": 54,
+          "left": 0,
+          "right": 402,
+          "bottom": 840,
+          "width": 402,
+          "height": 786
+        },
+        "screenWidth": 402,
+        "screenHeight": 874,
+        "screenTop": 98,
+        "windowWidth": 402,
+        "windowHeight": 776,
+        "statusBarHeight": 54
+      },
+      "before": "pages/group-search/index",
+      "after": "pages/group-search/index"
+    }
+  ],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/api/v1/groups/discover",
+      "authorization": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/groups/discover",
+      "authorization": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/groups/discover/visitor-circle",
+      "authorization": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/groups/discover/visitor-circle/checkins/today",
+      "authorization": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/groups/discover/visitor-circle",
+      "authorization": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/groups/discover/visitor-circle/completion-leaderboard",
+      "authorization": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/groups/discover",
+      "authorization": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/groups/discover",
+      "authorization": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/groups/discover",
+      "authorization": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/groups/discover",
+      "authorization": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/groups/discover",
+      "authorization": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/groups/discover",
+      "authorization": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/groups/discover",
+      "authorization": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/groups/discover",
+      "authorization": false
+    }
+  ],
+  "exceptions": [],
+  "sourceHashes": {
+    "utils/onboarding.ts": "212ead1eb8c153805b62f6fdf29c6a70842cddca611543d6a72031ea6db9b5ad",
+    "components/visitor-tour/index.ts": "556e0f761327aa9754cc41865563b0c2b84174827934144f99023aced2e0dd64",
+    "components/visitor-tour/index.wxml": "20be9cae7ce49b34e829173388a7ae0332de32e288a5a370ec01ca6c41abab41",
+    "components/visitor-tour/index.wxss": "af695c4dd510ff6652111e484c4c55a93710f93e2ad3cbe2228aaf76f954be75",
+    "pages/circles/index.ts": "5eccf8dac03e6496b3b02626cc09a925206490004d1c9909b1c5af3982fb5a65",
+    "pages/circles/index.wxml": "13dee9e2f180de40ffb8e8ceef5e62e73eb20505763bbd5924f3d80983484862",
+    "pages/circles/index.json": "f292c621f1793c888b04739aa8473260710860cd7a96f9ecb79a6fd956e27d1f",
+    "pages/group-search/index.ts": "47fb92f9dab48a23d244daa657d499bf55751151fba720b165f5e07d9324280d",
+    "pages/group-search/index.wxml": "8cbe5a810f89529b03cf72bed02df7202e5c524123981f4287f6dd069d107ae3",
+    "pages/group-search/index.json": "6346763210c8175e2b414da8ca68d7427098ba3148c32a61c7df78fed43f8b50",
+    "pages/group-detail/index.ts": "40dbc9004326d4931c5ad280e783b0e594347cab71472fbd6a2dd53f997a9580",
+    "pages/group-detail/index.wxml": "771eea4cf95340c91af3007c0ef5b5dad1be1c2f6633af2ab2fa2c8e113ae23c",
+    "pages/group-detail/index.json": "4cc814d8130035d7431810b5fb72291c385093eaba82d262a7273fe31e858317",
+    "pages/completion-leaderboard/index.ts": "65225648939c661f192d82fe9978b93e44afded1f16047c294291518715bdc87",
+    "pages/completion-leaderboard/index.wxml": "ce4cab5a706a3269253003ed3c719d65ef02d45668f0ca8d7dd6c213ae4caa30",
+    "pages/completion-leaderboard/index.json": "8b4ac1a2b0b1f31b4e3b4873a71c38369b8d12cf23c3e96feb294a82a4e71968"
+  },
+  "harness": "D:/project/EasyHe/wechat-miniprogram/tmp/visitor-tour-native-my42wxz9",
+  "fixturePort": 54932,
+  "status": "PASSED"
+}

@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const {
   SERVICE_AGREEMENT_BLOCKS,
   SERVICE_AGREEMENT_META,
-} = require('../.test-build/constants/service-agreement.js');
+} = require('../.test-build/pages/service-agreement/content.js');
 
 describe('service agreement content', () => {
   it('exposes meta dates and full article structure', () => {
