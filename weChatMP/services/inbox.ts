@@ -9,6 +9,8 @@ export interface InboxMessage {
   actorName?: string | null;
   submissionId?: string | null;
   targetId?: string | null;
+  groupName?: string | null;
+  activityTitle?: string | null;
   itemCount?: number;
   bucketDate?: string | Date | null;
   readAt?: string | Date | null;
@@ -38,8 +40,24 @@ export const inboxCopy = {
   retry: '加载失败，请重试',
 } as const;
 
+const groupNotices: Record<string, [string, string]> = {
+  GROUP_ADMIN_GRANTED: ['管理员任命', '你已成为{group}的管理员'],
+  GROUP_ADMIN_REVOKED: ['管理员身份变更', '你在{group}的管理员身份已取消'],
+  GROUP_OWNER_GRANTED: ['圈主变更', '你已成为{group}的圈主'],
+  GROUP_OWNER_SENT: ['圈主转让成功', '你已转让{group}的圈主身份，现为普通成员'],
+  GROUP_REMOVED: ['成员变更', '你已被移出{group}'],
+  GROUP_DISABLED: ['成员资格暂停', '你在{group}的成员资格已暂停'],
+  GROUP_ENABLED: ['成员资格恢复', '你在{group}的成员资格已恢复'],
+  GROUP_JOIN_APPROVED: ['入圈申请通过', '你已加入{group}'],
+  GROUP_JOIN_REJECTED: ['入圈申请未通过', '你加入{group}的申请未通过'],
+  GROUP_PERMISSION_GRANTED: ['权限变更', '你在{group}获得了新的管理权限'],
+  GROUP_PERMISSION_REVOKED: ['权限变更', '你在{group}的管理权限已被收回'],
+  GROUP_ACTIVITY: ['圈子新活动', ''],
+};
+
 export function inboxKindLabel(kind?: string | null): string {
   const key = String(kind || '').toUpperCase();
+  if (groupNotices[key]) return groupNotices[key][0];
   if (key === 'COMMENT') return '收到评论';
   if (key === 'REPLY') return '收到回复';
   if (key === 'REVIEW') return '收到圈主点评';
@@ -55,6 +73,11 @@ export function inboxKindLabel(kind?: string | null): string {
 
 export function inboxMessageSummary(row: InboxMessage): string {
   const kind = String(row.kind || '').toUpperCase();
+  const circle = row.groupName ? '「' + row.groupName + '」' : '该圈子';
+  if (kind === 'GROUP_ACTIVITY') return row.activityTitle
+    ? circle + '发布了新活动「' + row.activityTitle + '」'
+    : '该活动已不可查看';
+  if (groupNotices[kind]) return groupNotices[kind][1].replace('{group}', () => circle);
   const fileKind = row.fileCategory === 'IMAGE' ? '图片' : row.fileCategory === 'AUDIO' ? '音频' : '内容';
   const uploaded = row.fileUploadedAt ? `${formatInboxTime(row.fileUploadedAt)}上传的` : '';
   if (kind === 'LIKE_SUMMARY') {

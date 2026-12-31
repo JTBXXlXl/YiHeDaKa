@@ -3,6 +3,10 @@ import type { Prisma } from '@prisma/client';
 import type { QueuedDomainEvent } from './outbox.types';
 import { projectGroupInviteReview } from '../../modules/invite/invite-analytics.projector';
 import { projectStatisticsEvent } from '../../modules/statistics/aggregate.projector';
+import {
+  groupInboxKinds,
+  projectGroupInbox,
+} from '../../modules/notification/group-inbox.projector';
 
 type EventHandler = (
   event: QueuedDomainEvent,
@@ -45,10 +49,17 @@ export class EventHandlerRegistry {
       'Group.MemberCapabilityGranted',
       'Group.MemberCapabilityRevoked',
     ]) {
-      this.register(eventType, 1, () => Promise.resolve());
+      this.register(
+        eventType,
+        1,
+        groupInboxKinds[eventType] ? projectGroupInbox : () => Promise.resolve(),
+      );
     }
-    this.register('Group.JoinApproved', 1, projectGroupInviteReview);
-    this.register('Group.JoinRejected', 1, projectGroupInviteReview);
+    for (const type of ['Group.JoinApproved', 'Group.JoinRejected'])
+      this.register(type, 1, async (event, tx) => {
+        await projectGroupInviteReview(event, tx);
+        await projectGroupInbox(event, tx);
+      });
     for (const eventType of [
       'Plan.Created',
       'Plan.Updated',
@@ -67,7 +78,11 @@ export class EventHandlerRegistry {
     ]) {
       this.register(eventType, 1, () => Promise.resolve());
     }
-    for (const eventType of ['Activity.Published', 'Activity.Ended', 'Activity.MemberJoined'])
+    this.register('Activity.Published', 1, async (event, tx) => {
+      await projectStatisticsEvent(event, tx);
+      await projectGroupInbox(event, tx);
+    });
+    for (const eventType of ['Activity.Ended', 'Activity.MemberJoined'])
       this.register(eventType, 1, projectStatisticsEvent);
     for (const eventType of [
       'Invite.Created',

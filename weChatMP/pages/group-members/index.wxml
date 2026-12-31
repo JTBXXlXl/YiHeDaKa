@@ -181,6 +181,10 @@
       <button class="member-menu-action pressable" bindtap="viewSelectedMember">
         <image class="member-menu-icon" src="{{appThemeIcons['calendar']}}" mode="aspectFit" aria-hidden="true" /><text>查看打卡记录</text><image class="member-menu-chevron" src="{{appThemeIcons['chevron-right']}}" mode="aspectFit" aria-hidden="true" />
       </button>
+      <block wx:if="{{memberActionTarget.canChangeRole}}">
+        <button class="member-menu-action pressable" data-action="admin" bindtap="changeSelectedRole" disabled="{{busy}}">{{memberActionTarget.role === 'ADMIN' ? '取消管理员' : '设为管理员'}}</button>
+        <button class="member-menu-action member-menu-action--danger pressable" data-action="transfer" bindtap="changeSelectedRole" disabled="{{busy}}">转让圈主</button>
+      </block>
       <button wx:if="{{memberActionTarget.canRemove}}" class="member-menu-action member-menu-action--danger pressable" bindtap="removeSelectedMember" disabled="{{busy}}">移出圈子</button>
       <button class="member-menu-cancel pressable" bindtap="closeMemberActions">取消</button>
     </view>

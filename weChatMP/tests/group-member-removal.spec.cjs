@@ -110,3 +110,36 @@ test('hidden or stale account member menus cannot retain a target or bypass perm
  authStore.setSession('other-access','other-refresh',{id:'other',status:'ACTIVE'});
  p.openMemberActions(event('member'));assert.equal(p.data.showMemberActions,false);
 });
+const roleEvent=action=>({currentTarget:{dataset:{action}}});
+test('only owners can change other active member and admin roles',async()=>{
+ const p=await page();
+ assert.deepEqual(p.data.items.filter(row=>row.canChangeRole).map(row=>row.userId),['admin','member']);
+ group.myRole='ADMIN';await p.reload();
+ assert.ok(!p.data.items.some(row=>row.canChangeRole));
+ p.openMemberActions(event('member'));await p.changeSelectedRole(roleEvent('transfer'));
+ assert.equal(modals.length,0);
+});
+for(const [method,target,role] of [['promoteAdmin','member','ADMIN'],['demoteAdmin','admin','MEMBER'],['transferOwner','admin','OWNER'],['transferOwner','member','OWNER']]){
+ test(method+' for '+target+' requires confirmation and refreshes roles',async()=>{
+  const calls=[];
+  groupService[method]=async(id,userId)=>{
+   calls.push([id,userId]);rows.find(row=>row.userId===userId).role=role;
+   if(role==='OWNER'){group.myRole='MEMBER';rows[0].role='MEMBER';return {ownerId:userId};}
+   return {role};
+  };
+  const p=await page();p.openMemberActions(event(target));
+  const pending=p.changeSelectedRole(roleEvent(role==='OWNER'?'transfer':'admin'));
+  assert.deepEqual(calls,[]);assert.ok(modals[0].content.includes(target));
+  confirm.resolve({confirm:true});await pending;
+  assert.deepEqual(calls,[['g',target]]);
+  assert.equal(p.data.items.find(row=>row.userId===target).role,role);
+  assert.equal(p.data.canManage,role!=='OWNER');assert.equal(p.data.busy,false);
+ });
+}
+test('cancelled transfer leaves ownership unchanged',async()=>{
+ let calls=0;groupService.transferOwner=async()=>{calls++};
+ const p=await page();p.openMemberActions(event('member'));
+ const pending=p.changeSelectedRole(roleEvent('transfer'));
+ confirm.resolve({confirm:false});await pending;
+ assert.equal(calls,0);assert.equal(p.data.busy,false);
+});

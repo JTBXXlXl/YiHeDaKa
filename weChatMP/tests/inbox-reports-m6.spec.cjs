@@ -13,6 +13,15 @@ const {
 } = require('../.test-build/services/content-reports.js');
 
 describe('M6-FE-03 Phase B inbox/report helpers', () => {
+  it('shows the circle, activity and distinct role changes', () => {
+    const summary = kind => inboxMessageSummary({kind, groupName:'读书会', activityTitle:'晨读'});
+    assert.equal(summary('GROUP_ACTIVITY'), '「读书会」发布了新活动「晨读」');
+    assert.equal(summary('GROUP_ADMIN_GRANTED'), '你已成为「读书会」的管理员');
+    assert.match(summary('GROUP_ADMIN_REVOKED'), /已取消/);
+    assert.match(summary('GROUP_OWNER_GRANTED'), /已成为「读书会」的圈主/);
+    assert.match(summary('GROUP_OWNER_SENT'), /普通成员/);
+    assert.equal(inboxMessageSummary({kind:'GROUP_ACTIVITY'}), '该活动已不可查看');
+  });
   it('summarizes inbox kinds without sensitive body', () => {
     assert.equal(inboxKindLabel('LIKE_SUMMARY'), '点赞汇总');
     assert.equal(

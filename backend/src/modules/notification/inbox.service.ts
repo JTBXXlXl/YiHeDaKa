@@ -83,6 +83,9 @@ export class InboxService {
         Array<{
           id: string;
           kind: string;
+          groupName: string | null;
+          activityTitle: string | null;
+          groupAccessible: boolean;
           actorId: string | null;
           actorName: string | null;
           submissionId: string | null;
@@ -105,6 +108,9 @@ export class InboxService {
         SELECT m.id,m.kind,m.actor_id AS "actorId",actor.nickname AS "actorName",m.submission_id AS "submissionId",
           m.target_id AS "targetId",m.item_count AS "itemCount",m.bucket_date AS "bucketDate",
           m.read_at AS "readAt",m.created_at AS "createdAt",
+          CASE WHEN m.kind<>'GROUP_ACTIVITY' OR nm.id IS NOT NULL THEN ng.name END AS "groupName",
+          CASE WHEN nm.id IS NOT NULL THEN na.title END AS "activityTitle",
+          (nm.id IS NOT NULL) AS "groupAccessible",
           (m.kind IN ('FILE_REVIEW_REJECTED','FILE_REVIEW_DELAYED','FILE_REVIEW_PASSED','FILE_REVIEW_TIMED_OUT')
             AND f.id IS NOT NULL AND f.owner_id=${userId}::uuid AND f.deleted_at IS NULL) AS "fileAccessible",
           f.category::text AS "fileCategory",f.audit_status::text AS "fileAuditStatus",
@@ -124,6 +130,11 @@ export class InboxService {
                 AND h.target_id=s.id AND h.status='RESOLVED' AND h.action IN ('HIDE','DELETE_SOFT'))
           ) AS "canOpen"
         FROM inbox_messages m
+        LEFT JOIN activities na ON m.kind='GROUP_ACTIVITY' AND na.id=m.target_id
+          AND na.status='PUBLISHED' AND na.open_to_members
+        LEFT JOIN groups ng ON left(m.kind,6)='GROUP_' AND ng.status='ACTIVE'
+          AND ng.id=CASE WHEN m.kind='GROUP_ACTIVITY' THEN na.group_id ELSE m.target_id END
+        LEFT JOIN group_members nm ON nm.group_id=ng.id AND nm.user_id=m.user_id AND nm.status='ACTIVE'
         LEFT JOIN checkin_submissions like_submission ON m.kind='LIKE_SUMMARY' AND like_submission.id=m.submission_id
         LEFT JOIN activities like_activity ON like_activity.id=like_submission.activity_id
         LEFT JOIN LATERAL (
@@ -152,7 +163,8 @@ export class InboxService {
       items: rows.map((row) => ({
         ...row,
         submissionId: row.canOpen ? row.submissionId : null,
-        targetId: row.canOpen || row.fileAccessible || row.draftAccessible ? row.targetId : null,
+        canOpen: row.canOpen || !!row.groupAccessible,
+        targetId: row.canOpen || row.groupAccessible || row.fileAccessible || row.draftAccessible ? row.targetId : null,
         fileCategory: row.fileAccessible ? row.fileCategory : null,
         fileAuditStatus: row.fileAccessible ? row.fileAuditStatus : null,
         fileUploadedAt: row.fileAccessible ? row.fileUploadedAt : null,

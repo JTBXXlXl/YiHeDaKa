@@ -1,10 +1,10 @@
-cd /home/ubuntu/easyhe-backend
+cd /opt/yihedakaWeChat
 npm ci
 npm run db:migrate:status
 npm run db:migrate:deploy
 npm run build
-pm2 restart easyhe-worker --update-env
-pm2 restart easyhe-api --update-env
+pm2 restart yihedaka-api --update-env
+pm2 restart yihedaka-worker --update-env
 curl -f http://127.0.0.1:3000/api/v1/health/ready
 
 

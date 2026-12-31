@@ -1144,6 +1144,7 @@ export class ActivityService {
       await this.log(tx, id, userId, 'ACTIVITY_PUBLISH', requestId);
       await this.event(tx, id, 'Activity.Published', userId, requestId, {
         status: ActivityStatus.PUBLISHED,
+        openToMembers: Boolean(activity.groupId && activity.openToMembers),
         ruleVersion: activity.rule?.version ?? 1,
       });
     });

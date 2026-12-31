@@ -30,7 +30,7 @@ function toRow(row: InboxMessage): InboxRow {
     summary: isInteraction ? '' : summary,
     timeLabel: formatInboxTime(row.createdAt),
     unread: !row.readAt,
-    canOpen: Boolean(row.canOpen && row.submissionId),
+    canOpen: Boolean(row.canOpen && (row.submissionId || (row.kind.startsWith('GROUP_') && row.targetId))),
     selected: false,
   };
 }
@@ -258,6 +258,11 @@ Page({
       }
     } catch {
       // 已读失败不阻断跳转
+    }
+    if (row?.kind.startsWith('GROUP_') && row.canOpen && row.targetId) {
+      const route = row.kind === 'GROUP_ACTIVITY' ? ROUTES.activityDetail : ROUTES.groupDetail;
+      wx.navigateTo({ url: route + '?id=' + encodeURIComponent(row.targetId) });
+      return;
     }
     if (kind === 'CONTENT_EDIT_NEEDS_EDIT' && row?.draftKind === 'PROFILE_EDIT' && row.targetId) {
       wx.navigateTo({ url: `${ROUTES.profileEdit}?draftId=${encodeURIComponent(row.targetId)}` });

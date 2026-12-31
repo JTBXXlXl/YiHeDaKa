@@ -26,6 +26,15 @@ interface MemberRow extends GroupMember {
   avatarSrc: string;
   roleLabel: string;
   canRemove: boolean;
+  canChangeRole: boolean;
+}
+
+function canChangeRole(group: Group | null, member: GroupMember): boolean {
+  const actorId = authStore.getState().user?.id;
+  return !!actorId && !!member.userId && member.userId !== actorId &&
+    group?.myRole === 'OWNER' && (!group.status || group.status === 'ACTIVE') &&
+    (!group.myMemberStatus || group.myMemberStatus === 'ACTIVE') &&
+    member.status === 'ACTIVE' && (member.role === 'MEMBER' || member.role === 'ADMIN');
 }
 
 interface ApplicationRow extends GroupApplication {
@@ -202,6 +211,7 @@ Page({
             avatarInitial: memberNameInitial(item.nickname),
             avatarSrc: isRealAvatarSrc(resolved) ? resolved : '',
             roleLabel: roleLabel(item.role),
+            canChangeRole: canChangeRole(this.managedGroup, item),
             canRemove: !!this.managedGroup && canRemoveGroupMember(this.managedGroup, item, authStore.getState().user?.id || ''),
           };
         }),
@@ -252,6 +262,44 @@ Page({
     if (!member || this.memberSessionVersion !== authStore.getSessionVersion()) return;
     this.closeMemberActions();
     this.openMemberCheckinsById(member.userId, member.displayName);
+  },
+  async changeSelectedRole(event: WechatMiniprogram.TouchEvent) {
+    const member = this.data.memberActionTarget;
+    const group = this.managedGroup;
+    if (!member || this.data.busy || !canChangeRole(group, member) ||
+        this.memberSessionVersion !== authStore.getSessionVersion()) return;
+    const transfer = event.currentTarget.dataset.action === 'transfer';
+    const promote = member.role === 'MEMBER';
+    const title = transfer ? '转让圈主' : promote ? '设为管理员' : '取消管理员';
+    const name = '“' + member.displayName + '”';
+    const content = transfer ? '确定将圈主转让给' + name + '吗？你将成为普通成员，失去圈主管理权限。'
+      : promote ? '确定将' + name + '设为管理员吗？对方将可以编辑圈子、审核申请和移出普通成员。'
+      : '确定取消' + name + '的管理员身份吗？对方将成为普通成员。';
+    const request = beginPageRequest(this, 'changeRole', () => this.data.groupId);
+    if (!request.current()) return;
+    this.closeMemberActions();
+    this.setData({ busy: true });
+    try {
+      const answer = await showModal({ title, content, confirmText: transfer ? '确认转让' : '确定',
+        cancelText: '取消', ...(transfer ? { confirmColor: '#af354b' } : {}) });
+      if (!answer.confirm || !request.current() || this.managedGroup !== group ||
+          this.memberSessionVersion !== authStore.getSessionVersion() || !canChangeRole(group, member)) return;
+      const change = transfer ? groupService.transferOwner : promote ? groupService.promoteAdmin : groupService.demoteAdmin;
+      const result = await change(this.data.groupId, member.userId);
+      if (!request.current()) return;
+      if (transfer ? result.ownerId !== member.userId : result.role !== (promote ? 'ADMIN' : 'MEMBER')) {
+        throw new AppError('操作结果未确认，请核对成员列表', 'UNKNOWN');
+      }
+      if (transfer) this.setData({ canManage: false });
+      void showToast({ title: transfer ? '已转让圈主' : promote ? '已设为管理员' : '已取消管理员', icon: 'success' });
+      await this.reload();
+    } catch (error) {
+      if (!request.current()) return;
+      void showToast({ title: error instanceof AppError ? error.message : '操作结果未确认，请核对成员列表', icon: 'none' });
+      await this.reload();
+    } finally {
+      if (request.current()) this.setData({ busy: false });
+    }
   },
   async removeSelectedMember() {
     const member = this.data.memberActionTarget;
